@@ -24,6 +24,9 @@ signal reported(position: Vector3)
 ## Seconds the "!" stays above the customer after a report.
 @export var alert_display_time := 3.0
 
+## True while the customer stands at a stop where it browses (its point has a "look_at" meta): it
+## faces the shelf and ShopperPresentation plays "browse".
+var browsing := false
 var witness_time := 0.0
 var report_count := 0
 var _cooldown_left := 0.0
@@ -35,6 +38,8 @@ func _ready() -> void:
 	remove_from_group("guards")
 	add_to_group("shoppers")
 	GroceryStyle.dress_customer(self, int(get_index()))
+	patrol_wait_changed.connect(_on_patrol_wait_changed)
+	_use_shopper_presentation()
 	_bind_level_reset.call_deferred()
 
 
@@ -44,7 +49,38 @@ func _bind_level_reset() -> void:
 		director.level_reset.connect(reset_to_start)
 
 
+## Swaps the guard's presentation for the shopper's (the same, plus "browse"). Done here because a
+## script changed on a node inside an instanced scene is not kept when the map scene is saved.
+func _use_shopper_presentation() -> void:
+	var old := get_node_or_null("Presentation")
+	if old == null or old is ShopperPresentation:
+		return
+	remove_child(old)
+	old.queue_free()
+	var presentation := ShopperPresentation.new()
+	presentation.name = "Presentation"
+	add_child(presentation)
+
+
+## At a stop with a "look_at" point (set by the builder) the customer turns to it and browses
+## until the wait is over, then walks on.
+func _on_patrol_wait_changed(waiting: bool, index: int) -> void:
+	if not waiting or patrol_route == null or index >= patrol_route.get_child_count():
+		browsing = false
+		face_yaw(NAN)
+		return
+	var stop := patrol_route.get_child(index)
+	if stop.has_meta("look_at"):
+		var to: Vector3 = stop.get_meta("look_at") - global_position
+		browsing = true
+		face_yaw(atan2(-to.x, -to.z))
+	else:
+		browsing = false
+		face_yaw(NAN)
+
+
 func reset_to_start() -> void:
+	browsing = false
 	witness_time = 0.0
 	_cooldown_left = 0.0
 	_alert_left = 0.0
