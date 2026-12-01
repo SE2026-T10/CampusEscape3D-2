@@ -1,22 +1,31 @@
 class_name Loot
 extends Interactable
 
-## The item to steal this run (GroceryHeist picks which item it is and where it lies).
-## Taking it completes the STEAL objective, and it can only be taken while that objective is
-## ACTIVE. Like AccessCard it is shown whenever the objective is not COMPLETED, so a checkpoint
-## restore from before the theft puts it back on the shelf.
+## One of the items to steal this run (GroceryHeist picks which item it is and where it lies).
+## It can only be taken while the STEAL objective is ACTIVE; taking it hides it and tells the
+## heist, which completes STEAL when the last one is gone. GroceryHeist puts them back when the
+## player is caught.
+
+signal taken(loot: Loot)
 
 @export var objective_id: StringName = GroceryHeist.STEAL
 @export var waiting_prompt := "Shelf item (not yet)"
 @export var spin_speed := 45.0
-@export var marker_offset := Vector3(0, 0.55, 0)
+@export var marker_offset := Vector3(0, 0.95, 0)
+## The beam over the item (metres tall): rises above the shelves so it is seen down the aisles.
+@export var beam_height := 3.2
 
 var item: Dictionary = {}
+## False while it is locked away (the safe's item until the code is right; the safe's keypad
+## sets it through reveal_paths).
+var available := true
+var _taken := false
 var _model: Node3D
 
 
 func _ready() -> void:
 	super()
+	add_to_group("grocery_loot")
 	if _find_shape() == null:
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
@@ -24,8 +33,44 @@ func _ready() -> void:
 		shape.shape = box
 		shape.position.y = 0.25
 		add_child(shape)
-	add_child(PickupMarker.new(marker_offset))
+	_add_highlight()
 	_connect_manager.call_deferred()
+
+
+## A big "!" that shows through shelves, a thin golden beam and a glowing ring on the shelf,
+## all hidden with the item once it is taken (they are its children).
+func _add_highlight() -> void:
+	var marker := PickupMarker.new(marker_offset, 0.009)
+	marker.no_depth_test = true
+	marker.render_priority = 10
+	marker.outline_render_priority = 9
+	add_child(marker)
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow.albedo_color = Color(1.0, 0.82, 0.1, 0.35)
+	var beam := MeshInstance3D.new()
+	beam.name = "Beam"
+	var cylinder := CylinderMesh.new()
+	cylinder.top_radius = 0.03
+	cylinder.bottom_radius = 0.06
+	cylinder.height = beam_height
+	cylinder.radial_segments = 8
+	beam.mesh = cylinder
+	beam.material_override = glow
+	beam.position = Vector3(0, beam_height / 2.0, 0)
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(beam)
+	var ring := MeshInstance3D.new()
+	ring.name = "Ring"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.22
+	torus.outer_radius = 0.3
+	ring.mesh = torus
+	ring.material_override = glow
+	ring.position = Vector3(0, 0.02, 0)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ring)
 
 
 ## Builds the model for `entry` (a GroceryHeist.ITEMS dictionary) and the prompt.
@@ -53,7 +98,7 @@ func _process(delta: float) -> void:
 
 func can_interact(by: Node) -> bool:
 	var manager := ObjectiveManager.find(self)
-	return super(by) and manager != null and manager.get_state(objective_id) == ObjectiveManager.State.ACTIVE
+	return super(by) and available and not _taken and manager != null and manager.get_state(objective_id) == ObjectiveManager.State.ACTIVE
 
 
 func get_prompt(by: Node) -> String:
@@ -61,13 +106,21 @@ func get_prompt(by: Node) -> String:
 
 
 func is_taken() -> bool:
-	var manager := ObjectiveManager.find(self)
-	return manager != null and manager.is_completed(objective_id)
+	return _taken
+
+
+func set_taken(value: bool) -> void:
+	_taken = value
+	_update()
 
 
 func _on_interact(_by: Node) -> bool:
 	var manager := ObjectiveManager.find(self)
-	return manager != null and manager.complete(objective_id)
+	if manager == null or _taken or manager.get_state(objective_id) != ObjectiveManager.State.ACTIVE:
+		return false
+	set_taken(true)
+	taken.emit(self)
+	return true
 
 
 func _on_objective_changed(id: StringName, _state: ObjectiveManager.State) -> void:
@@ -75,10 +128,14 @@ func _on_objective_changed(id: StringName, _state: ObjectiveManager.State) -> vo
 		_update()
 
 
+func set_available(on: bool) -> void:
+	available = on
+	_update()
+
+
 func _update() -> void:
-	var taken := is_taken()
-	visible = not taken
-	enabled = not taken
+	visible = available and not _taken
+	enabled = available and not _taken
 
 
 func _find_shape() -> CollisionShape3D:
