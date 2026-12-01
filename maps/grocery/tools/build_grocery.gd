@@ -22,7 +22,13 @@ extends SceneTree
 ##                   cross aisle at z -10; dairy cases at the north end of the west aisles
 ##   walls           deli counter (west), meat counter (north-east), freezers (east)
 ##   back of house   stock room x -40..-6, z -30..-24 (pallet racks, door into the store)
-##   exits           stock-room door (north wall, x -20) and back door (east wall, z -12)
+##   exits           stock-room door (north wall, x -20) and back door (east wall, z -12): walk-through
+##                   doors with a steel frame, a lit EXIT lamp and the leaves swung open outside
+##   manager office  x -12.9..-6, z -30..-24 at the east end of the stock room: a card-locked door, a
+##                   desk and a safe with a keypad. Some rounds one target is in the safe (see GroceryHeist)
+##   security        4 cameras on the "surveillance" circuit; the breaker switch is in the stock room
+##                   (east wall), right under a camera that cannot see it
+##   distraction     bottles and hardbacks lying about (F throws them; staff go to the noise)
 
 const SCENE_PATH := "res://maps/grocery/scenes/grocery_morning.tscn"
 const NAVMESH_PATH := "res://maps/grocery/resources/grocery_navmesh.tres"
@@ -86,26 +92,63 @@ const LOOT_SPOTS := [
 	Vector3(-39.4, 2.6, -17.5), Vector3(-36.0, 2.4, -28.6), Vector3(39.2, 2.2, -20.0),
 ]
 
-## name, role ("staff" / "customer"), speed, [start, end] on the navmesh, wait at each end.
+## Wall cameras: name, mount, point they look at, view range. Mounted high on the walls; their
+## power is the "surveillance" circuit, switched off at SECURITY_SWITCH. An alarm only makes the
+## staff come and look (no instant failure).
+const CAMERAS := [
+	{"name": "BackDoorCam", "title": "BACK DOOR", "pos": Vector3(39.4, 5.3, -6.5), "look": Vector3(30.0, 0.0, -12.0), "range": 14.0, "fov": 55.0},
+	{"name": "MeatCam", "title": "MEAT", "pos": Vector3(14.0, 5.3, -29.4), "look": Vector3(14.0, 0.0, -19.0), "range": 15.0, "fov": 60.0},
+	{"name": "CrossAisleCam", "title": "CROSS AISLE", "pos": Vector3(-39.4, 5.3, -10.0), "look": Vector3(-25.0, 0.0, -10.0), "range": 17.0, "fov": 45.0},
+	{"name": "StockCam", "title": "STOCK ROOM", "pos": Vector3(-13.15, 5.3, -29.4), "look": Vector3(-20.0, 0.0, -27.0), "range": 16.0, "fov": 45.0},
+]
+## The camera breaker, on the office's west wall (the stock-room side) below StockCam (it sits in the
+## camera's blind spot). Faces west (-x).
+const SECURITY_SWITCH := Vector3(-13.15, 1.4, -28.4)
+
+## The manager's office: its west partition wall, the safe, and where the staff card and the safe's
+## code note can lie (one spot each is drawn per round).
+const OFFICE_X := -12.9
+const SAFE_X := -9.5
+const SAFE_Z := -29.4
+const VAULT_SPOT := Vector3(-9.5, 0.64, -29.4)
+const CARD_SPOTS := [Vector3(-39.0, 1.5, -27.0), Vector3(-15.6, 1.17, 12.4), Vector3(-38.2, 1.15, -9.0)]
+const NOTE_SPOTS := [Vector3(35.0, 1.2, -15.0), Vector3(10.5, 1.17, 11.8), Vector3(28.0, 1.55, 5.5)]
+
+## Things to throw (ItemCatalog ids) and where they lie (the item's resting point).
+const DISTRACTIONS := [
+	{"name": "BottleProduce", "item": &"bottle", "pos": Vector3(-10.0, 1.03, 5.0)},
+	{"name": "HardbackService", "item": &"hardback", "pos": Vector3(-17.0, 1.17, 12.4)},
+	{"name": "BottleFreezer", "item": &"bottle", "pos": Vector3(35.0, 1.2, -9.0)},
+	{"name": "HardbackStock", "item": &"hardback", "pos": Vector3(-39.0, 1.0, -25.5)},
+]
+
+## The exits. Doors in the east wall have yaw 90, in the north wall yaw 0. `zone`: where being counts as "reached the exit"; `out`: the trigger past the doorway.
+const EXITS := [
+	{"name": "BackDoor", "title": "Back door", "pos": Vector3(40.0, 1.4, -12.0), "yaw": 90.0, "colour": C_DOOR,
+		"zone": Vector3(37.5, 1.5, -12.0), "zone_size": Vector3(4, 3, 5),
+		"out": Vector3(41.4, 1.5, -12.0), "out_size": Vector3(2.0, 3.0, 3.0),
+		"landing": Vector3(43.0, -0.125, -12.0), "landing_size": Vector3(6.0, 0.25, 8.0)},
+	{"name": "StockRoomDoor", "title": "Stock-room door", "pos": Vector3(-20.0, 1.4, Z_MIN), "yaw": 0.0, "colour": C_STOCK_DOOR,
+		"zone": Vector3(-20.0, 1.5, -27.5), "zone_size": Vector3(5, 3, 4),
+		"out": Vector3(-20.0, 1.5, -31.4), "out_size": Vector3(3.0, 3.0, 2.0),
+		"landing": Vector3(-20.0, -0.125, -33.0), "landing_size": Vector3(8.0, 0.25, 6.0)},
+]
+
+## name, role ("staff" / "customer"), speed, [start, end] on the navmesh, wait at each end. A customer
+## with "browse" N also stops N times on the way out and on the way back (waits of 5-10 s), facing
+## the shelf on one side going out and the other coming back ("side" 1 = its left, -1 = its right).
 const WALKERS := [
 	{"name": "CashierA", "role": "staff", "speed": 1.4, "points": [Vector3(8.5, 0, 13.05), Vector3(18.5, 0, 13.05)], "wait": 5.0},
 	{"name": "CashierB", "role": "staff", "speed": 1.4, "points": [Vector3(22.5, 0, 13.05), Vector3(32.5, 0, 13.05)], "wait": 5.0},
 	{"name": "FrontStaff", "role": "staff", "speed": 2.0, "points": [Vector3(-36, 0, 1.9), Vector3(36, 0, 1.9)], "wait": 1.5},
 	{"name": "CrossAisleStaff", "role": "staff", "speed": 2.0, "points": [Vector3(-34, 0, -10), Vector3(32, 0, -10)], "wait": 2.0},
-	{"name": "ProduceStaff", "role": "staff", "speed": 1.8, "points": [Vector3(-36, 0, 7.0), Vector3(-9, 0, 7.0)], "wait": 3.0},
-	{"name": "StockStaffA", "role": "staff", "speed": 1.9, "points": [Vector3(-36, 0, -25.8), Vector3(-8, 0, -25.8)], "wait": 3.0},
-	{"name": "StockStaffB", "role": "staff", "speed": 1.9, "points": [Vector3(10, 0, -26.8), Vector3(32, 0, -26.8)], "wait": 3.0},
-	{"name": "ShopperAisle1", "role": "customer", "speed": 1.2, "points": [Vector3(-27, 0, -20), Vector3(-27, 0, 0)], "wait": 3.0},
-	{"name": "ShopperAisle3", "role": "customer", "speed": 1.3, "points": [Vector3(-15, 0, 0), Vector3(-15, 0, -20)], "wait": 2.5},
-	{"name": "ShopperAisle5", "role": "customer", "speed": 1.2, "points": [Vector3(-3, 0, -20), Vector3(-3, 0, 0)], "wait": 3.5},
-	{"name": "ShopperAisle7", "role": "customer", "speed": 1.3, "points": [Vector3(9, 0, 0), Vector3(9, 0, -20)], "wait": 3.0},
-	{"name": "ShopperAisle9", "role": "customer", "speed": 1.2, "points": [Vector3(21, 0, -20), Vector3(21, 0, 0)], "wait": 2.5},
-	{"name": "ShopperAisle10", "role": "customer", "speed": 1.1, "points": [Vector3(27, 0, 0), Vector3(27, 0, -20)], "wait": 3.5},
-	{"name": "ShopperProduceA", "role": "customer", "speed": 1.1, "points": [Vector3(-36, 0, 3.5), Vector3(-10, 0, 3.5)], "wait": 3.0},
-	{"name": "ShopperProduceB", "role": "customer", "speed": 1.2, "points": [Vector3(-36, 0, 11.0), Vector3(-22, 0, 11.0)], "wait": 3.0},
-	{"name": "ShopperDeli", "role": "customer", "speed": 1.1, "points": [Vector3(-34, 0, -11), Vector3(-34, 0, 1)], "wait": 4.0},
-	{"name": "ShopperFreezer", "role": "customer", "speed": 1.1, "points": [Vector3(37.2, 0, -24), Vector3(37.2, 0, -2)], "wait": 4.0},
-	{"name": "ShopperMeat", "role": "customer", "speed": 1.2, "points": [Vector3(4, 0, -23.3), Vector3(24, 0, -23.3)], "wait": 3.0},
+	{"name": "StockStaffA", "role": "staff", "speed": 1.9, "points": [Vector3(-36, 0, -25.8), Vector3(-14.8, 0, -25.8)], "wait": 3.0},
+	{"name": "ShopperAisle3", "role": "customer", "speed": 1.3, "points": [Vector3(-15, 0, 0), Vector3(-15, 0, -20)], "wait": 2.5, "browse": 3, "side": 1.0},
+	{"name": "ShopperAisle7", "role": "customer", "speed": 1.3, "points": [Vector3(9, 0, 0), Vector3(9, 0, -20)], "wait": 3.0, "browse": 3, "side": -1.0},
+	{"name": "ShopperAisle10", "role": "customer", "speed": 1.1, "points": [Vector3(27, 0, 0), Vector3(27, 0, -20)], "wait": 3.5, "browse": 4, "side": 1.0},
+	{"name": "ShopperProduceA", "role": "customer", "speed": 1.1, "points": [Vector3(-36, 0, 3.5), Vector3(-10, 0, 3.5)], "wait": 3.0, "browse": 5, "side": 1.0},
+	{"name": "ShopperDeli", "role": "customer", "speed": 1.1, "points": [Vector3(-34, 0, -11), Vector3(-34, 0, 1)], "wait": 4.0, "browse": 2, "side": 1.0},
+	{"name": "ShopperFreezer", "role": "customer", "speed": 1.1, "points": [Vector3(37.2, 0, -24), Vector3(37.2, 0, -2)], "wait": 4.0, "browse": 4, "side": -1.0},
 	{"name": "ShopperQueue", "role": "customer", "speed": 1.0, "points": [Vector3(8, 0, 9.5), Vector3(32, 0, 9.5)], "wait": 4.0},
 ]
 
@@ -152,6 +195,9 @@ func _build() -> void:
 	_add_player()
 	_add_systems()
 	_add_gameplay()
+	_add_security()
+	_add_distractions()
+	_add_vault()
 	_add_doors_and_triggers()
 
 	var packed := PackedScene.new()
@@ -348,6 +394,10 @@ func _add_shell(region: Node3D) -> void:
 	_wall_x(shell, "StockSouthWallA", -24.0, X_MIN, -17.0, C_STOCK_WALL)
 	_wall_x(shell, "StockSouthWallB", -24.0, -13.0, -6.0, C_STOCK_WALL)
 	_wall_z(shell, "StockEastWall", -6.0, Z_MIN, -24.0, C_STOCK_WALL)
+	# Manager's office (x -12.9..-6): a partition with a door gap (z -27..-25) under a lintel.
+	_wall_z(shell, "OfficeWallA", OFFICE_X, Z_MIN, -27.0, C_STOCK_WALL)
+	_wall_z(shell, "OfficeWallB", OFFICE_X, -25.0, -24.0, C_STOCK_WALL)
+	_box(shell, "OfficeLintel", Vector3(OFFICE_X, (2.8 + WALL_H) / 2.0, -26.0), Vector3(WALL_T, WALL_H - 2.8, 2.0), C_STOCK_WALL)
 
 
 func _add_furniture(region: Node3D) -> void:
@@ -358,6 +408,7 @@ func _add_furniture(region: Node3D) -> void:
 	_add_produce(f)
 	_add_walls_and_counters(f)
 	_add_stock_room(f)
+	_add_office(f)
 	_add_checkout(f, 11.8)
 	_add_front_end(f)
 
@@ -371,10 +422,7 @@ func _add_gondolas(f: Node3D) -> void:
 			var z1: float = GONDOLA_SPANS[s][1]
 			var length := z1 - z0
 			var body := _box(f, "Gondola_%d_%d" % [i, s], Vector3(x, GONDOLA_H / 2.0, (z0 + z1) / 2.0), Vector3(GONDOLA_W, GONDOLA_H, length), C_SHELF)
-			for tier in 3:
-				for face in [-1.0, 1.0]:
-					var colour: Color = PRODUCT_COLOURS[(i * 2 + s + tier) % PRODUCT_COLOURS.size()]
-					_deco(body, "Goods_%d_%d" % [tier, int(face)], Vector3(face * (GONDOLA_W / 2.0 + 0.03), -0.55 + tier * 0.55, 0), Vector3(0.06, 0.32, length - 0.3), colour)
+			_dress_gondola(body, length, i * 2 + s)
 		# Aisle sign hanging over the front end of each aisle between two gondolas.
 		if i < GONDOLA_X.size() - 1:
 			var ax: float = x + 3.0
@@ -383,6 +431,60 @@ func _add_gondolas(f: Node3D) -> void:
 				_deco(f, "SignHanger_%d_%d" % [number, int(hx * 10)], Vector3(ax + hx, WALL_H - 0.8, 1.6), Vector3(0.04, 1.6, 0.04), Color(0.6, 0.62, 0.65))
 			_deco(f, "AisleSign_%d" % number, Vector3(ax, WALL_H - 1.7, 1.6), Vector3(2.4, 0.6, 0.08), Color(0.15, 0.4, 0.55))
 			_label(f, "AisleText_%d" % number, "AISLE %d" % number, Vector3(ax, WALL_H - 1.7, 1.66), 64, 0.0045)
+
+
+## Makes a gondola look like shop shelving: a dark plinth, a pale cap, shelf boards with a price
+## rail and, on every board, a row of differently coloured products. Visual only.
+func _dress_gondola(body: Node3D, length: float, seed: int) -> void:
+	var half := GONDOLA_W / 2.0
+	_deco(body, "Plinth", Vector3(0, -GONDOLA_H / 2.0 + 0.09, 0), Vector3(GONDOLA_W + 0.08, 0.18, length + 0.08), Color(0.22, 0.23, 0.26))
+	_deco(body, "Cap", Vector3(0, GONDOLA_H / 2.0 + 0.03, 0), Vector3(GONDOLA_W + 0.1, 0.06, length + 0.1), Color(0.86, 0.84, 0.78))
+	for face in [-1.0, 1.0]:
+		for tier in 3:
+			var y := -0.62 + tier * 0.58
+			var colour_a: Color = PRODUCT_COLOURS[(seed + tier) % PRODUCT_COLOURS.size()]
+			_deco(body, "Board_%d_%d" % [tier, int(face)], Vector3(face * (half + 0.15), y, 0), Vector3(0.34, 0.035, length - 0.06), Color(0.78, 0.79, 0.82))
+			_deco(body, "Rail_%d_%d" % [tier, int(face)], Vector3(face * (half + 0.32), y + 0.03, 0), Vector3(0.02, 0.07, length - 0.06), Color(0.95, 0.95, 0.9))
+			var blocks := 3
+			var seg := (length - 0.3) / blocks
+			for b in blocks:
+				var colour: Color = PRODUCT_COLOURS[(seed + tier + b * 2) % PRODUCT_COLOURS.size()] if b != 1 else colour_a.lightened(0.15)
+				_deco(body, "Goods_%d_%d_%d" % [tier, int(face), b], Vector3(face * (half + 0.15), y + 0.2, -length / 2.0 + 0.15 + seg * (b + 0.5)),
+					Vector3(0.26, 0.36, seg - 0.08), colour)
+
+
+## A glass-fronted cabinet (dairy / freezer): framed glass doors with handles, a lit header and
+## colourful stock behind the glass. `along_x`: the long side runs along x (front faces +z, else
+## the front faces `face` on x). Visual only.
+func _dress_cabinet(body: Node3D, length: float, height: float, depth: float, along_x: bool, face: float) -> void:
+	var frame := Color(0.28, 0.3, 0.34)
+	var doors := maxi(int(length / 1.2), 1)
+	var door_w := length / doors
+	var front := depth / 2.0 + 0.03
+	for tier in 3:
+		var colour: Color = PRODUCT_COLOURS[(tier * 2 + int(length)) % PRODUCT_COLOURS.size()]
+		var at := Vector3(0, -height / 2.0 + 0.55 + tier * 0.5, 0)
+		var size := Vector3(length - 0.2, 0.34, 0.06)
+		_cabinet_piece(body, "Stock_%d" % tier, at, size, colour, along_x, face, front - 0.02)
+	_cabinet_piece(body, "Glass", Vector3(0, 0.05, 0), Vector3(length - 0.1, height - 0.35, 0.04), C_GLASS, along_x, face, front + 0.01)
+	_cabinet_piece(body, "Header", Vector3(0, height / 2.0 - 0.1, 0), Vector3(length, 0.2, 0.1), Color(0.95, 0.96, 0.98), along_x, face, front + 0.04)
+	_cabinet_piece(body, "Kick", Vector3(0, -height / 2.0 + 0.1, 0), Vector3(length, 0.2, 0.08), frame, along_x, face, front + 0.02)
+	for k in doors + 1:
+		var off := -length / 2.0 + door_w * k
+		_cabinet_piece(body, "Divider_%d" % k, Vector3(off, 0.05, 0), Vector3(0.06, height - 0.3, 0.07), frame, along_x, face, front + 0.03, true)
+		if k < doors:
+			_cabinet_piece(body, "Handle_%d" % k, Vector3(off + door_w * 0.82, 0.05, 0), Vector3(0.04, 0.7, 0.06), Color(0.82, 0.83, 0.86), along_x, face, front + 0.07, true)
+
+
+func _cabinet_piece(body: Node3D, piece: String, at: Vector3, size: Vector3, colour: Color, along_x: bool, face: float, front: float, slide := false) -> void:
+	# `at.x` slides along the cabinet's length (slide = true), `at.y` is height; the piece's depth is size.z.
+	var pos := Vector3(at.x if slide else 0.0, at.y, 0)
+	if along_x:
+		pos.z = front
+		_deco(body, piece, pos, size, colour)
+	else:
+		var turned := Vector3(front * face, at.y, at.x if slide else 0.0)
+		_deco(body, piece, turned, Vector3(size.z, size.y, size.x), colour)
 
 
 func _add_produce(f: Node3D) -> void:
@@ -418,10 +520,10 @@ func _add_walls_and_counters(f: Node3D) -> void:
 				_deco(body, "Goods_%d" % tier, Vector3(0, y, face * 0.43), Vector3(ws.sx - 0.3, 0.4, 0.06), colour)
 	# Dairy cases along the stock-room wall (a gap at x -17..-13 for the door), freezers on the
 	# east wall (a gap at z -13.2..-10.8 for the back door) and a freezer island.
-	_box(f, "DairyCaseA", Vector3(-27.75, 1.1, -23.4), Vector3(19.5, 2.2, 1.0), C_FRIDGE)
-	_box(f, "DairyCaseB", Vector3(-10.0, 1.1, -23.4), Vector3(4.0, 2.2, 1.0), C_FRIDGE)
-	_box(f, "FreezerA", Vector3(39.2, 1.1, -20.0), Vector3(1.2, 2.2, 11.6), C_FRIDGE)
-	_box(f, "FreezerB", Vector3(39.2, 1.1, -5.0), Vector3(1.2, 2.2, 8.0), C_FRIDGE)
+	_dress_cabinet(_box(f, "DairyCaseA", Vector3(-27.75, 1.1, -23.4), Vector3(19.5, 2.2, 1.0), C_FRIDGE), 19.5, 2.2, 1.0, true, 1.0)
+	_dress_cabinet(_box(f, "DairyCaseB", Vector3(-10.0, 1.1, -23.4), Vector3(4.0, 2.2, 1.0), C_FRIDGE), 4.0, 2.2, 1.0, true, 1.0)
+	_dress_cabinet(_box(f, "FreezerA", Vector3(39.2, 1.1, -20.0), Vector3(1.2, 2.2, 11.6), C_FRIDGE), 11.6, 2.2, 1.2, false, -1.0)
+	_dress_cabinet(_box(f, "FreezerB", Vector3(39.2, 1.1, -5.0), Vector3(1.2, 2.2, 8.0), C_FRIDGE), 8.0, 2.2, 1.2, false, -1.0)
 	_box(f, "FreezerIsland", Vector3(35.0, 0.6, -12.0), Vector3(1.6, 1.2, 16.0), C_FRIDGE)
 	# Deli counter on the west wall and the meat counter on the north wall, with glass fronts.
 	var deli := _box(f, "DeliCounter", Vector3(-38.2, 0.55, -5.0), Vector3(1.2, 1.1, 14.0), C_DELI)
@@ -442,11 +544,32 @@ func _add_stock_room(f: Node3D) -> void:
 		var rack := _box(f, "PalletRack_%d" % int(rx), Vector3(rx, 1.2, -28.6), Vector3(5.0, 2.4, 1.4), C_RACK)
 		for tier in 3:
 			_deco(rack, "Boxes_%d" % tier, Vector3(0, -0.8 + tier * 0.8, 0.72), Vector3(4.6, 0.5, 0.06), PRODUCT_COLOURS[(tier + int(absf(rx))) % PRODUCT_COLOURS.size()].lightened(0.1))
-	_box(f, "StockCrateA", Vector3(-12.0, 0.5, -27.0), Vector3(1.0, 1.0, 1.0), C_CRATE)
-	_box(f, "StockCrateB", Vector3(-12.5, 0.5, -28.5), Vector3(1.0, 1.0, 1.0), C_CRATE)
-	_box(f, "StockCrateC", Vector3(-9.0, 0.75, -28.8), Vector3(1.6, 1.5, 1.0), C_CRATE)
+	_box(f, "StockCrateA", Vector3(-16.5, 0.5, -29.2), Vector3(1.0, 1.0, 1.0), C_CRATE)
+	_box(f, "StockCrateB", Vector3(-15.2, 0.5, -29.2), Vector3(1.0, 1.0, 1.0), C_CRATE)
+	_box(f, "StockCrateC", Vector3(-15.85, 1.5, -29.2), Vector3(1.0, 1.0, 1.0), C_CRATE)
 	_box(f, "StockCrateD", Vector3(-39.0, 0.5, -25.5), Vector3(1.0, 1.0, 1.0), C_CRATE)
 	_box(f, "StockCrateE", Vector3(-39.0, 0.75, -27.0), Vector3(1.6, 1.5, 1.0), C_CRATE)
+
+
+## The manager's office furniture: desk, chair, filing cabinets, rug, a sign over the door, and the
+## safe's shell (an open-fronted box; its door and keypad are added at run time by _add_vault).
+func _add_office(f: Node3D) -> void:
+	var wood := Color(0.4, 0.28, 0.2)
+	var desk := _box(f, "ManagerDesk", Vector3(-6.9, 0.4, -26.6), Vector3(1.0, 0.8, 2.4), wood)
+	_deco(desk, "Top", Vector3(0, 0.42, 0), Vector3(1.1, 0.05, 2.5), Color(0.55, 0.4, 0.28))
+	_deco(desk, "Monitor", Vector3(0.15, 0.7, -0.5), Vector3(0.08, 0.35, 0.55), Color(0.12, 0.13, 0.15))
+	_deco(f, "ManagerChair", Vector3(-8.1, 0.5, -26.6), Vector3(0.6, 0.9, 0.6), Color(0.15, 0.17, 0.2))
+	_box(f, "FilingCabinetA", Vector3(-12.1, 0.7, -29.55), Vector3(0.7, 1.4, 0.5), Color(0.5, 0.52, 0.56))
+	_box(f, "FilingCabinetB", Vector3(-11.3, 0.7, -29.55), Vector3(0.7, 1.4, 0.5), Color(0.5, 0.52, 0.56))
+	_deco(f, "OfficeRug", Vector3(-9.4, 0.012, -26.8), Vector3(4.0, 0.02, 3.0), Color(0.45, 0.2, 0.22))
+	_label(f, "OfficeSign", "MANAGER'S OFFICE", Vector3(-13.15, 3.3, -26.0), 64, 0.0045, -90.0)
+	var steel := Color(0.25, 0.27, 0.3)
+	_box(f, "SafeBack", Vector3(SAFE_X, 0.6, SAFE_Z - 0.35), Vector3(1.0, 1.2, 0.1), steel)
+	_box(f, "SafeLeft", Vector3(SAFE_X - 0.45, 0.6, SAFE_Z + 0.05), Vector3(0.1, 1.2, 0.7), steel)
+	_box(f, "SafeRight", Vector3(SAFE_X + 0.45, 0.6, SAFE_Z + 0.05), Vector3(0.1, 1.2, 0.7), steel)
+	_box(f, "SafeTop", Vector3(SAFE_X, 1.15, SAFE_Z), Vector3(1.0, 0.1, 0.8), steel)
+	_box(f, "SafeBottom", Vector3(SAFE_X, 0.05, SAFE_Z), Vector3(1.0, 0.1, 0.8), steel)
+	_deco(f, "SafeShelf", Vector3(SAFE_X, 0.62, SAFE_Z + 0.05), Vector3(0.8, 0.04, 0.7), Color(0.4, 0.42, 0.46))
 
 
 ## Four checkout lanes at depth `z`: base, belt, register, sign. Cashiers walk behind them
@@ -474,9 +597,19 @@ func _add_checkout(f: Node3D, z: float) -> void:
 	_deco(f, "QueueMark", Vector3(20.5, 0.005, z - 2.4), Vector3(28.0, 0.01, 0.12), Color(0.95, 0.75, 0.15))
 
 
-## Entrance mat, baskets, a customer service desk and a row of shopping carts.
+## Entrance mat, a lit ENTRANCE header over the front opening, baskets, a customer service desk and a row of shopping carts.
 func _add_front_end(f: Node3D) -> void:
 	_deco(f, "EntranceMat", Vector3(0, 0.01, 12.4), Vector3(5.6, 0.02, 2.4), Color(0.25, 0.25, 0.28))
+	_deco(f, "EntranceHeader", Vector3(0, 3.3, FRONT_Z), Vector3(6.0, 0.5, 0.4), Color(0.3, 0.33, 0.38))
+	var entrance_lamp := StandardMaterial3D.new()
+	entrance_lamp.albedo_color = Color(0.15, 0.55, 0.3)
+	entrance_lamp.emission_enabled = true
+	entrance_lamp.emission = Color(0.15, 0.7, 0.35)
+	entrance_lamp.emission_energy_multiplier = 1.2
+	var entrance_board := _deco(f, "EntranceBoard", Vector3(0, 3.3, FRONT_Z - 0.22), Vector3(3.0, 0.36, 0.06), Color(0.15, 0.55, 0.3))
+	entrance_board.material_override = entrance_lamp
+	_label(f, "EntranceText", "ENTRANCE", Vector3(0, 3.3, FRONT_Z - 0.26), 72, 0.0045, 180.0)
+	_label(f, "EntranceTextOutside", "WELCOME", Vector3(0, 3.3, FRONT_Z + 0.22), 72, 0.0045)
 	for i in 4:
 		_deco(f, "BasketStack%d" % i, Vector3(-4.6, 0.2 + i * 0.11, 13.0), Vector3(0.42, 0.14, 0.3), Color(0.85, 0.2, 0.15))
 	var desk := _box(f, "ServiceDesk", Vector3(-17.0, 0.55, 12.4), Vector3(5.0, 1.1, 1.2), C_COUNTER)
@@ -512,13 +645,15 @@ func _add_walkers() -> void:
 		route.set("loop", true)
 		route.set("debug_color", Color(0.3, 0.9, 0.4) if w.role == "staff" else Color(0.95, 0.75, 0.2))
 		_add(holder, route)
-		for k in w.points.size():
+		for stop in _stops(w):
 			var point := Marker3D.new()
-			point.name = "Point%d" % k
+			point.name = "Point%d" % route.get_child_count()
 			point.set_script(load("res://shared/scripts/npc/patrol_point.gd"))
-			point.position = w.points[k]
-			point.set("wait_time", w.wait)
+			point.position = stop.pos
+			point.set("wait_time", stop.wait)
 			_add(route, point)
+			if stop.has("look"):
+				point.set_meta("look_at", stop.look)
 		var walker := (load(GUARD_SCENE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
 		var is_staff: bool = w.role == "staff"
 		walker.set_script(load("res://maps/grocery/scripts/grocery_staff.gd" if is_staff else "res://maps/grocery/scripts/shopper.gd"))
@@ -537,6 +672,32 @@ func _add_walkers() -> void:
 			vision.set("fov_degrees", 100.0)
 
 
+## A walker's route stops: its two ends and, for a browsing customer, stops on the way out and back.
+func _stops(w: Dictionary) -> Array:
+	var a: Vector3 = w.points[0]
+	var b: Vector3 = w.points[1]
+	var stops: Array = [{"pos": a, "wait": w.wait}]
+	if w.has("browse"):
+		var n: int = w.browse
+		var side: float = w.side
+		var dir := (b - a).normalized()
+		var perp := Vector3(-dir.z, 0, dir.x) * side
+		var out: Array = []
+		for k in n:
+			var pos := a.lerp(b, (k + 0.5) / n)
+			out.append({"pos": pos, "look": pos + perp * 3.0, "wait": 5.0 + (k * 2 + int(absf(a.x))) % 6})
+		stops.append_array(out)
+		stops.append({"pos": b, "wait": w.wait})
+		for k in range(n - 1, -1, -1):
+			var back: Dictionary = out[k].duplicate()
+			back.look = back.pos - perp * 3.0
+			back.wait = 5.0 + (k * 3 + int(absf(b.x))) % 6
+			stops.append(back)
+	else:
+		stops.append({"pos": b, "wait": w.wait})
+	return stops
+
+
 func _add_player() -> void:
 	var player := (load(PLAYER_SCENE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
 	player.name = "Player"
@@ -547,6 +708,7 @@ func _add_player() -> void:
 	player.set("sprint_speed", 6.5)
 	player.set("crouch_speed", 2.2)
 	player.set("use_stamina", true)
+	player.set("use_inventory", true)
 	_level.add_child(player)
 	player.owner = _level
 
@@ -573,25 +735,167 @@ func _add_gameplay() -> void:
 	_add(_level, gameplay)
 	var manager := _add_scripted("ObjectiveManager", Node.new(), "res://features/objectives/objective_manager.gd", gameplay)
 	# Placeholder titles; GroceryHeist.setup()s the real flow (with the drawn item) at run time.
-	manager.set("objectives", GroceryHeist.build_objectives("the target item"))
+	manager.set("objectives", GroceryHeist.build_objectives(["item 1", "item 2", "item 3"]))
 	_add_scripted("CheckpointManager", Node.new(), "res://features/checkpoints/checkpoint_manager.gd", gameplay)
-	var loot := Loot.new()
-	loot.name = "Loot"
-	loot.position = LOOT_SPOTS[0]
-	_add(gameplay, loot)
+	for i in GroceryHeist.COUNT:
+		var loot := Loot.new()
+		loot.name = "Loot%d" % i
+		loot.position = LOOT_SPOTS[i]
+		_add(gameplay, loot)
 	# After the ObjectiveManager (it is ready first), so setup() runs before anything listens.
 	_add_scripted("GroceryHeist", Node.new(), "res://maps/grocery/scripts/grocery_heist.gd", gameplay)
+
+
+## The power network and alarm, the camera breaker and the cameras.
+func _add_security() -> void:
+	var security := Node3D.new()
+	security.name = "Security"
+	_add(_level, security)
+	var power := _add_scripted("PowerNetwork", Node.new(), "res://features/puzzles/power_network.gd", security)
+	power.set("circuits", {&"surveillance": true})
+	_add_scripted("SecurityAlarm", Node3D.new(), "res://features/puzzles/security_alarm.gd", security)
+
+	var breaker := Area3D.new()
+	breaker.name = "CameraBreaker"
+	breaker.set_script(load("res://features/security/circuit_switch.gd"))
+	breaker.position = SECURITY_SWITCH
+	breaker.rotation_degrees = Vector3(0, -90.0, 0)
+	breaker.set("circuit", &"surveillance")
+	breaker.set("circuit_title", "CAMERAS")
+	breaker.set("on_text", "Cameras back on.")
+	breaker.set("off_text", "Cameras off: the lenses went dark.")
+	breaker.set("style", "rotary")
+	_add(security, breaker)
+
+	var cameras := Node3D.new()
+	cameras.name = "Cameras"
+	_add(security, cameras)
+	for c in CAMERAS:
+		var cam := Node3D.new()
+		cam.name = c.name
+		cam.set_script(load("res://maps/grocery/scripts/grocery_camera.gd"))
+		cam.position = c.pos
+		var to: Vector3 = c.look - c.pos
+		cam.rotation = Vector3(0, atan2(-to.x, -to.z), 0)
+		cam.set("camera_name", c.title)
+		cam.set("pitch_degrees", rad_to_deg(atan2(-to.y, Vector2(to.x, to.z).length())))
+		cam.set("view_range", c.range)
+		cam.set("fov_degrees", c.fov)
+		_add(cameras, cam)
+
+
+## Bottles and hardbacks to throw as distractions (needs the player's inventory).
+func _add_distractions() -> void:
+	var holder := Node3D.new()
+	holder.name = "Distractions"
+	_add(_level, holder)
+	for d in DISTRACTIONS:
+		var pickup := ItemPickup.new()
+		pickup.name = d.name
+		pickup.position = d.pos
+		pickup.set("item_id", d.item)
+		_add(holder, pickup)
+
+
+## Runtime parts of the manager's vault: the markers the heist draws from, the staff card and the
+## code note (GroceryHeist places them, or removes them in a round without the vault), the safe's
+## door with its keypad, and the card-locked office door.
+func _add_vault() -> void:
+	var vault := Node3D.new()
+	vault.name = "Vault"
+	_add(_level, vault)
+	_add_marker(vault, "VaultSpot", VAULT_SPOT, "vault_spot")
+	for i in CARD_SPOTS.size():
+		_add_marker(vault, "CardSpot%d" % i, CARD_SPOTS[i], "card_spots")
+	for i in NOTE_SPOTS.size():
+		_add_marker(vault, "NoteSpot%d" % i, NOTE_SPOTS[i], "note_spots")
+	var card := ItemPickup.new()
+	card.name = "StaffCard"
+	card.position = CARD_SPOTS[0]
+	card.set("item_id", ItemCatalog.STAFF_CARD)
+	_add(vault, card)
+	card.add_to_group("vault_card", true)
+	var note := DocumentPickup.new()
+	note.name = "SafeNote"
+	note.position = NOTE_SPOTS[0]
+	note.set("document_id", &"safe_code")
+	note.set("title", "Manager's memo")
+	note.set("text", "(the code is written here each round)")
+	note.set("show_marker", true)
+	_add(vault, note)
+	note.add_to_group("vault_note", true)
+	# The safe's door swings open on its hinge (the left edge) and carries the keypad.
+	var hinge := Node3D.new()
+	hinge.name = "SafeHinge"
+	hinge.position = Vector3(SAFE_X - 0.5, 0.6, SAFE_Z + 0.4)
+	_add(vault, hinge)
+	_deco(hinge, "Door", Vector3(0.5, 0.0, 0.04), Vector3(1.0, 1.2, 0.08), Color(0.3, 0.32, 0.36))
+	var lock := CodeLock.new()
+	lock.name = "SafeLock"
+	lock.position = Vector3(SAFE_X, 0.7, SAFE_Z + 0.49)
+	lock.set("puzzle_name", "Safe")
+	lock.set("lock_style", "keypad")
+	lock.set("code", "0000")
+	lock.set("alarm_radius", 18.0)
+	lock.set("door_visual_path", NodePath("../SafeHinge"))
+	lock.set("door_open_angle", -100.0)
+	_add(vault, lock)
+	lock.add_to_group("vault_lock", true)
+	_add_office_door()
+
+
+func _add_marker(parent: Node, node_name: String, at: Vector3, group: String) -> void:
+	var m := Marker3D.new()
+	m.name = node_name
+	m.position = at
+	_add(parent, m)
+	m.add_to_group(group, true)
+
+
+## The door in the office partition: opens with E while the player carries the staff card.
+func _add_office_door() -> void:
+	var door := Area3D.new()
+	door.name = "OfficeDoor"
+	door.position = Vector3(OFFICE_X, 1.4, -26.0)
+	door.set_script(load("res://features/objectives/access_door.gd"))
+	door.set("door_name", "Manager's office")
+	door.set("key_item", ItemCatalog.STAFF_CARD)
+	door.set("key_name", "staff access card")
+	door.set("key_objective_id", &"")
+	_add(_level, door)
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.6, 2.8, 2.0)
+	cs.shape = box
+	_add(door, cs)
+	var panel := StaticBody3D.new()
+	panel.name = "Panel"
+	_add(door, panel)
+	var mi := MeshInstance3D.new()
+	mi.name = "Mesh"
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.3, 2.8, 2.0)
+	mi.mesh = mesh
+	mi.material_override = _material(Color(0.5, 0.2, 0.18))
+	_add(panel, mi)
+	var pcs := CollisionShape3D.new()
+	pcs.name = "Shape"
+	var pbox := BoxShape3D.new()
+	pbox.size = Vector3(0.3, 2.8, 2.0)
+	pcs.shape = pbox
+	_add(panel, pcs)
+	_add_scripted("Noise", Node3D.new(), "res://shared/scripts/noise/noise_maker.gd", door)
 
 
 func _add_doors_and_triggers() -> void:
 	var gameplay := _level.get_node("Gameplay")
 	var heist := gameplay.get_node("GroceryHeist")
-	heist.set("loot", gameplay.get_node("Loot"))
 	_trigger("EnterStoreTrigger", Vector3(0, 1.5, 11.0), Vector3(7, 3, 4), GroceryHeist.ENTER)
-	_trigger("BackDoorTrigger", Vector3(37.5, 1.5, -12.0), Vector3(4, 3, 5), GroceryHeist.REACH_EXIT)
-	_trigger("StockDoorTrigger", Vector3(-20, 1.5, -27.5), Vector3(5, 3, 4), GroceryHeist.REACH_EXIT)
-	_exit_door("BackDoor", Vector3(X_MAX, 1.4, -12.0), 90.0, "Back door", C_DOOR)
-	_exit_door("StockRoomDoor", Vector3(-20, 1.4, Z_MIN), 0.0, "Stock-room door", C_STOCK_DOOR)
+	for e in EXITS:
+		_trigger("%sTrigger" % e.name, e.zone, e.zone_size, GroceryHeist.REACH_EXIT)
+		_exit_door(e)
+		_landing(e)
 
 
 func _trigger(node_name: String, at: Vector3, size: Vector3, objective: StringName) -> void:
@@ -609,19 +913,27 @@ func _trigger(node_name: String, at: Vector3, size: Vector3, objective: StringNa
 	_add(area, cs)
 
 
-## An exit door filling a wall gap. `yaw` 90 turns it for a door in an east/west wall.
-func _exit_door(node_name: String, at: Vector3, yaw: float, title: String, colour: Color) -> void:
+## An exit door filling a wall gap, walk-through like the Library's: the gap is open, walking out
+## with the goods escapes (the invisible barrier and the trigger outside refuse and explain
+## without them). `yaw` 90 turns it for a door in an east wall (the sign then faces -x, inside).
+func _exit_door(e: Dictionary) -> void:
 	var door := Area3D.new()
-	door.name = node_name
-	door.position = at
-	door.rotation_degrees = Vector3(0, yaw, 0)
+	door.name = e.name
+	door.position = e.pos
+	door.rotation_degrees = Vector3(0, e.yaw, 0)
 	door.set_script(load("res://features/objectives/exit_door.gd"))
 	door.set("objective_id", ObjectiveManager.ESCAPE)
 	door.set("key_objective_id", GroceryHeist.STEAL)
-	door.set("locked_sign", "LOCKED · NOTHING TAKEN")
-	door.set("locked_reason", "You haven't taken anything yet.")
-	door.set("locked_prompt", "Exit (take something first)")
-	door.set("door_name", title)
+	door.set("locked_sign", "EXIT · TAKE ALL 3 ITEMS FIRST")
+	door.set("locked_reason", "You haven't taken everything yet.")
+	door.set("locked_prompt", "Exit (take the items first)")
+	door.set("door_name", e.title)
+	door.set("walk_through", true)
+	door.set("trigger_path", NodePath("../%sOut" % e.name))
+	door.set("panel_path", NodePath("Panel"))
+	door.set("route_id", StringName(e.name))
+	door.set("route_name", e.title)
+	door.set("open_sign", "EXIT · OPEN")
 	_add(_level, door)
 	var cs := CollisionShape3D.new()
 	cs.name = "Shape"
@@ -638,7 +950,7 @@ func _exit_door(node_name: String, at: Vector3, yaw: float, title: String, colou
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(2.4, WALL_H, 0.3)
 	mi.mesh = mesh
-	mi.material_override = _material(colour)
+	mi.material_override = _material(e.colour)
 	_add(panel, mi)
 	var pcs := CollisionShape3D.new()
 	pcs.name = "Shape"
@@ -647,7 +959,73 @@ func _exit_door(node_name: String, at: Vector3, yaw: float, title: String, colou
 	pcs.shape = pbox
 	_add(panel, pcs)
 	door.set("door_mesh", mi)
+	var sign_label := Label3D.new()
+	sign_label.name = "Sign"
+	sign_label.text = "EXIT"
+	sign_label.font_size = 40
+	sign_label.pixel_size = 0.004
+	sign_label.outline_size = 6
+	sign_label.position = Vector3(0, 2.2, 0.4 if e.yaw == 0.0 else -0.4)
+	sign_label.rotation_degrees = Vector3(0, 0.0 if e.yaw == 0.0 else 180.0, 0)
+	_add(door, sign_label)
 	_add_scripted("Noise", Node3D.new(), "res://shared/scripts/noise/noise_maker.gd", door)
+	_dress_exit(door, e)
+	# The trigger just outside the doorway: walking into it with the goods escapes.
+	var out := Area3D.new()
+	out.name = "%sOut" % e.name
+	out.position = e.out
+	_add(_level, out)
+	var ocs := CollisionShape3D.new()
+	ocs.name = "Shape"
+	var obox := BoxShape3D.new()
+	obox.size = e.out_size
+	ocs.shape = obox
+	_add(out, ocs)
+
+
+## Dresses an exit doorway (visual only, in the door's frame: local -z is "outside" for a north door,
+## +z for an east door): a steel frame, a glowing green EXIT lamp, the two door leaves swung open
+## against the outside wall (a window and a push bar each), a threshold plate, a hazard-striped mat
+## inside and two bollards outside.
+func _dress_exit(door: Node3D, e: Dictionary) -> void:
+	var out := -1.0 if e.yaw == 0.0 else 1.0
+	var steel := Color(0.3, 0.33, 0.38)
+	for side in [-1.0, 1.0]:
+		_deco(door, "Jamb_%d" % int(side), Vector3(side * 1.25, 0.05, 0.0), Vector3(0.16, 2.9, 0.5), steel)
+	_deco(door, "Header", Vector3(0, 1.5, 0.0), Vector3(2.66, 0.22, 0.5), steel)
+	var lamp := StandardMaterial3D.new()
+	lamp.albedo_color = Color(0.1, 0.8, 0.35)
+	lamp.emission_enabled = true
+	lamp.emission = Color(0.1, 0.9, 0.35)
+	lamp.emission_energy_multiplier = 1.6
+	var board := _deco(door, "ExitLamp", Vector3(0, 1.9, -out * 0.28), Vector3(1.1, 0.34, 0.08), Color(0.1, 0.8, 0.35))
+	board.material_override = lamp
+	var word := Label3D.new()
+	word.name = "ExitWord"
+	word.text = "EXIT"
+	word.font_size = 72
+	word.pixel_size = 0.0042
+	word.outline_size = 0
+	word.modulate = Color(1, 1, 1)
+	word.position = Vector3(0, 1.9, -out * 0.33)
+	if out > 0.0:
+		word.rotation_degrees = Vector3(0, 180.0, 0)
+	_add(door, word)
+	for side in [-1.0, 1.0]:
+		var leaf := _deco(door, "Leaf_%d" % int(side), Vector3(side * 1.3, -0.05, out * 0.75), Vector3(0.07, 2.7, 1.1), Color(0.42, 0.46, 0.52))
+		_deco(leaf, "Window", Vector3(0, 0.55, 0), Vector3(0.09, 0.55, 0.55), Color(0.6, 0.8, 0.95, 0.5))
+		_deco(leaf, "PushBar", Vector3(-side * 0.07, -0.1, 0), Vector3(0.07, 0.06, 0.8), Color(0.8, 0.82, 0.86))
+	_deco(door, "Threshold", Vector3(0, -1.385, 0), Vector3(2.4, 0.03, 0.42), Color(0.7, 0.7, 0.72))
+	for i in 6:
+		_deco(door, "Hazard_%d" % i, Vector3(-1.125 + i * 0.45, -1.39, -out * 0.62), Vector3(0.45, 0.02, 0.7),
+			Color(0.95, 0.8, 0.1) if i % 2 == 0 else Color(0.12, 0.12, 0.13))
+	for side in [-1.0, 1.0]:
+		_deco(door, "Bollard_%d" % int(side), Vector3(side * 1.9, -0.95, out * 2.3), Vector3(0.18, 0.9, 0.18), Color(0.95, 0.8, 0.1))
+
+
+## A paved strip outside an exit so the way out has a floor (outside the navigation region).
+func _landing(e: Dictionary) -> void:
+	_box(_level, "%sLanding" % e.name, e.landing, e.landing_size, C_STREET)
 
 
 # --- Street scenery (visual only: no collision, outside the NavigationRegion3D) ---------------
