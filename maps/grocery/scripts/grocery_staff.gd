@@ -10,6 +10,7 @@ extends Guard
 ## Seconds an unanswered report stays in the perception (it is dropped as soon as CHASE starts).
 const REPORT_LIFETIME := 1.5
 
+var _watching := true
 var _report_position := Vector3.ZERO
 var _report_until_msec := 0
 
@@ -29,11 +30,32 @@ func alert(position: Vector3) -> void:
 		navigate_to(position, chase_speed)
 
 
+func _physics_process(delta: float) -> void:
+	_sync_watching()
+	super(delta)
+
+
+## Until the player takes the first item the staff do not look at them: the eyes are switched off
+## and nothing they see or hear counts (GroceryHeist.is_watching).
+func _sync_watching() -> void:
+	var watching := GroceryHeist.is_watching(self)
+	if watching == _watching:
+		return
+	_watching = watching
+	if vision:
+		vision.process_mode = Node.PROCESS_MODE_INHERIT if watching else Node.PROCESS_MODE_DISABLED
+		if not watching:
+			vision.reset()
+
+
 func is_report_pending() -> bool:
 	return Time.get_ticks_msec() < _report_until_msec
 
 
 func build_perception() -> GuardPerception:
+	if not _watching:
+		_pending_noise = {}
+		return GuardPerception.new()
 	var p := super()
 	if is_report_pending():
 		if machine.current == GuardStateMachine.CHASE:
