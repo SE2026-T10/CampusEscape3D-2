@@ -14,15 +14,15 @@ Bản V4 giữ khuôn viên **96 × 108 m**, tám khu chức năng, kho mật **
 
 **V6 — Màn chiếu đánh lừa thị giác:** B1 có nhánh hành lang mới, một người giữ chốt, tuần tra bên hông, hai hốc đỗ dạng chữ L và phòng hồ sơ riêng. Màn dựng hình hành lang trống từ mắt người giữ chốt; mặt sau/khung lộ hoặc hình lệch khiến lính tới kiểm tra. Cơ thể nhô ra vẫn bị phát hiện bằng AI chung. Giữ sáu lính thường trực: bốn trên mặt đất, hai ở B1; tối đa bốn tiếp viện. Xem [kế hoạch V6](docs/gameplay-v6/PLAN.md) và [kiểm tra V6](docs/gameplay-v6/VALIDATION.md).
 
-**B1 hiện hành — K17 V6 B1:** hành lang rộng 2,60 m, màn che kín ngang, hai ô quan sát W1/W2 và hai hốc chữ L có tường che thật. Chiếm kênh tại bảng B1 để xem camera trước/C1 bằng **V**, gửi yêu cầu kiểm tra giả bằng **R**. Chốt quay sang máy trực theo nhịp tự nhiên hoặc khi nhận yêu cầu; tuần tra bên hông vẫn quan sát độc lập. Đẩy màn vượt cửa hồ sơ, giữ E sáu giây mở khóa, lấy tài liệu rồi rút ngược cửa đó. Xem [kế hoạch B1](docs/gameplay-v6/B1_REFINEMENT_PLAN.md) và [kết quả, ảnh, lệnh kiểm thử](docs/b1-refinement/VALIDATION.md).
+**B1 hiện hành.** Từ khu hồ sơ, có thể đi thẳng xuống hầm hoặc hạ lính đúng nhịp bằng F, lấy đồng phục rồi kéo lính đến chỗ khuất. Đồng phục làm mức phát hiện tăng chậm hơn. Nếu tuần tra nhìn thấy lính nằm ở chỗ hở, báo động truyền xuống B1.
 
-**Nhịp chốt B1:** Với nhịp tự nhiên, ở đầu lượt hoặc sau khi thử lại, chốt quan sát 26 giây trước lượt nhìn máy đầu tiên. Sau mỗi lần nhìn máy, khoảng quan sát trước lượt kiểm tra tự nhiên tiếp theo là 18 giây. Khi đi qua hốc, dùng C1 và ô quan sát W1/W2 để chọn thời điểm. Xem [so sánh thời gian chờ trước và sau](docs/b1-phase-2026-11-27/VALIDATION.md).
+**Chốt giữ hồ sơ.** Dùng F ở nút gọi tại sảnh B1 để chốt rời lối. Lính từ chối nếu đã nhận báo động từ tầng trên. Người chơi có thể hoàn thành nhiệm vụ với 0 lính bị hạ. Hốc và tuần tra W1/W2 vẫn hoạt động theo vị trí thực.
 
 Đợt [sửa camera B1 ngày 29/10](docs/camera-feed-fix/VALIDATION.md) tự bật lại góc trước khi nắm tay đẩy hoặc khôi phục checkpoint đã hack; V/R không bị GUI đang giữ bàn phím chặn. Nhấn V khi chưa kết nối hoặc đã mất quyền có thông báo. Bản không lính vẫn có feed quan sát nhưng không có cảnh vệ.
 
-**V7 — Mật lệnh 04:** HUD B1 gom trạng thái màn chiếu, camera và yêu cầu kiểm tra vào một góc. Đọc dấu **A · Sân** và **B · Bảo trì** trên biển, HUD và minimap trong đoạn rút. Trong phòng hồ sơ, camera tự ẩn để nhìn rõ mặt bàn và vẫn mở lại được bằng **V** trước báo động. Xem [kế hoạch V7](docs/gameplay-v7/PLAN.md).
+**Mật lệnh 04.** Đọc dấu **A · Sân** và **B · Bảo trì** trên biển, HUD và minimap khi rút.
 
-Khi bảng B1 hiện, lời Lam đang phát nằm cùng bảng với trạng thái màn chiếu và cảm biến. Hết thời gian phát, dòng lời thoại tự ẩn. Rời B1 hoặc bắt đầu rút lui thì bảng trạng thái nhiệm vụ tiếp tục hiển thị lời đang phát.
+Trạng thái cải trang, cảm biến và lời Lam dùng chung bảng trạng thái nhiệm vụ. Khi lấy hồ sơ, bảng nhường chỗ cho đồng hồ rút và trạng thái hai cửa.
 
 **V8 — Bản đính chính 04-B:** Sổ bàn giao cạnh giấy thông hành cho biết tuyến chính của đoàn sơ tán bị phong tỏa sớm hơn **20 phút**. Sau khi lấy Mật lệnh 04, ngăn mở niêm phong và hiện lời nhắc **giữ E 3 giây** để lấy 04-B. Bàn giao 04-B giúp đoàn chuyển sang đường dự phòng. Nếu rút với bản chính, đoàn chờ xác minh giờ phong tỏa. Có thể thu hồi phụ lục và thực hiện V5 trong cùng lượt. Xem [kiểm thử hai kết quả tập kết](docs/annex-handoff-2026-11-27/VALIDATION.md).
 
@@ -51,10 +51,10 @@ WASD di chuyển, chuột nhìn, Shift chạy, C/Ctrl cúi, E/giữ E tương t�
 3. Đọc **chỉ dẫn kho B1** trên bàn vô tuyến ở khối chỉ huy. Có thể đọc trước khi lấy thẻ. Phía sau vách che có checkpoint đầu tiên, được lưu khi đủ thẻ và chỉ dẫn.
 4. Có thể ghé **trạm điện phía đông**: tắt công tắc nguồn camera, đọc ghi chú dự phòng và giữ E **2,5 giây** ở **CHỐT CỬA HẬU**. Cửa hậu đã chuẩn bị mở ngay khi rút; nếu chưa chuẩn bị phải giữ E tám giây. Hai bước chuẩn bị là mục tiêu tùy chọn.
 5. Mang thẻ để mở cửa khu hồ sơ. Đi hành lang bên phải đến **checkpoint khu mật**, đọc **bảng ca trực** rồi đối chiếu với chỉ dẫn trong J để suy ra bốn chữ số. Đến keypad cạnh cửa B1, E đổi từng số và xác nhận. Sai ba lần khóa tạm 20 giây, sau đó được thử lại; chưa tính 120 giây ở bước này.
-6. Hai dải cảm biến S1/S2 có biển hai mặt ghi **✓ QUA**, **△ CHỜ** hoặc **× DỪNG**, kèm số giây đến pha kế tiếp. Cả hai cầu thang đều dẫn tới sảnh trước S1. Tới hốc chuẩn bị, lưu checkpoint và giữ E **3 giây** ở bảng **CHIẾM KÊNH B1**. Mạch B1 độc lập với công tắc camera mặt đất. Giữ E **2 giây** tại tay cầm để dựng màn rồi nhấn E lần nữa để nắm. **W/S tiến/lùi, A/D chỉnh ngang theo xe.** Chuột nhìn tự do, E thả tay từ mọi hướng. Xe hỗ trợ giữ tâm khi đi dọc. Chạy và ném chai chưa dùng được khi đang nắm. Thiết bị không tốn ô đồ.
-7. Dùng **V** lần lượt xem camera trước, C1 hoặc ẩn hình. **R** gửi yêu cầu tới máy trực. HUD gợi ý R tại hốc khi chốt sẵn sàng, ghi thời điểm chốt quay sang máy, thời gian còn lại và thời gian hồi. Xác nhận qua C1 trước khi chuyển vào/ra hốc. Quan sát W1/W2 riêng vì tuần tra bên hông vẫn nhìn. Đỗ sâu sau vách chữ L để che cả khung màn lẫn người. Chữ khớp/gần lệch/lệch trong bảng B1 chỉ nói về góc của chốt. Bản thử vẫn có camera và độ khớp, đồng thời báo không có chốt khi dùng R.
-8. Đẩy màn tới dấu dừng **vượt toàn bộ cửa hồ sơ**, cách chốt 10 m. Thả tay, giữ E **6 giây** ở đầu đọc gắn trụ trái cửa để mở khóa. Cửa trượt lên, giữ nguyên đầu đọc trên tường; bước vào phòng từ phía sau màn. Mở khóa chưa chạy đồng hồ. Khi cửa đã mở, lính tuần tra có thể quay lại W2 thêm một lần từ đầu hành lang. Nghe bước chân rời W2 rồi giữ E **3,5 giây** tại bàn để lấy tài liệu. Nhả E, nhìn lệch, rời tầm hoặc pause sẽ hủy thao tác đang giữ.
-9. Khi nhận hồ sơ, đồng hồ **120 giây** bắt đầu, kênh CCTV/yêu cầu giả B1 bị thu hồi. **Quay ra đúng cửa vừa vào**, đi về sảnh cảm biến rồi chọn cầu thang sân hoặc bảo trì; cửa thoát sau hồ sơ cũ đã bít bằng tường. Không cần mang màn về; chốt có thể tiếp cận, thu và gạt thiết bị chắn đường sau báo động. Đi nhẹ ở đoạn B1 để hạn chế tiếng động, tận dụng chỗ che khi ra mặt đất. Mang tài liệu vào vùng đèn xanh ngoài hàng rào để thắng.
+6. Hai dải cảm biến S1/S2 có biển hai mặt ghi **✓ QUA**, **△ CHỜ** hoặc **× DỪNG**, kèm số giây đến pha kế tiếp. Cả hai cầu thang dẫn tới sảnh S1. Tới sảnh để lưu checkpoint trước khi đi vào hành lang B1.
+7. Sau khi mở cửa xuống B1, chọn đi thẳng hoặc tới gần lính canh để cải trang. Bấm F đúng nhịp, bấm F lần nữa để lấy đồng phục và kéo lính, rồi giấu sau vách. Ở sảnh B1, dùng F để gọi lính rời chốt và đi đến cửa kho. Giữ E sáu giây tại khóa kho. Trong bản không lính, cửa kho chỉ cần giấy thông hành và đã mở cửa xuống hầm.
+8. Quan sát tuần tra qua W1/W2. Khi cửa kho đã mở, tuần tra có thể quay lại W2 thêm một lần. Chờ cơ hội rồi giữ E **3,5 giây** tại bàn để lấy tài liệu. Nhả E, nhìn lệch, rời tầm hoặc tạm dừng sẽ hủy thao tác đang giữ.
+9. Lấy hồ sơ bắt đầu đồng hồ **120 giây**. Quay ra cửa vừa vào, đi về sảnh và chọn cầu thang sân hoặc bảo trì. Mang tài liệu vào vùng đèn xanh ngoài hàng rào để thắng.
 
 Có **bảy mục tiêu bắt buộc** và **bốn mục tiêu tùy chọn** gồm chuẩn bị cửa hậu, ngắt camera chính, thu hồi 04-B và phá hoại cụm tình báo. Thiết bị phá hoại được cấp sẵn, không chiếm ô đồ và chỉ tiêu hao khi giữ E hoàn tất. Nhả E, nhìn lệch, rời tầm hoặc pause sẽ hủy thao tác. Chỉ đặt sau khi có hồ sơ. Phá hoại được tính khi đã thoát và kích hoạt thiết bị. Bị bắt hoặc hết giờ rồi thử lại sẽ trả thiết bị và tủ về trạng thái trước khi lấy hồ sơ.
 
@@ -72,7 +72,7 @@ Bảy vị trí nấp nằm sau xe, cạnh tủ, sau vách hoặc trong hốc ki
 
 K17 bật luật an ninh mở rộng cho cả lính thường trực và tiếp viện: đuổi 5 m/s, phát hiện nhanh hơn ×1,35 và tìm kiếm lâu hơn ×1,5 khi báo động. Đứng trong bóng tối chưa làm giảm tầm nhìn của AI.
 
-Ba camera mặt đất kiểm soát khối chỉ huy, khu hồ sơ và tuyến dịch vụ. Chúng tích thanh phát hiện, bị tường/vật che chặn và chỉ báo động khi đầy; camera không tự bắt người chơi. Tắt nguồn chính tạo lợi thế trước khi lấy hồ sơ. Sau đó nguồn dự phòng bật lại ba camera này ở **T+15**, công tắc nguồn chính không cắt được nguồn dự phòng. **C1 B1 có nguồn nội bộ riêng**: trước hack và sau khi quyền bị thu hồi, camera nhìn thấy người thật sẽ tích phát hiện/báo động; tường và màn che vẫn chặn được.
+Ba camera mặt đất kiểm soát khối chỉ huy, khu hồ sơ và tuyến dịch vụ. Chúng tích thanh phát hiện, bị tường hoặc vật che chặn và báo động khi đầy. Sau khi lấy hồ sơ, nguồn dự phòng bật lại ba camera ở **T+15**.
 
 ## Báo động và tiếp viện
 
@@ -126,13 +126,13 @@ godot --headless --path . --script res://maps/intelligence/tools/build_k17.gd
 godot --headless --path . --script res://maps/intelligence/tools/check_k17.gd
 godot --headless --path . --script res://maps/intelligence/tools/check_art.gd
 godot --headless --path . --script res://maps/intelligence/tools/check_attachments.gd
-godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/check_projection.gd
-godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/check_b1.gd
+godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/playthrough_k17.gd -- --live-guards --crouch --prepare --camera-off --radio --wait-radio --watch-patrol --utilities-north --sprint-exfil --route=maintenance --disguise=safe
+godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/playthrough_k17.gd -- --live-guards --crouch --prepare --camera-off --radio --wait-radio --watch-patrol --utilities-north --sprint-exfil --route=maintenance --disguise=found
 godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/check_v8.gd
 godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/check_navigation.gd
 godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/check_sabotage.gd
 godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/playthrough_k17.gd -- --crouch --camera-off --sprint-exfil --sabotage
-godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/playthrough_k17.gd -- --live-guards --crouch --prepare --camera-off --radio --wait-radio --sprint-exfil --watch-patrol --route=courtyard --utilities-north --natural-post --yard-flank
+godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/playthrough_k17.gd -- --live-guards --crouch --prepare --camera-off --radio --wait-radio --sprint-exfil --watch-patrol --route=courtyard --utilities-north --yard-flank
 godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/playthrough_k17.gd -- --live-guards --crouch --prepare --camera-off --radio --wait-radio --sprint-exfil --watch-patrol --route=maintenance --utilities-north
 godot --headless --path . --script res://maps/intelligence/tools/guard_soak_k17.gd
 godot --headless --path . --script res://maps/intelligence/tools/guard_soak_k17.gd -- --reinforced
@@ -143,12 +143,12 @@ godot --path . --script res://maps/intelligence/tools/benchmark_v4.gd
 
 Tool đi bộ dùng điều khiển và giữ E thật, không dịch chuyển giữa waypoint. Mặc định chạy scene không lính để kiểm tra hình học; `--live-guards` giữ nhận thức/AI và tiếp viện thật. `--entry=maintenance` kiểm tra hướng vào hậu cần; `--route=courtyard|maintenance` chọn đường rút; bỏ `--prepare` để kiểm tra mở cửa hậu tám giây. `--yard-flank` chọn đường vòng sân và dùng radio trước lúc lấy hồ sơ. Soak tiếp viện kiểm tra riêng tuyến đường với nhận thức nhìn tạm dừng; E2E có lính kiểm tra đầy đủ nhìn/nghe/truy đuổi.
 
-Dùng `--annex` để lấy phụ lục và đo thời gian đã dùng. Trong lượt có lính, lựa chọn này bắt đầu mở niêm phong khi tuần tra tiến đến W2. `--handover` thử riêng việc đọc sổ bàn giao và ghi vào nhật ký. Các cờ này có thể kết hợp với `--sabotage`.
+Dùng `--annex` để lấy phụ lục và đo thời gian đã dùng. `--handover` thử riêng việc đọc sổ bàn giao và ghi vào nhật ký. Các cờ này có thể kết hợp với `--sabotage`.
 
 Thêm `--sabotage` để tool rẽ vào tủ, giữ E thật và chờ kết quả phá hoại. Tuyến bảo trì là tuyến khuyến nghị; đi chậm vòng qua xưởng rồi quay ra sân có thể gặp cổng đã đóng ở T+90. Đường sân vẫn nhận kết thúc phá hoại nếu tới kịp. Tool `--watch-patrol` quan sát thêm từ checkpoint trước khi tới keypad; không đổi tốc độ, tầm nhìn hay lịch lính.
 
 ```text
-godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/playthrough_k17.gd -- --sabotage --live-guards --crouch --prepare --camera-off --radio --wait-radio --sprint-exfil --watch-patrol --route=maintenance --utilities-north --projection-delay=9
+godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/playthrough_k17.gd -- --sabotage --live-guards --crouch --prepare --camera-off --radio --wait-radio --sprint-exfil --watch-patrol --route=maintenance --utilities-north
 ```
 
 `preview_sabotage.gd` dựng trạng thái để chụp tủ/hai góc kết thúc, không phải bằng chứng đi nhiệm vụ. `benchmark_sabotage.gd` đo frame time renderer thật của cảnh kết; chạy có cửa sổ, không thêm `--headless` hoặc `--fixed-fps`. Dựng lại map xong cần khởi động lại lượt chơi để tải scene mới.

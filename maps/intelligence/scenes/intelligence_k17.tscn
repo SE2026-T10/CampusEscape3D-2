@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://nn316cgbfx4r"]
 
+[ext_resource type="Script" path="res://maps/intelligence/scripts/disguise.gd" id="k17_disguise"]
+
 [ext_resource type="PackedScene" path="res://maps/intelligence/scenes/sectors/perimeter.tscn" id="1_nxo6y"]
 [ext_resource type="PackedScene" path="res://maps/intelligence/scenes/sectors/motor_pool.tscn" id="2_pom5i"]
 [ext_resource type="PackedScene" path="res://maps/intelligence/scenes/sectors/guard_post.tscn" id="3_j8o0g"]
@@ -25,11 +27,8 @@
 [ext_resource type="Script" uid="uid://5bsftkoe6xhl" path="res://features/objectives/access_door.gd" id="23_w4fh7"]
 [ext_resource type="PackedScene" uid="uid://cowcm4eadjj2u" path="res://maps/intelligence/assets/models/blast_door.glb" id="24_i7yfj"]
 [ext_resource type="Script" uid="uid://cwdfwvxphbeyo" path="res://maps/intelligence/scripts/mission_checkpoint.gd" id="25_c4gax"]
-[ext_resource type="Script" uid="uid://cjv4lbek80cbp" path="res://maps/intelligence/scripts/projection_surveillance.gd" id="26_8qtt6"]
-[ext_resource type="Script" uid="uid://bpe8yu8mw1i0" path="res://maps/intelligence/scripts/b1_console.gd" id="27_s8jcf"]
 [ext_resource type="Script" uid="uid://b1wboqrec82la" path="res://maps/intelligence/scripts/archive_lock.gd" id="28_lnevn"]
 [ext_resource type="AudioStream" uid="uid://bj3u6u73pmhd0" path="res://shared/assets/audio/shutter_rattle.wav" id="29_xvif4"]
-[ext_resource type="PackedScene" path="res://maps/intelligence/scenes/equipment/projection_rig.tscn" id="30_rfsm8"]
 [ext_resource type="Script" uid="uid://dyferlme7p4g1" path="res://maps/intelligence/scripts/projection_checkpoint.gd" id="32_nhx1s"]
 [ext_resource type="Script" uid="uid://cgyv1nf3gnlo0" path="res://maps/intelligence/scripts/projection_room.gd" id="33_042w0"]
 [ext_resource type="Script" uid="uid://b315k4abqgg1f" path="res://maps/intelligence/scripts/extraction_zone.gd" id="34_0e4st"]
@@ -1503,7 +1502,7 @@ objectives = Array[Dictionary]([{
 "title": "Giải mã cửa kho B1"
 }, {
 "done": "Đã lấy Mật lệnh 04 — rút lui!",
-"hint": "Qua cảm biến, hiệu chỉnh màn tại hốc B1 rồi tới phòng hồ sơ.",
+"hint": "Dùng F tại nút gọi để lính rời chốt. Quan sát S1/S2 và tuần tra.",
 "id": &"take_intelligence",
 "requires": [&"open_vault"],
 "title": "Thu hồi Mật lệnh 04"
@@ -1724,44 +1723,6 @@ script = ExtResource("17_k5akr")
 [node name="blast_door2" parent="Gameplay/DispatchDoor/DoorHinge" unique_id=364125986 instance=ExtResource("24_i7yfj")]
 transform = Transform3D(1.13, 0, 0, 0, 1, 0, 0, 0, 1, 1.97, 0, 0)
 
-[node name="B1Surveillance" type="Node3D" parent="Gameplay" unique_id=37197820]
-script = ExtResource("26_8qtt6")
-
-[node name="C1" type="Node3D" parent="Gameplay/B1Surveillance" unique_id=913264028]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.45, -1.75, -47)
-
-[node name="Housing" type="MeshInstance3D" parent="Gameplay/B1Surveillance/C1" unique_id=1943656384]
-material_override = SubResource("StandardMaterial3D_7g3n0")
-mesh = SubResource("BoxMesh_qdscm")
-
-[node name="Lens" type="MeshInstance3D" parent="Gameplay/B1Surveillance/C1" unique_id=730224665]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 0)
-material_override = SubResource("StandardMaterial3D_v3e4b")
-mesh = SubResource("BoxMesh_e2xbt")
-
-[node name="Bracket" type="MeshInstance3D" parent="Gameplay/B1Surveillance/C1" unique_id=1446454448]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-material_override = SubResource("StandardMaterial3D_7g3n0")
-mesh = SubResource("BoxMesh_cmkbv")
-
-[node name="B1Hack" type="Area3D" parent="Gameplay" unique_id=1128175705]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -2.6, -52.55)
-script = ExtResource("27_s8jcf")
-hold_duration = 3.0
-
-[node name="Shape" type="CollisionShape3D" parent="Gameplay/B1Hack" unique_id=856622000]
-shape = SubResource("BoxShape3D_flpr5")
-
-[node name="Panel" type="StaticBody3D" parent="Gameplay/B1Hack" unique_id=430851728]
-collision_mask = 0
-
-[node name="Mesh" type="MeshInstance3D" parent="Gameplay/B1Hack/Panel" unique_id=1195890866]
-material_override = SubResource("StandardMaterial3D_7g3n0")
-mesh = SubResource("BoxMesh_bk8md")
-
-[node name="Shape" type="CollisionShape3D" parent="Gameplay/B1Hack/Panel" unique_id=680816218]
-shape = SubResource("BoxShape3D_b031k")
-
 [node name="ArchiveLock" type="Area3D" parent="Gameplay" unique_id=1703779115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.85, -2.6, -45.55)
 script = ExtResource("28_lnevn")
@@ -1811,14 +1772,11 @@ mesh = SubResource("BoxMesh_urw88")
 stream = ExtResource("29_xvif4")
 max_distance = 14.0
 
-[node name="ProjectionRig" parent="Gameplay" unique_id=1631777280 instance=ExtResource("30_rfsm8")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3, -4, -50.6)
-
 [node name="ProjectionCheckpoint" type="Area3D" parent="Gameplay" unique_id=1833275952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, -3, -50.6)
 script = ExtResource("32_nhx1s")
 complete_archive = false
-checkpoint_name = "B1 / trước màn chiếu"
+checkpoint_name = "B1 / sảnh gọi kiểm tra"
 
 [node name="Shape" type="CollisionShape3D" parent="Gameplay/ProjectionCheckpoint" unique_id=651308929]
 shape = SubResource("BoxShape3D_4phv4")
@@ -2039,3 +1997,6 @@ script = ExtResource("61_yard_occlusion")
 script = ExtResource("58_8kql1")
 region = NodePath("../NavigationRegion3D")
 visible_on_start = false
+
+[node name="Disguise" type="Node3D" parent="."]
+script = ExtResource("k17_disguise")
