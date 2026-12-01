@@ -2207,8 +2207,8 @@ metadata/attachment_anchor = 0.08
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.029)
 pixel_size = 0.0028
 double_sided = false
-text = "B1 / CAMERA NGUỒN NỘI BỘ
-E CHIẾM KÊNH · V XEM · R YÊU CẦU GIẢ"
+text = "B1 / NÚT GỌI KIỂM TRA
+F GỌI · QUAN SÁT CHỐT"
 font_size = 40
 outline_size = 2
 
@@ -2222,8 +2222,8 @@ metadata/attachment_anchor = 0.08
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.029)
 pixel_size = 0.0028
 double_sided = false
-text = "HỐC 1 / CHE CẢ NGƯỜI VÀ XE
-CHỈ RẼ KHI CHỐT ĐANG NHÌN MÁY"
+text = "HỐC 1 / ĐIỂM KHUẤT
+KIỂM TRA HƯỚNG NHÌN CỦA TUẦN TRA"
 font_size = 40
 outline_size = 2
 
@@ -2245,8 +2245,8 @@ metadata/attachment_anchor = 0.08
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.029)
 pixel_size = 0.0028
 double_sided = false
-text = "HỐC 2 / CHE CẢ NGƯỜI VÀ XE
-CHỈ RẼ KHI CHỐT ĐANG NHÌN MÁY"
+text = "HỐC 2 / ĐIỂM KHUẤT
+KIỂM TRA HƯỚNG NHÌN CỦA TUẦN TRA"
 font_size = 40
 outline_size = 2
 
@@ -2281,7 +2281,7 @@ metadata/attachment_anchor = 0.08
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.029)
 pixel_size = 0.0028
 double_sided = false
-text = "ĐẨY QUA CỬA RỒI DỪNG
+text = "CỬA KHO HỒ SƠ
 KHI RÚT: RA CỬA, QUAY VỀ PHÍA SẢNH"
 font_size = 40
 outline_size = 2
@@ -2296,7 +2296,7 @@ metadata/attachment_anchor = 0.08
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.029)
 pixel_size = 0.0028
 double_sided = false
-text = "SẢNH / CẢ HAI LỐI ĐỀU QUA S1 → S2"
+text = "SẢNH B1 / LỐI RÚT A · B"
 font_size = 40
 outline_size = 2
 
@@ -2785,7 +2785,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.025)
 pixel_size = 0.0030864198
 modulate = Color(0.8235294, 0.8, 0.69803923, 1)
 text = "TUYẾN BẢO TRÌ →
-SẢNH CHUNG TRƯỚC CẢM BIẾN 1"
+SẢNH CHUNG B1"
 font_size = 30
 outline_size = 0
 

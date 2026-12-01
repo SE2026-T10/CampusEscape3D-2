@@ -42,12 +42,12 @@ func build(expansion) -> void:
 		e._box("B1FixtureAnchor",p+Vector3(0,.09,0),Vector3(.2,.06,.2),"steel",false)
 		e._light(p+Vector3(0,-.15,0),8,1.4)
 	e._sign("MẬT LỆNH 04 / NIÊM PHONG\nLẤY HỒ SƠ → RÚT NGƯỢC ĐƯỜNG VÀO",Vector3(-21.76,-1.8,-41.5),PI/2)
-	e._sign("B1 / CAMERA NGUỒN NỘI BỘ\nE CHIẾM KÊNH · V XEM · R YÊU CẦU GIẢ",Vector3(4,-1.65,-52.57),0)
+	e._sign("B1 / NÚT GỌI KIỂM TRA\nF GỌI · QUAN SÁT CHỐT",Vector3(4,-1.65,-52.57),0)
 	for i in 2:
-		e._sign("HỐC %d / CHE CẢ NGƯỜI VÀ XE\nCHỈ RẼ KHI CHỐT ĐANG NHÌN MÁY"%(i+1),Vector3(C.BAYS[i].x,-2.0,-52.57),0)
+		e._sign("HỐC %d / ĐIỂM KHUẤT\nKIỂM TRA HƯỚNG NHÌN CỦA TUẦN TRA"%(i+1),Vector3(C.BAYS[i].x,-2.0,-52.57),0)
 		e._stripe(C.BAYS[i]+Vector3(.4,.015,0),Vector3(2.5,.02,2.6))
 	e._stripe(C.DOCK+Vector3(.5,.015,0),Vector3(1.4,.02,2.2))
-	e._sign("ĐẨY QUA CỬA RỒI DỪNG\nKHI RÚT: RA CỬA, QUAY VỀ PHÍA SẢNH",Vector3(-20,-2.0,-45.76),PI)
+	e._sign("CỬA KHO HỒ SƠ\nKHI RÚT: RA CỬA, QUAY VỀ PHÍA SẢNH",Vector3(-20,-2.0,-45.76),PI)
 	e._sign("SẢNH / CẢ HAI LỐI ĐỀU QUA S1 → S2",Vector3(8,-1.8,-34.23),PI)
 
 func _window(x: float) -> void:

@@ -21,7 +21,7 @@ const OBJECTIVES := [
 	{"id": CODE, "requires": [ENTER], "title": "Đọc chỉ dẫn kho mật", "hint": "Bàn vô tuyến ở khối chỉ huy. J xem lại tài liệu đã đọc.", "done": "Đã lưu chỉ dẫn kho B1"},
 	{"id": ARCHIVE, "requires": [PASS,CODE], "title": "Đến checkpoint khu mật", "hint": "Qua cửa hồ sơ, đi hành lang phải đến điểm chuẩn bị.", "done": "Đã lưu checkpoint trước kho mật"},
 	{"id": VAULT, "requires": [ARCHIVE], "title": "Giải mã cửa kho B1", "hint": "Đối chiếu bảng ca trực tại checkpoint với chỉ dẫn trong nhật ký. E đổi chữ số và xác nhận.", "done": "Đã mở kho mật B1"},
-	{"id": FILE, "requires": [VAULT], "title": "Thu hồi Mật lệnh 04", "hint": "Qua cảm biến, hiệu chỉnh màn tại hốc B1 rồi tới phòng hồ sơ.", "done": "Đã lấy Mật lệnh 04 — rút lui!"},
+	{"id": FILE, "requires": [VAULT], "title": "Thu hồi Mật lệnh 04", "hint": "Dùng F tại nút gọi để lính rời chốt. Quan sát S1/S2 và tuần tra.", "done": "Đã lấy Mật lệnh 04 — rút lui!"},
 	{"id": ESCAPE, "requires": [FILE], "title": "Đến điểm tập kết", "hint": "Rút qua cửa vừa vào. Theo biển A hoặc B tới đèn xanh.", "done": "Đã đưa hồ sơ ra khỏi K17"},
 	{"id": PREPARED, "requires": [ENTER], "optional":true,"title":"Chuẩn bị cửa hậu","hint":"Chốt cơ trong trạm điện.","done":"Cửa hậu đã được chuẩn bị"},
 	{"id": CAMERAS_OFF,"requires": [ENTER],"optional":true,"title":"Ngắt nguồn camera mặt đất","hint":"Công tắc ở trạm điện. CCTV B1 dùng mạch nội bộ riêng.","done":"Đã ngắt camera mặt đất trước hồ sơ"},
@@ -81,7 +81,7 @@ func _on_objective_completed(id: StringName) -> void:
 		ARCHIVE:
 			queue_radio("Lam: Đọc bảng ca trực bên cạnh, đối chiếu với chỉ dẫn rồi nhập mã tại cửa kho.",2,"archive")
 		VAULT:
-			var hint := "Bản test giữ cảm biến và màn chiếu." if is_test_mode() else "Quan sát tuần tra qua ô bên hông trước khi rẽ."
+			var hint := "Giữ nhịp cảm biến khi xuống B1." if is_test_mode() else "Có thể cải trang trước khi xuống B1, hoặc đi thẳng rồi gọi lính rời chốt."
 			queue_radio("Lam: Qua cảm biến khi bảng ghi QUA. "+hint,3,"vault")
 		FILE:
 			if has_file:
@@ -216,6 +216,8 @@ func get_status_lines() -> Array[String]:
 			lines.append("Camera mặt đất đã ngắt")
 		if backdoor_prepared:
 			lines.append("Cửa hậu đã chuẩn bị")
+	var disguise := get_node_or_null("../../Disguise")
+	if disguise: lines.append_array(disguise.status_lines())
 	var sensor := nearby_sensor_status(get_tree().get_first_node_in_group("player") as Node3D)
 	if not sensor.is_empty(): lines.append(sensor)
 	var radio := get_active_radio_message()
@@ -290,7 +292,7 @@ func restore_checkpoint_state(saved: Dictionary) -> void:
 
 
 func _on_respawned(_checkpoint: Checkpoint) -> void:
-	queue_radio("Lam: Thử lại. Hồ sơ vẫn niêm phong; màn trở về hốc chuẩn bị, cảm biến về nhịp đã lưu.",9,"retry")
+	queue_radio("Lam: Thử lại. Hồ sơ vẫn niêm phong; cảm biến và trạng thái cải trang về mốc đã lưu.",9,"retry")
 	var player := get_tree().get_first_node_in_group("player")
 	if player: player.get_node("Interactor").cancel_hold()
 

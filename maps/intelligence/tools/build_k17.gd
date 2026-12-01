@@ -295,13 +295,10 @@ func _gameplay() -> bool:
 	_controlled_door(gameplay,"VaultDoor",Vector3(4,1.2,-24),Mission.VAULT,"xác nhận mã tại keypad bên cạnh")
 	_controlled_door(gameplay,"DispatchDoor",Vector3(-18,1.2,35),Mission.FILE,"lệnh điều động")
 	_build_b1_systems(gameplay)
-	var rig := (load(BASE+"scenes/equipment/projection_rig.tscn") as PackedScene).instantiate()
-	rig.position=ProjectionConfig.HOME
-	rig.rotation.y=ProjectionConfig.YAW
-	_add(gameplay,rig)
+	_script(level,"Disguise",Node3D.new(),BASE+"scripts/disguise.gd")
 	var projection_cp := _script(gameplay,"ProjectionCheckpoint",Area3D.new(),BASE+"scripts/projection_checkpoint.gd") as Checkpoint
 	projection_cp.position=ProjectionConfig.PREP+Vector3(0,.95,0)
-	projection_cp.checkpoint_name="B1 / trước màn chiếu"
+	projection_cp.checkpoint_name="B1 / sảnh gọi kiểm tra"
 	projection_cp.set("complete_archive",false)
 	_shape(projection_cp,Vector3(2.2,2.0,2.2))
 	var projection_spawn := Marker3D.new()
@@ -333,17 +330,6 @@ func _gameplay() -> bool:
 
 
 func _build_b1_systems(gameplay: Node3D) -> void:
-	var surveillance:=_script(gameplay,"B1Surveillance",Node3D.new(),BASE+"scripts/projection_surveillance.gd")
-	var hack:=_script(gameplay,"B1Hack",Area3D.new(),BASE+"scripts/b1_console.gd") as Interactable
-	hack.position=ProjectionConfig.HACK
-	hack.hold_duration=3.0
-	_shape(hack,Vector3(.6,.65,.20))
-	_box(hack,"Panel",Vector3.ZERO,Vector3(.5,.6,.10),METAL)
-	var cctv:=_group(surveillance,"C1")
-	cctv.position=ProjectionConfig.CCTV
-	_paint(cctv,"Housing",Vector3.ZERO,Vector3(.35,.25,.22),METAL)
-	_paint(cctv,"Lens",Vector3(.20,0,0),Vector3(.10,.12,.12),CYAN)
-	_paint(cctv,"Bracket",Vector3(0,.13,0),Vector3(.07,.15,.07),METAL)
 	var lock:=_script(gameplay,"ArchiveLock",Area3D.new(),BASE+"scripts/archive_lock.gd")
 	lock.position=ProjectionConfig.ROOM_LOCK
 	_shape(lock,Vector3(.65,.70,.60))
