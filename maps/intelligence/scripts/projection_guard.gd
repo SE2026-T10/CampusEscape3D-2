@@ -12,6 +12,8 @@ var check_left := 0.0
 var natural_left := Config.NATURAL_INITIAL_DELAY
 var _clear_left := 0.0
 var _terminal_audio: AudioStreamPlayer3D
+var _cached_navigation_path := PackedVector3Array()
+var _cached_path_lengths := PackedFloat64Array()
 
 enum BottleSearch { IDLE, FIRST, SWEEP, LISTEN, SECOND, INSPECT }
 @export var b1_entry := false
@@ -90,6 +92,7 @@ func is_away_from_post() -> bool:
 	return not _holding_post() and bottle_search != BottleSearch.IDLE and global_position.distance_to(Config.POST) > 2.0
 
 func _ready() -> void:
+	agent.path_changed.connect(_cache_navigation_lengths)
 	if posted:
 		add_to_group("k17_projection_post")
 		hearing.noise_reported.connect(_bottle_heard)
@@ -101,6 +104,23 @@ func _ready() -> void:
 	_terminal_audio.top_level=true
 	_terminal_audio.global_position=Config.TERMINAL
 	super()
+
+
+func _cache_navigation_lengths() -> void:
+	_cached_navigation_path = agent.get_current_navigation_path()
+	_cached_path_lengths.resize(_cached_navigation_path.size())
+	var tail := 0.0
+	for i in range(_cached_navigation_path.size() - 1, -1, -1):
+		_cached_path_lengths[i] = tail
+		if i > 0:
+			tail += _cached_navigation_path[i].distance_to(_cached_navigation_path[i - 1])
+
+
+func _remaining_path_length() -> float:
+	var index := agent.get_current_navigation_path_index()
+	if index >= 0 and index < _cached_navigation_path.size():
+		return global_position.distance_to(_cached_navigation_path[index]) + _cached_path_lengths[index]
+	return super()
 
 class PostedPatrol extends PatrolState:
 	var scan_time := 0.0

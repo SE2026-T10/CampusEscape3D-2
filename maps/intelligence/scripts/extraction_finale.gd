@@ -307,6 +307,9 @@ func _position_camera(camera: Camera3D, route: StringName) -> void:
 
 func _apply_workshop_shadows() -> void:
 	var environment := get_node("../../K17Environment")
+	var yard := get_node_or_null("../../YardOcclusion")
+	if yard != null:
+		yard.restore_yard_moon()
 	_shot_moon = environment.get_node("Moon")
 	_previous_shadow_distance = _shot_moon.directional_shadow_max_distance
 	_shot_moon.directional_shadow_max_distance = minf(_previous_shadow_distance, WORKSHOP_SHADOW_DISTANCE)
