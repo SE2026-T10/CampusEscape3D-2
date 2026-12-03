@@ -12,10 +12,16 @@ const GATES := [Vector3(-36,1.1,46),Vector3(36,1.1,46)]
 const COURTYARD_BYPASS := [Vector3(4,0,7), Vector3(16,0,7), Vector3(16,0,18), Vector3(16,0,44),
 	Vector3(-24,0,44), Vector3(-36,0,44), Vector3(-36,0,51)]
 const SENSORS := [Vector3(4,-2.8,-38),Vector3(4,-2.8,-42.4)]
+const RADIO_PATROL := [
+	Vector3(1,0,3), Vector3(9,0,3), Vector3(4,0,3), Vector3(4,0,6),
+	Vector3(0,0,8), Vector3(0,0,10.3), Vector3(8.6,0,10.3), Vector3(1,0,10.3),
+	Vector3(0,0,10.3), Vector3(0,0,8), Vector3(4,0,6), Vector3(4,0,3),
+]
+const RADIO_LOOKOUTS := [0,1,6,7]
 const PATROLS := [
 	[Vector3(-30,0,41.2),Vector3(-22,0,22),Vector3(-22,0,38),Vector3(-26,0,38)],
 	[Vector3(-36,0,10.5),Vector3(-32,0,1),Vector3(-32,0,10),Vector3(-40,0,10)],
-	[Vector3(1,0,3),Vector3(9,0,3),Vector3(9,0,10),Vector3(1,0,10)],
+	RADIO_PATROL,
 	[preload("res://maps/intelligence/resources/layout/k17_projection.gd").ENTRY_GUARD],
 	[Vector3(-15,0,-19),Vector3(-15,0,-5),Vector3(-1,0,-5),Vector3(-1,0,-19)],
 	[preload("res://maps/intelligence/resources/layout/k17_projection.gd").POST],

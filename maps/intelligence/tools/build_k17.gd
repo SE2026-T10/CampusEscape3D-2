@@ -211,7 +211,11 @@ func _actors() -> void:
 			var point := PatrolPoint.new()
 			point.name = "Point%d" % j
 			point.position = points[i][j]
-			point.wait_time = 13.0 if j == 0 and i == 0 else 30.0 if j == 0 and i == 1 else 2.5
+			point.wait_time = 2.5
+			if i == 2 and j not in Layout.RADIO_LOOKOUTS:
+				point.wait_time = 0.0
+			if j == 0 and i in [0,1]:
+				point.wait_time = 13.0 if i == 0 else 30.0
 			_add(route, point)
 		var guard := GUARD.instantiate() as Guard
 		guard.set_script(load(BASE+"scripts/projection_guard.gd"))
