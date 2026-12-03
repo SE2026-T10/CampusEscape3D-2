@@ -3,6 +3,7 @@ extends MapHudProvider
 
 ## Scene-local mission state. AI, player, interaction and HUD stay shared.
 const ENTER := &"enter_k17"
+const UNIFORM := &"wear_k17_uniform"
 const PASS := &"take_pass"
 const CODE := &"take_vault_code"
 const ARCHIVE := &"reach_archive"
@@ -17,11 +18,12 @@ const SabotageConfig := preload("res://maps/intelligence/resources/layout/k17_sa
 enum RouteState { OPEN, WARNING, CLOSING, LOCKED }
 const OBJECTIVES := [
 	{"id": ENTER, "requires": [], "title": "Vào cơ sở K17", "hint": "Qua sân tiếp vận hoặc hành lang kỹ thuật.", "done": "Đã vào K17"},
+	{"id": UNIFORM, "requires": [ENTER], "title": "Lấy và mặc đồng phục", "hint": "Tiếp cận từ chỗ khuất. Nhấn E khi lính quay lưng, rồi lấy đồng phục.", "done": "Đã thay đồng phục"},
 	{"id": PASS, "requires": [ENTER], "title": "Lấy giấy thông hành", "hint": "Trên bàn phòng trực phía tây. Có thể tìm chỉ dẫn trước.", "done": "Đã mang giấy thông hành"},
 	{"id": CODE, "requires": [ENTER], "title": "Đọc chỉ dẫn kho mật", "hint": "Bàn vô tuyến ở khối chỉ huy. J xem lại tài liệu đã đọc.", "done": "Đã lưu chỉ dẫn kho B1"},
 	{"id": ARCHIVE, "requires": [PASS,CODE], "title": "Đến checkpoint khu mật", "hint": "Qua cửa hồ sơ, đi hành lang phải đến điểm chuẩn bị.", "done": "Đã lưu checkpoint trước kho mật"},
 	{"id": VAULT, "requires": [ARCHIVE], "title": "Giải mã cửa kho B1", "hint": "Đối chiếu bảng ca trực tại checkpoint với chỉ dẫn trong nhật ký. E đổi chữ số và xác nhận.", "done": "Đã mở kho mật B1"},
-	{"id": FILE, "requires": [VAULT], "title": "Thu hồi Mật lệnh 04", "hint": "Dùng F tại nút gọi để lính rời chốt. Quan sát S1/S2 và tuần tra.", "done": "Đã lấy Mật lệnh 04 — rút lui!"},
+	{"id": FILE, "requires": [VAULT,UNIFORM], "title": "Thu hồi Mật lệnh 04", "hint": "Qua lính gác khi hắn quay đi. Dùng F ném chai để kéo chốt rời cửa kho.", "done": "Đã lấy Mật lệnh 04 — rút lui!"},
 	{"id": ESCAPE, "requires": [FILE], "title": "Đến điểm tập kết", "hint": "Rút qua cửa vừa vào. Theo biển A hoặc B tới đèn xanh.", "done": "Đã đưa hồ sơ ra khỏi K17"},
 	{"id": PREPARED, "requires": [ENTER], "optional":true,"title":"Chuẩn bị cửa hậu","hint":"Chốt cơ trong trạm điện.","done":"Cửa hậu đã được chuẩn bị"},
 	{"id": CAMERAS_OFF,"requires": [ENTER],"optional":true,"title":"Ngắt nguồn camera mặt đất","hint":"Công tắc ở trạm điện. CCTV B1 dùng mạch nội bộ riêng.","done":"Đã ngắt camera mặt đất trước hồ sơ"},
@@ -73,7 +75,8 @@ func _connect() -> void:
 func _on_objective_completed(id: StringName) -> void:
 	match id:
 		ENTER:
-			queue_radio("Lam: Phòng trực ở phía tây. Bảng chốt trong khu kỹ thuật giúp mở nhanh cửa hậu.",1,"entered")
+			var entry_hint := "Phòng trực ở phía tây." if is_test_mode() else "Tránh mọi tầm nhìn. Lấy đồng phục ngay khi có cơ hội."
+			queue_radio("Lam: " + entry_hint,2,"entered")
 		PASS:
 			queue_radio("Lam: Có thẻ rồi. Đọc chỉ dẫn kho ở bàn vô tuyến; có thể ngắt camera và chuẩn bị cửa hậu trước.",2,"pass")
 		CODE:
@@ -81,7 +84,7 @@ func _on_objective_completed(id: StringName) -> void:
 		ARCHIVE:
 			queue_radio("Lam: Đọc bảng ca trực bên cạnh, đối chiếu với chỉ dẫn rồi nhập mã tại cửa kho.",2,"archive")
 		VAULT:
-			var hint := "Giữ nhịp cảm biến khi xuống B1." if is_test_mode() else "Có thể cải trang trước khi xuống B1, hoặc đi thẳng rồi gọi lính rời chốt."
+			var hint := "Giữ nhịp cảm biến khi xuống B1." if is_test_mode() else "Qua lính gác khi hắn quay đi; ném chai bằng F để chốt rời cửa kho."
 			queue_radio("Lam: Qua cảm biến khi bảng ghi QUA. "+hint,3,"vault")
 		FILE:
 			if has_file:
@@ -251,7 +254,7 @@ func get_result_lines() -> Array[String]:
 	return [summary, "Phá hoại: " + ("đã phá hủy cụm dự phòng" if destroyed else "chưa thực hiện · tùy chọn"), "Còn lại: %d giây · Hết giờ: %d lần" % [ceili(time_left), timeouts],
 		"Đường rút: " + objectives.escape_route_name,
 		"Cảm biến: %d lần · Radio: %d lần" % [sensor_trips,radio_uses],
-		"Cửa hậu: " + ("đã chuẩn bị" if backdoor_prepared else "chưa chuẩn bị")+" · Tiếp viện: %d/4"%dispatched]
+		"Cửa hậu: " + ("đã chuẩn bị" if backdoor_prepared else "chưa chuẩn bị")+" · Tiếp viện: %d/%d"%[dispatched, dispatch_capacity()]]
 
 
 func is_test_mode() -> bool:
@@ -260,7 +263,11 @@ func is_test_mode() -> bool:
 
 func _reinforcement_status() -> String:
 	var team:=get_parent().get_node_or_null("Reinforcements")
-	return " · tiếp viện %d/4"%team.get("spawned_count") if team and has_file and not is_test_mode() else ""
+	return " · tiếp viện %d/%d"%[team.spawned_count, team.capacity()] if team and not is_test_mode() and (has_file or team.exposure_time >= 0.0) else ""
+
+func dispatch_capacity() -> int:
+	var team := get_parent().get_node_or_null("Reinforcements")
+	return team.capacity() if team else 4
 
 
 func get_checkpoint_state() -> Dictionary:

@@ -11,14 +11,13 @@ func build(expansion) -> void:
 	e._wall_v(10,-52.8,-34,[Vector2(-36.8,-34.2)],-4,3.6)
 	e._wall_h(C.HALL_TOP,-28,10,[Vector2(-10.1,-7.3),Vector2(-1.1,1.7),Vector2(2.2,5.8)],-4,3.6)
 	for x in [-17.2,-7,2,6.2]: e._wall_v(x,-52.8,C.HALL_TOP,[],-4,3.6)
-	e._wall_h(C.HALL_BOTTOM,-28,1.8,[Vector2(-15.5,-12.5),Vector2(-11.4,-9),Vector2(-4.2,-1.8)],-4,3.6)
+	e._wall_h(C.HALL_BOTTOM,-28,1.8,[Vector2(-15.5,-12.5)],-4,3.6)
 	# The return baffle is inside the room, never across the cart lane.
 	e._wall_v(-22,C.HALL_BOTTOM,-39,[],-4,3.6)
 	e._wall_v(-12.5,C.HALL_BOTTOM,-39,[],-4,3.6)
 	e._wall_h(-39,-28,1.8,[Vector2(-11.4,-9),Vector2(-4.2,-1.8)],-4,3.6)
 	e._wall_v(-17,-44.5,-42.7,[],-4,3.6)
 	for x in [-11.4,-9,-4.2,-1.8]: e._wall_v(x,C.HALL_BOTTOM,-39,[],-4,3.6)
-	for x in [-10.2,-3]: _window(x)
 	# Both stairs and the patrol aisle meet upstream of S1.
 	e._wall_v(1.8,C.HALL_BOTTOM,-34,[Vector2(-36.8,-34.2)],-4,3.6)
 	e._wall_v(6.2,C.HALL_TOP,-34,[Vector2(-36.8,-34.2)],-4,3.6)
@@ -42,24 +41,10 @@ func build(expansion) -> void:
 		e._box("B1FixtureAnchor",p+Vector3(0,.09,0),Vector3(.2,.06,.2),"steel",false)
 		e._light(p+Vector3(0,-.15,0),8,1.4)
 	e._sign("MẬT LỆNH 04 / NIÊM PHONG\nLẤY HỒ SƠ → RÚT NGƯỢC ĐƯỜNG VÀO",Vector3(-21.76,-1.8,-41.5),PI/2)
-	e._sign("B1 / NÚT GỌI KIỂM TRA\nF GỌI · QUAN SÁT CHỐT",Vector3(4,-1.65,-52.57),0)
+	e._sign("B1 / KHU VỰC HẠN CHẾ\nKIỂM TRA ĐỒNG PHỤC",Vector3(4,-1.65,-52.57),0)
 	for i in 2:
-		e._sign("HỐC %d / ĐIỂM KHUẤT\nKIỂM TRA HƯỚNG NHÌN CỦA TUẦN TRA"%(i+1),Vector3(C.BAYS[i].x,-2.0,-52.57),0)
+		e._sign("HỐC %d / ĐIỂM KHUẤT\nQUAN SÁT TRƯỚC KHI RA"%(i+1),Vector3(C.BAYS[i].x,-2.0,-52.57),0)
 		e._stripe(C.BAYS[i]+Vector3(.4,.015,0),Vector3(2.5,.02,2.6))
 	e._stripe(C.DOCK+Vector3(.5,.015,0),Vector3(1.4,.02,2.2))
 	e._sign("CỬA KHO HỒ SƠ\nKHI RÚT: RA CỬA, QUAY VỀ PHÍA SẢNH",Vector3(-20,-2.0,-45.76),PI)
 	e._sign("SẢNH / CẢ HAI LỐI ĐỀU QUA S1 → S2",Vector3(8,-1.8,-34.23),PI)
-
-func _window(x: float) -> void:
-	var body: StaticBody3D=e._box("SideObservationGlass",Vector3(x,-2.7,C.HALL_BOTTOM),Vector3(2.4,1.6,.12),"steel")
-	body.collision_layer=16
-	var material:=StandardMaterial3D.new()
-	material.albedo_color=Color(.35,.58,.62,.14)
-	material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.roughness=.15
-	body.get_node("Mesh").material_override=material
-	body.get_node("Mesh").gi_mode=GeometryInstance3D.GI_MODE_DISABLED
-	e._box("ObservationSill",Vector3(x,-3.75,C.HALL_BOTTOM),Vector3(2.4,.5,.35),"wall")
-	e._box("ObservationHead",Vector3(x,-1.15,C.HALL_BOTTOM),Vector3(2.4,1.5,.35),"wall")
-	for side in [-1.2,1.2]: e._box("ObservationFrame",Vector3(x+side,-2.7,C.HALL_BOTTOM),Vector3(.07,1.7,.22),"steel",false)
-	for y in [-3.5,-1.9]: e._box("ObservationFrame",Vector3(x,y,C.HALL_BOTTOM),Vector3(2.47,.07,.22),"steel",false)
