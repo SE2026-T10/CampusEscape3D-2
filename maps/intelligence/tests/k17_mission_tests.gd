@@ -105,7 +105,10 @@ func _check_layout() -> void:
 func _prepare_file() -> void:
 	player.global_position = Vector3(-36, 0.05, 42)
 	await _frames(3)
-	_expect(objectives.current() == M.PASS, "Entering activates the pass objective.")
+	_expect(objectives.current() == M.UNIFORM, "Entering activates the required uniform objective.")
+	level.get_node("Disguise").set_uniform(true)
+	objectives.complete(M.UNIFORM)
+	_expect(objectives.current() == M.PASS, "Equipping the uniform advances the mission HUD.")
 	await _use("Gameplay/AccessPass", Vector3(-36, 0.05, 5.6))
 	_expect(objectives.is_completed(M.PASS), "Pass is collected through the shared interactor ray.")
 	await _use("Gameplay/VaultCode", Vector3(6.2, 0.05, 10.2))
