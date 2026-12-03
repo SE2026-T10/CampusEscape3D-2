@@ -70,13 +70,17 @@ func _sample_case(repeat: int, count: int, cameras_on: bool, mode: String) -> bo
 	if count > 6:
 		player.global_position = L.PREP
 		player.camera.look_at(Vector3(8, 1, -30))
-		for id in [M.ENTER, M.PASS, M.CODE, M.ARCHIVE, M.VAULT, M.FILE]:
+		current_scene.get_node("Disguise").set_uniform(true)
+		for id in [M.ENTER, M.UNIFORM, M.PASS, M.CODE, M.ARCHIVE, M.VAULT, M.FILE]:
 			ObjectiveManager.find(current_scene).complete(id)
 		mission.time_left = 110
 		team._physics_process(0)
-		if count == 10:
+		if count >= 10:
 			mission.time_left = 75
 			team._physics_process(0)
+		if count == 14:
+			team.report_uniform_exposure()
+			team._physics_process(18)
 	power.set_powered(&"surveillance", cameras_on)
 	if mode == "before":
 		root.use_occlusion_culling = false
@@ -130,7 +134,7 @@ func _measure_view(repeat: int, count: int, cameras_on: bool, mode: String, view
 		"cameras_on": cameras_on, "occlusion": root.use_occlusion_culling, "mode": mode,
 		"view": view, "seconds": seconds, "frames": times.size(),
 		"median_fps": 1000 / _percentile(times, .50), "p50_ms": _percentile(times, .50),
-		"p95_ms": _percentile(times, .95), "p99_ms": _percentile(times, .99),
+		"p95_ms": _percentile(times, .95), "p99_ms": _percentile(times, .99), "max_ms": times.back(),
 		"draw_calls": last_draws, "draw_calls_p50": _percentile(draws, .50),
 		"video_memory_bytes": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
 	}
@@ -150,6 +154,6 @@ func _percentile(sorted_values: Array, fraction: float) -> float:
 
 
 func _save() -> void:
-	var result:={"device":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),"resolution":"%dx%d" % [render_size.x, render_size.y],"conditions":"VSync off, real wall clock, stationary views, 2s warm-up. Guard AI active; capture disabled, mission clock and power scheduling fixed to isolate 6/8/10 actors and camera power.","samples":samples}
+	var result:={"device":RenderingServer.get_video_adapter_name(),"renderer":RenderingServer.get_current_rendering_method(),"resolution":"%dx%d" % [render_size.x, render_size.y],"conditions":"VSync off, real wall clock, stationary views, 2s warm-up. Guard AI active; capture disabled, mission clock and power scheduling fixed to isolate actor count and camera power.","samples":samples}
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output.get_base_dir()))
 	FileAccess.open(output,FileAccess.WRITE).store_string(JSON.stringify(result,"\t"))

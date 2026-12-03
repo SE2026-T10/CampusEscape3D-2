@@ -16,12 +16,15 @@ func can_interact(by: Node) -> bool:
 	var trial := get_node_or_null("../../Disguise")
 	if trial and not trial.archive_clear(): return false
 	var objectives:=ObjectiveManager.find(self)
-	return super(by) and not is_open and objectives!=null and objectives.is_completed(K17MissionController.PASS) and objectives.is_completed(K17MissionController.VAULT)
+	return super(by) and not is_open and objectives!=null and (_mission.is_test_mode() or objectives.is_completed(K17MissionController.UNIFORM)) and objectives.is_completed(K17MissionController.PASS) and objectives.is_completed(K17MissionController.VAULT)
 
 func get_prompt(by: Node) -> String:
 	if is_open: return "Hồ sơ / cửa đã mở hai chiều"
+	if not _mission.is_test_mode() and not ObjectiveManager.find(self).is_completed(K17MissionController.UNIFORM):
+		return "Cần mặc đồng phục trước khi vào kho"
 	var trial := get_node_or_null("../../Disguise")
-	if trial and not trial.archive_clear(): return "Lính đang giữ chốt. Dụ lính rời chốt trước."
+	if trial and not trial.archive_clear():
+		return "Chốt giữ cửa khi báo động." if trial.local_alarm else "Chốt giữ cửa. Ném chai để kéo lính đi."
 	return "Dùng thẻ + bộ giải mã — giữ E 6 giây" if can_interact(by) else "Cần giấy thông hành và mở kho B1"
 
 func _on_interact(_by: Node) -> bool:

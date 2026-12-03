@@ -84,7 +84,7 @@ func _build() -> void:
 		push_error("K17: scene save failed")
 		quit(1)
 		return
-	print("K17 BUILT: ", nav.get_polygon_count(), " navmesh polygons; projection + optional sabotage; 6 guards + 4 reinforcements")
+	print("K17 BUILT: ", nav.get_polygon_count(), " navmesh polygons; 6 guards + up to 8 reinforcements")
 	level.free()
 	quit(0)
 
@@ -211,14 +211,15 @@ func _actors() -> void:
 			var point := PatrolPoint.new()
 			point.name = "Point%d" % j
 			point.position = points[i][j]
-			point.wait_time = 2.5
+			point.wait_time = 13.0 if j == 0 and i == 0 else 30.0 if j == 0 and i == 1 else 2.5
 			_add(route, point)
 		var guard := GUARD.instantiate() as Guard
 		guard.set_script(load(BASE+"scripts/projection_guard.gd"))
 		guard.set("posted",i==5)
+		guard.set("b1_entry",i==3)
 		guard.name = "Guard%d" % (i + 1)
 		guard.position = points[i][0]
-		guard.rotation.y = ProjectionConfig.POST_YAW if i==5 else 0.0 if i==3 else -PI/2.0
+		guard.rotation.y = ProjectionConfig.POST_YAW if i==5 else 0.0 if i in [0,1,3] else -PI/2.0
 		guard.patrol_route = route
 		guard.checkpoint_snapshot = true
 		V4.configure_guard(guard)
@@ -248,7 +249,7 @@ func _gameplay() -> bool:
 		_add(gameplay, trigger)
 		_shape(trigger, Vector3(5, 2, 3))
 	_pickup(gameplay, "AccessPass", Mission.PASS, Layout.PASS, "Lấy giấy thông hành", "Vào cơ sở trước", Color("c1b893"), Vector3(0.4, 0.035, 0.26))
-	_pickup(gameplay, "IntelligenceFile", Mission.FILE, Layout.FILE, "Lấy Mật lệnh 04 — bắt đầu 120 giây", "Mở B1 và tiếp cận phòng hồ sơ trước khi thu hồi", Color(0.8, 0.25, 0.12), Vector3(0.5, 0.08, 0.35))
+	_pickup(gameplay, "IntelligenceFile", Mission.FILE, Layout.FILE, "Lấy Mật lệnh 04 — bắt đầu 120 giây", "Cần đồng phục và quyền vào B1", Color(0.8, 0.25, 0.12), Vector3(0.5, 0.08, 0.35))
 	_add(gameplay,preload("res://maps/intelligence/scenes/props/k17_v7_presentation.tscn").instantiate())
 	_add(gameplay,preload("res://maps/intelligence/scenes/props/k17_v8_documents.tscn").instantiate())
 	var door := AccessDoor.new()
@@ -297,14 +298,13 @@ func _gameplay() -> bool:
 	_build_b1_systems(gameplay)
 	_script(level,"Disguise",Node3D.new(),BASE+"scripts/disguise.gd")
 	var projection_cp := _script(gameplay,"ProjectionCheckpoint",Area3D.new(),BASE+"scripts/projection_checkpoint.gd") as Checkpoint
-	projection_cp.position=ProjectionConfig.PREP+Vector3(0,.95,0)
-	projection_cp.checkpoint_name="B1 / sảnh gọi kiểm tra"
+	projection_cp.position=Vector3(4,-3,-35.5)
+	projection_cp.checkpoint_name="B1 / ngã rẽ A–B"
 	projection_cp.set("complete_archive",false)
 	_shape(projection_cp,Vector3(2.2,2.0,2.2))
 	var projection_spawn := Marker3D.new()
 	projection_spawn.name="Spawn"
 	projection_spawn.position=Vector3(0,-.95,0)
-	projection_spawn.rotation.y=PI/2
 	_add(projection_cp,projection_spawn)
 	var room_notice := _script(gameplay,"ProjectionRoom",Area3D.new(),BASE+"scripts/projection_room.gd")
 	room_notice.position=Vector3(-17.2,-2.75,-42.15)

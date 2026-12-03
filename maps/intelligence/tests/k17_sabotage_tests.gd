@@ -95,7 +95,8 @@ func _load() -> void:
 	if flow.state==G.PAUSED: flow.resume()
 
 func _file() -> void:
-	for id in [M.ENTER,M.PASS,M.CODE,M.ARCHIVE,M.VAULT]: objectives.complete(id)
+	level.get_node("Disguise").set_uniform(true)
+	for id in [M.ENTER,M.UNIFORM,M.PASS,M.CODE,M.ARCHIVE,M.VAULT]: objectives.complete(id)
 	player.global_position=Vector3(8,.05,-20)
 	await _frames(4)
 	_expect(CheckpointManager.find(level).active!=null,"Fixture saves a real pre-file checkpoint")
@@ -132,7 +133,7 @@ func _interaction_and_reset() -> void:
 	target=await _aim()
 	var inventory := PlayerInventory.find(level)
 	var before: Dictionary = inventory.get_checkpoint_state().duplicate(true)
-	_expect(objectives.get_mandatory_ids().size()==7 and objectives.get_optional_ids().size()==4 and objectives.is_optional(M.SABOTAGE),"Seven mandatory and four optional objectives")
+	_expect(objectives.get_mandatory_ids().size()==8 and objectives.get_optional_ids().size()==4 and objectives.is_optional(M.SABOTAGE),"Eight mandatory and four optional objectives")
 	_expect(objectives.get_requires(M.ESCAPE)==[M.FILE],"Sabotage never becomes a dependency of escape")
 	_expect(is_equal_approx(target.hold_duration,5.0),"Planting uses a five-second shared hold")
 	var interactor := player.get_node("Interactor") as PlayerInteractor

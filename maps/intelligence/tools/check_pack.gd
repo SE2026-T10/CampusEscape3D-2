@@ -25,7 +25,7 @@ func _run() -> void:
 		_expect(rig.get_node("WheelAudio").stream!=null and rig.get_node("BumpAudio").stream!=null and rig.has_node("HeadsetSignal"),"Packed equipment has spatial mechanical Foley and headset signal")
 		_expect(current_scene.has_node("Gameplay/ProjectionCheckpoint") and current_scene.has_node("Gameplay/ArchiveLock") and current_scene.has_node("Gameplay/B1Surveillance"),"Packed B1 checkpoint, archive lock and real CCTV")
 		_expect(load("res://maps/intelligence/resources/projection_screen.gdshader")!=null,"Packed projection shader is a runtime dependency")
-		_expect(current_scene.get_node("NavigationRegion3D/Sectors/secure_vault/SideObservationGlass").collision_layer==16,"Packed side windows block movement while preserving vision")
+		_expect(not current_scene.has_node("NavigationRegion3D/Sectors/secure_vault/SideObservationGlass"),"Packed B1 has no old observation windows")
 		_expect(ObjectiveManager.find(current_scene).is_graph() and ObjectiveManager.find(current_scene).get_mandatory_ids().size()==7,"Packed seven-objective graph")
 		_expect(PlayerInventory.find(current_scene).enabled,"Packed inventory is enabled")
 		_expect(get_nodes_in_group("security_cameras").size()==3 and get_nodes_in_group("hiding_spots").size()==7,"Packed cameras and cover areas")

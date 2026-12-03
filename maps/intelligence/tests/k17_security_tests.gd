@@ -135,7 +135,8 @@ func run(parent: Node) -> Array[String]:
 	var closed_path := NavigationServer3D.map_get_path(map,start,finish,true)
 	_expect(closed_path.is_empty() or closed_path[-1].distance_to(finish) > 1.0,"Baked navmesh cannot silently route through closed gates")
 	var objectives := ObjectiveManager.find(level)
-	for id in [M.ENTER,M.PASS,M.CODE,M.ARCHIVE,M.VAULT,M.FILE]: objectives.complete(id)
+	level.get_node("Disguise").set_uniform(true)
+	for id in [M.ENTER,M.UNIFORM,M.PASS,M.CODE,M.ARCHIVE,M.VAULT,M.FILE]: objectives.complete(id)
 	await _use(back,Vector3(36,.05,44.35))
 	_expect(not back.is_closed and back.get_node("WalkingLink").enabled,"Actual unprepared eight-second hold opens the backdoor")
 	await _frames(6)
@@ -168,7 +169,8 @@ func run(parent: Node) -> Array[String]:
 	# A real checkpoint: store before the file, then undo all later security changes.
 	CheckpointManager.find(level).restore_checkpoint()
 	objectives.restore({})
-	for id in [M.ENTER,M.PASS,M.CODE]: objectives.complete(id)
+	level.get_node("Disguise").set_uniform(true)
+	for id in [M.ENTER,M.UNIFORM,M.PASS,M.CODE]: objectives.complete(id)
 	level.get_node("Gameplay/ArchiveDoor").open()
 	mission.backdoor_prepared = true
 	sensor.phase_clock = 1.5

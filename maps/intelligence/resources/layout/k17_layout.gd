@@ -13,10 +13,10 @@ const COURTYARD_BYPASS := [Vector3(4,0,7), Vector3(16,0,7), Vector3(16,0,18), Ve
 	Vector3(-24,0,44), Vector3(-36,0,44), Vector3(-36,0,51)]
 const SENSORS := [Vector3(4,-2.8,-38),Vector3(4,-2.8,-42.4)]
 const PATROLS := [
-	[Vector3(-30,0,22),Vector3(-22,0,22),Vector3(-22,0,38),Vector3(-26,0,38)],
-	[Vector3(-40,0,1),Vector3(-32,0,1),Vector3(-32,0,10),Vector3(-40,0,10)],
+	[Vector3(-30,0,41.2),Vector3(-22,0,22),Vector3(-22,0,38),Vector3(-26,0,38)],
+	[Vector3(-36,0,10.5),Vector3(-32,0,1),Vector3(-32,0,10),Vector3(-40,0,10)],
 	[Vector3(1,0,3),Vector3(9,0,3),Vector3(9,0,10),Vector3(1,0,10)],
-	preload("res://maps/intelligence/resources/layout/k17_projection.gd").PATROL,
+	[preload("res://maps/intelligence/resources/layout/k17_projection.gd").ENTRY_GUARD],
 	[Vector3(-15,0,-19),Vector3(-15,0,-5),Vector3(-1,0,-5),Vector3(-1,0,-19)],
 	[preload("res://maps/intelligence/resources/layout/k17_projection.gd").POST],
 ]
@@ -25,4 +25,10 @@ const REINFORCEMENT_ROUTES := [
 	[Vector3(22,0,-18),Vector3(22,0,18),Vector3(16,0,18),Vector3(16,0,7),Vector3(4,0,7),Vector3(4,-4,-35),Vector3(7,-4,-45)],
 	[Vector3(-42,0,42),Vector3(-36,0,42),Vector3(-24,0,42),Vector3(-24,0,24)],
 	[Vector3(44,0,-18),Vector3(36,0,-18),Vector3(36,0,-6),Vector3(26,0,-6),Vector3(26,0,24),Vector3(36,0,40)],
+]
+const EXPOSURE_ROUTES := [
+	[Vector3(-24,0,42), Vector3(-24,0,26), Vector3(-30,0,22), Vector3(-36,0,18)],
+	[Vector3(36,0,40), Vector3(26,0,28), Vector3(26,0,21), Vector3(16,0,18)],
+	[Vector3(-42,0,-19), Vector3(-26,0,-18), Vector3(-24,0,-5), Vector3(-16,0,7)],
+	[Vector3(22,0,-24.5), Vector3(22,0,-18), Vector3(22,0,-3), Vector3(16,0,7), Vector3(4,0,7), Vector3(4,0,1)],
 ]

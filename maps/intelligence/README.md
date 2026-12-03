@@ -14,9 +14,9 @@ Bản V4 giữ khuôn viên **96 × 108 m**, tám khu chức năng, kho mật **
 
 **V6 — Màn chiếu đánh lừa thị giác:** B1 có nhánh hành lang mới, một người giữ chốt, tuần tra bên hông, hai hốc đỗ dạng chữ L và phòng hồ sơ riêng. Màn dựng hình hành lang trống từ mắt người giữ chốt; mặt sau/khung lộ hoặc hình lệch khiến lính tới kiểm tra. Cơ thể nhô ra vẫn bị phát hiện bằng AI chung. Giữ sáu lính thường trực: bốn trên mặt đất, hai ở B1; tối đa bốn tiếp viện. Xem [kế hoạch V6](docs/gameplay-v6/PLAN.md) và [kiểm tra V6](docs/gameplay-v6/VALIDATION.md).
 
-**B1 hiện hành.** Từ khu hồ sơ, có thể đi thẳng xuống hầm hoặc hạ lính đúng nhịp bằng F, lấy đồng phục rồi kéo lính đến chỗ khuất. Đồng phục làm mức phát hiện tăng chậm hơn. Nếu tuần tra nhìn thấy lính nằm ở chỗ hở, báo động truyền xuống B1.
+**Cải trang.** K17 yêu cầu đồng phục để lấy hồ sơ. Tiếp cận từ chỗ khuất, nhấn E khi lính quay lưng, nhấn E lần nữa để lấy đồ và kéo lính. Đặt lính xuống sau vật che bằng E. Từ khi qua cổng, lính nhìn rõ An mặc thường phục sẽ truy đuổi ngay; hai tổ phản ứng sớm có tổng cộng bốn lính.
 
-**Chốt giữ hồ sơ.** Dùng F ở nút gọi tại sảnh B1 để chốt rời lối. Lính từ chối nếu đã nhận báo động từ tầng trên. Người chơi có thể hoàn thành nhiệm vụ với 0 lính bị hạ. Hốc và tuần tra W1/W2 vẫn hoạt động theo vị trí thực.
+**Chốt giữ hồ sơ.** Lính ở điểm chuẩn bị đứng tại chỗ và đổi hướng nhìn. Dùng F ném chai dọc hành lang khi gần Hốc 1, chờ chốt tiến thêm rồi ném về góc trước S2. Chốt bỏ qua tiếng ném khi báo động. Hai ô W1/W2 được thay bằng tường kín.
 
 Đợt [sửa camera B1 ngày 29/10](docs/camera-feed-fix/VALIDATION.md) tự bật lại góc trước khi nắm tay đẩy hoặc khôi phục checkpoint đã hack; V/R không bị GUI đang giữ bàn phím chặn. Nhấn V khi chưa kết nối hoặc đã mất quyền có thông báo. Bản không lính vẫn có feed quan sát nhưng không có cảnh vệ.
 
@@ -28,7 +28,7 @@ Trạng thái cải trang, cảm biến và lời Lam dùng chung bảng trạng
 
 **Cải tiến tháng 11/2026:** HUD phân biệt độ khớp hình chiếu, hướng nhìn của chốt và tuần tra W1/W2. Cảm biến có ký hiệu riêng cho mỗi pha. Lối vòng A xuất hiện trên biển và minimap, B luôn ghi hướng bảo trì phía đông. Sổ bàn giao giải thích vì sao 04-B cần tới đoàn sơ tán. Bóng động của bốn đèn sân mờ dần theo khoảng cách.
 
-Khi niêm phong báo động, chốt B1 xác minh tín hiệu trong 4 giây trước khi tự rời vị trí kiểm tra. Phát hiện qua nhìn và nghe vẫn hoạt động trong khoảng này.
+Khi báo động, chốt B1 giữ cửa và có nhịp quay sang bàn trực tại chỗ. Nếu An đã bị lộ thường phục, lấy đồng phục sau đó vẫn cho phép hoàn thành trong khi các tổ phản ứng tiếp tục hoạt động.
 
 Điện thoại bàn phòng trực sử dụng âm chuông tự tổng hợp trong `assets/audio/desk_phone_ring.wav`. Chuông cảnh trí phát khi người chơi đến gần bàn và không tạo sự kiện tiếng động cho lính.
 
@@ -40,23 +40,23 @@ Mở `project.godot` bằng **Godot 4.7.2 official**, nhấn F5 rồi chọn **K
 godot --path . res://maps/intelligence/scenes/intelligence_k17.tscn
 ```
 
-WASD di chuyển, chuột nhìn, Shift chạy, C/Ctrl cúi, E/giữ E tương tác, **1–3 chọn ô đồ, F ném chai, J xem nhật ký, M bật/tắt minimap**, **V đổi/ẩn camera B1, R gửi yêu cầu tới chốt**, Esc/P tạm dừng, F3 bật thông tin gỡ lỗi. Stamina chưa bật. Mất focus/tạm dừng sẽ thả tay đẩy; khi tiếp tục, nhấn E để nắm lại.
+WASD di chuyển, chuột nhìn, Shift chạy, C/Ctrl cúi, E/giữ E tương tác, **1–3 chọn ô đồ, F ném chai, J xem nhật ký, M bật/tắt minimap**, Esc/P tạm dừng, F3 bật thông tin gỡ lỗi. Stamina chưa bật.
 
 **Test không lính:** chọn **K17 — Test map không lính gác** trong menu hoặc chạy `scenes/intelligence_k17_test.tscn`. Cùng bản đồ và nhiệm vụ; camera, cảm biến, mã kho, nguồn điện, checkpoint và đồng hồ vẫn chạy. Cả lính thường trực lẫn tiếp viện đều tắt. Restart/thử lại giữ đúng chế độ; về menu chọn bản thường để chơi có lính.
 
 ## Đi nhiệm vụ
 
-1. Từ vành đai, vào qua sân/nhà xe phía tây hoặc đường hậu cần phía đông. Quan sát biển khu vực và các tuyến tuần tra.
+1. Từ vành đai, vào qua sân/nhà xe phía tây hoặc đường hậu cần phía đông. Tìm cơ hội lấy đồng phục của một lính trước khi lọt vào tầm nhìn.
 2. Lấy **giấy thông hành** trên bàn phòng trực phía tây, qua nhà xe. Phòng trực có cửa trước và cửa phía khối nhà trung tâm.
 3. Đọc **chỉ dẫn kho B1** trên bàn vô tuyến ở khối chỉ huy. Có thể đọc trước khi lấy thẻ. Phía sau vách che có checkpoint đầu tiên, được lưu khi đủ thẻ và chỉ dẫn.
 4. Có thể ghé **trạm điện phía đông**: tắt công tắc nguồn camera, đọc ghi chú dự phòng và giữ E **2,5 giây** ở **CHỐT CỬA HẬU**. Cửa hậu đã chuẩn bị mở ngay khi rút; nếu chưa chuẩn bị phải giữ E tám giây. Hai bước chuẩn bị là mục tiêu tùy chọn.
 5. Mang thẻ để mở cửa khu hồ sơ. Đi hành lang bên phải đến **checkpoint khu mật**, đọc **bảng ca trực** rồi đối chiếu với chỉ dẫn trong J để suy ra bốn chữ số. Đến keypad cạnh cửa B1, E đổi từng số và xác nhận. Sai ba lần khóa tạm 20 giây, sau đó được thử lại; chưa tính 120 giây ở bước này.
 6. Hai dải cảm biến S1/S2 có biển hai mặt ghi **✓ QUA**, **△ CHỜ** hoặc **× DỪNG**, kèm số giây đến pha kế tiếp. Cả hai cầu thang dẫn tới sảnh S1. Tới sảnh để lưu checkpoint trước khi đi vào hành lang B1.
-7. Sau khi mở cửa xuống B1, chọn đi thẳng hoặc tới gần lính canh để cải trang. Bấm F đúng nhịp, bấm F lần nữa để lấy đồng phục và kéo lính, rồi giấu sau vách. Ở sảnh B1, dùng F để gọi lính rời chốt và đi đến cửa kho. Giữ E sáu giây tại khóa kho. Trong bản không lính, cửa kho chỉ cần giấy thông hành và đã mở cửa xuống hầm.
-8. Quan sát tuần tra qua W1/W2. Khi cửa kho đã mở, tuần tra có thể quay lại W2 thêm một lần. Chờ cơ hội rồi giữ E **3,5 giây** tại bàn để lấy tài liệu. Nhả E, nhìn lệch, rời tầm hoặc tạm dừng sẽ hủy thao tác đang giữ.
+7. Qua lính gác B1 khi hắn quay đi. Từ miệng Hốc 1, ném một chai dọc hành lang về phía cửa kho. Khi chốt đi thêm sau điểm vỡ, ném tiếp vào góc trước S2. Giữ E sáu giây ở khóa kho khi chốt đã rời cửa.
+8. Vào kho rồi giữ E **3,5 giây** tại bàn để lấy tài liệu. Nhả E, nhìn lệch, rời tầm hoặc tạm dừng sẽ hủy thao tác đang giữ.
 9. Lấy hồ sơ bắt đầu đồng hồ **120 giây**. Quay ra cửa vừa vào, đi về sảnh và chọn cầu thang sân hoặc bảo trì. Mang tài liệu vào vùng đèn xanh ngoài hàng rào để thắng.
 
-Có **bảy mục tiêu bắt buộc** và **bốn mục tiêu tùy chọn** gồm chuẩn bị cửa hậu, ngắt camera chính, thu hồi 04-B và phá hoại cụm tình báo. Thiết bị phá hoại được cấp sẵn, không chiếm ô đồ và chỉ tiêu hao khi giữ E hoàn tất. Nhả E, nhìn lệch, rời tầm hoặc pause sẽ hủy thao tác. Chỉ đặt sau khi có hồ sơ. Phá hoại được tính khi đã thoát và kích hoạt thiết bị. Bị bắt hoặc hết giờ rồi thử lại sẽ trả thiết bị và tủ về trạng thái trước khi lấy hồ sơ.
+Có **tám mục tiêu bắt buộc** và **bốn mục tiêu tùy chọn** gồm chuẩn bị cửa hậu, ngắt camera chính, thu hồi 04-B và phá hoại cụm tình báo. Thiết bị phá hoại được cấp sẵn, không chiếm ô đồ và chỉ tiêu hao khi giữ E hoàn tất. Nhả E, nhìn lệch, rời tầm hoặc pause sẽ hủy thao tác. Chỉ đặt sau khi có hồ sơ. Phá hoại được tính khi đã thoát và kích hoạt thiết bị. Bị bắt hoặc hết giờ rồi thử lại sẽ trả thiết bị và tủ về trạng thái trước khi lấy hồ sơ.
 
 Túi ba ô đủ cho giấy thông hành và hai chai rỗng có sẵn trong map. Hồ sơ và ghi chú không chiếm ô. Chai chỉ mất khi ném thành công; thẻ không bị tiêu hao. Nhật ký giữ kiến thức sau khi bị bắt; đồ mang theo, nguồn điện, cửa và tiến độ trở về checkpoint. Ghi chú nguồn điện có hướng dẫn vị trí và luật phá hoại để xem lại bằng J.
 
