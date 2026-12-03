@@ -62,7 +62,8 @@ func _mount_and_input() -> void:
 	player.position=Mount.KEYPAD_STAND
 	var objectives:=ObjectiveManager.find(level)
 	PlayerInventory.find(level).add(ItemCatalog.STAFF_CARD)
-	for id in [M.ENTER,M.PASS,M.CODE,M.ARCHIVE]: objectives.complete(id)
+	level.get_node("Disguise").set_uniform(true)
+	for id in [M.ENTER,M.UNIFORM,M.PASS,M.CODE,M.ARCHIVE]: objectives.complete(id)
 	await _frames(5)
 	for crouch in [false,true]:
 		player.set_crouching(crouch)
@@ -145,7 +146,8 @@ func _map_and_actor() -> void:
 	level.transform=Transform3D.IDENTITY
 	player.respawn()
 	await _frames(2)
-	_expect(minimap.floor_id==0 and minimap.marker_local.distance_to(player.position)<.001,"Respawn immediately restores correct marker and floor")
+	var respawn_floor := 1 if player.position.y < -2 else 0
+	_expect(minimap.floor_id==respawn_floor and minimap.marker_local.distance_to(player.position)<.001,"Respawn immediately restores the marker and the saved floor")
 
 func _ui_states() -> void:
 	var hud:=level.get_node("ObjectiveHud") as ObjectiveHud
@@ -202,7 +204,8 @@ func _ui_states() -> void:
 	GameSettings.apply(host.get_tree())
 
 func _v5_finale() -> void:
-	for id in [M.ENTER,M.PASS,M.CODE,M.ARCHIVE,M.VAULT,M.FILE]: ObjectiveManager.find(level).complete(id)
+	level.get_node("Disguise").set_uniform(true)
+	for id in [M.ENTER,M.UNIFORM,M.PASS,M.CODE,M.ARCHIVE,M.VAULT,M.FILE]: ObjectiveManager.find(level).complete(id)
 	var device:=level.get_node("Gameplay/Sabotage")
 	_expect(device.plant(),"V5 fixture plants after acquiring the document")
 	_expect(level.get_node("Gameplay/Mission").try_extract(&"maintenance","Bảo trì"),"V5 fixture begins armed extraction")
