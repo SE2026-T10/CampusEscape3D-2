@@ -3,6 +3,7 @@ extends SceneTree
 const LEVEL := "res://maps/intelligence/scenes/intelligence_k17.tscn"
 const M := preload("res://maps/intelligence/scripts/mission_controller.gd")
 const G := preload("res://maps/intelligence/scripts/projection_guard.gd")
+const Appearance := preload("res://maps/intelligence/scripts/military_appearance.gd")
 const Cleanup := preload("res://tests/test_utils.gd")
 var level: Node3D
 var player: FirstPersonPlayer
@@ -40,6 +41,10 @@ func run() -> void:
 			await check_bottles()
 		"first", "other", "miss", "body", "exposed":
 			await check_uniform()
+		"radio-patrol":
+			await check_radio_patrol()
+		"yard-rendering":
+			await check_yard_rendering()
 		_:
 			expect(false, "Unknown scenario")
 	print("K17 UNIFORM PROTOTYPE ", "PASS " if failed == 0 else "FAIL ", scenario, " failed=", failed)
@@ -48,6 +53,74 @@ func run() -> void:
 	await frames(30)
 	await Cleanup.settle_async_audio(self)
 	quit(0 if failed == 0 else 1)
+
+func check_yard_rendering() -> void:
+	place(Vector3(-36,.05,35), Vector3(-36,1.5,28))
+	await frames(24)
+	var moon := level.get_node("K17Environment/Moon") as DirectionalLight3D
+	var starting_distance := moon.directional_shadow_max_distance
+	var starting_mode := moon.directional_shadow_mode
+	var near_guard := level.get_node("Guards/Guard1") as Guard
+	var distant_guard := level.get_node("Guards/Guard2") as Guard
+	var entries: Array = distant_guard.get_meta(Appearance.SHADOW_CASTERS)
+	var distant_meshes := entries.filter(func(entry: Array): return entry[4] != null)
+	var animation := distant_guard.get_node("Presentation/AnimationPlayer") as AnimationPlayer
+	var starting_animation_mode := animation.callback_mode_process
+	place(Vector3(-36,.05,44), Vector3(-20,1.5,18))
+	player.camera.make_current()
+	await frames(24)
+	expect(Appearance.shadow_band(near_guard) == 0 and Appearance.shadow_band(distant_guard) == 1,
+		"yard keeps the near soldier intact and uses the distant soldier budget")
+	expect(not distant_meshes.is_empty() and distant_meshes.all(func(entry: Array): return entry[0].mesh == entry[4]),
+		"the distant soldier uses combined surfaces without hiding the model")
+	expect(animation.callback_mode_process == AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL,
+		"only the distant soldier's pose uses the reduced visual cadence")
+	expect(moon.directional_shadow_max_distance < starting_distance, "the main yard view limits distant moon shadows")
+	var finale := level.get_node("Gameplay/ExtractionFinale")
+	finale._apply_workshop_shadows()
+	expect(moon.directional_shadow_max_distance == 24.0 and moon.directional_shadow_mode == starting_mode,
+		"the workshop shot receives its established shadow settings")
+	finale._restore_workshop_shadows()
+	expect(moon.directional_shadow_max_distance == starting_distance, "the workshop shot restores the original moon distance")
+	place(Vector3(-36,.05,35), Vector3(-36,1.5,28))
+	await frames(24)
+	expect(Appearance.shadow_band(distant_guard) == 0 and distant_meshes.all(func(entry: Array): return entry[0].mesh == entry[3]),
+		"leaving the yard restores each original surface")
+	expect(animation.callback_mode_process == starting_animation_mode, "leaving the yard restores the original animation cadence")
+	expect(moon.directional_shadow_max_distance == starting_distance and moon.directional_shadow_mode == starting_mode,
+		"leaving the yard restores the original moon shadows")
+
+func check_radio_patrol() -> void:
+	place(Vector3(43, .05, 52), Vector3(42, 1, 46))
+	var guard := level.get_node("Guards/Guard3") as Guard
+	var route := guard.patrol_route
+	var size := route.get_point_count()
+	var reached: Array[int] = []
+	var stuck: Array[int] = []
+	var states: Array[int] = []
+	guard.got_stuck.connect(func(index): stuck.append(index))
+	guard.ai_state_changed.connect(func(_from, to, _reason): states.append(to))
+	guard.patrol_point_reached.connect(func(index):
+		var offset := guard.global_position - route.get_point_position(index)
+		if Vector2(offset.x, offset.z).length() > .66:
+			expect(false, "Guard3 reports arriving outside patrol point " + str(index))
+		reached.append(index))
+	for _frame in range(10800):
+		if reached.size() >= size * 3:
+			break
+		await frames(1)
+	var ordered := true
+	for i in reached.size():
+		ordered = ordered and reached[i] == posmod(reached[0] + i, size)
+	expect(reached.size() == size * 3 and ordered and stuck.is_empty(), "Guard3 visits all " + str(size * 3) + " route points in order without a stall")
+	NoiseSystem.find(level).emit_noise(Vector3(4, .05, 7), NoiseEvent.Type.INTERACTION, "distraction", 1.0, 14.0)
+	for _frame in range(4200):
+		if states.has(GuardStateMachine.INVESTIGATE) and reached.size() > size * 3:
+			break
+		await frames(1)
+	expect(states.has(GuardStateMachine.INVESTIGATE) and guard.machine.current == GuardStateMachine.PATROL
+		and reached.size() > size * 3 and stuck.is_empty(), "Guard3 investigates audible noise and physically rejoins the patrol")
+	expect(StealthDirector.find(level).catches == 0, "the patrol fixture runs without resetting the level")
 
 func check_bottles() -> void:
 	if scenario == "chain":
