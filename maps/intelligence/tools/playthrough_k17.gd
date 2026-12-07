@@ -36,6 +36,7 @@ var sprint_exfil := false
 var sabotage := false
 var collect_annex := false
 var read_handover := false
+var disguise_case := "first"
 
 
 func _init() -> void:
@@ -45,6 +46,7 @@ func _init() -> void:
 
 func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--disguise="): disguise_case = arg.trim_prefix("--disguise=")
 		if arg == "--sabotage": sabotage=true
 		if arg == "--annex": collect_annex=true
 		if arg == "--handover": read_handover=true
@@ -69,14 +71,18 @@ func _run() -> void:
 	var routes: Array=["courtyard","maintenance"] if selected_route=="" else [selected_route]
 	for route in routes:
 		_route_failed=false
-		change_scene_to_file(SCENE if live_guards else "res://maps/intelligence/scenes/intelligence_k17_test.tscn")
+		if live_guards:
+			await _open_live_from_menu()
+		else:
+			change_scene_to_file("res://maps/intelligence/scenes/intelligence_k17_test.tscn")
 		await _frames(45)
 		if DisplayServer.get_name()!="headless": root.size=Vector2i(1280,720)
 		level=current_scene
 		player=level.get_node("Player")
 		mission=level.get_node("Gameplay/Mission")
 		flow=GameFlow.find(level)
-		if background_play: AudioServer.set_bus_mute(0,true)
+		if background_play and DisplayServer.get_name() == "headless":
+			AudioServer.set_bus_mute(0,true)
 		if OS.get_cmdline_user_args().has("--trace-guard"):
 			var traced:=level.get_node("Guards/Guard3") as Guard
 			traced.ai_state_changed.connect(func(from,to,why): print("[K17 Guard3] ",from," -> ",to," ",why," guard=",traced.position," player=",player.position))
@@ -108,23 +114,28 @@ func _run() -> void:
 		await _use("Gameplay/DutyTable")
 		await _route([Vector3(7,0,-20),preload("res://maps/intelligence/resources/layout/k17_navigation.gd").KEYPAD_STAND])
 		await _keypad()
-		await _route([Vector3(7,0,-23),Vector3(4,0,-23),Vector3(4,0,-22.4)])
-		await _projection_infiltration()
-		await _wait_file_window()
+		await _disguise_infiltration()
 		await _use("Gameplay/IntelligenceFile")
 		await _shot(route+"_02_file")
+		var disguise := level.get_node("Disguise")
+		var expected_knocks := 1 if live_guards else 0
+		if disguise.knocks != expected_knocks or disguise.local_alarm or disguise.bodies_found:
+			failures.append("Unexpected disguise outcome: " + disguise_case)
 		if not mission.has_file: failures.append("Document not acquired: "+route)
 		if collect_annex and not _route_failed:
 			var before_annex: float=mission.time_left
 			await _use("Gameplay/V8Documents/ArchiveDesk/Annex")
 			print("[K17 annex] elapsed=",snappedf(before_annex-mission.time_left,.01))
 		await _escape(route)
+		if live_guards and (disguise.knocks != 1 or disguise.local_alarm or disguise.bodies_found):
+			failures.append("The complete route must stay clean with one knockout: " + disguise_case)
 		if sabotage and not _route_failed:
 			for i in 400:
 				if flow.state!=GameStateMachine.State.PLAYING: break
 				await _frames(1)
 		await _frames(10)
 		var director:=StealthDirector.find(level)
+		if director.catches != 0: failures.append("Player was caught during route: " + route)
 		if flow.state!=GameStateMachine.State.WIN: failures.append("Extraction failed: "+route)
 		var objectives := ObjectiveManager.find(level)
 		if sabotage and not objectives.is_completed(K17MissionController.SABOTAGE): failures.append("Sabotage not completed: "+route)
@@ -148,8 +159,15 @@ func _approach() -> void:
 		# Approach the inner service lane diagonally around the cargo return.
 		await _route([Vector3(-36,0,53),Vector3(36,0,53),Vector3(36,0,42),Vector3(26,0,28),Vector3(26,0,21),Vector3(-26,0,21),Vector3(-26,0,7),Vector3(-36,0,7),Vector3(-36,0,5.6)])
 	else:
-		await _route([Vector3(-36,0,42),Vector3(-36,0,22),Vector3(-36,0,16),Vector3(-36,0,5.6)])
+		await _route([Vector3(-36,0,42)])
+		if live_guards and disguise_case != "other":
+			await _initial_uniform(true)
+		await _route([Vector3(-36,0,22),Vector3(-36,0,16),Vector3(-36,0,12.55)])
+	if live_guards and disguise_case == "other":
+		await _initial_uniform(false)
+	await _route([Vector3(-36,0,5.6)])
 	await _use("Gameplay/AccessPass")
+	if live_guards: await _use("Gameplay/Bottle0")
 	if read_handover and not _route_failed:
 		await _use("Gameplay/V8Documents/GuardDesk/HandoverLog")
 		if not PlayerInventory.find(level).has_document(&"k17_handover_04b"):
@@ -163,6 +181,13 @@ func _approach() -> void:
 		# Read from the west edge of the desk, outside the camera's scan cone.
 		await _route([Vector3(-36,0,8.2),Vector3(-26,0,8.2),Vector3(-26,0,7),Vector3(-12,0,7),Vector3(0,0,7),Vector3(0,0,10.7),Vector3(2.3,0,10.7),Vector3(2.3,0,13),Vector3(4.2,0,12.3)])
 	await _use("Gameplay/VaultCode")
+	if live_guards:
+		if camera_off:
+			await _route([Vector3(7,0,10.2),Vector3(7,0,12.65),Vector3(5.85,0,12.65)])
+		await _use("Gameplay/Bottle1")
+		if camera_off:
+			await _route([Vector3(7,0,12.65),Vector3(7,0,10.2),Vector3(6.2,0,10.2)])
+
 	if camera_off: await _route([Vector3(0,0,10.7),Vector3(-2.5,0,10.7),Vector3(-2.5,0,13),Vector3(0,0,13)])
 	else: await _route([Vector3(4.2,0,13),Vector3(2.3,0,13),Vector3(2.3,0,10.7),Vector3(-2.5,0,10.7),Vector3(-2.5,0,13),Vector3(0,0,13)])
 	if live_guards and not _route_failed:
@@ -220,140 +245,116 @@ func _utilities() -> void:
 	else: await _route([Vector3(41.2,0,5),Vector3(42,0,5),Vector3(42,0,8),Vector3(32.2,0,9),Vector3(32.2,0,15),Vector3(36,0,18),Vector3(36,0,21),Vector3(26,0,21),Vector3(16,0,18)])
 
 
-func _projection_infiltration() -> void:
-	await _route([Vector3(4,-4,-35),Vector3(4,-4,-47),Vector3(4.05,-4,-50.8)])
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--projection-delay="): await _frames(ceili(float(arg.trim_prefix("--projection-delay="))*60))
-	await _use("Gameplay/B1Hack")
-	await _use("Gameplay/ProjectionRig/HandleControl")
-	await _use("Gameplay/ProjectionRig/HandleControl")
-	var rig:=level.get_node("Gameplay/ProjectionRig") as K17ProjectionRig
-	if rig.holder!=player:
-		failures.append("E did not grip the B1 screen")
-		_route_failed=true
+func _open_live_from_menu() -> void:
+	change_scene_to_file("res://shared/scenes/ui/main_menu.tscn")
+	await scene_changed
+	var menu := current_scene as MainMenu
+	var k17 := menu.level_buttons[LevelCatalog.INTELLIGENCE] as Button
+	k17.grab_focus()
+	await process_frame
+	k17.pressed.emit()
+	await scene_changed
+	assert(current_scene.scene_file_path == SCENE)
+
+
+func _initial_uniform(first: bool) -> void:
+	var actor := level.get_node("Guards/Guard1" if first else "Guards/Guard2") as Guard
+	var spot := Vector3(-30.1,0,42.35) if first else Vector3(-36,0,11.53)
+	await _route([spot])
+	if _route_failed:
 		return
-	await _push_rig(Vector3(3,-4,-47))
-	# Hiding transitions use the same real keys/guard behaviour as normal play.
-	await _push_rig(Vector3(.2,-4,-47))
-	await _wait_b1_window(0)
-	await _push_rig(ProjectionConfig.BAY_ENTRIES[0])
-	await _push_rig(ProjectionConfig.BAYS[0])
-	await _shot("b1_hoc_1")
-	await _wait_b1_window(0)
-	await _push_rig(ProjectionConfig.BAY_ENTRIES[0])
-	await _push_rig(Vector3(.2,-4,-47))
-	await _push_rig(Vector3(-7.5,-4,-47))
-	await _wait_b1_window(1)
-	await _push_rig(Vector3(-8.8,-4,-47))
-	await _push_rig(ProjectionConfig.BAY_ENTRIES[1])
-	await _push_rig(ProjectionConfig.BAYS[1])
-	await _shot("b1_hoc_2")
-	await _wait_b1_window(1)
-	await _push_rig(ProjectionConfig.BAY_ENTRIES[1])
-	await _push_rig(Vector3(-8.8,-4,-47))
-	await _push_rig(ProjectionConfig.DOCK)
-	_press_key(KEY_E,true)
-	await _frames(2)
-	_press_key(KEY_E,false)
-	await _frames(3)
-	if rig.holder!=null:
-		failures.append("E failed to release B1 cart")
-		_route_failed=true
-	await _route([Vector3(-14.4,-4,-47)])
+	var disguise := level.get_node("Disguise")
+	player.camera.look_at(actor.global_position + Vector3.UP * 1.10)
+	await _frames(4)
+	print("[K17 opening] candidate=", actor.name, " pose=", actor.global_position, " facing=", actor.rotation.y,
+		" player=", player.global_position, " selected=", disguise.target_guard(), " object=", player.get_node("Interactor").focused)
+	await _trial_input("interact")
+	if not _expect_trial(disguise.is_down(actor), "An knocks out the selected guard from behind: " + String(actor.name)): return
+	player.camera.look_at(actor.global_position + Vector3.UP * .35)
+	await _frames(4)
+	await _trial_input("interact")
+	if not _expect_trial(disguise.uniforms and disguise.carried == actor, "An takes the uniform and drags the soldier"): return
+	if first:
+		await _route([Vector3(-34.8,0,42),Vector3(-36,0,39),Vector3(-36,0,35),Vector3(-41,0,35)])
+	else:
+		await _route([Vector3(-39,0,11.9),Vector3(-41.5,0,12.3)])
+	await _trial_input("interact")
+	if first:
+		await _route([Vector3(-36,0,35),Vector3(-36,0,22)])
+	else:
+		await _route([Vector3(-36,0,11.6)])
+
+func _disguise_infiltration() -> void:
+	if _route_failed: return
+	await _route([Vector3(7,0,-23),Vector3(4,0,-23),Vector3(4,0,-22.4),
+		Vector3(4,-4,-35),Vector3(4,-4,-44.26)])
+	if _route_failed: return
+	if live_guards:
+		var entry := level.get_node("Guards/Guard4") as Guard
+		Input.action_release("crouch")
+		for _i in 660:
+			if (-entry.global_basis.z).dot(Vector3.BACK) < .2:
+				break
+			await _frames(1)
+		await _route([Vector3(3.9,-4,-47),Vector3(-2.55,-4,-47)])
+		await _bottle(Vector3(-13.55,-3.98,-47))
+		var post := level.get_node("Guards/Guard6")
+		if not _expect_trial(post.bottle_search != post.BottleSearch.IDLE, "first landing heard by chốt 1"): return
+		await _route([Vector3(4.1,-4,-47),Vector3(3.2,-4,-49.3),Vector3(2.75,-4,-50.0)])
+		for _i in 1080:
+			if post.bottle_search == post.BottleSearch.LISTEN:
+				break
+			await _frames(1)
+		if not _expect_trial(post.bottle_search == post.BottleSearch.LISTEN, "chốt 1 reaches end of sweep"): return
+		await _bottle(Vector3(3.8,-3.96,-45.8))
+		if not _expect_trial(post.bottle_search in [post.BottleSearch.SECOND, post.BottleSearch.INSPECT], "second landing heard by chốt 1"): return
+		for _i in 660:
+			if post.bottle_search == post.BottleSearch.INSPECT:
+				break
+			await _frames(1)
+		await _route([Vector3(3.2,-4,-47.6)])
+	else:
+		await _route([Vector3(4,-4,-47)])
+	await _route([Vector3(-15,-4,-47)])
 	await _use("Gameplay/ArchiveLock")
 	await _frames(50)
-	await _route([Vector3(-14.2,-4,-44),Vector3(-14.2,-4,-42),Vector3(-19,-4,-42.7)])
+	if not _expect_trial(level.get_node("Gameplay/ArchiveLock").is_open, "six-second E hold opens the actual reader"): return
+	await _route([Vector3(-14.2,-4,-47),Vector3(-14.2,-4,-44),Vector3(-14.2,-4,-42),Vector3(-19,-4,-42.7)])
 
-func _press_key(key: Key,down: bool) -> void:
-	var event:=InputEventKey.new()
-	event.physical_keycode=key
-	event.pressed=down
-	root.push_input(event)
-
-func _wait_file_window() -> void:
-	if not live_guards or _route_failed: return
-	var patrol:=level.get_node("Guards/Guard4") as Guard
-	for i in 12000:
-		_resume_background()
-		if flow.state!=GameStateMachine.State.PLAYING: break
-		# Start earlier for the extra hold, using the footsteps approaching W2.
-		var ready := patrol.current_point==4 and patrol.position.z< -41 and patrol.velocity.z< -.5 if collect_annex \
-			else patrol.current_point==5 and patrol.position.z< -40 and patrol.velocity.z>.5
-		if patrol.machine.current==GuardStateMachine.PATROL and ready:
-			print("[B1 pickup timing] waited=",i/60.0," footsteps ", "approaching" if collect_annex else "leaving"," W2 at ",patrol.position)
-			return
-		await _frames(1)
-	failures.append("No pickup window around W2 footsteps")
-	_route_failed=true
-
-func _wait_b1_window(index: int) -> void:
-	if not live_guards or _route_failed: return
-	var post:=level.get_node("Guards/Guard6")
-	var system:=level.get_node("Gameplay/B1Surveillance")
-	var patrol:=level.get_node("Guards/Guard4") as Guard
-	var natural: bool="--natural-post" in OS.get_cmdline_user_args()
-	for i in 14000:
-		_resume_background()
-		if flow.state!=GameStateMachine.State.PLAYING: break
-		var safe_points: Array=[2,3,4] if index==0 else [5,0,1]
-		var side_clear: bool=patrol.machine.current==GuardStateMachine.PATROL and patrol.current_point in safe_points
-		if side_clear and post.check_left>7.5 and absf(angle_difference(post.rotation.y,0))<.08:
-			print("[B1 timing] window=",index+1," natural=",natural," waited=",i/60.0," post_left=",post.check_left," patrol=",patrol.position," phase=",patrol.current_point)
-			return
-		if side_clear and not natural and i%10==0 and system.cooldown<=0 and post.check_left<=0:
-			_press_key(KEY_R,true)
-			_press_key(KEY_R,false)
-		await _frames(1)
-	failures.append("No observed safe post window")
-	_route_failed=true
-
-func _wait_side_clear(index: int) -> void:
-	if not live_guards or _route_failed: return
-	var patrol:=level.get_node("Guards/Guard4") as Guard
-	for i in 5000:
-		if flow.state!=GameStateMachine.State.PLAYING: break
-		# A moving guard heading north has just finished observing this window.
-		var at_x: float=-3.0 if index==0 else -10.2
-		if absf(patrol.position.x-at_x)<.6 and patrol.position.z< -39 and patrol.velocity.z>.5: return
-		await _frames(1)
-	failures.append("Side window never cleared")
-	_route_failed=true
-
-func _push_rig(target: Vector3) -> void:
-	if _route_failed: return
-	var rig := level.get_node("Gameplay/ProjectionRig") as K17ProjectionRig
-	# Focus pause releases the grip in normal play. The batch driver must
-	# press the real handle again before continuing, just as a player would.
-	_resume_background()
-	if background_play and background_resumes>0 and rig.holder==null:
-		await _use("Gameplay/ProjectionRig/HandleControl")
-	var arrived := false
-	var began:=Engine.get_physics_frames()
-	for i in 5000:
-		_resume_background()
-		if rig.holder!=player or flow.state!=GameStateMachine.State.PLAYING: break
-		var difference := target-rig.global_position
-		if Vector2(difference.x,difference.z).length()<.055:
-			arrived=true
+func _bottle(target: Vector3) -> void:
+	var inventory := PlayerInventory.find(level)
+	for slot in range(inventory.slots.size()):
+		if inventory.slots[slot] == ItemCatalog.BOTTLE:
+			inventory.select(slot)
 			break
-		var local := rig.global_basis.inverse()*difference
-		for action in ["move_forward","move_backward","move_left","move_right"]: Input.action_release(action)
-		if absf(local.x)>.025: Input.action_press("move_right" if local.x>0 else "move_left")
-		if absf(local.z)>.025: Input.action_press("move_backward" if local.z>0 else "move_forward")
-		# Free look exercises the input contract while the rig keeps its heading.
-		player.camera.look_at(Vector3(-5,-2.5,-43.5) if i%240>120 else rig.to_global(Vector3(0,1.5,-3)))
-		await physics_frame
-	for action in ["move_forward","move_backward","move_left","move_right"]: Input.action_release(action)
-	await _frames(3)
-	waypoints+=1
-	_check_minimap()
-	if not arrived:
-		failures.append("Cart blocked toward %s at %s; player=%s state=%s"%[target,rig.global_position,player.global_position,flow.state])
-		_route_failed=true
-	print("[K17 V6 push] target=",target," actual=",rig.global_position," arrived=",arrived," seconds=",(Engine.get_physics_frames()-began)/60.0," bumps=",rig.bumps)
+	player.camera.look_at(target)
+	await _frames(4)
+	print("[K17 walking bottle] landing=", inventory.find_landing())
+	await _trial_input("use_item")
+	await _frames(40)
+
+func _trial_input(action: StringName) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	root.push_input(event)
+	await _frames(4)
+	event = InputEventAction.new()
+	event.action = action
+	root.push_input(event)
+	await _frames(4)
+
+
+func _expect_trial(condition: bool, message: String) -> bool:
+	if not condition:
+		_route_failed = true
+		failures.append("Disguise: " + message)
+	return condition
+
 
 func _escape(route: String) -> void:
-	await _route([Vector3(-19,-4,-42),Vector3(-14.2,-4,-42),Vector3(-14.2,-4,-47),Vector3(4,-4,-47),Vector3(4,-4,-35.5)])
+	await _route([Vector3(-19,-4,-42),Vector3(-14.2,-4,-42),Vector3(-14.2,-4,-47),Vector3(-14,-4,-47.9),Vector3(1.4,-4,-47.9),Vector3(4,-4,-47)])
+	await _route([Vector3(4,-4,-35.5)])
 	if route=="maintenance" or sabotage:
 		await _route([Vector3(8.2,-4,-35.5)])
 		await _route([Vector3(12,-4,-35.5),Vector3(30,-4,-35.5),Vector3(30,0,-23),Vector3(41,0,-23),Vector3(41,0,-9),Vector3(36,0,-4),Vector3(36,0,1),Vector3(42,0,1),Vector3(42,0,4),Vector3(42,0,8),Vector3(32.2,0,9),Vector3(32.2,0,15)])
@@ -469,9 +470,11 @@ func _should_wait_for_sensor(target: Vector3) -> bool:
 	for sensor in get_nodes_in_group("k17_sensors"):
 		var s: Vector3 = sensor.global_position
 		if absf(p.y-(s.y-1.2))>1.0: continue
-		if absf(p.x-s.x) > 2.0 or absf(p.z-s.z) > 1.4 or absf(p.z-s.z) < .55: continue
+		if absf(p.x-s.x) > 2.3 or absf(p.z-s.z) > 2.2 or absf(p.z-s.z) <= .76: continue
 		if (target.z-s.z)*(p.z-s.z) >= 0.0: continue
-		if sensor.get_phase() != 0 or sensor.seconds_until_change() < 1.6: return true
+		var speed := player.crouch_speed if Input.is_action_pressed("crouch") else player.walk_speed
+		var crossing := (absf(p.z-s.z) + .68) / speed + .30
+		if sensor.get_phase() != 0 or sensor.seconds_until_change() < crossing: return true
 	return false
 
 

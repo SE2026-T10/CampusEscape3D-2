@@ -27,7 +27,8 @@ func run(parent: Node) -> Array[String]:
 	team._physics_process(0)
 	_expect(team.spawned_count==0 and not mission.has_file,"A local sensor alarm cannot dispatch reinforcements before pickup.")
 	var objectives:=ObjectiveManager.find(level)
-	for id in [M.ENTER,M.PASS,M.CODE]: objectives.complete(id)
+	level.get_node("Disguise").set_uniform(true)
+	for id in [M.ENTER,M.UNIFORM,M.PASS,M.CODE]: objectives.complete(id)
 	player.global_position=L.PREP
 	player.camera.look_at(Vector3(8,1.6,-30))
 	await _frames(5)
@@ -73,7 +74,7 @@ func run(parent: Node) -> Array[String]:
 	_expect(flow.retry_checkpoint(),"The reinforced run retries the real checkpoint.")
 	await _frames(6)
 	_expect(team.spawned_count==0 and level.get_node("Guards").get_child_count()==6,"Retry removes all four transient guards.")
-	_expect(not mission.has_file and team.waves==[false,false],"Retry re-arms dispatch only for a new file pickup.")
+	_expect(not mission.has_file and not team.waves.has(true) and team.exposure_time < 0.0,"Retry resets both reasons for dispatch.")
 	_expect(team.get_child_count()==0,"Retry releases temporary patrol routes as well as actors.")
 	# A blocked visible/near entry is deferred, never moved onto the player.
 	player.global_position=L.REINFORCEMENT_ROUTES[0][0]
@@ -82,7 +83,8 @@ func run(parent: Node) -> Array[String]:
 	await _load(true)
 	mission=level.get_node("Gameplay/Mission")
 	team=level.get_node("Gameplay/Reinforcements")
-	for id in [M.ENTER,M.PASS,M.CODE,M.ARCHIVE,M.VAULT,M.FILE]: ObjectiveManager.find(level).complete(id)
+	level.get_node("Disguise").set_uniform(true)
+	for id in [M.ENTER,M.UNIFORM,M.PASS,M.CODE,M.ARCHIVE,M.VAULT,M.FILE]: ObjectiveManager.find(level).complete(id)
 	mission.time_left=60
 	team._physics_process(100)
 	await _frames(5)

@@ -25,7 +25,7 @@ func _ready() -> void:
 	add_to_group("k17_b1_surveillance")
 	add_to_group("checkpoint_state")
 	_mission=MapHudProvider.find_for(self) as K17MissionController
-	for entry in [[&"k17_b1_feed",KEY_V],[&"k17_b1_call",KEY_R]]:
+	for entry in [[&"k17_b1_feed",KEY_V]]:
 		if not InputMap.has_action(entry[0]):
 			InputMap.add_action(entry[0])
 			var key:=InputEventKey.new()
@@ -49,7 +49,7 @@ func cycle_feed() -> void:
 		_notify("Camera B1 đã mất kết nối sau báo động hồ sơ.")
 		return
 	if not hacked:
-		_notify("Camera chưa kết nối. Thả tay bằng E, giữ E 3 giây tại bảng CHIẾM KÊNH B1 ở khu chuẩn bị.")
+		_notify("Camera chưa kết nối. Giữ E 3 giây tại bảng CHIẾM KÊNH B1 ở khu chuẩn bị.")
 		return
 	feed_mode=(feed_mode+1)%3
 	if feed_mode==0: _notify("Đã ẩn camera B1 — V để bật lại camera trước.")
@@ -112,9 +112,6 @@ func _input(event: InputEvent) -> void:
 	if hud and hud.is_journal_open(): return
 	if event.is_action_pressed(&"k17_b1_feed"):
 		cycle_feed()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"k17_b1_call"):
-		request_call()
 		get_viewport().set_input_as_handled()
 
 func _physics_process(delta: float) -> void:
