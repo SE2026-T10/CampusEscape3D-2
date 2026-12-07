@@ -9,6 +9,8 @@ extends RefCounted
 const TUTORIAL := &"library_tutorial"
 const EXPANDED := &"expanded_library"
 const INTELLIGENCE := &"intelligence_k17"
+const MUSEUM := &"isg_museum"
+const MUSEUM_HEIST := &"museum"
 const GROCERY := &"grocery_morning"
 
 const LEVELS := [
@@ -21,8 +23,15 @@ const LEVELS := [
 		"test_scene": "res://maps/intelligence/scenes/intelligence_k17_test.tscn",
 		"test_title": "K17 — Test map không lính gác",
 		"test_description": "Tự do kiểm tra đường đi và tương tác. Cảm biến, checkpoint và đồng hồ vẫn hoạt động."},
+	{"id": MUSEUM, "title": "ISG Museum — Phi vụ bảo tàng", "scene": "res://maps/isg_museum/scenes/museum.tscn",
+		"description": "Nhận hợp đồng, lấy hiện vật và tìm dây thoát khỏi bảo tàng.",
+		"test_scene": "res://maps/isg_museum/scenes/museum_editing.tscn",
+		"test_title": "ISG Museum — Chỉnh map không bảo vệ",
+		"test_description": "Kiểm tra bố cục và tương tác; đồng đội và nhân viên tiếp đón vẫn hoạt động."},
+	{"id": MUSEUM_HEIST, "title": "Museum Heist", "scene": "res://maps/museum/scenes/museum_heist.tscn",
+		"description": "Sneak through the museum, retrieve the staff card, and escape."},
 	{"id": GROCERY, "title": "Morning Grocery", "scene": "res://maps/grocery/scenes/grocery_morning.tscn",
-		"description": "A busy grocery store in the morning. A random item must be stolen: if a customer sees you with it, the staff come for you."},
+		"description": "Steal three items from a busy grocery store and slip out before staff catch you."},
 ]
 
 

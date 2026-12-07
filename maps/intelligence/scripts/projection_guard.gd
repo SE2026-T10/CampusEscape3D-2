@@ -9,12 +9,93 @@ var _inspect_cooldown := 0.0
 var _alarm_responded := false
 var _hardware_exposed := false
 var check_left := 0.0
-var natural_left := Config.NATURAL_INTERVAL
+var natural_left := Config.NATURAL_INITIAL_DELAY
 var _clear_left := 0.0
 var _terminal_audio: AudioStreamPlayer3D
+var _cached_navigation_path := PackedVector3Array()
+var _cached_path_lengths := PackedFloat64Array()
+
+enum BottleSearch { IDLE, FIRST, SWEEP, LISTEN, SECOND, INSPECT }
+@export var b1_entry := false
+var bottle_search := BottleSearch.IDLE
+var bottle_target := Vector3.ZERO
+var _search_time := 0.0
+var _holding_alarm := false
+const SWEEP_DISTANCE := 5.6
+const SEARCH_SPEED := 2.4
+
+func _holding_post() -> bool:
+	var disguise := get_tree().get_first_node_in_group("k17_disguise")
+	var alarm := SecurityAlarm.find(self)
+	return (disguise != null and disguise.local_alarm) or (alarm != null and alarm.is_active())
+
+func hear_noise(position: Vector3, loudness := 1.0) -> void:
+	if not posted and not b1_entry:
+		super(position, loudness)
+
+func _bottle_heard(_estimate: Vector3, _loudness: float, event: NoiseEvent) -> void:
+	if event.source_group != "distraction":
+		return
+	if _holding_post():
+		print("[K17 bottle] ignored during alarm")
+		return
+	if absf(event.position.y - Config.POST.y) > 1.0:
+		return
+	var map := get_world_3d().navigation_map
+	var target := NavigationServer3D.map_get_closest_point(map, event.position)
+	if target.distance_to(event.position) > 1.5:
+		return
+	if bottle_search == BottleSearch.IDLE:
+		_start_search(BottleSearch.FIRST, target)
+		print("[K17 bottle] first heard at ", event.position)
+	elif bottle_search in [BottleSearch.FIRST, BottleSearch.SWEEP, BottleSearch.LISTEN]:
+		_start_search(BottleSearch.SECOND, target)
+		print("[K17 bottle] second heard at ", event.position)
+
+func _start_search(stage: BottleSearch, target: Vector3) -> void:
+	bottle_search = stage
+	bottle_target = target
+	check_left = 0.0
+	_search_time = 0.0
+	navigate_to(target, SEARCH_SPEED)
+
+func update_bottle_search(delta: float) -> bool:
+	if bottle_search == BottleSearch.IDLE:
+		return false
+	_search_time += delta
+	if bottle_search == BottleSearch.LISTEN or bottle_search == BottleSearch.INSPECT:
+		if _search_time >= (9.0 if bottle_search == BottleSearch.LISTEN else 18.0):
+			bottle_search = BottleSearch.IDLE
+			return false
+		return true
+	var remaining := Vector2(bottle_target.x - global_position.x, bottle_target.z - global_position.z).length()
+	if remaining > .62 and _search_time < 22.0:
+		if not _navigating:
+			navigate_to(bottle_target, SEARCH_SPEED)
+		return true
+	match bottle_search:
+		BottleSearch.FIRST:
+			var direction := signf(bottle_target.x - Config.POST.x)
+			var next := Vector3(clampf(bottle_target.x + direction * SWEEP_DISTANCE, -27.0, 3.6), Config.POST.y, Config.HALL_Z)
+			_start_search(BottleSearch.SWEEP, NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, next))
+		BottleSearch.SWEEP, BottleSearch.SECOND:
+			bottle_search = BottleSearch.LISTEN if bottle_search == BottleSearch.SWEEP else BottleSearch.INSPECT
+			_search_time = 0.0
+			stop_moving()
+			if bottle_search == BottleSearch.LISTEN:
+				face_yaw(-PI / 2.0)
+				_terminal_audio.play()
+				SoundCaptions.cue(self, "k17_b1_bottle", "Chốt đang kiểm tra tiếp", global_position, 18.0)
+	return true
+
+func is_away_from_post() -> bool:
+	return not _holding_post() and bottle_search != BottleSearch.IDLE and global_position.distance_to(Config.POST) > 2.0
 
 func _ready() -> void:
-	if posted: add_to_group("k17_projection_post")
+	agent.path_changed.connect(_cache_navigation_lengths)
+	if posted:
+		add_to_group("k17_projection_post")
+		hearing.noise_reported.connect(_bottle_heard)
 	_terminal_audio=AudioStreamPlayer3D.new()
 	_terminal_audio.stream=SoundBank.pick("reader_beep")
 	_terminal_audio.volume_db=-18
@@ -24,12 +105,31 @@ func _ready() -> void:
 	_terminal_audio.global_position=Config.TERMINAL
 	super()
 
+
+func _cache_navigation_lengths() -> void:
+	_cached_navigation_path = agent.get_current_navigation_path()
+	_cached_path_lengths.resize(_cached_navigation_path.size())
+	var tail := 0.0
+	for i in range(_cached_navigation_path.size() - 1, -1, -1):
+		_cached_path_lengths[i] = tail
+		if i > 0:
+			tail += _cached_navigation_path[i].distance_to(_cached_navigation_path[i - 1])
+
+
+func _remaining_path_length() -> float:
+	var index := agent.get_current_navigation_path_index()
+	if index >= 0 and index < _cached_navigation_path.size():
+		return global_position.distance_to(_cached_navigation_path[index]) + _cached_path_lengths[index]
+	return super()
+
 class PostedPatrol extends PatrolState:
 	var scan_time := 0.0
 	func update(actor,_perception: GuardPerception,delta: float) -> void:
 		# The shared agent considers a target reached at 0.5 m. Accept that
 		# arrival before scanning, otherwise returning guards can keep trying
 		# the same already-finished path without ever facing the corridor.
+		if actor.update_bottle_search(delta):
+			return
 		if actor.global_position.distance_to(Config.POST)>.6:
 			if not actor._navigating: actor.navigate_to(Config.POST,actor.patrol_speed)
 			return
@@ -38,13 +138,27 @@ class PostedPatrol extends PatrolState:
 		actor.face_yaw(0.0 if actor.check_left>0 else Config.POST_YAW+sin(scan_time*.55)*.10)
 	func get_debug_text() -> String: return "giữ chốt / quan sát hành lang"
 
-class SidePatrol extends PatrolState:
-	func update(actor,perception: GuardPerception,delta: float) -> void:
-		super(actor,perception,delta)
-		if waiting and actor.global_position.z< -41: actor.face_yaw(0.0)
+class EntryPatrol extends PatrolState:
+	var elapsed := 0.0
+
+	func update(actor, _perception: GuardPerception, delta: float) -> void:
+		if actor.global_position.distance_to(Config.ENTRY_GUARD) > .6:
+			if not actor._navigating:
+				actor.navigate_to(Config.ENTRY_GUARD, actor.patrol_speed)
+			return
+		actor.stop_moving()
+		elapsed = fposmod(elapsed + delta, 10.0)
+		actor.face_yaw(PI if elapsed < 3.5 else -1.05)
+
+	func get_debug_text() -> String:
+		return "gác B1 / đổi hướng nhìn"
 
 class EvidenceMachine extends GuardStateMachine:
 	func choose_priority_transition(perception: GuardPerception) -> Dictionary:
+		if _actor.posted and _actor._holding_post():
+			return {}
+		if _actor.b1_entry and current == PATROL and not perception.confirmed_sighting:
+			return {}
 		var rule := super(perception)
 		if not rule.is_empty(): return rule
 		if current == PATROL and _actor.rig_evidence:
@@ -52,23 +166,27 @@ class EvidenceMachine extends GuardStateMachine:
 		return {}
 
 func _create_machine() -> void:
-	machine = EvidenceMachine.new(self,PostedPatrol.new() if posted else SidePatrol.new() if str(name)=="Guard4" else PatrolState.new())
+	machine = EvidenceMachine.new(self,PostedPatrol.new() if posted else EntryPatrol.new() if b1_entry else PatrolState.new())
 	machine.transitioned.connect(func(from,to,reason): ai_state_changed.emit(from,to,reason))
 
 func _physics_process(delta: float) -> void:
 	if posted:
+		var held := _holding_post()
+		if held and not _holding_alarm:
+			bottle_search = BottleSearch.IDLE
+			stop_moving()
+			if machine.current == GuardStateMachine.CHASE:
+				machine.request_transition(GuardStateMachine.INVESTIGATE, "giữ chốt", Config.POST)
+			if machine.current == GuardStateMachine.INVESTIGATE:
+				machine.request_transition(GuardStateMachine.PATROL, "giữ chốt")
+		_holding_alarm = held
 		if machine.current!=GuardStateMachine.PATROL: check_left=0
 		check_left=maxf(0,check_left-delta)
-		if machine.current==GuardStateMachine.PATROL and check_left<=0:
+		if machine.current==GuardStateMachine.PATROL and check_left<=0 and bottle_search == BottleSearch.IDLE:
 			natural_left-=delta
 			if natural_left<=0: begin_terminal_check(Config.NATURAL_DURATION)
 	_observe_rig(delta)
 	var mission := MapHudProvider.find_for(self) as K17MissionController
-	if posted and mission and mission.has_file and not _alarm_responded and machine.current==GuardStateMachine.PATROL:
-		_alarm_responded = true
-		# The alarm identifies the cabinet, not the player's current coordinates.
-		machine.request_transition(GuardStateMachine.INVESTIGATE,"niêm phong hồ sơ báo động",Config.FILE-Vector3(0,1.15,0))
-		check_left=0
 	_clear_blocked_rig(delta,mission)
 	super(delta)
 
@@ -80,6 +198,7 @@ func begin_terminal_check(duration: float) -> bool:
 	check_left=duration
 	natural_left=Config.NATURAL_INTERVAL
 	_terminal_audio.play()
+	SoundCaptions.cue(self,"k17_b1_terminal","Bíp máy trực B1",Config.TERMINAL,_terminal_audio.max_distance)
 	return true
 
 func _clear_blocked_rig(delta: float,mission: K17MissionController) -> void:
@@ -124,6 +243,8 @@ func _update_alert_icon() -> void:
 
 func reset_to_start() -> void:
 	_clear_projection_memory()
+	bottle_search = BottleSearch.IDLE
+	_holding_alarm = false
 	super()
 
 func restore_checkpoint_snapshot(snapshot: Dictionary,respawn_point: Vector3) -> bool:
@@ -137,5 +258,5 @@ func _clear_projection_memory() -> void:
 	_alarm_responded = false
 	_hardware_exposed = false
 	check_left=0
-	natural_left=Config.NATURAL_INTERVAL
+	natural_left=Config.NATURAL_INITIAL_DELAY
 	_clear_left=0
