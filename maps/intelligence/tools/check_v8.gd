@@ -51,7 +51,9 @@ func _check_scene(test_mode: bool,collect_annex: bool) -> void:
 	var hud := level.get_node("ObjectiveHud") as ObjectiveHud
 	var inventory := PlayerInventory.find(level)
 	var suffix := "%s_%s" % ["test" if test_mode else "normal","take" if collect_annex else "skip"]
-	_expect(objectives.is_optional(M.ANNEX) and objectives.get_mandatory_ids().size()==7,"04-B leaves seven mandatory objectives / "+suffix)
+	var mandatory_count := 7 if test_mode else 8
+	_expect(objectives.is_optional(M.ANNEX) and objectives.get_mandatory_ids().size() == mandatory_count,
+		"04-B stays optional in both modes / " + suffix)
 	_expect(seal.visible and not annex.visible and not annex.enabled and annex.collision_layer==0,"Sealed Annex does not intercept focus / "+suffix)
 	_expect(not annex.interact(_player),"04-B cannot be taken early / "+suffix)
 
@@ -77,6 +79,9 @@ func _check_scene(test_mode: bool,collect_annex: bool) -> void:
 
 	for id in [M.ENTER,M.PASS,M.CODE,M.ARCHIVE,M.VAULT]:
 		objectives.complete(id)
+	if not test_mode:
+		level.get_node("Disguise").set_uniform(true)
+		objectives.complete(M.UNIFORM)
 	_expect(checkpoints.activate(level.get_node("Gameplay/ProjectionCheckpoint")),"Pre-file checkpoint is captured / "+suffix)
 	_player.position = ARCHIVE_STAND
 	await _aim(primary)

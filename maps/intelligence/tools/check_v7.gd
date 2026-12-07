@@ -1,5 +1,5 @@
 extends SceneTree
-## Stages specific states for presentation checks. Walking E2E uses playthrough_k17.gd.
+## Checks B1 sensor cues and extraction signs in both modes. Live guard tests use check_b1.gd.
 const M := preload("res://maps/intelligence/scripts/mission_controller.gd")
 const Layout := preload("res://maps/intelligence/resources/layout/k17_layout.gd")
 const B1 := preload("res://maps/intelligence/resources/layout/k17_projection.gd")
@@ -35,62 +35,21 @@ func _run() -> void:
 		var hud := level.get_node("ObjectiveHud")
 		var mission := level.get_node("Gameplay/Mission") as K17MissionController
 		var player := level.get_node("Player") as FirstPersonPlayer
-		var rig := level.get_node("Gameplay/ProjectionRig") as K17ProjectionRig
-		var system := level.get_node("Gameplay/B1Surveillance")
 		var objectives := ObjectiveManager.find(level)
 		var suffix := "test" if test_mode else "normal"
 		player.set_physics_process(false)
 		for id in [M.ENTER,M.PASS,M.CODE,M.ARCHIVE,M.VAULT]:
 			objectives.complete(id)
-		rig.position=Vector3(-6,-4,-47)
-		player.position=rig.to_global(B1.GRIP_OFFSET)
-		player.camera.look_at(rig.global_position+Vector3(-4,1.2,0))
-		rig._set_deployed(true)
-		rig.powered=true
-		_expect(system.hack(),"B1 console enables camera / "+suffix)
-		_expect(rig.begin_grip(player),"Player can grip the opaque screen / "+suffix)
-		await _frames(15)
-		_expect(hud._projection_panel.visible and not hud._status_panel.visible and not hud._list.visible,"B1 uses one status column and a compact objective / "+suffix)
-		_expect(hud._b1_hint.visible!=test_mode,"Side-patrol hint is present only with guards / "+suffix)
-		_expect(hud._camera_status.text.contains("V xem C1") and hud._projection_status.text.contains("chốt"),"The panel names the current feed, next action and screen audience / "+suffix)
-		if test_mode:
-			_expect(not system.request_call() and system.call_status().contains("Không có chốt"),"No-guards R reports that there is no post")
-		else:
-			_expect(hud._b1_hint.text.contains("W1/W2") and not hud._call_status.text.begins_with("R"),"The corridor warns of the side patrol without prompting a stationary call")
-			_expect(system.call_status(true).begins_with("R") and not system.call_status(false).begins_with("R"),"An available request is advertised only when the HUD allows it")
-			_expect(system.request_call() and system.call_status().contains("đang chờ"),"R shows a request immediately")
-			await _frames(95)
-			var post: Node3D=system.post()
-			_expect(system.call_status().contains("đang quay"),"The HUD distinguishes rotating from observing the terminal")
-			post.rotation.y=0
-			_expect(system.call_status().contains("nhìn máy"),"HUD confirms actual facing at the terminal")
-			post.set("check_left",0.0)
-			_expect(system.call_status().contains("Đang hồi"),"HUD displays the cooldown when the check ends")
-		if system._panel:
-			var controls: Dictionary=hud.get_layout_controls()
-			var feed_rect: Rect2=system._panel.get_global_rect()
-			var status_rect: Rect2=controls["projection_status"].get_global_rect()
-			_expect(system._panel.visible and not feed_rect.intersects(status_rect),"Native video and alignment panels are visible with separate bounds / "+suffix)
-			var view := root.get_visible_rect()
-			var objective_rect: Rect2=hud._panel.get_global_rect()
-			var prompt_rect: Rect2=hud._prompt_box.get_global_rect()
-			_expect(view.encloses(feed_rect) and not feed_rect.intersects(objective_rect) and not feed_rect.intersects(prompt_rect),"Video fits without covering objective or interaction / %s %s in %s; objective %s; prompt %s" % [suffix,feed_rect,view,objective_rect,prompt_rect])
-		await _shot("b1_"+suffix)
-		system.cycle_feed()
-		_expect(system.feed_status().contains("C1") and rig.holder==player,"C1 does not release the rig")
-		system.cycle_feed()
-		await _frames(3)
-		_expect(system.feed_status().contains("Đã ẩn") and (not system._panel or not system._panel.visible),"Hidden feed retains its status without a video panel")
-		system.restore_checkpoint_state(system.get_checkpoint_state())
-		_expect(system.feed_mode==1,"Restoring B1 checkpoint opens the front feed")
-		rig.release_grip()
+		if not test_mode:
+			level.get_node("Disguise").set_uniform(true)
+			objectives.complete(M.UNIFORM)
+		await _check_b1(level, player, mission, hud, suffix)
 
 		player.position=Vector3(-18.82,-4,-42.53)
 		player.camera.look_at(B1.FILE)
 		await _frames(55)
 		var audio := AudioDirector.find(level)
 		_expect(audio._ambience.volume_db < -23.0,"Archive room tone fades down before pickup / "+suffix)
-		_expect(system.feed_mode==0,"Archive hides the feed while retaining access with V")
 		await _shot("archive_"+suffix)
 		_expect(_boards_show_service(level,"Cửa hậu chưa chuẩn bị"),"All signs show unprepared B before pickup / "+suffix)
 		mission.backdoor_prepared=true
@@ -100,7 +59,6 @@ func _run() -> void:
 		objectives.complete(M.FILE)
 		_expect(mission.has_file and is_equal_approx(mission.time_left,120.0),"Pickup starts 120 seconds without a cutscene")
 		await _frames(25)
-		_expect(system.revoked and system.feed_status().contains("Mất kết nối"),"File retrieval revokes camera access")
 		_expect(audio._ambience.volume_db > -22.0 and audio.played.has("alarm"),"Alarm cues pickup and the ambient mix returns")
 		_expect(not level.get_node("StealthHud")._banner.text.contains("guards"),"Lockdown has no misleading English guard banner")
 
@@ -114,6 +72,33 @@ func _run() -> void:
 	for failure in _failures: printerr(failure)
 	print("K17 V7: %d checks; %d failures" % [_checks,_failures.size()])
 	quit(0 if _failures.is_empty() else 1)
+
+
+func _check_b1(level: Node, player: FirstPersonPlayer, mission: K17MissionController, hud: ObjectiveHud, suffix: String) -> void:
+	var s1 := mission.get_security_node("Sensor0") as K17SensorLane
+	var s2 := mission.get_security_node("Sensor1") as K17SensorLane
+	s1.set_physics_process(false)
+	s2.set_physics_process(false)
+	s1.restore_checkpoint_state({"phase": 1.0 - s1.phase_offset})
+	s2.restore_checkpoint_state({"phase": 4.5 - s2.phase_offset})
+	_expect(s1.status_text().begins_with("S1   ✓ QUA") and s2.status_text().begins_with("S2   △ CHỜ"),
+		"B1 signs distinguish the safe and warning phases / " + suffix)
+
+	var menus := level.get_node("GameMenus") as GameMenus
+	_expect(menus.get_controls_text().contains("F ném chai") and not menus.get_controls_text().contains("V camera B1"),
+		"The pause menu lists the current B1 control / " + suffix)
+	for lane: K17SensorLane in [s1, s2]:
+		player.global_position = lane.global_position + Vector3(0, -1.15, 1.0)
+		player.camera.look_at(lane.get_node("Status").global_position)
+		await _frames(5)
+		var status := hud._status_text.text
+		_expect(status.contains(s1.status_text()) == (lane == s1)
+			and status.contains(s2.status_text()) == (lane == s2),
+			"One HUD column tracks the nearby lane " + lane.lane_name + " / " + suffix)
+		if lane == s1:
+			await _shot("b1_" + suffix)
+	s1.set_physics_process(true)
+	s2.set_physics_process(true)
 
 
 func _check_routes(level: Node,player: FirstPersonPlayer,mission: K17MissionController,hud: ObjectiveHud,suffix: String) -> void:
