@@ -26,7 +26,7 @@ Mỗi map là một PackedScene riêng. Menu và `GameFlow` chuyển cảnh bằ
 
 `shared/scenes/player/player.tscn` gắn `FirstPersonPlayer`, camera, interactor và các thành phần noise/feedback; `Stamina` và `Inventory` có mặt ở scene nhưng được bật/tắt theo cấu hình player (`use_stamina`, `use_inventory`). Scene map chọn giá trị và cấu hình spawn/physics của mình.
 
-`shared/scenes/npc/guard.tscn` là actor dùng chung. `Guard` kết hợp route/navigation với `GuardVision`, `GuardHearing` và `GuardStateMachine`; marker/route do scene map cung cấp. Các cấu hình như `expanded_security` hay `checkpoint_snapshot` được bật theo map, không tạo AI guard khác. Museum Heist bake navmesh từ static collider sources của `NavigationRegion3D` và `MuseumDecor`; display-case obstacles cung cấp footprint carve riêng để đường patrol/investigate/chase tránh vật cản.
+`shared/scenes/npc/guard.tscn` là actor dùng chung. `Guard` kết hợp route/navigation với `GuardVision`, `GuardHearing` và `GuardStateMachine`; marker/route do scene map cung cấp. Các cấu hình như `expanded_security` hay `checkpoint_snapshot` được bật theo map, không tạo AI guard khác. Museum Heist bake navmesh từ static collider sources của `NavigationRegion3D` và `MuseumDecor`; scene mở rộng `MuseumWings` là child của `MuseumDecor` để divider/props được đưa vào cùng source tree. Display-case obstacles cung cấp footprint carve riêng để đường patrol/investigate/chase tránh vật cản.
 
 ## GameFlow, stealth, AI và objectives
 

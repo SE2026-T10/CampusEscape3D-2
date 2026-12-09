@@ -184,6 +184,7 @@ func _check_navigation_and_guards() -> void:
 		and nav_mesh.geometry_source_group_name == &"museum_navmesh_sources",
 		"Navmesh bake must include both NavigationRegion3D and MuseumDecor source groups.")
 	_expect(nav_mesh.geometry_collision_mask == 1, "Navmesh bake must use the static obstacle collision layer.")
+	_check_expanded_layout(level, map, nav_mesh)
 	_check_fresh_bake(level, nav_mesh)
 	_check_display_case_path(map)
 	await _check_guard_states_and_movement(level, map)
@@ -205,6 +206,32 @@ func _check_fresh_bake(level: Node3D, saved: NavigationMesh) -> void:
 		"Saved Museum navmesh is stale (%.2f m² saved, %.2f m² fresh)." % [saved_area, fresh_area])
 	for vertex in saved.get_vertices():
 		_expect(vertex.y < 1.0, "Navmesh must remain at floor height (found vertex at y=%.2f)." % vertex.y)
+
+
+func _check_expanded_layout(level: Node3D, map: RID, nav_mesh: NavigationMesh) -> void:
+	var ground := level.get_node("NavigationRegion3D/Ground") as StaticBody3D
+	var floor_mesh := ground.get_node("MeshInstance3D").mesh as BoxMesh
+	var floor_shape := ground.get_node("CollisionShape3D").shape as BoxShape3D
+	_expect(floor_mesh.size == Vector3(60, 0.25, 44)
+		and floor_shape.size == floor_mesh.size
+		and ground.position == Vector3(10, 0, 0),
+		"Museum expansion must enlarge the visible ground and matching collider without moving the west entrance.")
+	_expect(nav_mesh.filter_baking_aabb == AABB(Vector3(-20, -0.25, -22), Vector3(60, 3.25, 44)),
+		"Saved navmesh bake bounds must cover the walkable elevation range and footprint of all Museum wings.")
+
+	for point in [
+		Vector3(-15, 0.225, 0),
+		Vector3(0, 0.225, -18.5),
+		Vector3(0, 0.225, 18.5),
+		Vector3(35, 0.225, -10),
+		Vector3(31, 0.225, 10),
+	]:
+		var closest := NavigationServer3D.map_get_closest_point(map, point)
+		var path := NavigationServer3D.map_get_path(map,
+			NavigationServer3D.map_get_closest_point(map, Vector3(-15, 0.225, 0)),
+			closest, true)
+		_expect(path.size() >= 2,
+			"Every added gallery and staff wing must remain reachable from the lobby (target %s)." % point)
 
 
 func _check_display_case_path(map: RID) -> void:
@@ -359,8 +386,24 @@ func _check_hiding_system() -> void:
 	var interactor := player.get_node("Interactor") as PlayerInteractor
 	var guards := level.get_node("Guards") as Node3D
 
-	_expect(level.get_tree().get_nodes_in_group("hiding_spots").size() == 4,
-		"Museum should expose four dedicated hiding locations.")
+	var hiding_spots := level.get_tree().get_nodes_in_group("hiding_spots")
+	_expect(hiding_spots.size() == 9,
+		"Museum should expose the four existing and five additional dedicated hiding locations.")
+	for spot_name in [
+		"HidingBehindHistoryCase",
+		"HidingBehindHistoryBust",
+		"HidingBehindAncientCase",
+		"HidingBehindAncientBust",
+		"HidingBehindArchiveCabinet",
+	]:
+		var target := level.get_node("MuseumDecor/MuseumWings/" + spot_name) as HidingSpot
+		var ray := PhysicsRayQueryParameters3D.create(
+			target.global_position + Vector3(3, 1.5, 0),
+			target.global_position + Vector3(0, 1.5, 0),
+			1)
+		var cover: Dictionary = level.get_world_3d().direct_space_state.intersect_ray(ray)
+		_expect(not cover.is_empty() and cover.collider.is_in_group("museum_hiding_cover"),
+			"Hiding location '%s' must have physical exhibit cover between it and the guard approach." % target.name)
 	_expect(guards.get_children().filter(func(g): return g is Guard).all(func(g): return g.expanded_security),
 		"Museum guards should use hiding-aware expanded security rules.")
 
@@ -459,16 +502,30 @@ func _check_full_playthrough() -> void:
 	var card := level.get_node("MuseumAccessCard") as Node3D
 	var door := level.get_node("ExitDoor") as ExitDoor
 	var interactor := player.get_node("Interactor") as PlayerInteractor
+	var restricted_indicator := level.get_node("ObjectiveHud/RestrictedAreaIndicator") as Control
 
 	player.global_position = Vector3(-15, 0.05, 0)
 	player.velocity = Vector3.ZERO
+	_expect(not restricted_indicator.visible,
+		"Restricted-area wayfinding must stay hidden before the player reaches that objective.")
 	for route_point in [
 		Vector3(-15, 0.05, 4),
-		Vector3(14, 0.05, -7),
-		Vector3(14, 0.05, -3),
+		Vector3(25, 0.05, -10),
+		Vector3(33.5, 0.05, -10.5),
 	]:
-		_expect(await _walk_to(player, map, route_point), "Player got stuck walking to %s." % route_point)
+		var reached := await _walk_to(player, map, route_point)
+		_expect(reached, "Player got stuck walking to %s (stopped at %s)." % [
+			route_point, player.global_position])
 		await _physics_frames(3)
+		if objectives.current() == ObjectiveManager.REACH_RESTRICTED:
+			_expect(restricted_indicator.visible,
+				"Directional wayfinding should appear while the restricted-area objective is active.")
+			var distance := restricted_indicator.find_child("Distance", true, false) as Label
+			_expect(distance != null and distance.text.ends_with("m"),
+				"Restricted-area wayfinding should show the live distance to its archive waypoint.")
+		elif objectives.current() == ObjectiveManager.TAKE_CARD:
+			_expect(not restricted_indicator.visible,
+				"Directional wayfinding should hide after reaching the restricted area.")
 	_expect(objectives.is_completed(ObjectiveManager.ENTER_LIBRARY),
 		"Walking into the museum should complete the entrance objective.")
 	_expect(objectives.is_completed(ObjectiveManager.REACH_RESTRICTED),

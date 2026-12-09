@@ -82,7 +82,7 @@ size = Vector3(2.72, 1.42, 0.035)
 [sub_resource type="BoxShape3D" id="Shape_glass_top"]
 size = Vector3(2.72, 0.035, 1.72)
 
-[node name="MuseumDisplayCase" type="StaticBody3D"]
+[node name="MuseumDisplayCase" type="StaticBody3D" groups=["museum_hiding_cover"]]
 collision_layer = 1
 
 [node name="Base" type="MeshInstance3D" parent="."]

@@ -41,7 +41,7 @@ radial_segments = 6
 height = 3.18
 radius = 0.56
 
-[node name="MuseumColumn" type="StaticBody3D"]
+[node name="MuseumColumn" type="StaticBody3D" groups=["museum_hiding_cover"]]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1.59, 0)

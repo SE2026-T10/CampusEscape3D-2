@@ -39,7 +39,7 @@ size = Vector3(1.75, 0.1, 0.62)
 [sub_resource type="BoxShape3D" id="Shape_shelf_post"]
 size = Vector3(0.08, 2.25, 0.08)
 
-[node name="ArchiveStorageShelf" type="StaticBody3D"]
+[node name="ArchiveStorageShelf" type="StaticBody3D" groups=["museum_hiding_cover"]]
 
 [node name="PostLeftFrontCollision" type="CollisionShape3D" parent="."]
 position = Vector3(-0.82, 1.12, 0.26)
