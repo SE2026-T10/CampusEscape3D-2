@@ -782,6 +782,8 @@ func _build_panel() -> void:
 	style.bg_color = Color(0.03, 0.04, 0.06, 0.62)
 	style.set_corner_radius_all(6)
 	style.set_content_margin_all(14)
+	style.set_border_width_all(1)
+	style.border_color = Color(0.72, 0.62, 0.42, 0.48)
 	_panel.add_theme_stylebox_override("panel", style)
 	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_panel.position = Vector2(-384, 20)

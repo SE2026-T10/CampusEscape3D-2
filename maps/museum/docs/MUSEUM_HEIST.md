@@ -34,6 +34,14 @@ Navmesh được bake từ static collider sources thuộc hai nhóm `museum_nav
 
 StartingDoor là cánh cửa animated có collision runtime, đặt ngoài các static navmesh source groups để cửa đóng không bị bake thành chướng ngại cố định. West wall sections/lintel vẫn là static sources và opening được đưa vào navmesh bake.
 
+## Hiding và stealth
+
+Museum có bốn `HidingSpot` tương tác bằng E: sau tủ lobby, sau cột, sau tượng và sau kệ hồ sơ. Khi đứng trong tầm và nhìn spot, prompt hiển thị `[E] Hide`; thao tác đặt player vào vị trí nấp, crouch và khóa movement. Nhấn E lần hai hoặc tương tác cùng spot sẽ trả player ra vị trí thoát và khôi phục stance bình thường.
+
+Năm guard bật `expanded_security`: người chơi được che giấu khi vào nấp unseen/crouched và cover vật lý hoặc góc đứng của guard không còn ray-open. Guard tiếp tục patrol/investigate/chase bình thường; nếu nghi ngờ hoặc điều tra gần spot, guard có thể kiểm tra vị trí nấp. LOS vẫn quyết định phát hiện, không dùng khoảng cách riêng để vô hiệu AI.
+
+Stealth HUD hiển thị SAFE, HIDDEN, SUSPICIOUS hoặc DETECTED; thanh detection tiếp tục dùng guard meter và màu vàng/đỏ. Objective panel dùng khung tối trong suốt, border đồng ấm và hierarchy rõ hơn.
+
 ## Mục tiêu
 
 Map dùng chuỗi tuyến tính gồm năm mục tiêu bắt buộc. ObjectiveManager chưa khởi tạo và mission HUD ẩn trong preparation; cửa vào hoàn tất mở mới kích hoạt mục tiêu đầu tiên:

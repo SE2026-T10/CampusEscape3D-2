@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://maps/museum/scenes/props/painting_landscape.tscn" id="31_landscape"]
 [ext_resource type="Script" path="res://maps/museum/scripts/mission_start_controller.gd" id="32_mission_start"]
 [ext_resource type="PackedScene" path="res://maps/museum/scenes/starting_door.tscn" id="33_starting_door"]
+[ext_resource type="Script" path="res://shared/scripts/stealth/hiding_spot.gd" id="34_hiding_spot"]
 
 [sub_resource type="Environment" id="Environment_museum"]
 background_mode = 1
@@ -97,12 +98,13 @@ size = Vector3(0.35, 0.35, 0.12)
 size = Vector3(6, 3, 6)
 
 [sub_resource type="StandardMaterial3D" id="Material_floor"]
-albedo_color = Color(0.31, 0.29, 0.26, 1)
-roughness = 0.95
+albedo_color = Color(0.58, 0.55, 0.48, 1)
+metallic = 0.04
+roughness = 0.42
 
 [sub_resource type="StandardMaterial3D" id="Material_wall"]
-albedo_color = Color(0.62, 0.58, 0.5, 1)
-roughness = 0.85
+albedo_color = Color(0.72, 0.68, 0.59, 1)
+roughness = 0.78
 
 [sub_resource type="StandardMaterial3D" id="Material_door"]
 albedo_color = Color(0.3, 0.25, 0.22, 1)
@@ -112,6 +114,23 @@ roughness = 0.7
 albedo_color = Color(0.1, 0.66, 0.56, 1)
 metallic = 0.45
 roughness = 0.3
+
+[sub_resource type="BoxShape3D" id="BoxShape_hiding_spot"]
+size = Vector3(1.4, 1.8, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ceiling_panel"]
+size = Vector3(7.0, 0.12, 5.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ceiling_beam"]
+size = Vector3(0.18, 0.22, 30.0)
+
+[sub_resource type="StandardMaterial3D" id="Material_ceiling"]
+albedo_color = Color(0.55, 0.49, 0.41, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Material_ceiling_inset"]
+albedo_color = Color(0.72, 0.68, 0.59, 1)
+roughness = 0.68
 
 [node name="MuseumHeist" type="Node3D"]
 
@@ -197,6 +216,51 @@ position = Vector3(0, 1.4, 0)
 shape = SubResource("BoxShape_west_wall_lintel")
 
 [node name="MuseumLighting" type="Node3D" parent="."]
+
+[node name="MuseumCeiling" type="Node3D" parent="."]
+
+[node name="CeilingPanelA" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(-10, 4.18, -7)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling")
+
+[node name="CeilingInsetA" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(-10, 4.12, -7)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling_inset")
+scale = Vector3(0.82, 1.0, 0.82)
+
+[node name="CeilingPanelB" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(0, 4.18, 0)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling")
+
+[node name="CeilingInsetB" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(0, 4.12, 0)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling_inset")
+scale = Vector3(0.82, 1.0, 0.82)
+
+[node name="CeilingPanelC" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(10, 4.18, 7)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling")
+
+[node name="CeilingInsetC" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(10, 4.12, 7)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling_inset")
+scale = Vector3(0.82, 1.0, 0.82)
+
+[node name="CeilingBeamWest" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(-6.5, 4.26, 0)
+mesh = SubResource("BoxMesh_ceiling_beam")
+material_override = SubResource("Material_ceiling")
+
+[node name="CeilingBeamEast" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(6.5, 4.26, 0)
+mesh = SubResource("BoxMesh_ceiling_beam")
+material_override = SubResource("Material_ceiling")
 
 [node name="LobbySpot" type="SpotLight3D" parent="MuseumLighting"]
 transform = Transform3D(1, 0, 0, 0, -0.28, 0.96, 0, -0.96, -0.28, -13, 4.8, 3)
@@ -311,6 +375,50 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="LobbyColumn" parent="MuseumDecor" instance=ExtResource("30_column")]
 position = Vector3(-13, 0.225, -10)
 
+[node name="HidingBehindLobbyDisplay" type="Area3D" parent="MuseumDecor"]
+position = Vector3(-7.2, 0.05, -1)
+script = ExtResource("34_hiding_spot")
+interaction_enabled = true
+hide_offset = Vector3(-0.4, 0, 0)
+exit_offset = Vector3(1.2, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MuseumDecor/HidingBehindLobbyDisplay"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("BoxShape_hiding_spot")
+
+[node name="HidingBehindColumn" type="Area3D" parent="MuseumDecor"]
+position = Vector3(-13, 0.05, -10)
+script = ExtResource("34_hiding_spot")
+interaction_enabled = true
+hide_offset = Vector3(0.4, 0, 0)
+exit_offset = Vector3(-1.2, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MuseumDecor/HidingBehindColumn"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("BoxShape_hiding_spot")
+
+[node name="HidingBehindSculpture" type="Area3D" parent="MuseumDecor"]
+position = Vector3(4, 0.05, -1)
+script = ExtResource("34_hiding_spot")
+interaction_enabled = true
+hide_offset = Vector3(0.4, 0, 0)
+exit_offset = Vector3(-1.4, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MuseumDecor/HidingBehindSculpture"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("BoxShape_hiding_spot")
+
+[node name="HidingBehindArchiveShelf" type="Area3D" parent="MuseumDecor"]
+position = Vector3(18.5, 0.05, -10)
+script = ExtResource("34_hiding_spot")
+interaction_enabled = true
+hide_offset = Vector3(-0.4, 0, 0)
+exit_offset = Vector3(1.5, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MuseumDecor/HidingBehindArchiveShelf"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("BoxShape_hiding_spot")
+
 [node name="StartingDoor" parent="." instance=ExtResource("33_starting_door")]
 position = Vector3(-20, 0.225, 0)
 
@@ -403,26 +511,31 @@ script = ExtResource("5_hndcw")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 8)
 patrol_route = NodePath("../LobbyPatrolRoute")
 patrol_speed = 2.0
+expanded_security = true
 
 [node name="ArchiveGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -4)
 patrol_route = NodePath("../ArchivePatrolRoute")
 patrol_speed = 2.1
+expanded_security = true
 
 [node name="ControlGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 10)
 patrol_route = NodePath("../ControlPatrolRoute")
 patrol_speed = 2.0
+expanded_security = true
 
 [node name="VaultGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -10)
 patrol_route = NodePath("../VaultPatrolRoute")
 patrol_speed = 2.1
+expanded_security = true
 
 [node name="ExitGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 11)
 patrol_route = NodePath("../ExitPatrolRoute")
 patrol_speed = 2.0
+expanded_security = true
 
 [node name="Player" parent="." instance=ExtResource("1_ubg7m")]
 position = Vector3(-22.2, 0.05, 0)

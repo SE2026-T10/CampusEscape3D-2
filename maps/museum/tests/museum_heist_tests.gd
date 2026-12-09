@@ -13,6 +13,7 @@ var _host: Node
 func run(host: Node) -> Array[String]:
 	_host = host
 	await _check_preparation_and_starting_door()
+	await _check_hiding_system()
 	await _check_full_playthrough()
 	await _check_navigation_and_guards()
 	await _check_exit_interaction()
@@ -281,6 +282,63 @@ func _check_guard_states_and_movement(level: Node3D, map: RID) -> void:
 		"Chasing guard should make progress around LobbyDisplayCase (%.2f m → %.2f m)." % [
 			chase_start_distance, chase_end_distance])
 	_expect(not stuck[0], "Chasing guard reported stuck at LobbyDisplayCase.")
+
+
+func _check_hiding_system() -> void:
+	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
+	var ready: bool = await TestUtils.add_level_and_wait_for_navigation(_host, level, Vector3(0, 0.05, 0))
+	_expect(ready, "Navigation map did not sync for the hiding test.")
+	await _physics_frames(3)
+
+	var player := level.get_node("Player") as FirstPersonPlayer
+	await _start_museum_mission(level)
+	var spot := level.get_node("MuseumDecor/HidingBehindLobbyDisplay") as HidingSpot
+	var interactor := player.get_node("Interactor") as PlayerInteractor
+	var guards := level.get_node("Guards") as Node3D
+
+	_expect(level.get_tree().get_nodes_in_group("hiding_spots").size() == 4,
+		"Museum should expose four dedicated hiding locations.")
+	_expect(guards.get_children().filter(func(g): return g is Guard).all(func(g): return g.expanded_security),
+		"Museum guards should use hiding-aware expanded security rules.")
+
+	player.global_position = Vector3(spot.global_position.x - 4.0, 0.05, spot.global_position.z)
+	player.velocity = Vector3.ZERO
+	player.camera.look_at(spot.global_position + Vector3(0, 1.0, 0))
+	await _physics_frames(3)
+	_expect(interactor.focused == null,
+		"Outside hiding interaction range, the hiding prompt must not appear.")
+	await _press_physical_e()
+	_expect(not player.is_hiding,
+		"Pressing E outside hiding range must not enter hiding.")
+
+	player.global_position = Vector3(spot.global_position.x - 0.7, 0.05, spot.global_position.z)
+	player.velocity = Vector3.ZERO
+	player.camera.look_at(spot.global_position + Vector3(0, 1.0, 0))
+	await _physics_frames(3)
+	_expect(interactor.find_target() == spot,
+		"The player raycast should focus a valid Museum hiding location.")
+	_expect(interactor.get_prompt_text() == "[E] Hide",
+		"A valid hiding location should show the shared Hide prompt.")
+	await _press_physical_e()
+	await _physics_frames(3)
+	_expect(player.is_hiding and player.is_crouching and spot.is_concealing(),
+		"Pressing E in range should enter hiding and reduce the player stance.")
+	_expect(interactor.get_prompt_text() == "[E] Exit Hiding",
+		"While hidden, the same location should offer Exit Hiding.")
+
+	var hiding_guard := guards.get_node("LobbyGuard") as Guard
+	hiding_guard.global_position = spot.get_hide_position() + Vector3(3.0, 0.0, 0.0)
+	hiding_guard.rotation.y = PI
+	await _physics_frames(5)
+	_expect(not hiding_guard.vision.can_see_target,
+		"Solid cover should prevent a properly hidden player from being seen.")
+	await _press_physical_e()
+	await _physics_frames(3)
+	_expect(not player.is_hiding and not player.is_crouching,
+		"Exiting hiding should restore normal crouch/movement state.")
+
+	level.queue_free()
+	await _physics_frames(2)
 
 
 func _check_exit_interaction() -> void:

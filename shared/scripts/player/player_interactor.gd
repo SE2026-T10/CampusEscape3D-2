@@ -111,6 +111,10 @@ func try_interact() -> bool:
 ## anything solid, or null.
 func find_target() -> Interactable:
 	var camera := _player.camera
+	if _player.is_hiding:
+		for spot in get_tree().get_nodes_in_group("hiding_spots"):
+			if spot is HidingSpot and (spot as HidingSpot).can_interact(_player):
+				return spot as HidingSpot
 	var from := camera.global_position
 	var to := from - camera.global_basis.z * reach
 	var space := _player.get_world_3d().direct_space_state
