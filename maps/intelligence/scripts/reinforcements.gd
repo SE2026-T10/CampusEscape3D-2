@@ -5,9 +5,11 @@ const Appearance := preload("res://maps/intelligence/scripts/military_appearance
 const GUARD := preload("res://shared/scenes/npc/guard.tscn")
 @export var wave_times := Vector2(10,45)
 @export var spawn_grace := 8.0
+const EXPOSURE_TIMES := Vector2(5,18)
 var spawned_count := 0
-var waves := [false,false]
-var expired := [false,false]
+var waves := [false,false,false,false]
+var expired := [false,false,false,false]
+var exposure_time := -1.0
 var _actors: Array[Node] = []
 var _routes: Array[Node] = []
 var _cancelled := false
@@ -21,17 +23,31 @@ func _connect() -> void:
 	if flow: flow.state_changed.connect(func(_from,to):
 		if to in [GameStateMachine.State.CAUGHT,GameStateMachine.State.WIN,GameStateMachine.State.FAILED]: _cancelled=true)
 
-func _physics_process(_delta: float) -> void:
+func report_uniform_exposure() -> void:
+	if exposure_time < 0.0:
+		exposure_time = 0.0
+
+func capacity() -> int:
+	return 8 if exposure_time >= 0.0 else 4
+
+func _physics_process(delta: float) -> void:
 	var mission:=get_parent().get_node("Mission") as K17MissionController
 	var flow:=GameFlow.find(self)
-	if mission.is_test_mode() or not mission.has_file or mission.escaped or _cancelled or flow==null or flow.is_leaving() or flow.state!=GameStateMachine.State.PLAYING: return
-	var elapsed:=mission.escape_duration-mission.time_left
-	for wave in 2:
-		var start: float=wave_times[wave]
+	if mission.is_test_mode() or mission.escaped or _cancelled or flow==null or flow.is_leaving() or flow.state!=GameStateMachine.State.PLAYING: return
+	if exposure_time >= 0.0:
+		exposure_time += delta
+		_dispatch(mission, exposure_time, EXPOSURE_TIMES, 2)
+	if mission.has_file:
+		_dispatch(mission, mission.escape_duration - mission.time_left, wave_times, 0)
+
+func _dispatch(mission: K17MissionController, elapsed: float, times: Vector2, first_wave: int) -> void:
+	for offset in 2:
+		var wave := first_wave + offset
+		var start: float=times[offset]
 		if elapsed<start or waves[wave] or expired[wave]: continue
 		for index in range(wave*2,wave*2+2):
 			if get_parent().get_parent().get_node("Guards").has_node("Reinforcement%d"%index): continue
-			var pos: Vector3=L.REINFORCEMENT_ROUTES[index][0]
+			var pos: Vector3=_path(index)[0]
 			if _safe_position(pos): _spawn(index,pos)
 		waves[wave]=_wave_count(wave)==2
 		if waves[wave]: mission.queue_radio("Loa K17: Đội phản ứng %d đã vào vị trí. Lam: Tìm vật che, tiếp tục về điểm tập kết!"%(wave+1),7,"wave_"+str(wave))
@@ -70,7 +86,7 @@ func _spawn(index: int,pos: Vector3) -> void:
 	route.name="DispatchRoute%d"%index
 	add_child(route)
 	_routes.append(route)
-	for p in L.REINFORCEMENT_ROUTES[index]:
+	for p in _path(index):
 		var point:=PatrolPoint.new()
 		point.position=p
 		point.wait_time=1.2
@@ -83,17 +99,31 @@ func _spawn(index: int,pos: Vector3) -> void:
 	guard.collision_mask|=16
 	guard.checkpoint_snapshot=false
 	preload("res://maps/intelligence/resources/layout/k17_v4.gd").configure_guard(guard)
-	get_parent().get_parent().get_node("Guards").add_child(guard)
+	var level := get_parent().get_parent()
+	level.get_node("Guards").add_child(guard)
+	if guard.debug_label:
+		var overlay := level.get_node_or_null("NavigationDebug") as Node3D
+		guard.debug_label.visible = overlay != null and overlay.visible
 	Appearance.apply(guard)
+	level.get_node("Disguise").register_guard(guard)
 	_actors.append(guard)
 	spawned_count+=1
 	print("[K17 dispatch] wave=",index/2+1," actor=",guard.name," origin=",pos)
 
-func get_checkpoint_state() -> Dictionary:
-	return {"waves":waves.duplicate(),"expired":expired.duplicate()}
+func _path(index: int) -> Array:
+	return L.REINFORCEMENT_ROUTES[index] if index < 4 else L.EXPOSURE_ROUTES[index - 4]
 
-func restore_checkpoint_state(_saved: Dictionary) -> void:
-	# Checkpoints are pre-file only: no reinforcements belong to a saved state.
+func get_checkpoint_state() -> Dictionary:
+	var dispatch := {}
+	for guard: Guard in _actors:
+		dispatch[int(String(guard.name).trim_prefix("Reinforcement"))] = guard.global_transform
+	return {"waves":waves.duplicate(),"expired":expired.duplicate(),"exposure_time":exposure_time,"dispatch":dispatch}
+
+func restore_checkpoint_state(saved: Dictionary) -> void:
+	var level := get_parent().get_parent()
+	for actor in _actors:
+		if is_instance_valid(actor):
+			level.get_node("Disguise").unregister_guard(actor)
 	for node in _actors+_routes:
 		if is_instance_valid(node):
 			if node.get_parent(): node.get_parent().remove_child(node)
@@ -101,6 +131,14 @@ func restore_checkpoint_state(_saved: Dictionary) -> void:
 	_actors.clear()
 	_routes.clear()
 	spawned_count=0
-	waves=[false,false]
-	expired=[false,false]
+	waves=saved.get("waves",[false,false,false,false]).duplicate()
+	expired=saved.get("expired",[false,false,false,false]).duplicate()
+	exposure_time = saved.get("exposure_time", -1.0)
 	_cancelled=false
+	var dispatch: Dictionary = saved.get("dispatch", {})
+	for index: int in dispatch:
+		var pose: Transform3D = dispatch[index]
+		var pos: Vector3 = pose.origin if _safe_position(pose.origin) else _path(index)[0]
+		_spawn(index, pos)
+		var guard := _actors.back() as Guard
+		guard.global_basis = pose.basis

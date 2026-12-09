@@ -29,19 +29,32 @@ func run(parent: Node) -> Array[String]:
 	var noise := NoiseSystem.find(level)
 	player.global_position = Vector3(4,-3.95,-38)
 	await _frames(3)
-	for phase in [1.0,4.5]:
-		sensor.phase_clock = phase
+	for phase in [[1.0,"✓ QUA"],[4.5,"△ CHỜ"]]:
+		sensor.phase_clock = phase[0]
 		sensor._physics_process(0.0)
+		_expect(sensor.get_node("Status").text.contains(phase[1]) and sensor.get_node("StatusBack").text.contains(phase[1]),"Both sensor signs show a non-colour phase cue")
 	_expect(sensor.trips == 0,"Safe and warning phases do not alarm")
+	_expect(sensor.lane_name=="S1" and sensor2.lane_name=="S2","Sensor lane names match the B1 route")
 	sensor.phase_clock = 5.5
 	var noises := noise.emitted_count
 	sensor._physics_process(0.0)
 	_expect(sensor.trips == 1 and mission.sensor_trips == 1 and noise.emitted_count == noises+1,"Live beam intersection raises one real alarm noise")
+	_expect(sensor.get_node("Status").text.contains("× DỪNG") and SecurityAlarm.find(level).last_reason.contains("S1"),"Active red phase and alarm identify the actual emitter")
+	_expect(mission.get_status_lines().has(sensor.status_text()) and not mission.get_status_lines().has(sensor2.status_text()),"HUD shows only the nearby lane even when the farther sign is visible")
 	_expect(StealthDirector.find(level).catches == 0,"Sensor is not an instant guard capture")
 	var event := noise.get_active_events()[-1]
 	_expect(event.position.distance_to(sensor.global_position) < .01,"Alarm noise originates at the sensor")
 	sensor._physics_process(0.0)
 	_expect(sensor.trips == 1,"Continuous contact is debounced")
+	await _frames(3)
+	var hud := level.get_node("ObjectiveHud")
+	var warning := mission.radio_message
+	_expect(hud._status_text.text.contains(warning) and warning.contains("S1"),
+		"Lam's live S1 warning uses the normal status column")
+	_expect(hud.get_node_or_null("B1Status") == null, "B1 uses a single status column")
+	mission._update_dialogue(5.0)
+	await _frames(3)
+	_expect(not hud._status_text.text.contains(warning), "The normal status column removes expired radio text")
 	var wall := StaticBody3D.new()
 	wall.position = Vector3(3.2,-3.4,-38)
 	var collision := CollisionShape3D.new()
@@ -59,6 +72,23 @@ func run(parent: Node) -> Array[String]:
 	sensor.restore_checkpoint_state({"phase":2.0})
 	_expect(sensor.get_phase() == 0 and sensor.cooldown_left == 0.0,"Sensor restores its saved phase and clears transient alarm contact")
 	player.global_position = Vector3(8,.05,-20)
+	var disguise := level.get_node("Disguise")
+	var duty := level.get_node("Guards/Guard5") as Guard
+	var max_rise := duty.vision.max_rise_rate
+	disguise.set_uniform(true)
+	_expect(duty.vision.max_rise_rate < max_rise and duty.vision.suspicious_threshold == 55.0,
+		"Disguise slows actual guard perception and sets its suspicion threshold")
+	disguise.local_alarm = true
+	_expect(not disguise.archive_clear(), "A guard who heard the report keeps the archive locked")
+	var disguise_state: Dictionary = disguise.get_checkpoint_state()
+	disguise.restore_checkpoint_state({})
+	disguise._restore_poses(null)
+	_expect(not disguise.uniforms and not disguise.local_alarm and is_equal_approx(duty.vision.max_rise_rate, max_rise),
+		"Retry restores original clothing and perception from the checkpoint")
+	disguise.restore_checkpoint_state(disguise_state)
+	_expect(disguise.uniforms and disguise.local_alarm, "Later checkpoints preserve the uniform and witness report")
+	disguise.restore_checkpoint_state({})
+	disguise._restore_poses(null)
 	var radio := mission.get_security_node("Radio") as K17Radio
 	radio.set_physics_process(false)
 	_expect(radio.interact(player),"Radio accepts a delayed transmission")
@@ -105,7 +135,8 @@ func run(parent: Node) -> Array[String]:
 	var closed_path := NavigationServer3D.map_get_path(map,start,finish,true)
 	_expect(closed_path.is_empty() or closed_path[-1].distance_to(finish) > 1.0,"Baked navmesh cannot silently route through closed gates")
 	var objectives := ObjectiveManager.find(level)
-	for id in [M.ENTER,M.PASS,M.CODE,M.ARCHIVE,M.VAULT,M.FILE]: objectives.complete(id)
+	level.get_node("Disguise").set_uniform(true)
+	for id in [M.ENTER,M.UNIFORM,M.PASS,M.CODE,M.ARCHIVE,M.VAULT,M.FILE]: objectives.complete(id)
 	await _use(back,Vector3(36,.05,44.35))
 	_expect(not back.is_closed and back.get_node("WalkingLink").enabled,"Actual unprepared eight-second hold opens the backdoor")
 	await _frames(6)
@@ -138,7 +169,8 @@ func run(parent: Node) -> Array[String]:
 	# A real checkpoint: store before the file, then undo all later security changes.
 	CheckpointManager.find(level).restore_checkpoint()
 	objectives.restore({})
-	for id in [M.ENTER,M.PASS,M.CODE]: objectives.complete(id)
+	level.get_node("Disguise").set_uniform(true)
+	for id in [M.ENTER,M.UNIFORM,M.PASS,M.CODE]: objectives.complete(id)
 	level.get_node("Gameplay/ArchiveDoor").open()
 	mission.backdoor_prepared = true
 	sensor.phase_clock = 1.5
