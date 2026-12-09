@@ -31,6 +31,12 @@
 [ext_resource type="PackedScene" path="res://maps/museum/scenes/props/rope_barrier.tscn" id="29_rope_barrier"]
 [ext_resource type="PackedScene" path="res://maps/museum/scenes/props/decorative_column.tscn" id="30_column"]
 [ext_resource type="PackedScene" path="res://maps/museum/scenes/props/painting_landscape.tscn" id="31_landscape"]
+[ext_resource type="Script" path="res://maps/museum/scripts/mission_start_controller.gd" id="32_mission_start"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/starting_door.tscn" id="33_starting_door"]
+[ext_resource type="Script" path="res://shared/scripts/stealth/hiding_spot.gd" id="34_hiding_spot"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/museum_wings.tscn" id="35_museum_wings"]
+[ext_resource type="Script" path="res://maps/museum/scripts/restricted_area_indicator.gd" id="36_restricted_indicator"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/props/museum_welcome_sign.tscn" id="37_welcome_sign"]
 
 [sub_resource type="Environment" id="Environment_museum"]
 background_mode = 1
@@ -41,19 +47,58 @@ ambient_light_energy = 0.34
 tonemap_mode = 2
 
 [sub_resource type="BoxShape3D" id="BoxShape_floor"]
-size = Vector3(40, 0.25, 30)
+size = Vector3(60, 0.25, 44)
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
-size = Vector3(40, 0.25, 30)
+size = Vector3(60, 0.25, 44)
 
 [sub_resource type="BoxShape3D" id="BoxShape_wall_1"]
-size = Vector3(40, 4, 0.5)
+size = Vector3(60, 4, 0.5)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall_1"]
-size = Vector3(40, 4, 0.5)
+size = Vector3(60, 4, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape_wall_2"]
-size = Vector3(0.5, 4, 30)
+size = Vector3(0.5, 4, 44)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_2"]
+size = Vector3(0.5, 4, 44)
+
+[sub_resource type="BoxShape3D" id="BoxShape_west_wall_section"]
+size = Vector3(0.5, 4, 20.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_west_wall_section"]
+size = Vector3(0.5, 4, 20.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_west_wall_lintel"]
+size = Vector3(0.5, 1.2, 3.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_west_wall_lintel"]
+size = Vector3(0.5, 1.2, 3.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_exterior_landing"]
+size = Vector3(7.2, 0.25, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exterior_landing"]
+size = Vector3(7.2, 0.25, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape_exterior_side_wall"]
+size = Vector3(7.2, 3.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exterior_side_wall"]
+size = Vector3(7.2, 3.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_exterior_rear_wall"]
+size = Vector3(0.5, 3.2, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exterior_rear_wall"]
+size = Vector3(0.5, 3.2, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exterior_side_cap"]
+size = Vector3(7.5, 0.22, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exterior_rear_cap"]
+size = Vector3(0.76, 0.22, 18.3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall_2"]
 size = Vector3(0.5, 4, 30)
@@ -77,12 +122,13 @@ size = Vector3(0.35, 0.35, 0.12)
 size = Vector3(6, 3, 6)
 
 [sub_resource type="StandardMaterial3D" id="Material_floor"]
-albedo_color = Color(0.31, 0.29, 0.26, 1)
-roughness = 0.95
+albedo_color = Color(0.58, 0.55, 0.48, 1)
+metallic = 0.04
+roughness = 0.42
 
 [sub_resource type="StandardMaterial3D" id="Material_wall"]
-albedo_color = Color(0.62, 0.58, 0.5, 1)
-roughness = 0.85
+albedo_color = Color(0.72, 0.68, 0.59, 1)
+roughness = 0.78
 
 [sub_resource type="StandardMaterial3D" id="Material_door"]
 albedo_color = Color(0.3, 0.25, 0.22, 1)
@@ -92,6 +138,23 @@ roughness = 0.7
 albedo_color = Color(0.1, 0.66, 0.56, 1)
 metallic = 0.45
 roughness = 0.3
+
+[sub_resource type="BoxShape3D" id="BoxShape_hiding_spot"]
+size = Vector3(1.4, 1.8, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ceiling_panel"]
+size = Vector3(7.0, 0.12, 5.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ceiling_beam"]
+size = Vector3(0.18, 0.22, 30.0)
+
+[sub_resource type="StandardMaterial3D" id="Material_ceiling"]
+albedo_color = Color(0.55, 0.49, 0.41, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Material_ceiling_inset"]
+albedo_color = Color(0.72, 0.68, 0.59, 1)
+roughness = 0.68
 
 [node name="MuseumHeist" type="Node3D"]
 
@@ -108,6 +171,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 navigation_mesh = ExtResource("3_0ok2u")
 
 [node name="Ground" type="StaticBody3D" parent="NavigationRegion3D"]
+position = Vector3(10, 0, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Ground"]
 mesh = SubResource("BoxMesh_floor")
@@ -117,7 +181,7 @@ material_override = SubResource("Material_floor")
 shape = SubResource("BoxShape_floor")
 
 [node name="SouthWall" type="StaticBody3D" parent="NavigationRegion3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2, 22)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/SouthWall"]
 mesh = SubResource("BoxMesh_wall_1")
@@ -127,7 +191,7 @@ material_override = SubResource("Material_wall")
 shape = SubResource("BoxShape_wall_1")
 
 [node name="NorthWall" type="StaticBody3D" parent="NavigationRegion3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2, -22)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/NorthWall"]
 mesh = SubResource("BoxMesh_wall_1")
@@ -137,7 +201,7 @@ material_override = SubResource("Material_wall")
 shape = SubResource("BoxShape_wall_1")
 
 [node name="EastWall" type="StaticBody3D" parent="NavigationRegion3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 2, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/EastWall"]
 mesh = SubResource("BoxMesh_wall_2")
@@ -149,14 +213,79 @@ shape = SubResource("BoxShape_wall_2")
 [node name="WestWall" type="StaticBody3D" parent="NavigationRegion3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2, 0)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/WestWall"]
-mesh = SubResource("BoxMesh_wall_2")
+[node name="NorthSectionMesh" type="MeshInstance3D" parent="NavigationRegion3D/WestWall"]
+position = Vector3(0, 0, -11.8)
+mesh = SubResource("BoxMesh_west_wall_section")
 material_override = SubResource("Material_wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/WestWall"]
-shape = SubResource("BoxShape_wall_2")
+[node name="NorthSectionCollision" type="CollisionShape3D" parent="NavigationRegion3D/WestWall"]
+position = Vector3(0, 0, -11.8)
+shape = SubResource("BoxShape_west_wall_section")
+
+[node name="SouthSectionMesh" type="MeshInstance3D" parent="NavigationRegion3D/WestWall"]
+position = Vector3(0, 0, 11.8)
+mesh = SubResource("BoxMesh_west_wall_section")
+material_override = SubResource("Material_wall")
+
+[node name="SouthSectionCollision" type="CollisionShape3D" parent="NavigationRegion3D/WestWall"]
+position = Vector3(0, 0, 11.8)
+shape = SubResource("BoxShape_west_wall_section")
+
+[node name="LintelMesh" type="MeshInstance3D" parent="NavigationRegion3D/WestWall"]
+position = Vector3(0, 1.4, 0)
+mesh = SubResource("BoxMesh_west_wall_lintel")
+material_override = SubResource("Material_wall")
+
+[node name="LintelCollision" type="CollisionShape3D" parent="NavigationRegion3D/WestWall"]
+position = Vector3(0, 1.4, 0)
+shape = SubResource("BoxShape_west_wall_lintel")
 
 [node name="MuseumLighting" type="Node3D" parent="."]
+
+[node name="MuseumCeiling" type="Node3D" parent="."]
+
+[node name="CeilingPanelA" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(-10, 4.18, -7)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling")
+
+[node name="CeilingInsetA" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(-10, 4.12, -7)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling_inset")
+scale = Vector3(0.82, 1.0, 0.82)
+
+[node name="CeilingPanelB" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(0, 4.18, 0)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling")
+
+[node name="CeilingInsetB" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(0, 4.12, 0)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling_inset")
+scale = Vector3(0.82, 1.0, 0.82)
+
+[node name="CeilingPanelC" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(10, 4.18, 7)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling")
+
+[node name="CeilingInsetC" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(10, 4.12, 7)
+mesh = SubResource("BoxMesh_ceiling_panel")
+material_override = SubResource("Material_ceiling_inset")
+scale = Vector3(0.82, 1.0, 0.82)
+
+[node name="CeilingBeamWest" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(-6.5, 4.26, 0)
+mesh = SubResource("BoxMesh_ceiling_beam")
+material_override = SubResource("Material_ceiling")
+
+[node name="CeilingBeamEast" type="MeshInstance3D" parent="MuseumCeiling"]
+position = Vector3(6.5, 4.26, 0)
+mesh = SubResource("BoxMesh_ceiling_beam")
+material_override = SubResource("Material_ceiling")
 
 [node name="LobbySpot" type="SpotLight3D" parent="MuseumLighting"]
 transform = Transform3D(1, 0, 0, 0, -0.28, 0.96, 0, -0.96, -0.28, -13, 4.8, 3)
@@ -210,7 +339,7 @@ spot_angle = 26.0
 [node name="MuseumDecor" type="Node3D" parent="." groups=["museum_navmesh_sources"]]
 
 [node name="ReceptionDesk" parent="MuseumDecor" instance=ExtResource("24_reception")]
-position = Vector3(-17.5, 0.225, 0)
+position = Vector3(-17.5, 0.225, 5)
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="LobbyBench" parent="MuseumDecor" instance=ExtResource("25_bench")]
@@ -265,22 +394,134 @@ position = Vector3(17, 0.225, -8)
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="SecurityStation" parent="MuseumDecor" instance=ExtResource("27_security")]
-position = Vector3(13, 0.225, 13.2)
+position = Vector3(31, 0.225, 12)
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="LobbyColumn" parent="MuseumDecor" instance=ExtResource("30_column")]
 position = Vector3(-13, 0.225, -10)
 
+[node name="HidingBehindLobbyDisplay" type="Area3D" parent="MuseumDecor"]
+position = Vector3(-7.2, 0.05, -1)
+script = ExtResource("34_hiding_spot")
+interaction_enabled = true
+hide_offset = Vector3(-0.4, 0, 0)
+exit_offset = Vector3(1.2, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MuseumDecor/HidingBehindLobbyDisplay"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("BoxShape_hiding_spot")
+
+[node name="HidingBehindColumn" type="Area3D" parent="MuseumDecor"]
+position = Vector3(-13, 0.05, -10)
+script = ExtResource("34_hiding_spot")
+interaction_enabled = true
+hide_offset = Vector3(0.4, 0, 0)
+exit_offset = Vector3(-1.2, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MuseumDecor/HidingBehindColumn"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("BoxShape_hiding_spot")
+
+[node name="HidingBehindSculpture" type="Area3D" parent="MuseumDecor"]
+position = Vector3(4, 0.05, -1)
+script = ExtResource("34_hiding_spot")
+interaction_enabled = true
+hide_offset = Vector3(0.4, 0, 0)
+exit_offset = Vector3(-1.4, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MuseumDecor/HidingBehindSculpture"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("BoxShape_hiding_spot")
+
+[node name="HidingBehindArchiveShelf" type="Area3D" parent="MuseumDecor"]
+position = Vector3(18.5, 0.05, -10)
+script = ExtResource("34_hiding_spot")
+interaction_enabled = true
+hide_offset = Vector3(-0.4, 0, 0)
+exit_offset = Vector3(1.5, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MuseumDecor/HidingBehindArchiveShelf"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("BoxShape_hiding_spot")
+
+[node name="StartingDoor" parent="." instance=ExtResource("33_starting_door")]
+position = Vector3(-20, 0.225, 0)
+
+[node name="WelcomeSign" parent="." instance=ExtResource("37_welcome_sign")]
+position = Vector3(-20.37, 2.95, 0)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="MuseumWings" parent="MuseumDecor" instance=ExtResource("35_museum_wings")]
+
+[node name="ExteriorLanding" type="StaticBody3D" parent="."]
+position = Vector3(-23.2, 0.1, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorLanding"]
+mesh = SubResource("BoxMesh_exterior_landing")
+material_override = SubResource("Material_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorLanding"]
+shape = SubResource("BoxShape_exterior_landing")
+
+[node name="ExteriorBoundaryLeft" type="StaticBody3D" parent="."]
+position = Vector3(-23.2, 1.7, -8.75)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorBoundaryLeft"]
+mesh = SubResource("BoxMesh_exterior_side_wall")
+material_override = SubResource("Material_wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorBoundaryLeft"]
+shape = SubResource("BoxShape_exterior_side_wall")
+
+[node name="Cornice" type="MeshInstance3D" parent="ExteriorBoundaryLeft"]
+position = Vector3(0, 1.71, 0)
+mesh = SubResource("BoxMesh_exterior_side_cap")
+material_override = SubResource("Material_ceiling_inset")
+
+[node name="ExteriorBoundaryRight" type="StaticBody3D" parent="."]
+position = Vector3(-23.2, 1.7, 8.75)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorBoundaryRight"]
+mesh = SubResource("BoxMesh_exterior_side_wall")
+material_override = SubResource("Material_wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorBoundaryRight"]
+shape = SubResource("BoxShape_exterior_side_wall")
+
+[node name="Cornice" type="MeshInstance3D" parent="ExteriorBoundaryRight"]
+position = Vector3(0, 1.71, 0)
+mesh = SubResource("BoxMesh_exterior_side_cap")
+material_override = SubResource("Material_ceiling_inset")
+
+[node name="ExteriorBoundaryRear" type="StaticBody3D" parent="."]
+position = Vector3(-26.55, 1.7, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorBoundaryRear"]
+mesh = SubResource("BoxMesh_exterior_rear_wall")
+material_override = SubResource("Material_wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorBoundaryRear"]
+shape = SubResource("BoxShape_exterior_rear_wall")
+
+[node name="Cornice" type="MeshInstance3D" parent="ExteriorBoundaryRear"]
+position = Vector3(0, 1.71, 0)
+mesh = SubResource("BoxMesh_exterior_rear_cap")
+material_override = SubResource("Material_ceiling_inset")
+
 [node name="StealthDirector" type="Node" parent="."]
+process_mode = 4
 script = ExtResource("7_j7c5n")
 
 [node name="StealthHud" type="CanvasLayer" parent="."]
 script = ExtResource("8_5j7n1")
+visible = false
 
 [node name="NoiseSystem" type="Node3D" parent="."]
+process_mode = 4
 script = ExtResource("6_k5d4s")
 
 [node name="Guards" type="Node3D" parent="."]
+process_mode = 4
 
 [node name="LobbyPatrolRoute" type="Node3D" parent="Guards"]
 script = ExtResource("4_2e6xv")
@@ -346,34 +587,41 @@ script = ExtResource("5_hndcw")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 8)
 patrol_route = NodePath("../LobbyPatrolRoute")
 patrol_speed = 2.0
+expanded_security = true
 
 [node name="ArchiveGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -4)
 patrol_route = NodePath("../ArchivePatrolRoute")
 patrol_speed = 2.1
+expanded_security = true
 
 [node name="ControlGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 10)
 patrol_route = NodePath("../ControlPatrolRoute")
 patrol_speed = 2.0
+expanded_security = true
 
 [node name="VaultGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -10)
 patrol_route = NodePath("../VaultPatrolRoute")
 patrol_speed = 2.1
+expanded_security = true
 
 [node name="ExitGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 11)
 patrol_route = NodePath("../ExitPatrolRoute")
 patrol_speed = 2.0
+expanded_security = true
 
 [node name="Player" parent="." instance=ExtResource("1_ubg7m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 0)
+position = Vector3(-22.2, 0.05, 0)
+rotation = Vector3(0, -1.5708, 0)
 
 [node name="Gameplay" type="Node3D" parent="."]
 
 [node name="ObjectiveManager" type="Node" parent="Gameplay"]
 script = ExtResource("9_6d3y2")
+start_inactive = true
 objectives = Array[Dictionary]([{
 "id": &"enter_library",
 "title": "Enter the museum",
@@ -406,9 +654,18 @@ script = ExtResource("10_j8h5k")
 
 [node name="ObjectiveHud" type="CanvasLayer" parent="."]
 script = ExtResource("11_3m4n9")
+mission_visible = false
+
+[node name="RestrictedAreaIndicator" type="Control" parent="ObjectiveHud"]
+script = ExtResource("36_restricted_indicator")
+objective_manager_path = NodePath("../../Gameplay/ObjectiveManager")
+player_path = NodePath("../../Player")
+waypoint_path = NodePath("../../MuseumDecor/MuseumWings/RestrictedArchiveWaypoint")
 
 [node name="GameFlow" type="Node" parent="."]
 script = ExtResource("12_4w7nq")
+initial_state = 5
+caught_reset_state = 5
 
 [node name="GameMenus" type="CanvasLayer" parent="."]
 script = ExtResource("13_9n2pl")
@@ -425,7 +682,7 @@ objective_id = &"enter_library"
 shape = SubResource("BoxShape_trigger")
 
 [node name="RestrictedTrigger" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 1, -10)
 script = ExtResource("15_fj2h6")
 objective_id = &"reach_restricted"
 
@@ -441,7 +698,7 @@ objective_id = &"reach_exit"
 shape = SubResource("BoxShape_trigger")
 
 [node name="MuseumAccessCard" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1, -3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 1, -10.5)
 script = ExtResource("16_x7p9k")
 prompt = "Take the museum access card"
 waiting_prompt = "Museum access card (not yet)"
@@ -454,7 +711,7 @@ mesh = SubResource("BoxMesh_card")
 material_override = SubResource("Material_card")
 
 [node name="StaffDoor" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.4, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 1.4, -5)
 script = ExtResource("17_8rq6u")
 mode = 0
 door_name = "museum staff door"
@@ -488,3 +745,6 @@ shape = SubResource("BoxShape_exit_interactable")
 
 [node name="Noise" type="Node3D" parent="ExitDoor"]
 script = ExtResource("19_h4c2s")
+
+[node name="MuseumMissionStart" type="Node" parent="."]
+script = ExtResource("32_mission_start")

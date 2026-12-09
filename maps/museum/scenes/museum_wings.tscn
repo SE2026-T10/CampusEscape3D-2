@@ -1,0 +1,442 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/props/museum_wall_segment.tscn" id="1_wall"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/props/display_case.tscn" id="2_case"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/props/statue_bust.tscn" id="3_bust"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/props/art_pedestal.tscn" id="4_pedestal"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/props/decorative_column.tscn" id="5_column"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/props/museum_storage_cabinet.tscn" id="6_cabinet"]
+[ext_resource type="Script" path="res://shared/scripts/stealth/hiding_spot.gd" id="7_hiding_spot"]
+
+[sub_resource type="BoxMesh" id="Mesh_north_gallery_floor"]
+size = Vector3(60, 0.02, 7)
+
+[sub_resource type="BoxMesh" id="Mesh_ancient_gallery_floor"]
+size = Vector3(60, 0.02, 7)
+
+[sub_resource type="BoxMesh" id="Mesh_east_gallery_floor"]
+size = Vector3(20, 0.02, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_restricted_corridor_floor"]
+size = Vector3(10, 0.02, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_archive_floor"]
+size = Vector3(10, 0.02, 10)
+
+[sub_resource type="BoxMesh" id="Mesh_security_floor"]
+size = Vector3(20, 0.02, 10)
+
+[sub_resource type="StandardMaterial3D" id="Material_north_gallery_floor"]
+albedo_color = Color(0.42, 0.47, 0.49, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Material_ancient_gallery_floor"]
+albedo_color = Color(0.5, 0.43, 0.33, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Material_east_gallery_floor"]
+albedo_color = Color(0.46, 0.45, 0.4, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="Material_restricted_floor"]
+albedo_color = Color(0.31, 0.38, 0.41, 1)
+roughness = 0.76
+
+[sub_resource type="StandardMaterial3D" id="Material_archive_floor"]
+albedo_color = Color(0.35, 0.39, 0.4, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Material_security_floor"]
+albedo_color = Color(0.34, 0.38, 0.4, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Material_sign_board"]
+albedo_color = Color(0.09, 0.13, 0.16, 1)
+metallic = 0.12
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="Material_wing_ceiling"]
+albedo_color = Color(0.55, 0.49, 0.41, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="Mesh_wing_ceiling"]
+material = SubResource("Material_wing_ceiling")
+size = Vector3(60, 0.12, 7)
+
+[sub_resource type="BoxMesh" id="Mesh_east_ceiling"]
+material = SubResource("Material_wing_ceiling")
+size = Vector3(20, 0.12, 30)
+
+[sub_resource type="BoxMesh" id="Mesh_sign_board"]
+material = SubResource("Material_sign_board")
+size = Vector3(3.2, 0.82, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_sign_support"]
+size = Vector3(0.08, 0.48, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_hiding_spot"]
+size = Vector3(1.4, 1.8, 1.4)
+
+[node name="MuseumWings" type="Node3D"]
+
+[node name="NorthGalleryFloor" type="MeshInstance3D" parent="."]
+position = Vector3(10, 0.235, -18.5)
+mesh = SubResource("Mesh_north_gallery_floor")
+material_override = SubResource("Material_north_gallery_floor")
+
+[node name="AncientGalleryFloor" type="MeshInstance3D" parent="."]
+position = Vector3(10, 0.235, 18.5)
+mesh = SubResource("Mesh_ancient_gallery_floor")
+material_override = SubResource("Material_ancient_gallery_floor")
+
+[node name="EastGalleryFloor" type="MeshInstance3D" parent="."]
+position = Vector3(30, 0.235, 0)
+mesh = SubResource("Mesh_east_gallery_floor")
+material_override = SubResource("Material_east_gallery_floor")
+
+[node name="RestrictedCorridorFloor" type="MeshInstance3D" parent="."]
+position = Vector3(25, 0.235, -10)
+mesh = SubResource("Mesh_restricted_corridor_floor")
+material_override = SubResource("Material_restricted_floor")
+
+[node name="ArchiveFloor" type="MeshInstance3D" parent="."]
+position = Vector3(35, 0.235, -10)
+mesh = SubResource("Mesh_archive_floor")
+material_override = SubResource("Material_archive_floor")
+
+[node name="SecurityFloor" type="MeshInstance3D" parent="."]
+position = Vector3(30, 0.235, 10)
+mesh = SubResource("Mesh_security_floor")
+material_override = SubResource("Material_security_floor")
+
+[node name="NorthGalleryCeiling" type="MeshInstance3D" parent="."]
+position = Vector3(10, 4.18, -18.5)
+mesh = SubResource("Mesh_wing_ceiling")
+
+[node name="AncientGalleryCeiling" type="MeshInstance3D" parent="."]
+position = Vector3(10, 4.18, 18.5)
+mesh = SubResource("Mesh_wing_ceiling")
+
+[node name="EastGalleryCeiling" type="MeshInstance3D" parent="."]
+position = Vector3(30, 4.18, 0)
+mesh = SubResource("Mesh_east_ceiling")
+
+[node name="NorthDividerWest" parent="." instance=ExtResource("1_wall")]
+position = Vector3(-15, 1.9, -15)
+scale = Vector3(10, 1, 1)
+
+[node name="NorthDividerCenter" parent="." instance=ExtResource("1_wall")]
+position = Vector3(0, 1.9, -15)
+scale = Vector3(8, 1, 1)
+
+[node name="NorthDividerEast" parent="." instance=ExtResource("1_wall")]
+position = Vector3(14, 1.9, -15)
+scale = Vector3(8, 1, 1)
+
+[node name="NorthDividerFarEast" parent="." instance=ExtResource("1_wall")]
+position = Vector3(32, 1.9, -15)
+scale = Vector3(16, 1, 1)
+
+[node name="SouthDividerWestReturn" parent="." instance=ExtResource("1_wall")]
+position = Vector3(-19.1, 1.9, 15)
+scale = Vector3(1.8, 1, 1)
+
+[node name="SouthDividerCenterWest" parent="." instance=ExtResource("1_wall")]
+position = Vector3(-4.6, 1.9, 15)
+scale = Vector3(15.2, 1, 1)
+
+[node name="SouthDividerCenterEast" parent="." instance=ExtResource("1_wall")]
+position = Vector3(15.5, 1.9, 15)
+scale = Vector3(13, 1, 1)
+
+[node name="SouthDividerFarEast" parent="." instance=ExtResource("1_wall")]
+position = Vector3(34, 1.9, 15)
+scale = Vector3(12, 1, 1)
+
+[node name="EastDividerNorth" parent="." instance=ExtResource("1_wall")]
+position = Vector3(20, 1.9, -19.5)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(5, 1, 1)
+
+[node name="EastDividerNorthCenter" parent="." instance=ExtResource("1_wall")]
+position = Vector3(20, 1.9, -7.5)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(7, 1, 1)
+
+[node name="EastDividerSouthCenter" parent="." instance=ExtResource("1_wall")]
+position = Vector3(20, 1.9, 5.5)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(7, 1, 1)
+
+[node name="EastDividerSouth" parent="." instance=ExtResource("1_wall")]
+position = Vector3(20, 1.9, 18.5)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(7, 1, 1)
+
+[node name="LobbyGalleryDividerNorth" parent="." instance=ExtResource("1_wall")]
+position = Vector3(-2, 1.9, -12.5)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(5, 1, 1)
+
+[node name="LobbyGalleryDividerCenter" parent="." instance=ExtResource("1_wall")]
+position = Vector3(-2, 1.9, 0)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(12, 1, 1)
+
+[node name="LobbyGalleryDividerSouth" parent="." instance=ExtResource("1_wall")]
+position = Vector3(-2, 1.9, 12.5)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(5, 1, 1)
+
+[node name="ArchiveDividerNorthReturn" parent="." instance=ExtResource("1_wall")]
+position = Vector3(30, 1.9, -14.5)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="ArchiveDividerSouth" parent="." instance=ExtResource("1_wall")]
+position = Vector3(30, 1.9, -7.5)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(5, 1, 1)
+
+[node name="StaffCorridorWallWest" parent="." instance=ExtResource("1_wall")]
+position = Vector3(26.2, 1.9, -5)
+scale = Vector3(12.4, 1, 1)
+
+[node name="StaffCorridorWallEast" parent="." instance=ExtResource("1_wall")]
+position = Vector3(37.8, 1.9, -5)
+scale = Vector3(4.4, 1, 1)
+
+[node name="SecurityWallWest" parent="." instance=ExtResource("1_wall")]
+position = Vector3(21, 1.9, 5)
+scale = Vector3(2, 1, 1)
+
+[node name="SecurityWallCenter" parent="." instance=ExtResource("1_wall")]
+position = Vector3(29, 1.9, 5)
+scale = Vector3(4, 1, 1)
+
+[node name="SecurityWallEast" parent="." instance=ExtResource("1_wall")]
+position = Vector3(38, 1.9, 5)
+scale = Vector3(4, 1, 1)
+
+[node name="HistoryDisplayCase" parent="." instance=ExtResource("2_case")]
+position = Vector3(-8, 0.225, -18.5)
+
+[node name="HistoryBust" parent="." instance=ExtResource("3_bust")]
+position = Vector3(8, 0.225, -18.5)
+
+[node name="HistoryPedestal" parent="." instance=ExtResource("4_pedestal")]
+position = Vector3(0, 0.225, -18.5)
+
+[node name="AncientDisplayCase" parent="." instance=ExtResource("2_case")]
+position = Vector3(6, 0.225, 18.5)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="AncientBust" parent="." instance=ExtResource("3_bust")]
+position = Vector3(16, 0.225, 18.5)
+
+[node name="AncientColumn" parent="." instance=ExtResource("5_column")]
+position = Vector3(-8, 0.225, 18.5)
+
+[node name="ArchiveCabinet" parent="." instance=ExtResource("6_cabinet")]
+position = Vector3(36, 0.225, -10.5)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="SecurityCabinet" parent="." instance=ExtResource("6_cabinet")]
+position = Vector3(35, 0.225, 11)
+
+[node name="HistoricalGalleryLight" type="SpotLight3D" parent="."]
+position = Vector3(5, 3.95, -18.5)
+rotation_degrees = Vector3(-90, 0, 0)
+light_color = Color(0.78, 0.86, 1, 1)
+light_energy = 1.7
+spot_range = 12.0
+spot_angle = 38.0
+
+[node name="AncientGalleryLight" type="SpotLight3D" parent="."]
+position = Vector3(5, 3.95, 18.5)
+rotation_degrees = Vector3(-90, 0, 0)
+light_color = Color(1, 0.79, 0.57, 1)
+light_energy = 1.8
+spot_range = 12.0
+spot_angle = 38.0
+
+[node name="RestrictedArchiveLight" type="SpotLight3D" parent="."]
+position = Vector3(34, 3.95, -10)
+rotation_degrees = Vector3(-90, 0, 0)
+light_color = Color(0.78, 0.86, 0.93, 1)
+light_energy = 1.5
+spot_range = 10.0
+spot_angle = 34.0
+
+[node name="SecurityAreaLight" type="SpotLight3D" parent="."]
+position = Vector3(31, 3.95, 10)
+rotation_degrees = Vector3(-90, 0, 0)
+light_color = Color(0.78, 0.86, 0.93, 1)
+light_energy = 1.5
+spot_range = 10.0
+spot_angle = 34.0
+
+[node name="HistoricalGallerySign" type="Node3D" parent="."]
+position = Vector3(5, 3.2, -21.5)
+
+[node name="Board" type="MeshInstance3D" parent="HistoricalGallerySign"]
+mesh = SubResource("Mesh_sign_board")
+
+[node name="SupportLeft" type="MeshInstance3D" parent="HistoricalGallerySign"]
+position = Vector3(-1.25, 0.65, 0)
+mesh = SubResource("Mesh_sign_support")
+
+[node name="SupportRight" type="MeshInstance3D" parent="HistoricalGallerySign"]
+position = Vector3(1.25, 0.65, 0)
+mesh = SubResource("Mesh_sign_support")
+
+[node name="Text" type="Label3D" parent="HistoricalGallerySign"]
+position = Vector3(0, 0, 0.07)
+pixel_size = 0.004
+text = "HISTORICAL GALLERY"
+font_size = 48
+outline_size = 5
+modulate = Color(0.92, 0.81, 0.57, 1)
+
+[node name="AncientGallerySign" type="Node3D" parent="."]
+position = Vector3(5, 3.2, 21.5)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Board" type="MeshInstance3D" parent="AncientGallerySign"]
+mesh = SubResource("Mesh_sign_board")
+
+[node name="SupportLeft" type="MeshInstance3D" parent="AncientGallerySign"]
+position = Vector3(-1.25, 0.65, 0)
+mesh = SubResource("Mesh_sign_support")
+
+[node name="SupportRight" type="MeshInstance3D" parent="AncientGallerySign"]
+position = Vector3(1.25, 0.65, 0)
+mesh = SubResource("Mesh_sign_support")
+
+[node name="Text" type="Label3D" parent="AncientGallerySign"]
+position = Vector3(0, 0, 0.07)
+pixel_size = 0.004
+text = "ANCIENT GALLERY"
+font_size = 48
+outline_size = 5
+modulate = Color(0.92, 0.81, 0.57, 1)
+
+[node name="RestrictedAreaSign" type="Node3D" parent="."]
+position = Vector3(16, 3.2, -13.6)
+
+[node name="Board" type="MeshInstance3D" parent="RestrictedAreaSign"]
+mesh = SubResource("Mesh_sign_board")
+
+[node name="SupportLeft" type="MeshInstance3D" parent="RestrictedAreaSign"]
+position = Vector3(-1.25, 0.65, 0)
+mesh = SubResource("Mesh_sign_support")
+
+[node name="SupportRight" type="MeshInstance3D" parent="RestrictedAreaSign"]
+position = Vector3(1.25, 0.65, 0)
+mesh = SubResource("Mesh_sign_support")
+
+[node name="Text" type="Label3D" parent="RestrictedAreaSign"]
+position = Vector3(0, 0, 0.07)
+pixel_size = 0.004
+text = "RESTRICTED AREA  ->"
+font_size = 48
+outline_size = 5
+modulate = Color(0.95, 0.75, 0.42, 1)
+
+[node name="StaffOnlySign" type="Node3D" parent="."]
+position = Vector3(34, 3.2, -4.65)
+
+[node name="Board" type="MeshInstance3D" parent="StaffOnlySign"]
+mesh = SubResource("Mesh_sign_board")
+
+[node name="SupportLeft" type="MeshInstance3D" parent="StaffOnlySign"]
+position = Vector3(-1.25, 0.65, 0)
+mesh = SubResource("Mesh_sign_support")
+
+[node name="SupportRight" type="MeshInstance3D" parent="StaffOnlySign"]
+position = Vector3(1.25, 0.65, 0)
+mesh = SubResource("Mesh_sign_support")
+
+[node name="Text" type="Label3D" parent="StaffOnlySign"]
+position = Vector3(0, 0, 0.07)
+pixel_size = 0.004
+text = "STAFF ONLY  /  ARCHIVE"
+font_size = 48
+outline_size = 5
+modulate = Color(0.95, 0.75, 0.42, 1)
+
+[node name="SecurityAreaSign" type="Node3D" parent="."]
+position = Vector3(30, 3.2, 5.15)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Board" type="MeshInstance3D" parent="SecurityAreaSign"]
+mesh = SubResource("Mesh_sign_board")
+
+[node name="SupportLeft" type="MeshInstance3D" parent="SecurityAreaSign"]
+position = Vector3(-1.25, 0.65, 0)
+mesh = SubResource("Mesh_sign_support")
+
+[node name="SupportRight" type="MeshInstance3D" parent="SecurityAreaSign"]
+position = Vector3(1.25, 0.65, 0)
+mesh = SubResource("Mesh_sign_support")
+
+[node name="Text" type="Label3D" parent="SecurityAreaSign"]
+position = Vector3(0, 0, 0.07)
+pixel_size = 0.004
+text = "SECURITY  /  STAFF ONLY"
+font_size = 44
+outline_size = 5
+modulate = Color(0.95, 0.75, 0.42, 1)
+
+[node name="RestrictedArchiveWaypoint" type="Marker3D" parent="."]
+position = Vector3(34, 0.5, -10)
+
+[node name="HidingBehindHistoryCase" type="Area3D" parent="."]
+position = Vector3(-10.6, 0.05, -18.5)
+script = ExtResource("7_hiding_spot")
+interaction_enabled = true
+exit_offset = Vector3(-1.2, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HidingBehindHistoryCase"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Shape_hiding_spot")
+
+[node name="HidingBehindHistoryBust" type="Area3D" parent="."]
+position = Vector3(7, 0.05, -18.5)
+script = ExtResource("7_hiding_spot")
+interaction_enabled = true
+exit_offset = Vector3(-1.2, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HidingBehindHistoryBust"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Shape_hiding_spot")
+
+[node name="HidingBehindAncientCase" type="Area3D" parent="."]
+position = Vector3(4, 0.05, 18.5)
+script = ExtResource("7_hiding_spot")
+interaction_enabled = true
+exit_offset = Vector3(-1.2, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HidingBehindAncientCase"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Shape_hiding_spot")
+
+[node name="HidingBehindAncientBust" type="Area3D" parent="."]
+position = Vector3(15, 0.05, 18.5)
+script = ExtResource("7_hiding_spot")
+interaction_enabled = true
+exit_offset = Vector3(-1.2, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HidingBehindAncientBust"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Shape_hiding_spot")
+
+[node name="HidingBehindArchiveCabinet" type="Area3D" parent="."]
+position = Vector3(34.3, 0.05, -10.5)
+script = ExtResource("7_hiding_spot")
+interaction_enabled = true
+exit_offset = Vector3(-1.2, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HidingBehindArchiveCabinet"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Shape_hiding_spot")

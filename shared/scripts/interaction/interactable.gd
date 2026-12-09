@@ -15,6 +15,8 @@ const LAYER := 8
 @export var prompt := "Interact"
 ## Disabled interactables are ignored by the player's interaction ray.
 @export var enabled := true
+## Only opt-in interactables can be used before a map's mission starts.
+@export var available_during_preparation := false
 ## Zero preserves instant interactions. PlayerInteractor owns hold/cancel input.
 @export_range(0.0, 30.0, 0.1) var hold_duration := 0.0
 

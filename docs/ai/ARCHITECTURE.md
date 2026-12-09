@@ -26,13 +26,17 @@ Mỗi map là một PackedScene riêng. Menu và `GameFlow` chuyển cảnh bằ
 
 `shared/scenes/player/player.tscn` gắn `FirstPersonPlayer`, camera, interactor và các thành phần noise/feedback; `Stamina` và `Inventory` có mặt ở scene nhưng được bật/tắt theo cấu hình player (`use_stamina`, `use_inventory`). Scene map chọn giá trị và cấu hình spawn/physics của mình.
 
-`shared/scenes/npc/guard.tscn` là actor dùng chung. `Guard` kết hợp route/navigation với `GuardVision`, `GuardHearing` và `GuardStateMachine`; marker/route do scene map cung cấp. Các cấu hình như `expanded_security` hay `checkpoint_snapshot` được bật theo map, không tạo AI guard khác. Museum Heist bake navmesh từ static collider sources của `NavigationRegion3D` và `MuseumDecor`; display-case obstacles cung cấp footprint carve riêng để đường patrol/investigate/chase tránh vật cản.
+`shared/scenes/npc/guard.tscn` là actor dùng chung. `Guard` kết hợp route/navigation với `GuardVision`, `GuardHearing` và `GuardStateMachine`; marker/route do scene map cung cấp. Các cấu hình như `expanded_security` hay `checkpoint_snapshot` được bật theo map, không tạo AI guard khác. Museum Heist bake navmesh từ static collider sources của `NavigationRegion3D` và `MuseumDecor`; scene mở rộng `MuseumWings` là child của `MuseumDecor` để divider/props được đưa vào cùng source tree. Display-case obstacles cung cấp footprint carve riêng để đường patrol/investigate/chase tránh vật cản.
+
+Guard kiểm tra body còn trong scene tree và RID của body vẫn gắn với physics space trước physics processing, callback `NavigationAgent3D.velocity_computed` và `move_and_slide()`. Guard bị tháo khỏi tree vì teardown/reset không tiếp tục tác động physics. Museum PREPARATION là trường hợp riêng: node vẫn ở trong scene tree nhưng process mode bị disable; body có thể không gắn physics space và Guard không được giải phóng khỏi scene.
 
 ## GameFlow, stealth, AI và objectives
 
-- `GameFlow` sở hữu state cấp game (PLAYING, CAUGHT, PAUSED, WIN, FAILED); state machine này khác state machine của guard.
-- `StealthDirector` tổng hợp trạng thái stealth, phát hiện bắt người chơi khi guard đang CHASE, nhìn thấy player và đủ gần; sau delay gọi reset actor và phát `level_reset`.
+- `GameFlow` sở hữu state cấp game (PLAYING, CAUGHT, PAUSED, WIN, FAILED và tùy map PREPARATION); state machine này khác state machine của guard.
+- Map có thể chọn `PREPARATION` làm state ban đầu; `GameFlow.start_mission()` chỉ chuyển sang PLAYING từ state này. Caught respawn mặc định trở lại PLAYING; map có thể cấu hình `caught_reset_state = PREPARATION` để reset cả lượt. Museum Heist dùng `StartingDoor` và controller scene-local để trì hoãn gameplay cho tới khi cửa mở xong, rồi reset mission về preparation sau khi bị bắt.
+- `StealthDirector` tổng hợp trạng thái stealth, phát hiện bắt người chơi khi guard đang CHASE, nhìn thấy player và đủ gần; sau delay reset actor/detection và phát `level_reset`. Cơ chế reset scene-local quyết định trạng thái game tiếp theo và các mission systems riêng cần khôi phục.
 - `CheckpointManager` nghe `level_reset`, khôi phục mission state/objective progress và các guard đã snapshot nếu vị trí an toàn.
+- `ObjectiveManager.deactivate()` xóa objective attempt đang hoạt động; lần `activate()` kế tiếp dựng lại từ objective đầu tiên. Museum controller dùng contract này để bảo đảm không trigger/pickup nào tiến triển trong PREPARATION.
 - `ObjectiveManager` sở hữu tiến độ objective. `ExitDoor` hoặc trigger/pickup hoàn tất objective; `level_completed` được `GameFlow` dùng để vào WIN. Cửa thoát gọi `StealthDirector.finish_level()` khi thoát thành công để đóng băng actor.
 - AI của guard chỉ quyết định từ `GuardPerception` snapshot. Vision/hearing xây perception; state machine chọn ưu tiên chuyển trạng thái; `Guard` thực hiện navigation/movement.
 

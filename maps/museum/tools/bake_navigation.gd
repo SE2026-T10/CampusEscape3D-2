@@ -24,7 +24,7 @@ func _bake() -> void:
 	nav_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_WITH_CHILDREN
 	nav_mesh.geometry_collision_mask = 1
 	nav_mesh.geometry_source_group_name = &"museum_navmesh_sources"
-	nav_mesh.filter_baking_aabb = AABB(Vector3(-20, -0.25, -15), Vector3(40, 0.65, 30))
+	nav_mesh.filter_baking_aabb = AABB(Vector3(-20, -0.25, -22), Vector3(60, 3.25, 44))
 
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(nav_mesh, source, level)

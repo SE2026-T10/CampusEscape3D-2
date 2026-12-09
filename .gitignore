@@ -6,3 +6,10 @@ build/
 *.tmp
 ci-logs/
 dist/
+
+# Ignore AI documentation
+AGENTS.md
+docs/ai/CHANGELOG.md
+docs/ai/FEATURE_REGISTRY.md
+docs/ai/PROJECT_CONTEXT.md
+docs/ai/TESTING_GUIDE.md

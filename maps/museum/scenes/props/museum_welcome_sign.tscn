@@ -1,0 +1,117 @@
+[gd_scene load_steps=9 format=3]
+
+[sub_resource type="BoxMesh" id="Mesh_plaque"]
+size = Vector3(4.7, 0.78, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_frame_horizontal"]
+size = Vector3(4.92, 0.075, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_frame_vertical"]
+size = Vector3(0.075, 0.86, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_inlay"]
+size = Vector3(4.42, 0.022, 0.025)
+
+[sub_resource type="SphereMesh" id="Mesh_stud"]
+radius = 0.055
+height = 0.11
+
+[sub_resource type="StandardMaterial3D" id="Material_mahogany"]
+albedo_color = Color(0.12, 0.045, 0.026, 1)
+metallic = 0.08
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Material_bronze"]
+albedo_color = Color(0.73, 0.52, 0.24, 1)
+metallic = 0.68
+roughness = 0.3
+
+[sub_resource type="SystemFont" id="Font_museum_serif"]
+font_names = PackedStringArray("Georgia", "Palatino Linotype", "Book Antiqua", "serif")
+
+[node name="MuseumWelcomeSign" type="Node3D"]
+
+[node name="Plaque" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_plaque")
+material_override = SubResource("Material_mahogany")
+
+[node name="FrameTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.43, 0)
+mesh = SubResource("Mesh_frame_horizontal")
+material_override = SubResource("Material_bronze")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.43, 0)
+mesh = SubResource("Mesh_frame_horizontal")
+material_override = SubResource("Material_bronze")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-2.42, 0, 0)
+mesh = SubResource("Mesh_frame_vertical")
+material_override = SubResource("Material_bronze")
+
+[node name="FrameRight" type="MeshInstance3D" parent="."]
+position = Vector3(2.42, 0, 0)
+mesh = SubResource("Mesh_frame_vertical")
+material_override = SubResource("Material_bronze")
+
+[node name="InlayTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.29, 0.105)
+mesh = SubResource("Mesh_inlay")
+material_override = SubResource("Material_bronze")
+
+[node name="InlayBottom" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.3, 0.105)
+mesh = SubResource("Mesh_inlay")
+material_override = SubResource("Material_bronze")
+
+[node name="StudTopLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-2.34, 0.39, 0.13)
+mesh = SubResource("Mesh_stud")
+material_override = SubResource("Material_bronze")
+
+[node name="StudTopRight" type="MeshInstance3D" parent="."]
+position = Vector3(2.34, 0.39, 0.13)
+mesh = SubResource("Mesh_stud")
+material_override = SubResource("Material_bronze")
+
+[node name="StudBottomLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-2.34, -0.39, 0.13)
+mesh = SubResource("Mesh_stud")
+material_override = SubResource("Material_bronze")
+
+[node name="StudBottomRight" type="MeshInstance3D" parent="."]
+position = Vector3(2.34, -0.39, 0.13)
+mesh = SubResource("Mesh_stud")
+material_override = SubResource("Material_bronze")
+
+[node name="Title" type="Label3D" parent="."]
+position = Vector3(0, 0.055, 0.12)
+modulate = Color(0.96, 0.79, 0.46, 1)
+text = "WELCOME TO THE MUSEUM MAP"
+outline_size = 7
+outline_modulate = Color(0.14, 0.07, 0.035, 1)
+font = SubResource("Font_museum_serif")
+font_size = 44
+horizontal_alignment = 1
+pixel_size = 0.0045
+shading_mode = 0
+
+[node name="Subtitle" type="Label3D" parent="."]
+position = Vector3(0, -0.185, 0.12)
+modulate = Color(0.94, 0.87, 0.7, 1)
+text = "Good luck with completing the task."
+outline_size = 5
+outline_modulate = Color(0.14, 0.07, 0.035, 1)
+font = SubResource("Font_museum_serif")
+font_size = 26
+horizontal_alignment = 1
+pixel_size = 0.0045
+shading_mode = 0
+
+[node name="AccentLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.55, 0.48)
+light_color = Color(1, 0.78, 0.49, 1)
+light_energy = 0.45
+omni_range = 3.2
+shadow_enabled = false

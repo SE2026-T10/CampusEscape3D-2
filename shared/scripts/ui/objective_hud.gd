@@ -82,11 +82,14 @@ const JOURNAL_BOTTOM_CLEARANCE := 250.0
 const SLOT_SIZE := Vector2(184, 44)
 ## Scene-local wording; other maps keep the default controls hint.
 @export var inventory_hint_format := "1–3 select  ·  F use / throw  ·  J journal (%d)"
+## Keeps the interaction prompt available while hiding the mission panel during preparation.
+@export var mission_visible := true
 
 
 func _ready() -> void:
 	layer = 6
 	_build_panel()
+	_panel.visible = mission_visible
 	_build_prompt()
 
 	_message = _make_label(26, HORIZONTAL_ALIGNMENT_CENTER)
@@ -143,6 +146,15 @@ func toggle_mission(open := not mission_open) -> void:
 	t.tween_property(show_note, "modulate:a", 1.0, 0.12)
 
 
+func clear_mission_messages() -> void:
+	_message.text = ""
+	_message_left = 0.0
+	_flash = 0.0
+	_last_objective = &""
+	if _panel:
+		_panel.self_modulate = Color.WHITE
+
+
 func _process(delta: float) -> void:
 	var objectives := ObjectiveManager.find(self)
 	var finished := objectives != null and objectives.is_finished()
@@ -156,9 +168,9 @@ func _process(delta: float) -> void:
 		_message.modulate.a = clampf(_message_left, 0.0, 1.0)
 		if _message_left <= 0.0:
 			_message.text = ""
-	_panel.visible = not finished and (mission_open or _paper == null)
+	_panel.visible = mission_visible and not finished and (mission_open or _paper == null)
 	if _folded:
-		_folded.visible = not finished and not mission_open
+		_folded.visible = mission_visible and not finished and not mission_open
 		_folded.set_progress(get_header_text().trim_prefix("MISSION "))
 	_prompt_box.visible = not finished
 	_message.visible = not finished
@@ -720,7 +732,7 @@ func _update_panel(objectives: ObjectiveManager) -> void:
 func _update_status(objectives: ObjectiveManager) -> void:
 	var status := _status_bbcode() if objectives.is_graph() or MapHudProvider.find_for(self) != null else ""
 	_set_text(_status_text, status.strip_edges())
-	_status_panel.visible = status != "" and not _journal.visible and not objectives.is_finished()
+	_status_panel.visible = mission_visible and status != "" and not _journal.visible and not objectives.is_finished()
 
 
 ## Map-specific status comes from the map's provider; checkpoint text stays shared.
@@ -779,6 +791,8 @@ func _build_panel() -> void:
 	style.bg_color = Color(0.03, 0.04, 0.06, 0.62)
 	style.set_corner_radius_all(6)
 	style.set_content_margin_all(14)
+	style.set_border_width_all(1)
+	style.border_color = Color(0.72, 0.62, 0.42, 0.48)
 	_panel.add_theme_stylebox_override("panel", style)
 	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_panel.position = Vector2(-384, 20)

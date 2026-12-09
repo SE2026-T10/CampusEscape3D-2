@@ -136,6 +136,9 @@ func _check_crouch() -> void:
 # --- Hiding --------------------------------------------------------------------------
 
 func _check_carrel_hides_crouched_player() -> void:
+	var carrel := _level.get_node("NavigationRegion3D/Areas/MainRoom/CarrelWest/HidingSpot") as HidingSpot
+	_expect((carrel.collision_layer & Interactable.LAYER) == 0,
+		"The passive carrel must not intercept the interaction ray.")
 	# Guard 5.6 m north of the carrel, facing south at its side panel.
 	await _spawn_guard(Vector3(-12.6, 0, 6.0), PI)
 	await _place_player(CARREL_WEST, 0.0, false)

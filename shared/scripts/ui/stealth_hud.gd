@@ -22,11 +22,11 @@ const COLOUR_SUSPICIOUS := Color(1.0, 0.82, 0.2)
 const COLOUR_ALERT := Color(1.0, 0.25, 0.2)
 const COLOUR_HIDDEN := Color(0.45, 0.7, 1.0)
 const BANNERS := {
-	StealthDirector.Status.NONE: ["", Color.WHITE],
+	StealthDirector.Status.NONE: ["SAFE", Color(0.65, 0.9, 0.72)],
 	StealthDirector.Status.HIDDEN: ["HIDDEN", COLOUR_HIDDEN],
-	StealthDirector.Status.INVESTIGATING: ["A guard is investigating", COLOUR_SUSPICIOUS],
-	StealthDirector.Status.SPOTTED: ["YOU ARE BEING SEEN", Color(1.0, 0.55, 0.15)],
-	StealthDirector.Status.CHASE: ["CHASED — break line of sight!", COLOUR_ALERT],
+	StealthDirector.Status.INVESTIGATING: ["SUSPICIOUS — guard is investigating", COLOUR_SUSPICIOUS],
+	StealthDirector.Status.SPOTTED: ["DETECTED — being seen", Color(1.0, 0.55, 0.15)],
+	StealthDirector.Status.CHASE: ["DETECTED — break line of sight!", COLOUR_ALERT],
 	StealthDirector.Status.CAUGHT: ["", COLOUR_ALERT],
 	StealthDirector.Status.ESCAPED: ["", Color.WHITE],
 }
@@ -196,6 +196,8 @@ func get_stance_text() -> String:
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null or not player.has_method("get_noise_level"):
 		return ""
+	if player.get("is_hiding") == true:
+		return "HIDDEN · movement locked"
 	var stance := "CROUCHED" if player.is_crouching else "STANDING"
 	return "%s · noise: %s" % [stance, player.get_noise_level()]
 
