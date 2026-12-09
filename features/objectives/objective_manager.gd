@@ -58,6 +58,8 @@ const MVP_OBJECTIVES := [
 ## done (see MVP_OBJECTIVES). Empty (the default) means the MVP flow, so the
 ## tutorial needs no setting; the Expanded Library sets its own five.
 @export var objectives: Array[Dictionary] = []
+## Map-specific preparation flows can initialize objectives only when play begins.
+@export var start_inactive := false
 
 var _order: Array[StringName] = []
 var _info := {}    # id -> {title, hint, done}
@@ -67,12 +69,23 @@ var _requires := {}    # id -> Array[StringName] (graph mode)
 var _optional := {}    # id -> true (graph mode)
 var _hidden := {}      # id -> true: hidden until discovered (graph mode)
 var _discovered := {}  # id -> true
+var active := false
 
 
 func _ready() -> void:
 	add_to_group("objective_manager")
+	if not start_inactive:
+		activate()
+
+
+## Initializes the configured objective flow once. Safe to call more than once.
+func activate() -> bool:
+	if active:
+		return false
+	active = true
 	if _order.is_empty():
 		setup(objectives if not objectives.is_empty() else MVP_OBJECTIVES)
+	return true
 
 
 static func find(node: Node) -> ObjectiveManager:
@@ -83,6 +96,7 @@ static func find(node: Node) -> ObjectiveManager:
 
 ## Replaces the flow with `objectives` (dictionaries with id, title, hint, done) and resets it.
 func setup(objectives: Array) -> void:
+	active = true
 	_order.clear()
 	_info.clear()
 	_requires.clear()

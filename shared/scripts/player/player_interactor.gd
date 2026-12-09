@@ -54,7 +54,14 @@ func _can_use() -> bool:
 	if get_tree().paused or not _player.can_process():
 		return false
 	var flow := GameFlow.find(self)
-	return flow == null or flow.state == GameStateMachine.State.PLAYING and not flow.is_leaving()
+	return flow == null or flow.state in [GameStateMachine.State.PLAYING, GameStateMachine.State.PREPARATION] \
+		and not flow.is_leaving()
+
+
+func _available_in_current_state(target: Interactable) -> bool:
+	var flow := GameFlow.find(self)
+	return flow == null or flow.state != GameStateMachine.State.PREPARATION \
+		or target.available_during_preparation
 
 
 func _set_focus(target: Interactable) -> void:
@@ -86,7 +93,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Instant use, or accept the start of a held use. Completion still calls interact().
 func try_interact() -> bool:
-	if not _can_use() or focused == null or not is_instance_valid(focused):
+	if not _can_use() or focused == null or not is_instance_valid(focused) \
+			or not _available_in_current_state(focused):
 		return false
 	var duration := focused.get_hold_duration(_player)
 	if duration > 0.0:
@@ -118,7 +126,7 @@ func find_target() -> Interactable:
 	if hit.is_empty():
 		return null
 	var target := hit.collider as Interactable
-	return target if target != null and target.enabled else null
+	return target if target != null and target.enabled and _available_in_current_state(target) else null
 
 
 ## Text for the HUD: "[E] <prompt>" for the focused object, or "".

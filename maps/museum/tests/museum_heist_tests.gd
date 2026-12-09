@@ -12,6 +12,7 @@ var _host: Node
 
 func run(host: Node) -> Array[String]:
 	_host = host
+	await _check_preparation_and_starting_door()
 	await _check_full_playthrough()
 	await _check_navigation_and_guards()
 	await _check_exit_interaction()
@@ -23,12 +24,151 @@ func _expect(condition: bool, message: String) -> void:
 		failures.append("[museum-heist] " + message)
 
 
+func _check_preparation_and_starting_door() -> void:
+	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
+	var ready: bool = await TestUtils.add_level_and_wait_for_navigation(_host, level, Vector3(-15, 0.05, 0))
+	_expect(ready, "Navigation map did not sync for the preparation test.")
+	await _physics_frames(3)
+
+	var player := level.get_node("Player") as FirstPersonPlayer
+	var door := level.get_node("StartingDoor") as StartingDoor
+	var flow := level.get_node("GameFlow") as GameFlow
+	var objectives := level.get_node("Gameplay/ObjectiveManager") as ObjectiveManager
+	var guards := level.get_node("Guards") as Node3D
+	var stealth := level.get_node("StealthDirector") as StealthDirector
+	var hud := level.get_node("ObjectiveHud") as ObjectiveHud
+	var interactor := player.get_node("Interactor") as PlayerInteractor
+
+	_expect(flow.state == GameStateMachine.State.PREPARATION and flow.play_time == 0.0,
+		"Museum Heist must load in PREPARATION without advancing mission time.")
+	_expect(not door.is_opening and not door.is_open and is_zero_approx(door._hinge.rotation.y),
+		"The StartingDoor must be visibly closed when the scene loads.")
+	_expect(not objectives.active and objectives.get_ids().is_empty(),
+		"Mission objectives must remain uninitialized during preparation.")
+	_expect(guards.process_mode == Node.PROCESS_MODE_DISABLED and not stealth.can_process(),
+		"Guards and StealthDirector must be inactive during preparation.")
+	_expect(not hud.mission_visible and not hud._panel.visible and not level.get_node("StealthHud").visible,
+		"Mission and stealth HUDs must be hidden during preparation (mission=%s, panel=%s, stealth=%s)." % [
+			hud.mission_visible, hud._panel.visible, level.get_node("StealthHud").visible])
+	for guard_node in guards.find_children("*", "Guard", true, false):
+		var guard := guard_node as Guard
+		_expect(not guard.can_process() and guard.vision != null
+			and not guard.vision.can_process() and guard.vision.detection == 0.0,
+			"Every guard and its detection meter must remain inactive during preparation.")
+
+	var closed_panel := door.get_node("Hinge/DoorLeaf/DoorPanel") as StaticBody3D
+	var door_ray := PhysicsRayQueryParameters3D.create(Vector3(-19, 1.4, 0), Vector3(-21, 1.4, 0), 1)
+	var closed_hit: Dictionary = level.get_world_3d().direct_space_state.intersect_ray(door_ray)
+	_expect(not closed_hit.is_empty() and closed_hit.collider == closed_panel,
+		"The closed entrance panel must physically block the doorway.")
+
+	_aim_at_starting_door(player, door)
+	await _physics_frames(3)
+	_expect(interactor.focused == door and interactor.get_prompt_text() == "[E] Open Door",
+		"Looking at the nearby entrance must show the existing E interaction prompt.")
+	var prompt_parts := ObjectiveHud.split_prompt(interactor.get_prompt_text())
+	_expect(prompt_parts == PackedStringArray(["E", "Open Door"])
+		and hud._prompt_box.visible and hud._prompt_key.text == "E" and hud._prompt.text == "Open Door",
+		"The visible HUD prompt should identify E and the Open Door action.")
+
+	player.global_position = Vector3(-22.2, 0.05, 4)
+	player.velocity = Vector3.ZERO
+	_aim_at_starting_door(player, door)
+	await _physics_frames(3)
+	await _physics_frames(10)
+	_expect(interactor.focused == null and interactor.get_prompt_text() == "",
+		"The prompt must disappear when the player leaves interaction range.")
+	_expect(is_zero_approx(hud._prompt_box.modulate.a),
+		"The interaction prompt should fade away after leaving interaction range.")
+	await _press_physical_e()
+	_expect(not door.is_opening and not door.is_open,
+		"Pressing E outside interaction range must not open the entrance.")
+
+	player.global_position = Vector3(-22.2, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	_aim_at_starting_door(player, door)
+	await _physics_frames(3)
+	_expect(flow.toggle_pause(), "Preparation should be pausable with the pause action.")
+	await _physics_frames(2)
+	_expect(flow.state == GameStateMachine.State.PAUSED, "Pausing preparation should show the paused state.")
+	_expect(flow.toggle_pause(), "Preparation should resume from the pause action/menu.")
+	await _physics_frames(2)
+	_expect(flow.state == GameStateMachine.State.PREPARATION and not _host.get_tree().paused,
+		"Resume must return to PREPARATION, not start the mission.")
+
+	_aim_at_starting_door(player, door)
+	await _physics_frames(3)
+	_expect(interactor.find_target() == door, "The player must focus the entrance before opening it.")
+	await _press_physical_e()
+	_expect(door.is_opening and not door.is_open and flow.state == GameStateMachine.State.PREPARATION,
+		"Pressing E should animate the door without starting the mission early.")
+	await _press_physical_e()
+	_expect(not door.interact(player), "Repeated interaction must be refused while the door is opening.")
+	await _physics_frames(12)
+	_expect(flow.state == GameStateMachine.State.PREPARATION and not objectives.active
+		and guards.process_mode == Node.PROCESS_MODE_DISABLED and not stealth.can_process(),
+		"Guards, detection, objectives, and gameplay must remain inactive during the opening animation.")
+	_expect(await _wait_until(func(): return door.is_open, 3.0),
+		"The door-opening animation did not finish.")
+	await _physics_frames(4)
+	_expect(door.is_open and not door.is_opening
+		and is_equal_approx(door._hinge.rotation.y, deg_to_rad(door.open_angle_degrees)),
+		"The StartingDoor must finish its rotation before mission start.")
+	_expect(flow.state == GameStateMachine.State.PLAYING and objectives.active
+		and objectives.current() == ObjectiveManager.ENTER_LIBRARY,
+		"The mission should start and activate its first objective only after the door opens.")
+	_expect(guards.process_mode == Node.PROCESS_MODE_INHERIT and stealth.can_process(),
+		"Guards and StealthDirector must activate when the mission starts.")
+	_expect(hud.mission_visible and level.get_node("StealthHud").visible,
+		"The mission HUDs must appear when the mission starts.")
+	_expect(flow.machine.history.count(GameStateMachine.State.PLAYING) == 1
+		and not flow.start_mission(),
+		"Repeated inputs must not trigger mission start more than once.")
+	for guard_node in guards.find_children("*", "Guard", true, false):
+		var guard := guard_node as Guard
+		_expect(guard.can_process() and guard.vision.can_process(),
+			"Guard movement and vision processing must be enabled after mission start.")
+
+	player.global_position = Vector3(-22.2, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	player.rotation.y = -PI / 2.0
+	Input.action_press("move_forward")
+	for _frame in 180:
+		if player.global_position.x > -19.0:
+			break
+		await _host.get_tree().physics_frame
+	Input.action_release("move_forward")
+	var blocking_collider = player.get_last_slide_collision().get_collider() \
+		if player.get_slide_collision_count() > 0 else null
+	var blocker_name := str(blocking_collider.name) if blocking_collider else "none"
+	_expect(player.global_position.x > -19.0,
+		"The player must be able to walk through the opened StartingDoor into the museum (x=%.2f, blocker=%s)." % [
+			player.global_position.x, blocker_name])
+
+	var restart_requests: Array[String] = []
+	flow.change_scene = func(path: String): restart_requests.append(path)
+	_expect(flow.restart() and restart_requests == [LEVEL_SCENE],
+		"Restart must request the Museum Heist scene.")
+	level.queue_free()
+	await _physics_frames(2)
+
+	var restarted := (load(LEVEL_SCENE) as PackedScene).instantiate()
+	ready = await TestUtils.add_level_and_wait_for_navigation(_host, restarted, Vector3(-15, 0.05, 0))
+	_expect(ready, "Navigation map did not sync after restarting Museum Heist.")
+	await _physics_frames(3)
+	var restarted_door := restarted.get_node("StartingDoor") as StartingDoor
+	var restarted_flow := restarted.get_node("GameFlow") as GameFlow
+	var restarted_objectives := restarted.get_node("Gameplay/ObjectiveManager") as ObjectiveManager
+	_expect(restarted_flow.state == GameStateMachine.State.PREPARATION
+		and not restarted_door.is_open and is_zero_approx(restarted_door._hinge.rotation.y)
+		and not restarted_objectives.active and restarted_objectives.get_ids().is_empty(),
+		"Reloading the map must reset the entrance to closed and return to preparation.")
+	restarted.queue_free()
+	await _physics_frames(2)
+
+
 func _check_navigation_and_guards() -> void:
 	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
-	for node_name in ["Guards", "StealthDirector", "Player"]:
-		var node := level.get_node(node_name)
-		level.remove_child(node)
-		node.free()
 	var ready: bool = await TestUtils.add_level_and_wait_for_navigation(_host, level, Vector3(0, 0.05, 0))
 	_expect(ready, "Navigation map did not sync.")
 	var region := level.get_node("NavigationRegion3D") as NavigationRegion3D
@@ -145,14 +285,13 @@ func _check_guard_states_and_movement(level: Node3D, map: RID) -> void:
 
 func _check_exit_interaction() -> void:
 	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
-	var guards := level.get_node("Guards")
-	level.remove_child(guards)
-	guards.free()
+	_disable_guards(level)
 	var ready: bool = await TestUtils.add_level_and_wait_for_navigation(_host, level, Vector3(0, 0.05, 0))
 	_expect(ready, "Navigation map did not sync for the exit test.")
 	await _physics_frames(3)
 
 	var player := level.get_node("Player") as FirstPersonPlayer
+	await _start_museum_mission(level)
 	var door := level.get_node("ExitDoor") as ExitDoor
 	var objectives := level.get_node("Gameplay/ObjectiveManager") as ObjectiveManager
 	var flow := level.get_node("GameFlow") as GameFlow
@@ -186,14 +325,13 @@ func _check_exit_interaction() -> void:
 
 func _check_full_playthrough() -> void:
 	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
-	var guards := level.get_node("Guards")
-	level.remove_child(guards)
-	guards.free()
+	_disable_guards(level)
 	var ready: bool = await TestUtils.add_level_and_wait_for_navigation(_host, level, Vector3(0, 0.05, 0))
 	_expect(ready, "Navigation map did not sync for the full playthrough.")
 	await _physics_frames(3)
 
 	var player := level.get_node("Player") as FirstPersonPlayer
+	await _start_museum_mission(level)
 	var map: RID = level.get_world_3d().navigation_map
 	var objectives := level.get_node("Gameplay/ObjectiveManager") as ObjectiveManager
 	var flow := level.get_node("GameFlow") as GameFlow
@@ -269,6 +407,29 @@ func _walk_to(player: FirstPersonPlayer, map: RID, target: Vector3) -> bool:
 	Input.action_release("move_forward")
 	await _physics_frames(3)
 	return arrived
+
+
+func _start_museum_mission(level: Node3D) -> void:
+	var player := level.get_node("Player") as FirstPersonPlayer
+	var door := level.get_node("StartingDoor") as StartingDoor
+	player.global_position = Vector3(-22.2, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	_aim_at_starting_door(player, door)
+	await _physics_frames(3)
+	await _press_physical_e()
+	await _wait_until(func(): return door.is_open, 3.0)
+	player.global_position = Vector3(-19.0, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	await _physics_frames(3)
+
+
+func _aim_at_starting_door(player: FirstPersonPlayer, door: StartingDoor) -> void:
+	player.camera.look_at(door.global_position + Vector3(-0.65, 1.4, 0))
+
+
+func _disable_guards(level: Node3D) -> void:
+	for guard_node in level.get_node("Guards").find_children("*", "Guard", true, false):
+		(guard_node as Guard).process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _press_physical_e() -> void:

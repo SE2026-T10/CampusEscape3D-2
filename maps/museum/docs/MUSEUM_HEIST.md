@@ -7,11 +7,11 @@
 - **Thể loại:** lén lút góc nhìn thứ nhất, graybox thử nghiệm
 - **Ý tưởng:** xâm nhập một bảo tàng ban đêm, lấy thẻ nhân viên trong khu vực hạn chế rồi tìm tới lối thoát chính.
 
-Bản Museum Heist hiện dùng các prop low-poly ghép từ nhiều mesh thay cho các khối màu đơn: tủ trưng bày có đế gỗ, khung đồng, kính và cổ vật; bệ đá có bust; tranh có khung và hình abstract/landscape; quầy lễ tân, ghế, kệ hồ sơ, bàn an ninh, chậu cây, cột và dây phân cách. Map vẫn là graybox gameplay, chưa có camera, vault, puzzle, artifact hay nhiều exit riêng.
+Bản Museum Heist hiện dùng các prop low-poly ghép từ nhiều mesh thay cho các khối màu đơn: tủ trưng bày có đế gỗ, khung đồng, kính và cổ vật; bệ đá có bust; tranh có khung và hình abstract/landscape; quầy lễ tân, ghế, kệ hồ sơ, bàn an ninh, chậu cây, cột và dây phân cách. Cửa vào có khung đá sáng, cánh gỗ mahogany, nẹp đồng và tay nắm; player bắt đầu ở bậc ngoài cửa đóng. Map vẫn là graybox gameplay, chưa có camera, vault, puzzle, artifact hay nhiều exit riêng.
 
 ## Cốt truyện
 
-Người chơi xuất hiện trong bảo tàng sau giờ đóng cửa. Nhiệm vụ hiện tại là đi vào sảnh, tới vùng hạn chế, lấy thẻ nhân viên, tới khu vực cửa ra rồi dùng phím **E** để thoát. Thắng chỉ khi hoàn thành chuỗi nhiệm vụ và tương tác với cửa thoát; chỉ đi tới khu vực thoát không kết thúc màn chơi.
+Người chơi xuất hiện ở bậc ngoài bảo tàng sau giờ đóng cửa, trong trạng thái chuẩn bị. Họ có thể di chuyển quanh khu vực ngoài, nhìn cửa và nhấn **E** để mở cửa vào. Sau khi cửa mở hoàn tất, mission mới bắt đầu: đi vào sảnh, tới vùng hạn chế, lấy thẻ nhân viên, tới khu vực cửa ra rồi dùng phím **E** để thoát. Thắng chỉ khi hoàn thành chuỗi nhiệm vụ và tương tác với cửa thoát; cửa vào và `ExitDoor` có trách nhiệm tách biệt.
 
 Map hiện không có artifact mục tiêu, vault, clue, câu đố hay nhánh nhiệm vụ bảo tàng. Các nội dung này là hướng phát triển, không phải phần chơi hiện có.
 
@@ -21,7 +21,8 @@ Scene có sàn chính khoảng 40 × 30 m, bốn tường biên và các cụm p
 
 | Khu vực gameplay | Vị trí gần đúng (X, Z) | Nội dung hiện có |
 |---|---:|---|
-| Lobby / điểm bắt đầu | (-15, 0) | Quầy lễ tân hướng về spawn, ghế nhân viên, bench, hai chậu cây, cột và đèn |
+| Entrance / điểm bắt đầu | (-22, 0) ngoài tường phía Tây | Bậc đá, cửa gỗ đóng và khung cửa bảo tàng; nhấn E để bắt đầu lượt chơi |
+| Lobby | (-15, 0) | Quầy lễ tân, ghế nhân viên, bench, hai chậu cây, cột và đèn |
 | Exhibition Hall | (-4, 2) | Ba tủ kính, bệ đá có bust, tượng bust độc lập, hai tranh khác nhau và dây phân cách |
 | Restricted Archive | (12, -8) | Hai kệ hồ sơ có thùng/hồ sơ, dây phân cách, trigger thẻ, thẻ và cửa nhân viên |
 | Security Area | (13, 13) | Bàn điều khiển có hai màn hình, phím/đèn báo và ghế bảo vệ |
@@ -31,9 +32,11 @@ Các tủ, quầy, bệ, kệ, bench, cột và chậu có collision tương ứ
 
 Navmesh được bake từ static collider sources thuộc hai nhóm `museum_navmesh_sources`: `NavigationRegion3D` (sàn/tường) và `MuseumDecor` (props nằm ngoài region). Display-case `NavigationObstacle3D` khai báo footprint carve đủ clearance; runtime avoidance của riêng tủ bị tắt để tránh xung đột với route đã carve. `maps/museum/tools/bake_navigation.tscn` rebuilds `resources/museum_navmesh.tres` sau khi collision/layout đổi. Automated suite kiểm tra navmesh fresh bake, detour quanh LobbyDisplayCase và guard movement; vẫn nên xác nhận cảm giác di chuyển/presentation bằng playtest trong Godot.
 
+StartingDoor là cánh cửa animated có collision runtime, đặt ngoài các static navmesh source groups để cửa đóng không bị bake thành chướng ngại cố định. West wall sections/lintel vẫn là static sources và opening được đưa vào navmesh bake.
+
 ## Mục tiêu
 
-Map dùng chuỗi tuyến tính gồm năm mục tiêu bắt buộc, hiển thị trên HUD:
+Map dùng chuỗi tuyến tính gồm năm mục tiêu bắt buộc. ObjectiveManager chưa khởi tạo và mission HUD ẩn trong preparation; cửa vào hoàn tất mở mới kích hoạt mục tiêu đầu tiên:
 
 1. Vào bảo tàng.
 2. Tới vùng hạn chế.
@@ -57,7 +60,7 @@ Có **năm guard**, tất cả là instance của `shared/scenes/npc/guard.tscn`
 
 Các tuyến lặp qua hai marker của từng guard. Chúng hiện là tuyến đặt trong không gian mở, không đại diện cho phòng archive/control/vault thực tế.
 
-Guard dùng AI chung với các trạng thái **PATROL**, **INVESTIGATE** và **CHASE**. Vision kiểm tra tầm nhìn, góc nhìn và vật cản; hearing nhận noise event như bước chân. Guard có thể điều tra vị trí tiếng động ước lượng và truy đuổi khi phát hiện người chơi. Bản Museum không có AI riêng.
+Trong preparation, `Guards` và `StealthDirector` bị vô hiệu hóa nên guard không patrol, nghe hoặc phát hiện player. Khi StartingDoor mở xong, controller bật lại nhóm. Sau đó guard dùng AI chung với các trạng thái **PATROL**, **INVESTIGATE** và **CHASE**. Vision kiểm tra tầm nhìn, góc nhìn và vật cản; hearing nhận noise event như bước chân. Guard có thể điều tra vị trí tiếng động ước lượng và truy đuổi khi phát hiện người chơi. Bản Museum không có AI riêng.
 
 ## Cơ chế gameplay
 
@@ -66,6 +69,8 @@ Guard dùng AI chung với các trạng thái **PATROL**, **INVESTIGATE** và **
 | Thẻ nhân viên | Có; nhặt bằng E khi mục tiêu thẻ đang hoạt động, hoàn tất mục tiêu đó |
 | Cửa nhân viên | Có; `AccessDoor`, cần hoàn thành mục tiêu lấy thẻ; mở bằng E |
 | Cửa thoát chính | Có; `ExitDoor`, cần tới đúng bước cuối của chuỗi mục tiêu và dùng E |
+| StartingDoor | Có; khung/cánh có collision, prompt qua PlayerInteractor, Tween mở; chỉ bắt đầu mission khi Tween kết thúc |
+| Preparation | Có; GameFlow ở `PREPARATION`, cho phép player di chuyển nhưng chỉ cửa vào tương tác được; guard/Detection/objectives/mission HUD chưa hoạt động |
 | Guard tuần tra, thị giác, thính giác | Dùng hệ thống dùng chung |
 | Museum props | Có; các scene riêng cho tủ kính, bust, pedestal, hai tranh, quầy lễ tân, bench, planter, bàn an ninh, kệ hồ sơ, cột và barrier |
 | Collision / tầm nhìn | Có collision cho vật cản chính; static body layer 1 chặn raycast guard vision, kể cả kính trong |
@@ -78,7 +83,9 @@ Guard dùng AI chung với các trạng thái **PATROL**, **INVESTIGATE** và **
 
 ## Tài nguyên và cấu trúc file
 
-- `scenes/museum_heist.tscn` — scene chính; đặt prop, lighting, player/guard/patrol, objective và game-flow nodes.
+- `scenes/museum_heist.tscn` — scene chính; đặt prop, lighting, player/guard/patrol, objective và game-flow nodes. West wall có opening thật và bậc ngoài cửa.
+- `scenes/starting_door.tscn`, `scripts/starting_door.gd` — door tương tác dùng `PlayerInteractor`; đóng khi load, xoay quanh bản lề và bắt đầu GameFlow sau khi mở xong.
+- `scripts/mission_start_controller.gd` — bật guards, stealth/noise, objectives và HUD khi GameFlow vào PLAYING.
 - `scenes/props/display_case.tscn` — đế gỗ, viền kim loại, kính có collision, cổ vật và đèn trong tủ.
 - `scenes/props/statue_bust.tscn`, `art_pedestal.tscn`, `decorative_column.tscn` — bust nhiều mesh, bệ nhiều tầng và cột có chân/thân/đầu cột.
 - `scenes/props/painting.tscn`, `painting_landscape.tscn` — tranh abstract và landscape có khung, canvas và hình khối nghệ thuật.
@@ -89,7 +96,7 @@ Guard dùng AI chung với các trạng thái **PATROL**, **INVESTIGATE** và **
 - `tests/museum_heist_tests.gd` — suite map-specific được gọi bởi `tests/test_scene.gd`.
 - **Model/material:** Không có model/texture art phù hợp trong Museum, shared hoặc tutorial; ghế nhân viên tái sử dụng `shared/scenes/props/chair.tscn`. Các prop khác dùng primitive mesh và material `StandardMaterial3D` riêng (gỗ, đồng, đá, kính, lá, màn hình); không thêm asset ngoài hoặc phụ thuộc asset map khác.
 - `docs/MUSEUM_HEIST.md` — tài liệu trạng thái map này.
-- `scripts/`, `assets/` — hiện chưa có script hoặc asset riêng cho Museum; gameplay dùng shared systems và primitive/local prop scenes.
+- `scripts/` — gồm `starting_door.gd` và `mission_start_controller.gd` cho preparation/start; phần gameplay còn lại dùng shared systems. `assets/` hiện chưa có asset riêng.
 - `shared/` và `features/` — mã nguồn các hệ thống được scene tham chiếu; map không sao chép player hoặc guard AI.
 
 ## Tích hợp với hệ thống chung
@@ -98,21 +105,23 @@ Guard dùng AI chung với các trạng thái **PATROL**, **INVESTIGATE** và **
 - **Guards:** instance scene guard và dùng `Guard`, `GuardVision`, `GuardHearing`, `PatrolRoute`/`PatrolPoint` dùng chung.
 - **HUD:** `StealthHud` hiển thị trạng thái lén lút; `ObjectiveHud` hiển thị năm mục tiêu được cấu hình riêng cho Museum.
 - **Objectives:** `ObjectiveManager` cấu hình chuỗi tuyến tính; trigger dùng `ObjectiveTrigger`, pickup dùng `AccessCard`, cửa dùng `AccessDoor` và `ExitDoor`.
-- **Luồng trò chơi:** `GameFlow`, `GameMenus`, `StealthDirector`, `NoiseSystem` và `AudioDirector` là các hệ thống chung được đặt trong scene map.
+- **Luồng trò chơi:** Museum cấu hình GameFlow bắt đầu ở `PREPARATION`. StartingDoor gọi `GameFlow.start_mission()` khi animation hoàn thành; controller scene-local bật `Guards`, `StealthDirector`, `NoiseSystem`, ObjectiveManager và mission HUD. `ExitDoor` chỉ hoàn thành mission theo objective chain hiện tại.
 - **Catalog/menu:** entry `museum` trong `LevelCatalog` tạo nút Museum Heist trong main menu. Restart tải lại scene Museum và menu chính dùng flow chung.
 
 ## Cách mở và chơi map
 
 1. Chạy project bằng Godot 4.7.2.
 2. Chọn **Museum Heist** tại main menu.
-3. Điều khiển bằng **WASD**, nhìn bằng chuột, **Shift** chạy, **C/Ctrl** ngồi thấp, **E** tương tác và **Esc** tạm dừng.
-4. Đi qua lần lượt các vùng mục tiêu trên HUD, nhặt thẻ khi được yêu cầu, rồi tương tác với cửa chính.
+3. Ở bậc ngoài, nhìn cửa và nhấn **E** (hoặc dùng WASD để đứng trong tầm); đợi cửa mở xong để bắt đầu nhiệm vụ.
+4. Điều khiển bằng **WASD**, nhìn bằng chuột, **Shift** chạy, **C/Ctrl** ngồi thấp, **E** tương tác và **Esc** tạm dừng/resume.
+5. Đi qua lần lượt các vùng mục tiêu trên HUD, nhặt thẻ khi được yêu cầu, rồi tương tác với cửa chính.
 
 ## Kiểm thử
 
 | Kiểm tra trong phiên thay props | Kết quả |
 |---|---|
-| `python tools/ci/check_layout.py` | Qua; xác nhận 527 tham chiếu runtime `res://` |
+| `python tools/ci/check_layout.py` | Kết quả gần nhất được ghi trong changelog; chạy lại sau thay đổi scene/script |
+| `tests/test_scene.tscn` | Có đăng ký regression preparation, StartingDoor, restart và mission flow trong `maps/museum/tests/museum_heist_tests.gd` |
 
 Godot editor/headless, `tools/ci/validate.sh`, `tools/ci/run_tests.sh`, `tools/map_flow.gd` và screenshot/playtest không chạy được trong phiên này vì executable Godot không có trong PATH. Bố cục props, collision raycast thực tế, navigation avoidance, guard/player bị kẹt và hình ảnh trong góc nhìn thứ nhất vẫn cần xác minh trong Godot. Các kết quả kiểm thử cũ ở tài liệu trước không được coi là kiểm chứng phiên thay props này.
 

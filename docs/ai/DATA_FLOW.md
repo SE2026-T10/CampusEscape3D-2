@@ -10,6 +10,17 @@ Các luồng này dựa trên script dùng chung, catalog và scene hiện tại
 4. Map scene tạo systems scene-local; các node thêm vào group như `player`, `guards`, `game_flow`, `objective_manager`, `checkpoint_manager` và `noise_system`.
 5. `GameFlow._ready()` bỏ pause cũ, áp dụng settings, giữ mouse và kết nối `StealthDirector`/`ObjectiveManager` sau khi scene sẵn sàng.
 
+## Museum Heist: preparation → starting door → mission
+
+1. `GameFlow` bắt đầu ở `PREPARATION`; thời gian mission chưa chạy. Player được đặt ở bậc ngoài cửa đóng và vẫn có thể di chuyển.
+2. Museum mission controller giữ `Guards`, `StealthDirector` và `NoiseSystem` không xử lý; `ObjectiveManager` chưa khởi tạo objective. HUD mục tiêu/stealth ẩn, nhưng HUD tương tác vẫn hoạt động.
+3. `PlayerInteractor` tiếp tục raycast trong preparation nhưng chỉ nhận `Interactable` có `available_during_preparation`. `StartingDoor` là object duy nhất được opt-in; ngoài tầm hoặc không nhìn vào cửa thì prompt biến mất.
+4. Nhấn E gọi `StartingDoor.interact()` qua cùng raycast/interactable contract đang dùng. Door khóa input tương tác, phát SFX `door_open`, rồi Tween bản lề và panel collision.
+5. Chỉ khi Tween hoàn tất, StartingDoor gọi `GameFlow.start_mission()`. Controller khởi tạo objective đầu tiên, bật guard/stealth/noise, hiện mission HUD và để GameFlow vào `PLAYING`.
+6. Restart vẫn tải lại scene Museum; scene mới bắt đầu ở `PREPARATION` với cửa đóng và objective chưa khởi tạo. Pause/resume trong preparation trở lại đúng state đó.
+
+StartingDoor chỉ mở để bắt đầu lượt chơi; `ExitDoor` và chuỗi objective hiện tại vẫn chịu trách nhiệm hoàn tất mission.
+
 ```mermaid
 sequenceDiagram
     participant P as project.godot
@@ -41,7 +52,7 @@ sequenceDiagram
 
 ## Player interact → objective → HUD
 
-1. `PlayerInteractor` raycast từ camera, chặn bởi vật cản, tìm `Interactable` trong reach và cập nhật focus.
+1. `PlayerInteractor` raycast từ camera, chặn bởi vật cản, tìm `Interactable` trong reach và cập nhật focus. Trong `PREPARATION`, chỉ interactable được đánh dấu `available_during_preparation` mới được đưa ra prompt/nhận E.
 2. Nhấn/giữ E kiểm tra `can_interact()`; khi đạt điều kiện gọi `interact()`.
 3. Các feature như `ObjectiveTrigger`, `AccessCard` hoặc `ExitDoor` thực hiện hành động và gọi `ObjectiveManager.complete()` hoặc phát signal riêng.
 4. `ObjectiveManager` cập nhật state và phát objective signals; `ObjectiveHud` nhận thông tin, cập nhật checklist/prompt/message.
