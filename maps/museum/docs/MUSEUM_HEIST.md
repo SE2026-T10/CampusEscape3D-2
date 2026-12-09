@@ -69,6 +69,14 @@ Không có mục tiêu tùy chọn. Thẻ chỉ có thể nhặt khi mục tiêu
 
 Trong lúc `reach_restricted` active, `RestrictedAreaIndicator` bên trong `ObjectiveHud` hiển thị hướng tương đối theo camera và khoảng cách tới `RestrictedArchiveWaypoint`. Widget ẩn trước objective này và sau khi vào vùng hạn chế; nó chỉ hỗ trợ wayfinding, không thay đổi objective progression.
 
+## Bị bắt và reset mission
+
+Nếu guard bắt người chơi, flow dùng chung chuyển sang `CAUGHT`, đóng băng player/guards và chờ reset delay hiện tại. `StealthDirector` đưa player về spawn và guard về start với patrol/detection memory đã reset. Museum cấu hình `GameFlow.caught_reset_state = PREPARATION`, nên lượt chơi không tiếp tục tại vị trí checkpoint hay giữ cửa vào mở.
+
+Khi flow trở lại `PREPARATION`, `MissionStartController` reset attempt một cách idempotent: lưu/áp dụng lại spawn Transform ban đầu, xóa crouch/hiding và reference trong hiding spot, trả access card về pickup transform, xóa noise event, deactivate toàn bộ objective, đóng/khóa StaffDoor và khôi phục ExitDoor. StartingDoor hủy Tween còn chạy (nếu có), phục hồi local transform đóng cùng collision panel, mở lại interaction và xóa cờ mở. Mission HUD cùng stealth HUD ẩn; guards, StealthDirector và NoiseSystem không process. Player vẫn có thể đi lại bình thường trong sân ngoài cửa.
+
+Người chơi phải nhìn cửa và nhấn E lại. Door Tween vẫn là điểm duy nhất gọi `GameFlow.start_mission()`; chỉ khi hoàn tất thì controller tạo lại objective đầu tiên, bật guards/stealth/noise và hiện HUD. `ExitDoor` tiếp tục chịu trách nhiệm hoàn tất mission; logic này không bị gộp vào StartingDoor. Các map khác giữ caught-respawn mặc định về PLAYING. Museum hiện không đặt checkpoint trong map; reset của Museum luôn trả attempt về trạng thái đầu tiên.
+
 ## NPC và AI
 
 Có **năm guard**, tất cả là instance của `shared/scenes/npc/guard.tscn`:
@@ -135,7 +143,7 @@ Trong preparation, `Guards` và `StealthDirector` bị vô hiệu hóa nên guar
 - **Guards:** instance scene guard và dùng `Guard`, `GuardVision`, `GuardHearing`, `PatrolRoute`/`PatrolPoint` dùng chung.
 - **HUD:** `StealthHud` hiển thị trạng thái lén lút; `ObjectiveHud` hiển thị năm mục tiêu và child `RestrictedAreaIndicator` chỉ đường tới archive trong bước objective tương ứng.
 - **Objectives:** `ObjectiveManager` cấu hình chuỗi tuyến tính; trigger dùng `ObjectiveTrigger`, pickup dùng `AccessCard`, cửa dùng `AccessDoor` và `ExitDoor`.
-- **Luồng trò chơi:** Museum cấu hình GameFlow bắt đầu ở `PREPARATION`. StartingDoor gọi `GameFlow.start_mission()` khi animation hoàn thành; controller scene-local bật `Guards`, `StealthDirector`, `NoiseSystem`, ObjectiveManager và mission HUD. `ExitDoor` chỉ hoàn thành mission theo objective chain hiện tại.
+- **Luồng trò chơi:** Museum cấu hình GameFlow bắt đầu ở `PREPARATION` và caught reset quay lại `PREPARATION`. StartingDoor gọi `GameFlow.start_mission()` khi animation hoàn thành; controller scene-local bật `Guards`, `StealthDirector`, `NoiseSystem`, ObjectiveManager và mission HUD. Khi bị bắt, controller reset card, doors, objectives/noise/HUD và trạng thái cửa vào. `ExitDoor` chỉ hoàn thành mission theo objective chain hiện tại.
 - **Catalog/menu:** entry `museum` trong `LevelCatalog` tạo nút Museum Heist trong main menu. Restart tải lại scene Museum và menu chính dùng flow chung.
 
 ## Cách mở và chơi map
@@ -150,14 +158,16 @@ Trong preparation, `Guards` và `StealthDirector` bị vô hiệu hóa nên guar
 
 | Kiểm tra gần nhất | Kết quả |
 |---|---|
+| Import project và `tools/ci/check_scripts.gd` | Passed — Godot 4.7.2; 394 scripts |
 | `python tools/ci/check_layout.py` | Passed — 1008 runtime references |
-| `tools/ci/check_scripts.gd` | Passed — 394 scripts |
-| Focused `MuseumHeistTests` | Passed — 0 failures; gồm preparation/door, room connectivity, navmesh freshness/detour, chín hiding spots và cover, HUD wayfinding, guard AI, full route tới WIN. Entrance sign test xác minh exact text, hướng mặt và vị trí cả hai dòng trong camera view lúc spawn; scene không thêm collision. |
-| `tools/map_flow.gd` | Passed trong lần mở rộng map trước — 244 checks, 48 level loads, 3 cycles; không chạy lại cho bảng chào mừng |
-| Museum navmesh rebake | Passed trong lần mở rộng map trước — 345 polygons; không cần rebake cho bảng không collision |
-| Full `tests/test_scene.tscn` | Chưa chạy cho thay đổi bảng chào mừng |
+| `tools/ci/check_map_contract.gd` | Passed |
+| Focused Museum, GameFlow, Objective và stealth-loop suites | Passed — 0 failures; gồm hai capture→PREPARATION→StartingDoor→PLAYING cycles, state/collision/card/access/exit/noise/HUD reset và các regression Museum hiện có |
+| Full `tests/test_scene.tscn` | Passed — tất cả registered suites |
+| `tools/qa_flow.gd` | Passed — 15 checks, 4 levels loaded |
+| `tools/map_flow.gd` | Passed — 244 checks, 48 level loads, 3 cycles |
+| Visual editor playtest | Chưa chạy |
 
-Godot test/map-flow logs vẫn có các `body->get_space() is null` errors từ guard navigation callback khi scene teardown; assertions đều pass và hai lệnh trả mã thành công. Visual playtest trong editor chưa chạy, nên cần xác minh room presentation, interaction clearance, guard/player bị kẹt và cảm giác di chuyển trực tiếp trong editor. Các kiểm tra trên chạy bằng Godot 4.7.2 console executable trong temp validation folder.
+Godot test/map-flow logs có `body->get_space() is null` từ guard navigation callback và ObjectDB/resource cleanup warnings lúc teardown; tất cả test assertions và các lệnh trên đều trả mã thành công. Visual playtest trong editor chưa chạy, nên cần xác minh presentation, interaction clearance, guard/player bị kẹt và cảm giác di chuyển trực tiếp.
 
 ## Hướng phát triển
 

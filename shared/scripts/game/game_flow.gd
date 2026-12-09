@@ -20,6 +20,8 @@ const MAIN_MENU_SCENE := "res://shared/scenes/ui/main_menu.tscn"
 @export_file("*.tscn") var fallback_level_scene := "res://maps/tutorial/scenes/library_graybox.tscn"
 ## Maps can defer gameplay until a scene-local preparation step is complete.
 @export var initial_state: GameStateMachine.State = GameStateMachine.State.PLAYING
+## State after a caught respawn. Museum Heist resets the attempt through PREPARATION.
+@export var caught_reset_state: GameStateMachine.State = GameStateMachine.State.PLAYING
 
 var machine := GameStateMachine.new()
 ## Seconds spent in PLAYING (not paused, not on the caught screen).
@@ -159,7 +161,15 @@ func _on_player_caught(_by: Node) -> void:
 
 
 func _on_level_reset() -> void:
-	if state in [GameStateMachine.State.CAUGHT, GameStateMachine.State.FAILED]:
+	if state == GameStateMachine.State.CAUGHT:
+		if caught_reset_state not in [GameStateMachine.State.PLAYING, GameStateMachine.State.PREPARATION]:
+			push_error("Caught reset state must be PLAYING or PREPARATION.")
+			return
+		if caught_reset_state == GameStateMachine.State.PREPARATION:
+			play_time = 0.0
+			failure_reason = ""
+		machine.request(caught_reset_state)
+	elif state == GameStateMachine.State.FAILED:
 		machine.request(GameStateMachine.State.PLAYING)
 
 

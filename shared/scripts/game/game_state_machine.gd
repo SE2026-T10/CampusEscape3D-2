@@ -15,7 +15,7 @@ enum State { PLAYING, CAUGHT, PAUSED, WIN, FAILED, PREPARATION }
 
 ## Which states each state may go to.
 ##   PLAYING → CAUGHT (a guard caught the player), PAUSED, WIN (escaped)
-##   CAUGHT  → PLAYING (respawned at the checkpoint)
+##   CAUGHT  → PLAYING (respawned at the checkpoint) or PREPARATION (map reset)
 ##   PREPARATION → PLAYING (door opens), PAUSED
 ##   PAUSED  → PLAYING / PREPARATION (resumed)
 ##   WIN     → nothing: restarting loads the level again, with a fresh machine
@@ -23,7 +23,7 @@ enum State { PLAYING, CAUGHT, PAUSED, WIN, FAILED, PREPARATION }
 ## Pausing during the short CAUGHT screen is not allowed.
 const ALLOWED := {
 	State.PLAYING: [State.CAUGHT, State.PAUSED, State.WIN, State.FAILED],
-	State.CAUGHT: [State.PLAYING],
+	State.CAUGHT: [State.PLAYING, State.PREPARATION],
 	State.PAUSED: [State.PLAYING, State.PREPARATION],
 	State.WIN: [],
 	State.FAILED: [State.PLAYING],

@@ -665,6 +665,7 @@ waypoint_path = NodePath("../../MuseumDecor/MuseumWings/RestrictedArchiveWaypoin
 [node name="GameFlow" type="Node" parent="."]
 script = ExtResource("12_4w7nq")
 initial_state = 5
+caught_reset_state = 5
 
 [node name="GameMenus" type="CanvasLayer" parent="."]
 script = ExtResource("13_9n2pl")

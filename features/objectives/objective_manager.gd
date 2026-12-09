@@ -88,6 +88,26 @@ func activate() -> bool:
 	return true
 
 
+## Clears the active attempt so the next activate() rebuilds from its first objective.
+func deactivate() -> bool:
+	if not active and _order.is_empty():
+		return false
+	active = false
+	for id in _order:
+		_set_state(id, State.LOCKED)
+	escape_route = &""
+	escape_route_name = ""
+	_order.clear()
+	_info.clear()
+	_states.clear()
+	_requires.clear()
+	_optional.clear()
+	_hidden.clear()
+	_discovered.clear()
+	_graph = false
+	return true
+
+
 static func find(node: Node) -> ObjectiveManager:
 	if not node.is_inside_tree():
 		return null

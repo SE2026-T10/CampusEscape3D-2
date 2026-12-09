@@ -13,6 +13,7 @@ var _host: Node
 func run(host: Node) -> Array[String]:
 	_host = host
 	await _check_preparation_and_starting_door()
+	await _check_capture_resets_mission()
 	await _check_hiding_system()
 	await _check_full_playthrough()
 	await _check_navigation_and_guards()
@@ -188,6 +189,151 @@ func _check_welcome_sign(level: Node3D, player: FirstPersonPlayer) -> void:
 			"Both welcome lines must be visible from the player's initial camera view.")
 	_expect(sign.find_children("*", "CollisionObject3D", true, false).is_empty(),
 		"The welcome sign must not add collision or obstruct the entrance path.")
+
+
+func _check_capture_resets_mission() -> void:
+	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
+	var ready: bool = await TestUtils.add_level_and_wait_for_navigation(_host, level, Vector3(-15, 0.05, 0))
+	_expect(ready, "Navigation map did not sync for the capture-reset test.")
+	await _physics_frames(3)
+
+	var player := level.get_node("Player") as FirstPersonPlayer
+	var flow := level.get_node("GameFlow") as GameFlow
+	var door := level.get_node("StartingDoor") as StartingDoor
+	var objectives := level.get_node("Gameplay/ObjectiveManager") as ObjectiveManager
+	var director := level.get_node("StealthDirector") as StealthDirector
+	var card := level.get_node("MuseumAccessCard") as AccessCard
+	var staff_door := level.get_node("StaffDoor") as AccessDoor
+	var exit_door := level.get_node("ExitDoor") as ExitDoor
+	var hud := level.get_node("ObjectiveHud") as ObjectiveHud
+	var noise := level.get_node("NoiseSystem") as NoiseSystem
+	var hide_spot := level.get_node("MuseumDecor/HidingBehindLobbyDisplay") as HidingSpot
+	var guards: Array[Guard] = []
+	var start_positions: Dictionary = {}
+	var closed_hinge_transform := door._hinge.transform
+	for guard_node in level.get_node("Guards").find_children("*", "Guard", true, false):
+		var guard := guard_node as Guard
+		guards.append(guard)
+		start_positions[guard.name] = guard.global_position
+
+	var spawn := player.get_spawn_transform()
+	var card_spawn := card.global_transform
+	await _start_museum_mission(level)
+	_disable_guards(level)
+	var target_guard := guards[0]
+	var first_objectives := [
+		ObjectiveManager.ENTER_LIBRARY,
+		ObjectiveManager.REACH_RESTRICTED,
+		ObjectiveManager.TAKE_CARD,
+		ObjectiveManager.REACH_EXIT,
+	]
+	for id in first_objectives:
+		_expect(objectives.complete(id), "The capture test should complete objective %s." % id)
+	_expect(not card.visible and exit_door.is_unlocked(),
+		"The test setup must have a collected card and an unlocked exit.")
+	staff_door.open()
+	exit_door.unlocked = true
+	exit_door.hand_opened = true
+
+	player.global_position = hide_spot.global_position
+	player.set_crouching(true)
+	_expect(hide_spot.interact(player) and player.is_hiding,
+		"Capture reset should be exercised while the player is crouching and hiding.")
+	noise.emit_noise(player.global_position, NoiseEvent.Type.INTERACTION)
+	director.reset_delay = 0.1
+	var catches_before := director.catches
+	director._catch(target_guard)
+	_expect(flow.state == GameStateMachine.State.CAUGHT,
+		"Guard capture should enter the caught state before the reset delay.")
+	director._catch(target_guard)
+	_expect(director.catches == catches_before + 1,
+		"Multiple capture notifications must not start overlapping resets.")
+	_expect(await _wait_until(
+		func(): return flow.state == GameStateMachine.State.PREPARATION, 2.0),
+		"Capture should return Museum Heist to PREPARATION.")
+	await _physics_frames(3)
+	_assert_museum_preparation_reset(level, spawn, card_spawn, closed_hinge_transform, start_positions)
+	_expect(noise.get_active_events().is_empty(),
+		"Noise from the previous attempt must not remain active after capture.")
+
+	player.global_position = spawn.origin
+	player.velocity = Vector3.ZERO
+	_aim_at_starting_door(player, door)
+	await _physics_frames(3)
+	await _press_physical_e()
+	_expect(door.is_opening and flow.state == GameStateMachine.State.PREPARATION,
+		"The reset StartingDoor should animate before restarting the mission.")
+	await _physics_frames(10)
+	_expect(flow.state == GameStateMachine.State.PREPARATION and not objectives.active,
+		"Mission systems must remain inactive during the second opening animation.")
+	_expect(await _wait_until(func(): return flow.state == GameStateMachine.State.PLAYING, 3.0),
+		"The mission should restart after the reset door finishes opening.")
+
+	player.set_crouching(true)
+	director._catch(target_guard)
+	_expect(await _wait_until(
+		func(): return flow.state == GameStateMachine.State.PREPARATION, 2.0),
+		"A second capture should complete another full reset cycle.")
+	await _physics_frames(3)
+	_assert_museum_preparation_reset(level, spawn, card_spawn, closed_hinge_transform, start_positions)
+
+	player.global_position = spawn.origin
+	player.velocity = Vector3.ZERO
+	_aim_at_starting_door(player, door)
+	await _physics_frames(3)
+	await _press_physical_e()
+	_expect(await _wait_until(func(): return flow.state == GameStateMachine.State.PLAYING, 3.0)
+		and objectives.current() == ObjectiveManager.ENTER_LIBRARY,
+		"The second reset must allow a fresh mission start from the first objective.")
+	level.queue_free()
+	await _physics_frames(2)
+
+
+func _assert_museum_preparation_reset(
+	level: Node3D,
+	spawn: Transform3D,
+	card_spawn: Transform3D,
+	closed_hinge_transform: Transform3D,
+	start_positions: Dictionary
+) -> void:
+	var player := level.get_node("Player") as FirstPersonPlayer
+	var flow := level.get_node("GameFlow") as GameFlow
+	var door := level.get_node("StartingDoor") as StartingDoor
+	var objectives := level.get_node("Gameplay/ObjectiveManager") as ObjectiveManager
+	var card := level.get_node("MuseumAccessCard") as AccessCard
+	var staff_door := level.get_node("StaffDoor") as AccessDoor
+	var exit_door := level.get_node("ExitDoor") as ExitDoor
+	var hud := level.get_node("ObjectiveHud") as ObjectiveHud
+	var panel := door.get_node("Hinge/DoorLeaf/DoorPanel") as StaticBody3D
+	var collision := panel.get_node("CollisionShape3D") as CollisionShape3D
+	_expect(flow.state == GameStateMachine.State.PREPARATION and flow.play_time == 0.0,
+		"Complete reset must clear mission state and time.")
+	_expect(player.get_spawn_transform().is_equal_approx(spawn)
+		and Vector2(player.global_position.x, player.global_position.z).is_equal_approx(
+			Vector2(spawn.origin.x, spawn.origin.z))
+		and player.is_on_floor() and not player.is_crouching and not player.is_hiding,
+		"Capture should restore the saved exterior spawn, ground the player, and clear crouch/hiding.")
+	_expect(door.enabled and not door.is_opening and not door.is_open
+		and door._hinge.transform.is_equal_approx(closed_hinge_transform)
+		and not collision.disabled and panel.collision_layer == 1,
+		"StartingDoor reset must restore its closed transform and physical collision.")
+	_expect(not objectives.active and objectives.get_ids().is_empty()
+		and objectives.current() == &"",
+		"Objectives must be cleared and inactive during preparation.")
+	_expect(card.visible and card.enabled and card.global_transform.is_equal_approx(card_spawn),
+		"AccessCard must return to its original pickup state and location.")
+	_expect(not staff_door.is_open and not exit_door.unlocked and not exit_door.hand_opened
+		and not exit_door.is_unlocked(),
+		"AccessDoor and ExitDoor must restore their initial locked states.")
+	_expect(not hud.mission_visible and not hud._panel.visible
+		and hud._message.text.is_empty() and not level.get_node("StealthHud").visible,
+		"Mission HUD must be hidden and clear during preparation.")
+	for guard_node in level.get_node("Guards").find_children("*", "Guard", true, false):
+		var guard := guard_node as Guard
+		_expect(not guard.can_process() and guard.global_position.is_equal_approx(start_positions[guard.name])
+			and guard.machine.current == GuardStateMachine.PATROL
+			and guard.vision.detection == 0.0 and not guard.vision.has_last_known_position,
+			"Guard %s must return to its start on patrol with cleared detection." % guard.name)
 
 
 func _check_navigation_and_guards() -> void:

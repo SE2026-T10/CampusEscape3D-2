@@ -59,13 +59,14 @@ sequenceDiagram
 4. `ObjectiveManager` cập nhật state và phát objective signals; `ObjectiveHud` nhận thông tin, cập nhật checklist/prompt/message.
 5. Nếu tất cả mục tiêu bắt buộc đã hoàn tất, `level_completed` được phát; `GameFlow` chuyển sang WIN. Objective đồ thị có thể có nhiều active objectives và optional objectives không chặn hoàn thành.
 
-## Caught → checkpoint restore
+## Caught → respawn / map-specific reset
 
 1. Guard trong CHASE nhìn thấy player ở khoảng cách catch → `StealthDirector` phát `player_caught`, freeze actors và chuyển status CAUGHT.
-2. `GameFlow` chuyển state sang CAUGHT; sau reset delay, `StealthDirector.reset_level()` đưa player về spawn đã lưu và guard về điểm bắt đầu.
-3. `StealthDirector` phát `level_reset`; `CheckpointManager` khôi phục các node trong `checkpoint_state`, objective progress, rồi guard snapshots hợp lệ.
-4. `GameFlow` nhận reset và chuyển CAUGHT/FAILED về PLAYING.
-5. Nếu map không có checkpoint active, spawn/progress/state ban đầu được sử dụng. Kịch bản K17 có thể có mission checkpoint logic riêng ngoài contract dùng chung; kiểm tra K17 controller trước khi sửa.
+2. `GameFlow` chuyển state sang CAUGHT; sau reset delay, `StealthDirector.reset_level()` đưa player về spawn và guard về điểm bắt đầu, xóa detection/suspicion rồi phát `level_reset`.
+3. `CheckpointManager` khôi phục các node trong `checkpoint_state`, objective progress và guard snapshots hợp lệ theo checkpoint policy hiện tại.
+4. `GameFlow.caught_reset_state` chọn state tiếp theo: mặc định PLAYING để giữ respawn behavior hiện có; Museum Heist cấu hình PREPARATION.
+5. Khi Museum Heist trở lại PREPARATION, `MissionStartController` thực hiện reset lượt tập trung: đưa player về spawn ban đầu, đóng StartingDoor và khôi phục collision, xóa objective progress/noise, trả AccessCard và khóa lại StaffDoor/ExitDoor, rồi ẩn mission HUD. Guards, stealth và noise bị vô hiệu hóa.
+6. Người chơi phải tương tác StartingDoor bằng E lần nữa; chỉ khi Tween hoàn tất mới chạy lại `GameFlow.start_mission()` và bật mission systems. Các map khác tiếp tục dùng respawn/checkpoint flow mặc định.
 
 ```mermaid
 sequenceDiagram
@@ -73,13 +74,18 @@ sequenceDiagram
     participant D as StealthDirector
     participant F as GameFlow
     participant C as CheckpointManager
+    participant M as MuseumMissionStart
+    participant S as StartingDoor
     G->>D: đang chase + nhìn thấy + gần player
     D->>F: player_caught
     D->>D: freeze actors, đợi reset_delay
     D->>C: level_reset
     C->>C: restore checkpoint_state, objectives, guards
     D->>F: level_reset
-    F->>F: CAUGHT/FAILED → PLAYING
+    F->>M: CAUGHT → PREPARATION (Museum)
+    M->>M: reset player, door, objectives, card, access/exit, HUD
+    S->>F: E → Tween finished → start_mission()
+    F->>M: PREPARATION → PLAYING
 ```
 
 ## Objective → exit → WIN

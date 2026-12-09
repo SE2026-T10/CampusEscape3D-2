@@ -31,9 +31,10 @@ Mỗi map là một PackedScene riêng. Menu và `GameFlow` chuyển cảnh bằ
 ## GameFlow, stealth, AI và objectives
 
 - `GameFlow` sở hữu state cấp game (PLAYING, CAUGHT, PAUSED, WIN, FAILED và tùy map PREPARATION); state machine này khác state machine của guard.
-- Map có thể chọn `PREPARATION` làm state ban đầu; `GameFlow.start_mission()` chỉ chuyển sang PLAYING từ state này. Museum Heist dùng `StartingDoor` và controller scene-local để trì hoãn guard, stealth, noise và objectives cho tới khi cửa mở xong.
-- `StealthDirector` tổng hợp trạng thái stealth, phát hiện bắt người chơi khi guard đang CHASE, nhìn thấy player và đủ gần; sau delay gọi reset actor và phát `level_reset`.
+- Map có thể chọn `PREPARATION` làm state ban đầu; `GameFlow.start_mission()` chỉ chuyển sang PLAYING từ state này. Caught respawn mặc định trở lại PLAYING; map có thể cấu hình `caught_reset_state = PREPARATION` để reset cả lượt. Museum Heist dùng `StartingDoor` và controller scene-local để trì hoãn gameplay cho tới khi cửa mở xong, rồi reset mission về preparation sau khi bị bắt.
+- `StealthDirector` tổng hợp trạng thái stealth, phát hiện bắt người chơi khi guard đang CHASE, nhìn thấy player và đủ gần; sau delay reset actor/detection và phát `level_reset`. Cơ chế reset scene-local quyết định trạng thái game tiếp theo và các mission systems riêng cần khôi phục.
 - `CheckpointManager` nghe `level_reset`, khôi phục mission state/objective progress và các guard đã snapshot nếu vị trí an toàn.
+- `ObjectiveManager.deactivate()` xóa objective attempt đang hoạt động; lần `activate()` kế tiếp dựng lại từ objective đầu tiên. Museum controller dùng contract này để bảo đảm không trigger/pickup nào tiến triển trong PREPARATION.
 - `ObjectiveManager` sở hữu tiến độ objective. `ExitDoor` hoặc trigger/pickup hoàn tất objective; `level_completed` được `GameFlow` dùng để vào WIN. Cửa thoát gọi `StealthDirector.finish_level()` khi thoát thành công để đóng băng actor.
 - AI của guard chỉ quyết định từ `GuardPerception` snapshot. Vision/hearing xây perception; state machine chọn ưu tiên chuyển trạng thái; `Guard` thực hiện navigation/movement.
 

@@ -64,7 +64,7 @@ func _check_state_machine() -> void:
 	# Every allowed transition, and nothing else.
 	var allowed := {
 		G.PLAYING: [G.CAUGHT, G.PAUSED, G.WIN, G.FAILED],
-		G.CAUGHT: [G.PLAYING],
+		G.CAUGHT: [G.PLAYING, G.PREPARATION],
 		G.PAUSED: [G.PLAYING, G.PREPARATION],
 		G.WIN: [],
 		G.FAILED: [G.PLAYING],
@@ -96,8 +96,9 @@ func _check_state_machine() -> void:
 		"Preparation resume and mission start should be distinct transitions.")
 	# Caught can't be paused or won; a win is final.
 	m.request(G.CAUGHT)
-	_expect(not m.request(G.PAUSED) and not m.request(G.WIN) and not m.request(G.CAUGHT)
-		and not m.request(G.PREPARATION), "From CAUGHT only PLAYING (respawn) is allowed.")
+	_expect(not m.request(G.PAUSED) and not m.request(G.WIN) and not m.request(G.CAUGHT),
+		"From CAUGHT, pause, win, and duplicate catch requests are refused.")
+	_expect(m.request(G.PREPARATION), "A map can return to PREPARATION after a full caught reset.")
 	m.request(G.PLAYING)
 	m.request(G.WIN)
 	for to in range(GameStateMachine.State.size()):

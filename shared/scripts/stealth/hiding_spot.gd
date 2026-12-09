@@ -87,6 +87,15 @@ func get_exit_position() -> Vector3:
 	return global_position + exit_offset
 
 
+func clear_player(player: FirstPersonPlayer) -> void:
+	if _hidden_player != player:
+		return
+	_hidden_player = null
+	_player_inside = false
+	entered_unseen = false
+	prompt = "Hide"
+
+
 func _distance_to_player(player: FirstPersonPlayer) -> float:
 	return Vector2(player.global_position.x - global_position.x,
 		player.global_position.z - global_position.z).length()

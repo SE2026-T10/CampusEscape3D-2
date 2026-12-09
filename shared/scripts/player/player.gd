@@ -162,6 +162,8 @@ func respawn() -> void:
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
 	head.rotation = Vector3.ZERO
+	if _hiding_spot:
+		_hiding_spot.clear_player(self)
 	is_hiding = false
 	_hiding_spot = null
 	set_crouching(false)

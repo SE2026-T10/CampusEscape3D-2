@@ -146,6 +146,15 @@ func toggle_mission(open := not mission_open) -> void:
 	t.tween_property(show_note, "modulate:a", 1.0, 0.12)
 
 
+func clear_mission_messages() -> void:
+	_message.text = ""
+	_message_left = 0.0
+	_flash = 0.0
+	_last_objective = &""
+	if _panel:
+		_panel.self_modulate = Color.WHITE
+
+
 func _process(delta: float) -> void:
 	var objectives := ObjectiveManager.find(self)
 	var finished := objectives != null and objectives.is_finished()
