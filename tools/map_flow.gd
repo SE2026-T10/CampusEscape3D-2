@@ -149,10 +149,10 @@ func _check_level(level: Node, path: String, previous: WeakRef, what: String) ->
 		_connection_counts[path] = connections
 	var same: bool = connections == _connection_counts[path]
 	var museum := level!=null and SceneChecks.is_museum(level)
-	var expected_reset := 2 if museum or SceneChecks.expected_systems(level,"checkpoint_manager")==1 else 1
+	var expected_reset := SceneChecks.expected_level_resets(level)
 	ok = ok and same and connections.get("player_caught", 0) == (2 if museum else 1)
 	ok = ok and connections.get("level_reset",0)==expected_reset
-	var callbacks := SceneChecks.required_callbacks(level) if level else {"missing_level":0}
+	var callbacks: Dictionary = connections.get("required_callbacks", {"missing_level": 0})
 	ok = ok and callbacks.values().all(func(count): return count==1)
 	_check(ok, "%s: loads %s, previous scene freed, playing and unpaused, one of each system %s, connections %s%s." % [
 		what, path.get_file(), counts, connections, "" if same else " (first load: %s)" % [_connection_counts[path]]])

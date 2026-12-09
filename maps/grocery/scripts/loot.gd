@@ -1,0 +1,145 @@
+class_name Loot
+extends Interactable
+
+## One of the items to steal this run (GroceryHeist picks which item it is and where it lies).
+## It can only be taken while the STEAL objective is ACTIVE; taking it hides it and tells the
+## heist, which completes STEAL when the last one is gone. GroceryHeist puts them back when the
+## player is caught.
+
+signal taken(loot: Loot)
+
+@export var objective_id: StringName = GroceryHeist.STEAL
+@export var waiting_prompt := "Shelf item (not yet)"
+@export var spin_speed := 45.0
+@export var marker_offset := Vector3(0, 0.95, 0)
+## The beam over the item (metres tall): rises above the shelves so it is seen down the aisles.
+@export var beam_height := 3.2
+
+var item: Dictionary = {}
+## False while it is locked away (the safe's item until the code is right; the safe's keypad
+## sets it through reveal_paths).
+var available := true
+var _taken := false
+var _model: Node3D
+
+
+func _ready() -> void:
+	super()
+	add_to_group("grocery_loot")
+	if _find_shape() == null:
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.5, 0.5, 0.5)
+		shape.shape = box
+		shape.position.y = 0.25
+		add_child(shape)
+	_add_highlight()
+	_connect_manager.call_deferred()
+
+
+## A big "!" that shows through shelves, a thin golden beam and a glowing ring on the shelf,
+## all hidden with the item once it is taken (they are its children).
+func _add_highlight() -> void:
+	var marker := PickupMarker.new(marker_offset, 0.009)
+	marker.no_depth_test = true
+	marker.render_priority = 10
+	marker.outline_render_priority = 9
+	add_child(marker)
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow.albedo_color = Color(1.0, 0.82, 0.1, 0.35)
+	var beam := MeshInstance3D.new()
+	beam.name = "Beam"
+	var cylinder := CylinderMesh.new()
+	cylinder.top_radius = 0.03
+	cylinder.bottom_radius = 0.06
+	cylinder.height = beam_height
+	cylinder.radial_segments = 8
+	beam.mesh = cylinder
+	beam.material_override = glow
+	beam.position = Vector3(0, beam_height / 2.0, 0)
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(beam)
+	var ring := MeshInstance3D.new()
+	ring.name = "Ring"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.22
+	torus.outer_radius = 0.3
+	ring.mesh = torus
+	ring.material_override = glow
+	ring.position = Vector3(0, 0.02, 0)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ring)
+
+
+## Builds the model for `entry` (a GroceryHeist.ITEMS dictionary) and the prompt.
+func set_item(entry: Dictionary) -> void:
+	item = entry
+	if _model:
+		_model.queue_free()
+	_model = GroceryHeist.make_model(entry)
+	add_child(_model)
+	prompt = "Take the %s" % String(entry.name).to_lower()
+	_update()
+
+
+func _connect_manager() -> void:
+	var manager := ObjectiveManager.find(self)
+	if manager and not manager.objective_changed.is_connected(_on_objective_changed):
+		manager.objective_changed.connect(_on_objective_changed)
+	_update()
+
+
+func _process(delta: float) -> void:
+	if _model and visible:
+		_model.rotate_y(deg_to_rad(spin_speed) * delta)
+
+
+func can_interact(by: Node) -> bool:
+	var manager := ObjectiveManager.find(self)
+	return super(by) and available and not _taken and manager != null and manager.get_state(objective_id) == ObjectiveManager.State.ACTIVE
+
+
+func get_prompt(by: Node) -> String:
+	return prompt if can_interact(by) else waiting_prompt
+
+
+func is_taken() -> bool:
+	return _taken
+
+
+func set_taken(value: bool) -> void:
+	_taken = value
+	_update()
+
+
+func _on_interact(_by: Node) -> bool:
+	var manager := ObjectiveManager.find(self)
+	if manager == null or _taken or manager.get_state(objective_id) != ObjectiveManager.State.ACTIVE:
+		return false
+	set_taken(true)
+	taken.emit(self)
+	return true
+
+
+func _on_objective_changed(id: StringName, _state: ObjectiveManager.State) -> void:
+	if id == objective_id:
+		_update()
+
+
+func set_available(on: bool) -> void:
+	available = on
+	_update()
+
+
+func _update() -> void:
+	visible = available and not _taken
+	enabled = available and not _taken
+
+
+func _find_shape() -> CollisionShape3D:
+	for child in get_children():
+		if child is CollisionShape3D:
+			return child
+	return null
