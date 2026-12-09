@@ -17,11 +17,11 @@ Map hiện không có artifact mục tiêu, vault, clue, câu đố hay nhánh n
 
 ## Thiết kế bản đồ
 
-Scene có sàn chính khoảng 40 × 30 m, bốn tường biên và các cụm prop theo từng khu vực. Chúng tạo tuyến vòng quanh vật trưng bày và điểm che khuất, nhưng không đóng kín thành các phòng riêng:
+Scene có sàn chính khoảng 40 × 30 m, bốn tường biên và các cụm prop theo từng khu vực. Bên ngoài cửa phía Tây, landing đá 7.2 × 18 m có collision trùng kích thước mesh; hai tường đá chạy dọc hai bên và một tường sau chặn mép ngoài. Mặt trước dẫn vào cửa vẫn mở. Các khu vực bên trong tạo tuyến vòng quanh vật trưng bày và điểm che khuất, nhưng không đóng kín thành các phòng riêng:
 
 | Khu vực gameplay | Vị trí gần đúng (X, Z) | Nội dung hiện có |
 |---|---:|---|
-| Entrance / điểm bắt đầu | (-22, 0) ngoài tường phía Tây | Bậc đá, cửa gỗ đóng và khung cửa bảo tàng; nhấn E để bắt đầu lượt chơi |
+| Entrance / điểm bắt đầu | (-22, 0) ngoài tường phía Tây | Sân/bậc đá có sàn collision liền, tường biên hai bên và tường sau; cửa gỗ đóng và khung cửa bảo tàng; nhấn E để bắt đầu lượt chơi |
 | Lobby | (-15, 0) | Quầy lễ tân, ghế nhân viên, bench, hai chậu cây, cột và đèn |
 | Exhibition Hall | (-4, 2) | Ba tủ kính, bệ đá có bust, tượng bust độc lập, hai tranh khác nhau và dây phân cách |
 | Restricted Archive | (12, -8) | Hai kệ hồ sơ có thùng/hồ sơ, dây phân cách, trigger thẻ, thẻ và cửa nhân viên |
@@ -92,6 +92,7 @@ Trong preparation, `Guards` và `StealthDirector` bị vô hiệu hóa nên guar
 ## Tài nguyên và cấu trúc file
 
 - `scenes/museum_heist.tscn` — scene chính; đặt prop, lighting, player/guard/patrol, objective và game-flow nodes. West wall có opening thật và bậc ngoài cửa.
+- `ExteriorLanding` và `ExteriorBoundaryLeft/Right/Rear` trong scene chính — floor mesh/collider khớp nhau và các tường đá vật lý giới hạn khu chuẩn bị; không thuộc navmesh source vì khu vực nằm ngoài navigation region.
 - `scenes/starting_door.tscn`, `scripts/starting_door.gd` — door tương tác dùng `PlayerInteractor`; đóng khi load, xoay quanh bản lề và bắt đầu GameFlow sau khi mở xong.
 - `scripts/mission_start_controller.gd` — bật guards, stealth/noise, objectives và HUD khi GameFlow vào PLAYING.
 - `scenes/props/display_case.tscn` — đế gỗ, viền kim loại, kính có collision, cổ vật và đèn trong tủ.
@@ -128,10 +129,13 @@ Trong preparation, `Guards` và `StealthDirector` bị vô hiệu hóa nên guar
 
 | Kiểm tra trong phiên thay props | Kết quả |
 |---|---|
-| `python tools/ci/check_layout.py` | Kết quả gần nhất được ghi trong changelog; chạy lại sau thay đổi scene/script |
-| `tests/test_scene.tscn` | Có đăng ký regression preparation, StartingDoor, restart và mission flow trong `maps/museum/tests/museum_heist_tests.gd` |
+| `python tools/ci/check_layout.py` | Passed — 998 runtime references |
+| `tools/ci/check_scripts.gd` | Passed — 393 scripts |
+| Focused `MuseumHeistTests` | Passed — 0 failures, bao gồm spawn grounding, di chuyển ngang chạm cả hai tường biên, tường sau và passage qua cửa mở |
+| `tools/map_flow.gd` | Passed — 244 checks, 48 level loads, 3 cycles; bao gồm pause/resume, Restart và return-to-menu |
+| Full `tests/test_scene.tscn` | Chưa hoàn tất; đã dừng sau hơn 6 phút, không có kết quả tổng thể |
 
-Godot editor/headless, `tools/ci/validate.sh`, `tools/ci/run_tests.sh`, `tools/map_flow.gd` và screenshot/playtest không chạy được trong phiên này vì executable Godot không có trong PATH. Bố cục props, collision raycast thực tế, navigation avoidance, guard/player bị kẹt và hình ảnh trong góc nhìn thứ nhất vẫn cần xác minh trong Godot. Các kết quả kiểm thử cũ ở tài liệu trước không được coi là kiểm chứng phiên thay props này.
+Visual playtest trong editor chưa chạy. Bố cục/hình ảnh ngoài cửa, collision từ góc nhìn thứ nhất, guard/player bị kẹt và cảm giác di chuyển vẫn cần xác minh trực tiếp trong editor. Godot 4.7.2 validation executable có sẵn ngoài `PATH`; các kết quả trên chạy bằng executable đó.
 
 ## Hướng phát triển
 

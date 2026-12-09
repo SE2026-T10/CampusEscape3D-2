@@ -71,10 +71,28 @@ size = Vector3(0.5, 1.2, 3.2)
 size = Vector3(0.5, 1.2, 3.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape_exterior_landing"]
-size = Vector3(4, 0.25, 6)
+size = Vector3(7.2, 0.25, 18)
 
 [sub_resource type="BoxMesh" id="BoxMesh_exterior_landing"]
-size = Vector3(4, 0.25, 6)
+size = Vector3(7.2, 0.25, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape_exterior_side_wall"]
+size = Vector3(7.2, 3.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exterior_side_wall"]
+size = Vector3(7.2, 3.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_exterior_rear_wall"]
+size = Vector3(0.5, 3.2, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exterior_rear_wall"]
+size = Vector3(0.5, 3.2, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exterior_side_cap"]
+size = Vector3(7.5, 0.22, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exterior_rear_cap"]
+size = Vector3(0.76, 0.22, 18.3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall_2"]
 size = Vector3(0.5, 4, 30)
@@ -423,7 +441,7 @@ shape = SubResource("BoxShape_hiding_spot")
 position = Vector3(-20, 0.225, 0)
 
 [node name="ExteriorLanding" type="StaticBody3D" parent="."]
-position = Vector3(-21.8, 0.1, 0)
+position = Vector3(-23.2, 0.1, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorLanding"]
 mesh = SubResource("BoxMesh_exterior_landing")
@@ -431,6 +449,51 @@ material_override = SubResource("Material_floor")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorLanding"]
 shape = SubResource("BoxShape_exterior_landing")
+
+[node name="ExteriorBoundaryLeft" type="StaticBody3D" parent="."]
+position = Vector3(-23.2, 1.7, -8.75)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorBoundaryLeft"]
+mesh = SubResource("BoxMesh_exterior_side_wall")
+material_override = SubResource("Material_wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorBoundaryLeft"]
+shape = SubResource("BoxShape_exterior_side_wall")
+
+[node name="Cornice" type="MeshInstance3D" parent="ExteriorBoundaryLeft"]
+position = Vector3(0, 1.71, 0)
+mesh = SubResource("BoxMesh_exterior_side_cap")
+material_override = SubResource("Material_ceiling_inset")
+
+[node name="ExteriorBoundaryRight" type="StaticBody3D" parent="."]
+position = Vector3(-23.2, 1.7, 8.75)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorBoundaryRight"]
+mesh = SubResource("BoxMesh_exterior_side_wall")
+material_override = SubResource("Material_wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorBoundaryRight"]
+shape = SubResource("BoxShape_exterior_side_wall")
+
+[node name="Cornice" type="MeshInstance3D" parent="ExteriorBoundaryRight"]
+position = Vector3(0, 1.71, 0)
+mesh = SubResource("BoxMesh_exterior_side_cap")
+material_override = SubResource("Material_ceiling_inset")
+
+[node name="ExteriorBoundaryRear" type="StaticBody3D" parent="."]
+position = Vector3(-26.55, 1.7, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorBoundaryRear"]
+mesh = SubResource("BoxMesh_exterior_rear_wall")
+material_override = SubResource("Material_wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorBoundaryRear"]
+shape = SubResource("BoxShape_exterior_rear_wall")
+
+[node name="Cornice" type="MeshInstance3D" parent="ExteriorBoundaryRear"]
+position = Vector3(0, 1.71, 0)
+mesh = SubResource("BoxMesh_exterior_rear_cap")
+material_override = SubResource("Material_ceiling_inset")
 
 [node name="StealthDirector" type="Node" parent="."]
 process_mode = 4

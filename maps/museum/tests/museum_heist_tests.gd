@@ -57,6 +57,8 @@ func _check_preparation_and_starting_door() -> void:
 			and not guard.vision.can_process() and guard.vision.detection == 0.0,
 			"Every guard and its detection meter must remain inactive during preparation.")
 
+	await _check_preparation_area(player, level)
+
 	var closed_panel := door.get_node("Hinge/DoorLeaf/DoorPanel") as StaticBody3D
 	var door_ray := PhysicsRayQueryParameters3D.create(Vector3(-19, 1.4, 0), Vector3(-21, 1.4, 0), 1)
 	var closed_hit: Dictionary = level.get_world_3d().direct_space_state.intersect_ray(door_ray)
@@ -282,6 +284,67 @@ func _check_guard_states_and_movement(level: Node3D, map: RID) -> void:
 		"Chasing guard should make progress around LobbyDisplayCase (%.2f m → %.2f m)." % [
 			chase_start_distance, chase_end_distance])
 	_expect(not stuck[0], "Chasing guard reported stuck at LobbyDisplayCase.")
+
+
+func _check_preparation_area(player: FirstPersonPlayer, level: Node3D) -> void:
+	var landing := level.get_node("ExteriorLanding") as StaticBody3D
+	var floor_mesh := landing.get_node("MeshInstance3D").mesh as BoxMesh
+	var floor_shape := landing.get_node("CollisionShape3D").shape as BoxShape3D
+	_expect(floor_mesh.size == floor_shape.size and floor_shape.size.z >= 18.0,
+		"The preparation floor mesh and collision must match and span the whole lateral play area.")
+
+	var left_wall := level.get_node("ExteriorBoundaryLeft") as StaticBody3D
+	var right_wall := level.get_node("ExteriorBoundaryRight") as StaticBody3D
+	var rear_wall := level.get_node("ExteriorBoundaryRear") as StaticBody3D
+	for wall in [left_wall, right_wall, rear_wall]:
+		var wall_mesh := wall.get_node("MeshInstance3D").mesh as BoxMesh
+		var wall_shape := wall.get_node("CollisionShape3D").shape as BoxShape3D
+		_expect(wall_mesh.size == wall_shape.size,
+			"Every visible preparation boundary must have a matching physical collider.")
+
+	player.global_position = Vector3(-22.2, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	player.rotation.y = -PI / 2.0
+	await _physics_frames(4)
+	_expect(player.is_on_floor(),
+		"The player must settle onto the exterior landing after spawning.")
+
+	var remained_grounded := true
+	Input.action_press("move_right")
+	for _frame in 240:
+		await _host.get_tree().physics_frame
+		remained_grounded = remained_grounded and player.is_on_floor()
+	Input.action_release("move_right")
+	_expect(remained_grounded and player.global_position.z > 7.5
+		and player.global_position.z < 8.5,
+		"Moving right must keep the player grounded and stop at the right boundary (z=%.2f)." % player.global_position.z)
+
+	remained_grounded = true
+	Input.action_press("move_left")
+	for _frame in 300:
+		await _host.get_tree().physics_frame
+		remained_grounded = remained_grounded and player.is_on_floor()
+	Input.action_release("move_left")
+	_expect(remained_grounded and player.global_position.z < -7.5
+		and player.global_position.z > -8.5,
+		"Moving left must keep the player grounded and stop at the left boundary (z=%.2f)." % player.global_position.z)
+
+	player.global_position = Vector3(-22.2, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	await _physics_frames(4)
+	remained_grounded = true
+	Input.action_press("move_backward")
+	for _frame in 240:
+		await _host.get_tree().physics_frame
+		remained_grounded = remained_grounded and player.is_on_floor()
+	Input.action_release("move_backward")
+	_expect(remained_grounded and player.global_position.x > -26.5
+		and player.global_position.x < -25.5,
+		"Moving away from the door must remain grounded and stop at the visible rear boundary (x=%.2f)." % player.global_position.x)
+
+	player.global_position = Vector3(-22.2, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	await _physics_frames(4)
 
 
 func _check_hiding_system() -> void:
