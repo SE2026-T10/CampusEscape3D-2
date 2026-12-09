@@ -423,6 +423,9 @@ func _remaining_path_length() -> float:
 
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
+	# Navigation avoidance can still send a velocity after the guard leaves the physics space.
+	if not can_process() or not PhysicsServer3D.body_get_space(get_rid()).is_valid():
+		return
 	_move(safe_velocity, get_physics_process_delta_time())
 
 
