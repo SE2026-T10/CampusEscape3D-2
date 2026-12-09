@@ -54,9 +54,10 @@ func _check_preparation_and_starting_door() -> void:
 			hud.mission_visible, hud._panel.visible, level.get_node("StealthHud").visible])
 	for guard_node in guards.find_children("*", "Guard", true, false):
 		var guard := guard_node as Guard
-		_expect(not guard.can_process() and guard.vision != null
+		_expect(is_instance_valid(guard) and guard.is_inside_tree() and not guard.can_process()
+			and guard.vision != null
 			and not guard.vision.can_process() and guard.vision.detection == 0.0,
-			"Every guard and its detection meter must remain inactive during preparation.")
+			"Every guard must remain in the scene tree while its processing and detection are inactive during preparation.")
 
 	_check_welcome_sign(level, player)
 	await _check_preparation_area(player, level)

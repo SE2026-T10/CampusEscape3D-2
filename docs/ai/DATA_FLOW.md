@@ -50,6 +50,7 @@ sequenceDiagram
 3. `GuardStateMachine` ưu tiên sighting xác nhận trước; xác nhận chuyển PATROL/INVESTIGATE sang CHASE. Sighting đáng ngờ khi PATROL có thể chuyển INVESTIGATE; noise chỉ được xét sau sighting.
 4. Khi mất sight quá thời gian chase window, state CHASE có thể chuyển INVESTIGATE. Guard thực hiện di chuyển qua navmesh.
 5. `StealthDirector` tổng hợp status HUD; chỉ bắt player nếu guard đang CHASE, vẫn nhìn thấy player và đủ gần catch distance.
+6. Trước khi xử lý hoặc áp dụng velocity do avoidance trả về, Guard xác nhận vẫn ở trong scene tree và physics body còn thuộc physics space. Callback tới muộn sau khi tháo/free scene sẽ không gọi `move_and_slide()`. Trong Museum PREPARATION, Guard vẫn ở trong tree nhưng process mode bị disable (và body có thể chưa có physics space), khác với việc Guard bị giải phóng khỏi scene.
 
 ## Player interact → objective → HUD
 

@@ -28,6 +28,8 @@ Mỗi map là một PackedScene riêng. Menu và `GameFlow` chuyển cảnh bằ
 
 `shared/scenes/npc/guard.tscn` là actor dùng chung. `Guard` kết hợp route/navigation với `GuardVision`, `GuardHearing` và `GuardStateMachine`; marker/route do scene map cung cấp. Các cấu hình như `expanded_security` hay `checkpoint_snapshot` được bật theo map, không tạo AI guard khác. Museum Heist bake navmesh từ static collider sources của `NavigationRegion3D` và `MuseumDecor`; scene mở rộng `MuseumWings` là child của `MuseumDecor` để divider/props được đưa vào cùng source tree. Display-case obstacles cung cấp footprint carve riêng để đường patrol/investigate/chase tránh vật cản.
 
+Guard kiểm tra body còn trong scene tree và RID của body vẫn gắn với physics space trước physics processing, callback `NavigationAgent3D.velocity_computed` và `move_and_slide()`. Guard bị tháo khỏi tree vì teardown/reset không tiếp tục tác động physics. Museum PREPARATION là trường hợp riêng: node vẫn ở trong scene tree nhưng process mode bị disable; body có thể không gắn physics space và Guard không được giải phóng khỏi scene.
+
 ## GameFlow, stealth, AI và objectives
 
 - `GameFlow` sở hữu state cấp game (PLAYING, CAUGHT, PAUSED, WIN, FAILED và tùy map PREPARATION); state machine này khác state machine của guard.
