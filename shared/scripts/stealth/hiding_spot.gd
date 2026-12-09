@@ -24,7 +24,7 @@ var _hidden_player: FirstPersonPlayer
 func _ready() -> void:
 	super()
 	add_to_group("hiding_spots")
-	collision_layer = LAYER
+	collision_layer = LAYER if interaction_enabled else 0
 	collision_mask = 2  # player
 	monitoring = true
 	enabled = interaction_enabled
