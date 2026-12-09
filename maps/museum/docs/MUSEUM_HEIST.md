@@ -7,7 +7,17 @@
 - **Thể loại:** lén lút góc nhìn thứ nhất, graybox thử nghiệm
 - **Ý tưởng:** xâm nhập một bảo tàng ban đêm, lấy thẻ nhân viên trong khu vực hạn chế rồi tìm tới lối thoát chính.
 
-Museum Heist hiện dùng prop low-poly ghép từ nhiều mesh thay cho khối màu đơn: tủ kính, bust/pedestal, tranh, quầy, bench, kệ hồ sơ, bàn an ninh, tủ gỗ, cột và dây phân cách. Scene `museum_wings.tscn` mở rộng không gian thành một sảnh nối các gallery Historical/Ancient, restricted corridor/archive và security area. Cửa vào có khung đá, cánh gỗ mahogany, nẹp đồng và tay nắm; player bắt đầu ở bậc ngoài cửa đóng. Map vẫn là graybox gameplay, chưa có camera, vault, puzzle, artifact mục tiêu hay nhiều exit riêng.
+Museum Heist hiện dùng prop low-poly ghép từ nhiều mesh thay cho khối màu đơn: tủ kính, bust/pedestal, tranh, quầy, bench, kệ hồ sơ, bàn an ninh, tủ gỗ, cột và dây phân cách. Scene `museum_wings.tscn` mở rộng không gian thành một sảnh nối các gallery Historical/Ancient, restricted corridor/archive và security area. Cửa vào có khung đá, cánh gỗ mahogany, nẹp đồng và tay nắm; phía trên cửa là bảng chào mừng 3D bằng gỗ tối, viền đồng và chữ serif màu champagne. Player bắt đầu ở bậc ngoài cửa đóng, nhìn thẳng về cửa và bảng. Map vẫn là graybox gameplay, chưa có camera, vault, puzzle, artifact mục tiêu hay nhiều exit riêng.
+
+### Welcome sign
+
+The non-colliding plaque above the exterior lintel faces the initial player spawn and displays:
+
+`WELCOME TO THE MUSEUM MAP`
+
+`Good luck with completing the task.`
+
+Its title is larger than the subtitle; mahogany, bronze trim, serif lettering and a warm accent light match the entrance. The sign is part of the level scene and remains visible throughout preparation without changing StartingDoor interaction or animation.
 
 ## Cốt truyện
 
@@ -21,7 +31,7 @@ Không gian trong nhà có footprint 60 × 44 m (X=-20..40, Z=-22..22), floor co
 
 | Khu vực gameplay | Vị trí gần đúng (X, Z) | Nội dung hiện có |
 |---|---:|---|
-| Entrance / điểm bắt đầu | (-22, 0) ngoài tường phía Tây | Sân/bậc đá có sàn collision liền, tường biên hai bên và tường sau; cửa gỗ đóng và khung cửa bảo tàng; nhấn E để bắt đầu lượt chơi |
+| Entrance / điểm bắt đầu | (-22, 0) ngoài tường phía Tây | Sân/bậc đá có sàn collision liền, tường biên hai bên và tường sau; bảng chào mừng 3D phía trên cửa, cửa gỗ đóng và khung cửa bảo tàng; nhấn E để bắt đầu lượt chơi |
 | Lobby | (-15, 0) | Quầy lễ tân, ghế nhân viên, bench, hai chậu cây, cột và đèn |
 | Exhibition Hall | (-4, 2) | Tủ kính, bệ đá có bust, tượng bust độc lập, tranh và dây phân cách |
 | Historical Gallery | (5, -18.5) | Sàn/ceiling riêng, divider và exhibit; kết nối về central hall qua các opening |
@@ -101,6 +111,7 @@ Trong preparation, `Guards` và `StealthDirector` bị vô hiệu hóa nên guar
 
 - `scenes/museum_heist.tscn` — scene chính; sàn/collider footprint 60 × 44 m, perimeter, player/guard/patrol, objective, HUD, props và game-flow nodes. West wall có opening thật và bậc ngoài cửa.
 - `scenes/museum_wings.tscn` — room divider, gallery/archive/security flooring/ceilings/signage/lights, cabinet props, archive waypoint và năm hiding spots bổ sung.
+- `scenes/props/museum_welcome_sign.tscn` — bảng chào mừng 3D không collision, đặt trên lintel phía ngoài và hướng về spawn; gồm hai dòng Label3D chính xác, plaque mahogany/bronze, chữ serif và đèn accent ấm.
 - `scripts/restricted_area_indicator.gd` — map-local HUD arrow/distance widget, visible only during `reach_restricted`.
 - `ExteriorLanding` và `ExteriorBoundaryLeft/Right/Rear` trong scene chính — floor mesh/collider khớp nhau và các tường đá vật lý giới hạn khu chuẩn bị; không thuộc navmesh source vì khu vực nằm ngoài navigation region.
 - `scenes/starting_door.tscn`, `scripts/starting_door.gd` — door tương tác dùng `PlayerInteractor`; đóng khi load, xoay quanh bản lề và bắt đầu GameFlow sau khi mở xong.
@@ -137,14 +148,14 @@ Trong preparation, `Guards` và `StealthDirector` bị vô hiệu hóa nên guar
 
 ## Kiểm thử
 
-| Kiểm tra trong phiên thay props | Kết quả |
+| Kiểm tra gần nhất | Kết quả |
 |---|---|
-| `python tools/ci/check_layout.py` | Passed — 1007 runtime references |
+| `python tools/ci/check_layout.py` | Passed — 1008 runtime references |
 | `tools/ci/check_scripts.gd` | Passed — 394 scripts |
-| Focused `MuseumHeistTests` | Passed — 0 failures; gồm preparation/door, room connectivity, navmesh freshness/detour, chín hiding spots và cover, HUD wayfinding, guard AI, full route tới WIN |
-| `tools/map_flow.gd` | Passed — 244 checks, 48 level loads, 3 cycles; bao gồm pause/resume, Restart và return-to-menu |
-| Museum navmesh rebake | Passed — 345 polygons; bake AABB mới gồm divider geometry nhưng không tạo walkable surface trên tường |
-| Full `tests/test_scene.tscn` | Chưa chạy trong lần mở rộng map này |
+| Focused `MuseumHeistTests` | Passed — 0 failures; gồm preparation/door, room connectivity, navmesh freshness/detour, chín hiding spots và cover, HUD wayfinding, guard AI, full route tới WIN. Entrance sign test xác minh exact text, hướng mặt và vị trí cả hai dòng trong camera view lúc spawn; scene không thêm collision. |
+| `tools/map_flow.gd` | Passed trong lần mở rộng map trước — 244 checks, 48 level loads, 3 cycles; không chạy lại cho bảng chào mừng |
+| Museum navmesh rebake | Passed trong lần mở rộng map trước — 345 polygons; không cần rebake cho bảng không collision |
+| Full `tests/test_scene.tscn` | Chưa chạy cho thay đổi bảng chào mừng |
 
 Godot test/map-flow logs vẫn có các `body->get_space() is null` errors từ guard navigation callback khi scene teardown; assertions đều pass và hai lệnh trả mã thành công. Visual playtest trong editor chưa chạy, nên cần xác minh room presentation, interaction clearance, guard/player bị kẹt và cảm giác di chuyển trực tiếp trong editor. Các kiểm tra trên chạy bằng Godot 4.7.2 console executable trong temp validation folder.
 

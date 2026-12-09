@@ -57,6 +57,7 @@ func _check_preparation_and_starting_door() -> void:
 			and not guard.vision.can_process() and guard.vision.detection == 0.0,
 			"Every guard and its detection meter must remain inactive during preparation.")
 
+	_check_welcome_sign(level, player)
 	await _check_preparation_area(player, level)
 
 	var closed_panel := door.get_node("Hinge/DoorLeaf/DoorPanel") as StaticBody3D
@@ -168,6 +169,25 @@ func _check_preparation_and_starting_door() -> void:
 		"Reloading the map must reset the entrance to closed and return to preparation.")
 	restarted.queue_free()
 	await _physics_frames(2)
+
+
+func _check_welcome_sign(level: Node3D, player: FirstPersonPlayer) -> void:
+	var sign := level.get_node("WelcomeSign") as Node3D
+	var title := sign.get_node("Title") as Label3D
+	var subtitle := sign.get_node("Subtitle") as Label3D
+	_expect(title.text == "WELCOME TO THE MUSEUM MAP"
+		and subtitle.text == "Good luck with completing the task.",
+		"The entrance welcome sign must display both requested lines exactly.")
+	_expect(sign.global_position == Vector3(-20.37, 2.95, 0)
+		and sign.global_basis.z.dot(Vector3.LEFT) > 0.99,
+		"The welcome sign must sit above the entrance and face the exterior player spawn.")
+	for label in [title, subtitle]:
+		var screen_position := player.camera.unproject_position(label.global_position)
+		_expect(not player.camera.is_position_behind(label.global_position)
+			and player.camera.get_viewport().get_visible_rect().has_point(screen_position),
+			"Both welcome lines must be visible from the player's initial camera view.")
+	_expect(sign.find_children("*", "CollisionObject3D", true, false).is_empty(),
+		"The welcome sign must not add collision or obstruct the entrance path.")
 
 
 func _check_navigation_and_guards() -> void:

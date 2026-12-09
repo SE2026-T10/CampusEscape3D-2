@@ -6,6 +6,7 @@ Museum Heist là map bảo tàng graybox có thể chơi, được đăng ký tr
 
 - `scenes/museum_heist.tscn`: scene chính; giữ nguyên player, objective, stealth, menu và guard flow.
 - `scenes/museum_wings.tscn`: các wing room, wall divider/collision, finish sàn, ceiling, signage, props và năm hiding spots bổ sung; scene là child của `MuseumDecor` để static colliders thuộc navmesh source group hiện có.
+- `scenes/props/museum_welcome_sign.tscn`: plaque 3D gỗ tối/viền đồng, hai dòng chữ serif và đèn ấm; đặt trên cửa vào, không có collision.
 - `scripts/restricted_area_indicator.gd`: HUD map-local hiển thị mũi tên và khoảng cách tới archive chỉ khi objective restricted-area đang active.
 - `scenes/starting_door.tscn`, `scripts/starting_door.gd`, `scripts/mission_start_controller.gd`: cửa vào đóng lúc tải map; E chạy Tween, sau đó GameFlow mới bắt đầu mission và controller kích hoạt gameplay.
 - Preparation area: landing đá 7.2 × 18 m có floor collider khớp mesh, hai tường biên bên và một tường sau bằng đá; lối vào phía trước vẫn mở.

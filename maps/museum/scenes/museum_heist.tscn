@@ -36,6 +36,7 @@
 [ext_resource type="Script" path="res://shared/scripts/stealth/hiding_spot.gd" id="34_hiding_spot"]
 [ext_resource type="PackedScene" path="res://maps/museum/scenes/museum_wings.tscn" id="35_museum_wings"]
 [ext_resource type="Script" path="res://maps/museum/scripts/restricted_area_indicator.gd" id="36_restricted_indicator"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/props/museum_welcome_sign.tscn" id="37_welcome_sign"]
 
 [sub_resource type="Environment" id="Environment_museum"]
 background_mode = 1
@@ -445,6 +446,10 @@ shape = SubResource("BoxShape_hiding_spot")
 
 [node name="StartingDoor" parent="." instance=ExtResource("33_starting_door")]
 position = Vector3(-20, 0.225, 0)
+
+[node name="WelcomeSign" parent="." instance=ExtResource("37_welcome_sign")]
+position = Vector3(-20.37, 2.95, 0)
+rotation_degrees = Vector3(0, -90, 0)
 
 [node name="MuseumWings" parent="MuseumDecor" instance=ExtResource("35_museum_wings")]
 
