@@ -159,7 +159,7 @@ jobs:
     needs: export-web
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       pages: write
       id-token: write
@@ -170,6 +170,8 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          timeout: 1200000
 
   release:
     name: GitHub Release
