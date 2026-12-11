@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Downloads the official Godot build and the Windows x64 export templates,
+# Downloads the official Godot build and the requested export templates,
 # checks both against the SHA-512 sums published with the release, and
 # installs the templates where Godot looks for them.
 #
 #   GODOT_VERSION  default 4.7.2 (the "-stable" release)
 #   GODOT_DIR      default ~/godot (cache this folder between CI runs)
+#   GODOT_TEMPLATE_PLATFORM  windows (default) or web
 #
 # Prints the path of the Godot executable on the last line and, on GitHub
 # Actions, also writes GODOT=<path> to $GITHUB_ENV.
@@ -16,8 +17,19 @@ BASE="https://github.com/godotengine/godot-builds/releases/download/${VERSION}-s
 EDITOR_ZIP="Godot_v${VERSION}-stable_linux.x86_64.zip"
 EDITOR_BIN="$DIR/Godot_v${VERSION}-stable_linux.x86_64"
 TEMPLATES_TPZ="Godot_v${VERSION}-stable_export_templates.tpz"
-TEMPLATE_FILES=(version.txt windows_release_x86_64.exe windows_debug_x86_64.exe
-                windows_release_x86_64_console.exe windows_debug_x86_64_console.exe)
+case "${GODOT_TEMPLATE_PLATFORM:-windows}" in
+  windows)
+    TEMPLATE_FILES=(version.txt windows_release_x86_64.exe windows_debug_x86_64.exe
+                    windows_release_x86_64_console.exe windows_debug_x86_64_console.exe)
+    ;;
+  web)
+    TEMPLATE_FILES=(version.txt web_nothreads_release.zip web_nothreads_debug.zip)
+    ;;
+  *)
+    echo "Unknown GODOT_TEMPLATE_PLATFORM: $GODOT_TEMPLATE_PLATFORM" >&2
+    exit 1
+    ;;
+esac
 TEMPLATE_CACHE="$DIR/templates"
 TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${VERSION}.stable"
 
@@ -43,7 +55,7 @@ fi
 missing=0
 for f in "${TEMPLATE_FILES[@]}"; do [ -s "$TEMPLATE_CACHE/$f" ] || missing=1; done
 if [ "$missing" = 1 ]; then
-  echo "Downloading $TEMPLATES_TPZ (about 1.3 GB; only the Windows x64 templates are kept)" >&2
+  echo "Downloading $TEMPLATES_TPZ (about 1.3 GB; only the requested templates are kept)" >&2
   tmp="$(mktemp -d)"
   curl -fsSL --retry 3 -o "$tmp/$TEMPLATES_TPZ" "$BASE/$TEMPLATES_TPZ"
   verify "$TEMPLATES_TPZ" "$tmp/$TEMPLATES_TPZ"

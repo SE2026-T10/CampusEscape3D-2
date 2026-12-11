@@ -17,7 +17,7 @@ Menu chính có bốn bản đồ.
 - **K17 — 120 giây cuối** — cơ sở tình báo quân sự với ánh sáng bake và bốn lính dùng AI chung. Vượt cảm biến theo nhịp, giữ E mở niêm phong hồ sơ, hẹn radio gây nhiễu và rút lui trong 120 giây trước các mốc phong tỏa. Có thể chuẩn bị cửa hậu để mở nhanh khi cần đổi tuyến. [Cách chơi, mỹ thuật và kiểm tra](maps/intelligence/README.md).
 - **ISG Museum — Phi vụ bảo tàng** — nhận hợp đồng, lấy hiện vật và tìm đường thoát. Menu có thêm chế độ chỉnh map không bảo vệ. [Hướng dẫn Museum](maps/isg_museum/README.md).
 
-Trò chơi được phát triển bằng Godot và GDScript, dành cho máy tính Windows. Phiên bản hiện tại là **1.2.0**, khai báo tại `application/config/version` trong `project.godot`. Tên bản đồ, nhãn giao diện và định danh kỹ thuật được giữ nguyên để đối chiếu với trò chơi và mã nguồn.
+Trò chơi được phát triển bằng Godot và GDScript, dành cho máy tính Windows và trình duyệt trên máy tính. Phiên bản hiện tại là **1.2.0**, khai báo tại `application/config/version` trong `project.godot`. Tên bản đồ, nhãn giao diện và định danh kỹ thuật được giữ nguyên để đối chiếu với trò chơi và mã nguồn.
 
 ## Cấu trúc thư mục và cách tổ chức tệp
 
@@ -100,7 +100,13 @@ Chi tiết về cấu hình nhiệm vụ, giao diện HUD và lệnh kiểm tra:
 - **Bộ máy phát triển:** Godot **4.7.2 Stable**, bản chính thức (`4.7.2.stable.official.ed1daf0bf`). Các phiên bản khác chưa được hỗ trợ. Bộ kiểm thử và quy trình đóng gói đều kiểm tra đúng phiên bản này.
 - **Ngôn ngữ lập trình:** GDScript.
 - **Bộ kết xuất:** Compatibility (OpenGL).
-- **Nền tảng đích:** máy tính Windows (x86_64).
+- **Nền tảng đích:** máy tính Windows (x86_64) và trình duyệt máy tính hỗ trợ WebGL 2.
+
+## Chơi trên web
+
+Mở bản Web đã triển khai và chọn bản đồ từ menu. Dùng bàn phím và chuột. Nếu con trỏ còn hiện sau khi vào map, bấm vào vùng game để bắt chuột. Dùng `P` để tạm dừng. [Chơi Campus Escape 3D](https://se2026-t10.github.io/CampusEscape3D-2/)
+
+Bản Web được xuất tự động từ `main` sau khi kiểm thử thành công. Xem cách chạy thử tại máy và thiết lập GitHub Pages trong [hướng dẫn build Web](docs/BUILD.md#web-and-github-pages).
 
 ## Cài đặt
 
