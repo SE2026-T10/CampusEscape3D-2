@@ -2,6 +2,7 @@ extends SceneTree
 
 ## Default writes; --check compares semantic trees and never writes resources.
 const Art := preload("res://maps/isg_museum/tools/environment_art_builder.gd")
+const CourtyardInstances := preload("res://maps/isg_museum/scripts/courtyard_mesh_instances.gd")
 # Godot stores mesh normals and tangents in a quantized form. A reimport can
 # shift their decoded values slightly; positions, indices and UVs must still match.
 const MESH_DIRECTION_TOLERANCE := 0.00025
@@ -163,9 +164,11 @@ static func _signature(root_node: Node, node: Node, rows: Array[String], directi
 	var directions: Variant = null if directions_by_path == null else []
 	if node is Node3D:
 		row += str(node.transform)+str(node.visible)
-	if node is MeshInstance3D:
+	if node is CourtyardInstances:
+		row += resource_key(node.shared_mesh,directions)+str(node.placements)+resource_key(node.material_override)
+	elif node is MeshInstance3D:
 		row += resource_key(node.mesh,directions)+resource_key(node.material_override)
-	if node is MultiMeshInstance3D:
+	elif node is MultiMeshInstance3D:
 		row += resource_key(node.multimesh.mesh,directions)+str(node.multimesh.instance_count)+resource_key(node.material_override)
 		for i in node.multimesh.instance_count:
 			row += str(node.multimesh.get_instance_transform(i))

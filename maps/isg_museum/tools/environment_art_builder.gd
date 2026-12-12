@@ -277,8 +277,8 @@ func apply_to_geometry(scene: Node3D, layout: Dictionary) -> void:
 	gardner.apply_geometry_palette(scene)
 
 func batch_visuals(parent: Node3D) -> void:
-	# Static batching also works with Godot's headless dummy renderer, which does
-	# not retain MultiMesh transform buffers when serializing offline resources.
+	# Batch small and nonidentical pieces. Large repeated courtyard pieces save
+	# their shared mesh and placements, then recreate the static batch on load.
 	# Collision bodies remain separate so the real gaps still pass sight rays.
 	var batches := {}
 	for visual in parent.find_children("*","MeshInstance3D",true,false):
@@ -303,12 +303,22 @@ func batch_visuals(parent: Node3D) -> void:
 		var members: Array = batches[key]
 		if members.size() < 2:
 			continue
-		var batch := MeshInstance3D.new()
+		var first := members[0] as MeshInstance3D
+		var shared := first.mesh as ArrayMesh
+		var share_mesh: bool = parent.name in [&"Arcade", &"Balustrades"] and shared != null \
+			and not first.get_meta("arch_spandrel", false) \
+			and shared.surface_get_array_len(0) >= 1024 \
+			and members.all(func(member: MeshInstance3D) -> bool: return member.mesh == shared)
+		var batch: GeometryInstance3D
+		var placements: Array[Transform3D] = []
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for i in members.size():
-			for part in members[i].mesh.get_surface_count():
-				surface.append_from(members[i].mesh,part,relative_transform(parent,members[i]))
+			var relative := relative_transform(parent,members[i])
+			if share_mesh:
+				placements.append(relative)
+			else:
+				surface.append_from(members[i].mesh,0,relative)
 			var hidden_root: Node3D = members[i]
 			var ancestor: Node = members[i].get_parent()
 			while ancestor != parent:
@@ -317,12 +327,21 @@ func batch_visuals(parent: Node3D) -> void:
 				ancestor = ancestor.get_parent()
 			hidden_root.hide()
 			hidden_root.set_meta("art_hidden",true)
-		batch.mesh = surface.commit()
-		if members[0].get_meta("arch_spandrel",false):
+		if share_mesh:
+			var shared_batch := preload("res://maps/isg_museum/scripts/courtyard_mesh_instances.gd").new()
+			shared_batch.shared_mesh = shared
+			shared_batch.placements = placements
+			batch = shared_batch
+		else:
+			var static_batch := MeshInstance3D.new()
+			static_batch.mesh = surface.commit()
+			batch = static_batch
+		if first.get_meta("arch_spandrel",false):
 			# Different rotated bay transforms produced sub-micrometre gaps/overlaps
 			# at 13.72/16.28 m, visible as bright raster seams. Weld their final X/Z
 			# coordinates after transformation; keep the shared arch profile's Y.
-			var arrays := batch.mesh.surface_get_arrays(0)
+			var static_batch := batch as MeshInstance3D
+			var arrays := static_batch.mesh.surface_get_arrays(0)
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			for vertex in vertices.size():
 				vertices[vertex].x = snappedf(vertices[vertex].x,.00001)
@@ -330,7 +349,7 @@ func batch_visuals(parent: Node3D) -> void:
 			arrays[Mesh.ARRAY_VERTEX] = vertices
 			var welded := ArrayMesh.new()
 			welded.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-			batch.mesh = welded
+			static_batch.mesh = welded
 		batch.material_override = members[0].material_override
 		batch.set_meta("art_batch",true)
 		if members[0].has_meta("material_role"): batch.set_meta("material_role",members[0].get_meta("material_role"))
