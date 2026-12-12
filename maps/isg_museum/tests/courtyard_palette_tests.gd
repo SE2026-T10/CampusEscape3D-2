@@ -189,6 +189,17 @@ func production_run(host: Node) -> void:
 	host.add_child(editing)
 	for i in 10: await host.get_tree().physics_frame
 	check(editing.disable_guards_for_editing and not editing.has_node("Guard_G3"),"Editing F6 retains the saved palette and removes guards")
+	var art_root := editing.get_node("NavigationRegion3D/Geometry/EnvironmentArt")
+	for row in [["Arcade/Batch128", 40], ["Balustrades/Batch7", 16]]:
+		var batch := art_root.get_node(row[0]) as MeshInstance3D
+		var shared: Mesh = batch.get("shared_mesh")
+		check(batch.mesh != null and shared != null and batch.get("placements").size() == row[1]
+			and batch.mesh.surface_get_array_index_len(0) == shared.surface_get_array_index_len(0) * row[1],
+			"Saved courtyard placements reconstruct the complete static batch: " + row[0])
+		for property in batch.get_property_list():
+			if property.name == &"mesh":
+				check(not (property.usage & PROPERTY_USAGE_STORAGE),
+					"Editor saves exclude the generated courtyard mesh: " + row[0])
 	check(editing.get_node("NavigationRegion3D/Teammate").has_node("Visual") and editing.get_node("NavigationRegion3D/ServiceExpansion/Receptionist").has_node("Visual"),"Both skeletal NPCs are retained in editing mode")
 	var player := editing.get_node("Player") as FirstPersonPlayer
 	player.position = Vector3(18,.05,7.5)
