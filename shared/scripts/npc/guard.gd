@@ -144,6 +144,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not _has_physics_space():
+		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	if machine.current != GuardStateMachine.NONE:
@@ -423,10 +425,17 @@ func _remaining_path_length() -> float:
 
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
+	# Navigation avoidance can still send a velocity after the guard leaves the physics space.
+	if not can_process() or not PhysicsServer3D.body_get_space(get_rid()).is_valid():
+		return
+	if not _has_physics_space():
+		return
 	_move(safe_velocity, get_physics_process_delta_time())
 
 
 func _move(horizontal: Vector3, delta: float) -> void:
+	if not _has_physics_space():
+		return
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	var weight := clampf(turn_speed * delta, 0.0, 1.0)
@@ -435,6 +444,13 @@ func _move(horizontal: Vector3, delta: float) -> void:
 	elif not is_nan(_face_yaw):
 		rotation.y = lerp_angle(rotation.y, _face_yaw, weight * 0.5)
 	move_and_slide()
+
+
+func _has_physics_space() -> bool:
+	if not is_inside_tree():
+		return false
+	var body_rid := get_rid()
+	return body_rid.is_valid() and PhysicsServer3D.body_get_space(body_rid).is_valid()
 
 
 # --- Debug -----------------------------------------------------------------------

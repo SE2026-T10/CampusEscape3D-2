@@ -123,6 +123,8 @@ func finish_level() -> void:
 
 
 func _catch(guard: Guard) -> void:
+	if status in [Status.CAUGHT, Status.ESCAPED]:
+		return
 	catches += 1
 	_reset_left = reset_delay
 	# Freeze the scene's actors while the "caught" screen shows.

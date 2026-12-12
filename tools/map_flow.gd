@@ -9,10 +9,10 @@ extends SceneTree
 ##   - the previous scene and its systems are freed (no stale references)
 ##   - exactly one of each level system (no duplicates), none on the menu
 ##   - each level's signal connections are made once (counts do not grow)
-##   - the game is playing and unpaused in a level, the cursor free on the menu
+##   - each map starts in its configured state and unpaused, the cursor free on the menu
 ##   - node and orphan counts on the menu do not grow from cycle to cycle
-##   - the mission starts clean on every load: progress made before Restart
-##     (first objectives completed, access doors opened) is gone afterwards
+##   - every map starts in its expected state; Museum Heist opens its entrance
+##     before making progress, and Restart returns it to preparation
 ##
 ##   godot --headless --path . --script res://tools/map_flow.gd
 ##   godot --path . --resolution 1280x720 --script res://tools/map_flow.gd -- --out=maps/library/docs/phase2
@@ -72,7 +72,7 @@ func _run() -> void:
 			if cycle == 0:
 				await _shot("level_" + String(entry.id) + ("_test" if entry.get("is_test", false) else ""))
 			# Make some progress, to check that Restart throws it away.
-			var made := _make_progress(level)
+			var made := await _make_progress(level)
 			_check(made, "Cycle %d: %s — progress made before restarting." % [cycle + 1, title])
 			# Restart it from the pause menu.
 			before = weakref(level)
@@ -133,7 +133,10 @@ func _check_level(level: Node, path: String, previous: WeakRef, what: String) ->
 	_levels_loaded += 1
 	var ok := level != null and level.scene_file_path == path and previous.get_ref() == null
 	var flow := GameFlow.find(level) if level else null
-	ok = ok and flow != null and flow.state == G.PLAYING and not paused
+	var starts_in_preparation := _is_museum_heist(level)
+	var initial_state_name := "PREPARATION" if starts_in_preparation else "PLAYING"
+	var initial_state := G.PREPARATION if starts_in_preparation else G.PLAYING
+	ok = ok and flow != null and flow.state == initial_state and not paused
 	var counts := _group_counts()
 	for g in LEVEL_SYSTEMS + MISSION_SYSTEMS:
 		ok = ok and counts[g] == SceneChecks.expected_systems(level,g)
@@ -149,13 +152,14 @@ func _check_level(level: Node, path: String, previous: WeakRef, what: String) ->
 		_connection_counts[path] = connections
 	var same: bool = connections == _connection_counts[path]
 	var museum := level!=null and SceneChecks.is_museum(level)
-	var expected_reset := 2 if museum or SceneChecks.expected_systems(level,"checkpoint_manager")==1 else 1
+	var expected_reset := SceneChecks.expected_level_resets(level)
 	ok = ok and same and connections.get("player_caught", 0) == (2 if museum else 1)
 	ok = ok and connections.get("level_reset",0)==expected_reset
-	var callbacks := SceneChecks.required_callbacks(level) if level else {"missing_level":0}
+	var callbacks: Dictionary = connections.get("required_callbacks", {"missing_level": 0})
 	ok = ok and callbacks.values().all(func(count): return count==1)
-	_check(ok, "%s: loads %s, previous scene freed, playing and unpaused, one of each system %s, connections %s%s." % [
-		what, path.get_file(), counts, connections, "" if same else " (first load: %s)" % [_connection_counts[path]]])
+	_check(ok, "%s: loads %s, previous scene freed, starts in %s and unpaused, one of each system %s, connections %s%s." % [
+		what, path.get_file(), initial_state_name, counts, connections,
+		"" if same else " (first load: %s)" % [_connection_counts[path]]])
 
 
 ## Completes the first two objectives and opens every access door. True if anything changed.
@@ -163,6 +167,23 @@ func _make_progress(level: Node) -> bool:
 	var objectives := SceneChecks.objectives(level)
 	if objectives == null:
 		return false
+	if _is_museum_heist(level):
+		var player := level.get_node("Player") as FirstPersonPlayer
+		var door := level.get_node("StartingDoor") as StartingDoor
+		player.global_position = Vector3(-22.2, 0.05, 0)
+		player.velocity = Vector3.ZERO
+		player.camera.look_at(door.global_position + Vector3(-0.65, 1.4, 0))
+		await _physics_frames(3)
+		await _press_physical_e()
+		for _frame in 180:
+			if door.is_open:
+				break
+			await physics_frame
+		if not door.is_open or GameFlow.find(level).state != G.PLAYING:
+			return false
+		objectives.complete(ObjectiveManager.ENTER_LIBRARY)
+		objectives.complete(ObjectiveManager.REACH_RESTRICTED)
+		return objectives.completed_count() >= 2
 	if SceneChecks.is_museum(level):
 		var contract := SceneChecks.owned_system(level,&"museum_contract")
 		if contract==null: return false
@@ -183,6 +204,19 @@ func _make_progress(level: Node) -> bool:
 func _mission_is_clean(level: Node) -> bool:
 	var objectives := SceneChecks.objectives(level)
 	if objectives==null: return false
+	if _is_museum_heist(level):
+		var flow := GameFlow.find(level)
+		var door := level.get_node("StartingDoor") as StartingDoor
+		var stealth := StealthDirector.find(level)
+		var guards := level.get_node("Guards") as Node3D
+		var hud := level.get_node("ObjectiveHud") as ObjectiveHud
+		return flow != null and flow.state == G.PREPARATION and flow.play_time == 0.0 \
+			and not objectives.active and objectives.get_ids().is_empty() \
+			and not door.is_opening and not door.is_open and is_zero_approx(door._hinge.rotation.y) \
+			and guards.process_mode == Node.PROCESS_MODE_DISABLED \
+			and stealth != null and not stealth.can_process() \
+			and not hud.mission_visible and not hud._panel.visible \
+			and not (level.get_node("StealthHud") as CanvasLayer).visible
 	if SceneChecks.is_museum(level):
 		var contract := SceneChecks.owned_system(level,&"museum_contract")
 		return contract!=null and not contract.accepted and not contract.has_ticket and not contract.ticket_scanned \
@@ -195,6 +229,29 @@ func _mission_is_clean(level: Node) -> bool:
 	var doors_closed := get_nodes_in_group("access_doors").all(func(d): return not d.is_open)
 	return objectives.completed_count() == 0 and objectives.current() == objectives.get_ids()[0] \
 		and doors_closed and checkpoints.active == null
+
+
+func _is_museum_heist(level: Node) -> bool:
+	return level != null and level.scene_file_path == LevelCatalog.scene_of(LevelCatalog.MUSEUM_HEIST)
+
+
+func _press_physical_e() -> void:
+	var press := InputEventKey.new()
+	press.physical_keycode = KEY_E
+	press.pressed = true
+	root.push_input(press)
+	await physics_frame
+	var release := InputEventKey.new()
+	release.physical_keycode = KEY_E
+	release.pressed = false
+	root.push_input(release)
+	await physics_frame
+	await physics_frame
+
+
+func _physics_frames(count: int) -> void:
+	for _frame in count:
+		await physics_frame
 
 
 func _check_menu(menu: Node, _index: int) -> void:

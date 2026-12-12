@@ -59,12 +59,19 @@ func _check_state_machine() -> void:
 	var m := GameStateMachine.new()
 	var seen: Array = []
 	m.state_changed.connect(func(from, to): seen.append([from, to]))
-	_expect(GameStateMachine.State.keys() == ["PLAYING", "CAUGHT", "PAUSED", "WIN", "FAILED"], "Game states include a separate mission failure.")
+	_expect(GameStateMachine.State.keys() == ["PLAYING", "CAUGHT", "PAUSED", "WIN", "FAILED", "PREPARATION"], "Game states include mission preparation.")
 	_expect(m.current == G.PLAYING and m.history == [G.PLAYING], "The game should start PLAYING.")
 	# Every allowed transition, and nothing else.
-	var allowed := {G.PLAYING: [G.CAUGHT, G.PAUSED, G.WIN, G.FAILED], G.CAUGHT: [G.PLAYING], G.PAUSED: [G.PLAYING], G.WIN: [], G.FAILED: [G.PLAYING]}
+	var allowed := {
+		G.PLAYING: [G.CAUGHT, G.PAUSED, G.WIN, G.FAILED],
+		G.CAUGHT: [G.PLAYING, G.PREPARATION],
+		G.PAUSED: [G.PLAYING, G.PREPARATION],
+		G.WIN: [],
+		G.FAILED: [G.PLAYING],
+		G.PREPARATION: [G.PLAYING, G.PAUSED],
+	}
 	for from in allowed:
-		for to in [G.PLAYING, G.CAUGHT, G.PAUSED, G.WIN, G.FAILED]:
+		for to in range(GameStateMachine.State.size()):
 			var probe := GameStateMachine.new()
 			probe.current = from
 			var expected: bool = to in allowed[from]
@@ -77,12 +84,24 @@ func _check_state_machine() -> void:
 	_expect(not m.request(G.PLAYING), "PLAYING → PLAYING is a duplicate.")
 	_expect(seen == [[G.PLAYING, G.PAUSED], [G.PAUSED, G.PLAYING]], "Each accepted transition is reported exactly once (got %s)." % [seen])
 	_expect(m.rejected_count == 3 and m.history == [G.PLAYING, G.PAUSED, G.PLAYING], "Rejected requests are counted and not recorded.")
+	var preparation := GameStateMachine.new()
+	_expect(preparation.set_initial_state(G.PREPARATION)
+		and preparation.current == G.PREPARATION
+		and preparation.history == [G.PREPARATION],
+		"A map may start in PREPARATION without recording a fake transition.")
+	_expect(preparation.request(G.PAUSED) and preparation.request(G.PREPARATION)
+		and preparation.request(G.PLAYING),
+		"Pausing preparation must resume to PREPARATION before starting the mission.")
+	_expect(preparation.history == [G.PREPARATION, G.PAUSED, G.PREPARATION, G.PLAYING],
+		"Preparation resume and mission start should be distinct transitions.")
 	# Caught can't be paused or won; a win is final.
 	m.request(G.CAUGHT)
-	_expect(not m.request(G.PAUSED) and not m.request(G.WIN) and not m.request(G.CAUGHT), "From CAUGHT only PLAYING (respawn) is allowed.")
+	_expect(not m.request(G.PAUSED) and not m.request(G.WIN) and not m.request(G.CAUGHT),
+		"From CAUGHT, pause, win, and duplicate catch requests are refused.")
+	_expect(m.request(G.PREPARATION), "A map can return to PREPARATION after a full caught reset.")
 	m.request(G.PLAYING)
 	m.request(G.WIN)
-	for to in [G.PLAYING, G.CAUGHT, G.PAUSED, G.WIN, G.FAILED]:
+	for to in range(GameStateMachine.State.size()):
 		_expect(not m.request(to), "WIN is final; %s must be refused." % GameStateMachine.name_of(to))
 
 

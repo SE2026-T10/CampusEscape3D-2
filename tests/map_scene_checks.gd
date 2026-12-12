@@ -22,6 +22,19 @@ static func expected_systems(scene: Node, group: String) -> int:
 	if group=="objective_manager": return 1 if has_mission else 0
 	return 1
 
+
+static func expected_level_resets(scene: Node) -> int:
+	var has_map_reset := is_museum(scene) or expected_systems(scene, "checkpoint_manager") == 1
+	return 1 + int(has_map_reset) + _grocery_shoppers(scene).size()
+
+
+static func _grocery_shoppers(scene: Node) -> Array[Node]:
+	if scene == null or not scene.is_inside_tree() or scene.scene_file_path != LevelCatalog.scene_of(LevelCatalog.GROCERY):
+		return []
+	return scene.get_tree().get_nodes_in_group(&"shoppers").filter(func(shopper: Node) -> bool:
+		return scene.is_ancestor_of(shopper))
+
+
 static func count_callback(event: Signal, target: Object, method: StringName) -> int:
 	var count := 0
 	for entry in event.get_connections():
@@ -46,4 +59,7 @@ static func required_callbacks(scene: Node) -> Dictionary:
 		var checkpoint := owned_system(scene,&"checkpoint_manager")
 		if expected_systems(scene,"checkpoint_manager")==1:
 			result["CheckpointManager.level_reset"] = count_callback(director.level_reset,checkpoint,&"restore_checkpoint") if checkpoint else 0
+	for shopper in _grocery_shoppers(scene):
+		var callback_name := "%s.level_reset" % scene.get_path_to(shopper)
+		result[callback_name] = count_callback(director.level_reset, shopper, &"reset_to_start")
 	return result

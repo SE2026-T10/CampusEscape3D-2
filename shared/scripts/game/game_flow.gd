@@ -1,7 +1,7 @@
 class_name GameFlow
 extends Node
 
-## Runs the game-level state machine (PLAYING / CAUGHT / PAUSED / WIN / FAILED) for a
+## Runs the game-level state machine (PREPARATION / PLAYING / CAUGHT / PAUSED / WIN / FAILED) for a
 ## level, and everything that depends on it:
 ##   - pausing: the whole scene tree pauses (guards, navigation, physics, noise,
 ##     timers), except this node and the menus, which run with PROCESS_MODE_ALWAYS
@@ -10,7 +10,7 @@ extends Node
 ##   - caught and respawn: follows StealthDirector (player_caught, level_reset)
 ##   - victory: follows ObjectiveManager.level_completed
 ##   - restart and return to the main menu (scene changes)
-## The pause action is Escape (or P). Losing window focus while playing pauses too.
+## The pause action is Escape (or P). Losing window focus during play/preparation pauses too.
 
 signal state_changed(from: GameStateMachine.State, to: GameStateMachine.State)
 
@@ -18,6 +18,10 @@ const MAIN_MENU_SCENE := "res://shared/scenes/ui/main_menu.tscn"
 
 ## Level loaded by restart() when this node's scene has no file path.
 @export_file("*.tscn") var fallback_level_scene := "res://maps/tutorial/scenes/library_graybox.tscn"
+## Maps can defer gameplay until a scene-local preparation step is complete.
+@export var initial_state: GameStateMachine.State = GameStateMachine.State.PLAYING
+## State after a caught respawn. Museum Heist resets the attempt through PREPARATION.
+@export var caught_reset_state: GameStateMachine.State = GameStateMachine.State.PLAYING
 
 var machine := GameStateMachine.new()
 ## Seconds spent in PLAYING (not paused, not on the caught screen).
@@ -30,6 +34,7 @@ var applied_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var change_scene: Callable
 ## Scene changes requested so far (at most one: the level is being left after it).
 var scene_requests: Array[String] = []
+var _resume_state := GameStateMachine.State.PLAYING
 
 var state: GameStateMachine.State:
 	get:
@@ -43,6 +48,8 @@ func _init() -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("game_flow")
+	if initial_state != GameStateMachine.State.PLAYING:
+		machine.set_initial_state(initial_state)
 	machine.state_changed.connect(_on_machine_state_changed)
 	get_tree().paused = false
 	GameSettings.apply(get_tree())   # expansion Phase 7: interface size, volume, captions
@@ -81,13 +88,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and state == GameStateMachine.State.PLAYING:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() \
+			and state in [GameStateMachine.State.PLAYING, GameStateMachine.State.PREPARATION]:
 		pause()
 
 
 # --- Requests -------------------------------------------------------------------------
 
 func pause() -> bool:
+	if state not in [GameStateMachine.State.PLAYING, GameStateMachine.State.PREPARATION]:
+		return false
+	_resume_state = state
 	return machine.request(GameStateMachine.State.PAUSED)
 
 
@@ -112,11 +123,17 @@ func retry_checkpoint() -> bool:
 
 
 func resume() -> bool:
-	return state == GameStateMachine.State.PAUSED and machine.request(GameStateMachine.State.PLAYING)
+	return state == GameStateMachine.State.PAUSED and machine.request(_resume_state)
+
+
+## Starts a prepared mission once its map-specific entrance sequence is complete.
+func start_mission() -> bool:
+	return state == GameStateMachine.State.PREPARATION and not is_leaving() \
+		and machine.request(GameStateMachine.State.PLAYING)
 
 
 func toggle_pause() -> bool:
-	if state == GameStateMachine.State.PLAYING:
+	if state in [GameStateMachine.State.PLAYING, GameStateMachine.State.PREPARATION]:
 		return pause()
 	if state == GameStateMachine.State.PAUSED:
 		return resume()
@@ -144,7 +161,15 @@ func _on_player_caught(_by: Node) -> void:
 
 
 func _on_level_reset() -> void:
-	if state in [GameStateMachine.State.CAUGHT, GameStateMachine.State.FAILED]:
+	if state == GameStateMachine.State.CAUGHT:
+		if caught_reset_state not in [GameStateMachine.State.PLAYING, GameStateMachine.State.PREPARATION]:
+			push_error("Caught reset state must be PLAYING or PREPARATION.")
+			return
+		if caught_reset_state == GameStateMachine.State.PREPARATION:
+			play_time = 0.0
+			failure_reason = ""
+		machine.request(caught_reset_state)
+	elif state == GameStateMachine.State.FAILED:
 		machine.request(GameStateMachine.State.PLAYING)
 
 

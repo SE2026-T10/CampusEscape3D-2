@@ -75,6 +75,13 @@ func get_active_events() -> Array[NoiseEvent]:
 	return _active.filter(func(e: NoiseEvent): return not e.is_expired(now))
 
 
+## Drops transient noise so a reset attempt cannot react to old events.
+func clear_events() -> void:
+	_active.clear()
+	if _debug:
+		_debug.mesh = null
+
+
 func _draw_rings() -> void:
 	var mesh := ImmediateMesh.new()
 	var drew := false

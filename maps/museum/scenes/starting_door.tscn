@@ -1,0 +1,101 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://maps/museum/scripts/starting_door.gd" id="1_starting_door"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_interaction"]
+size = Vector3(0.9, 2.5, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_panel"]
+size = Vector3(0.18, 2.55, 2.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_panel"]
+size = Vector3(0.18, 2.55, 2.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame_post"]
+size = Vector3(0.38, 3.0, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame_lintel"]
+size = Vector3(0.42, 0.34, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_inset"]
+size = Vector3(0.055, 0.82, 0.72)
+
+[sub_resource type="SphereMesh" id="SphereMesh_handle"]
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="Material_mahogany"]
+albedo_color = Color(0.19, 0.075, 0.045, 1)
+metallic = 0.12
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="Material_brass"]
+albedo_color = Color(0.66, 0.43, 0.16, 1)
+metallic = 0.72
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="Material_limestone"]
+albedo_color = Color(0.69, 0.63, 0.52, 1)
+roughness = 0.84
+
+[node name="StartingDoor" type="Area3D"]
+script = ExtResource("1_starting_door")
+prompt = "Open Door"
+available_during_preparation = true
+hinge_path = NodePath("Hinge")
+
+[node name="InteractionShape" type="CollisionShape3D" parent="."]
+position = Vector3(-0.65, 1.4, 0)
+shape = SubResource("BoxShape_interaction")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="."]
+position = Vector3(0.2, 1.5, -1.65)
+mesh = SubResource("BoxMesh_frame_post")
+material_override = SubResource("Material_limestone")
+
+[node name="FrameRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.2, 1.5, 1.65)
+mesh = SubResource("BoxMesh_frame_post")
+material_override = SubResource("Material_limestone")
+
+[node name="FrameLintel" type="MeshInstance3D" parent="."]
+position = Vector3(0.2, 3.02, 0)
+mesh = SubResource("BoxMesh_frame_lintel")
+material_override = SubResource("Material_limestone")
+
+[node name="Hinge" type="Node3D" parent="."]
+position = Vector3(0, 0, -1.325)
+
+[node name="DoorLeaf" type="Node3D" parent="Hinge"]
+position = Vector3(0, 0, 1.325)
+
+[node name="DoorPanel" type="StaticBody3D" parent="Hinge/DoorLeaf"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/DoorLeaf/DoorPanel"]
+position = Vector3(0, 1.275, 0)
+shape = SubResource("BoxShape_panel")
+
+[node name="Mesh" type="MeshInstance3D" parent="Hinge/DoorLeaf/DoorPanel"]
+position = Vector3(0, 1.275, 0)
+mesh = SubResource("BoxMesh_panel")
+material_override = SubResource("Material_mahogany")
+
+[node name="InsetUpper" type="MeshInstance3D" parent="Hinge/DoorLeaf"]
+position = Vector3(-0.105, 2.05, 0)
+mesh = SubResource("BoxMesh_inset")
+material_override = SubResource("Material_brass")
+
+[node name="InsetLower" type="MeshInstance3D" parent="Hinge/DoorLeaf"]
+position = Vector3(-0.105, 0.78, 0)
+mesh = SubResource("BoxMesh_inset")
+material_override = SubResource("Material_brass")
+
+[node name="HandleOutside" type="MeshInstance3D" parent="Hinge/DoorLeaf"]
+position = Vector3(-0.17, 1.4, 0.94)
+mesh = SubResource("SphereMesh_handle")
+material_override = SubResource("Material_brass")
+
+[node name="HandleInside" type="MeshInstance3D" parent="Hinge/DoorLeaf"]
+position = Vector3(0.17, 1.4, 0.94)
+mesh = SubResource("SphereMesh_handle")
+material_override = SubResource("Material_brass")

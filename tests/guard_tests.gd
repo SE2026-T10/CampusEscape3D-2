@@ -29,6 +29,7 @@ func run(host: Node) -> Array[String]:
 	var entrance := Vector3(0, 0, 18)
 	_expect(await TestUtils.add_level_and_wait_for_navigation(_host, _level, entrance), "Navigation map never became ready.")
 	_map = (_level.get_node("NavigationRegion3D") as NavigationRegion3D).get_navigation_map()
+	await _check_removed_guard_does_not_move()
 	_check_level_guards()
 
 	_previous_time_scale = Engine.time_scale
@@ -87,6 +88,23 @@ func _check_guard_scene() -> void:
 	_expect(guard.get_node_or_null("DebugLabel") is Label3D, "Guard needs a DebugLabel.")
 	_expect(guard.collision_layer == 4, "Guard should be on the 'npc' physics layer (3).")
 	_expect(guard.collision_mask & 1 != 0, "Guard must collide with the world layer.")
+	guard.free()
+
+
+func _check_removed_guard_does_not_move() -> void:
+	var route := _make_route("RemovedGuardRoute", [Vector3(1, 0, 2)], 0.5, true)
+	var guard := _spawn_guard("RemovedGuard", route, Vector3(1, 0, 2))
+	await _physics_frames(2)
+	_expect(PhysicsServer3D.body_get_space(guard.get_rid()).is_valid(),
+		"An in-tree guard must be associated with the level's physics space.")
+	guard.velocity = Vector3(1, -2, 3)
+	_level.remove_child(guard)
+	_expect(not PhysicsServer3D.body_get_space(guard.get_rid()).is_valid(),
+		"A removed guard must no longer be associated with a physics space.")
+	guard._on_velocity_computed(Vector3(5, 0, 0))
+	guard._physics_process(1.0 / Engine.physics_ticks_per_second)
+	_expect(guard.velocity == Vector3(1, -2, 3),
+		"Physics and avoidance callbacks must not change a removed guard.")
 	guard.free()
 
 

@@ -55,6 +55,8 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 ## True while crouched (holding the crouch action, or held down by something overhead).
 var is_crouching := false
+var is_hiding := false
+var _hiding_spot: HidingSpot
 
 var _spawn_transform: Transform3D
 var _capsule: CapsuleShape3D
@@ -95,6 +97,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if global_position.y < fall_limit_y:
 		respawn()
+		return
+
+	if is_hiding:
+		velocity = Vector3.ZERO
+		move_and_slide()
 		return
 
 	if not is_on_floor():
@@ -155,6 +162,10 @@ func respawn() -> void:
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
 	head.rotation = Vector3.ZERO
+	if _hiding_spot:
+		_hiding_spot.clear_player(self)
+	is_hiding = false
+	_hiding_spot = null
 	set_crouching(false)
 	head.position.y = stand_eye_height
 	if stamina:
@@ -171,6 +182,31 @@ func set_crouching(crouch: bool) -> void:
 	var height := crouch_height if crouch else stand_height
 	_capsule.height = height
 	_collision.position.y = height / 2.0
+
+
+func enter_hiding(spot: HidingSpot) -> bool:
+	if is_hiding or spot == null:
+		return false
+	is_hiding = true
+	_hiding_spot = spot
+	velocity = Vector3.ZERO
+	global_position = spot.get_hide_position()
+	set_crouching(true)
+	head.position.y = crouch_eye_height
+	return true
+
+
+func exit_hiding() -> bool:
+	if not is_hiding or _hiding_spot == null:
+		return false
+	var exit_position := _hiding_spot.get_exit_position()
+	_hiding_spot = null
+	is_hiding = false
+	global_position = exit_position
+	velocity = Vector3.ZERO
+	set_crouching(false)
+	head.position.y = stand_eye_height
+	return true
 
 
 func _update_crouch(delta: float) -> void:

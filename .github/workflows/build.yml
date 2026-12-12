@@ -1,7 +1,9 @@
 # Campus Escape 3D — automated build.
 #
-#   push to Development, main or twp, pull request to Development/main, manual run:
+#   push or pull request to Development, main or twp, manual run:
 #       validate → tests → Windows x64 export → build uploaded as an artifact
+#   pull requests to main also check the Web export.
+#   successful builds of main export and deploy Web to GitHub Pages.
 #   push of a version tag (v1.0.0, …):
 #       the same, then a GitHub Release with the zipped build attached
 #
@@ -18,7 +20,7 @@ on:
     branches: [Development, main, twp]
     tags: ["v*.*.*"]
   pull_request:
-    branches: [Development, main]
+    branches: [Development, main, twp]
   workflow_dispatch:
 
 permissions:
@@ -109,6 +111,67 @@ jobs:
           path: ci-logs/
           if-no-files-found: ignore
           retention-days: 14
+
+  export-web:
+    name: Export Web
+    needs: validate-and-test
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GODOT_TEMPLATE_PLATFORM: web
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Cache Godot and Web export templates
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.GODOT_DIR }}
+          key: godot-${{ env.GODOT_VERSION }}-linux-web-nothreads-templates-v1
+
+      - name: Set up Godot ${{ env.GODOT_VERSION }} (checksums verified)
+        run: bash tools/ci/setup_godot.sh
+
+      - name: Import and validate project
+        run: bash tools/ci/validate.sh
+
+      - name: Export and check Web release build
+        run: bash tools/ci/export_web.sh
+
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
+      - name: Upload Web export logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-export-logs
+          path: ci-logs/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  deploy-web:
+    name: Deploy Web to GitHub Pages
+    needs: export-web
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1200000
 
   release:
     name: GitHub Release

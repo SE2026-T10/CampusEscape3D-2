@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Material_walnut"]
+albedo_color = Color(0.28, 0.16, 0.1, 1)
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="Material_panel"]
+albedo_color = Color(0.42, 0.27, 0.16, 1)
+roughness = 0.58
+
+[sub_resource type="StandardMaterial3D" id="Material_brass"]
+albedo_color = Color(0.68, 0.49, 0.22, 1)
+metallic = 0.72
+roughness = 0.28
+
+[sub_resource type="BoxMesh" id="Mesh_body"]
+material = SubResource("Material_walnut")
+size = Vector3(1.6, 2.2, 0.95)
+
+[sub_resource type="BoxMesh" id="Mesh_door"]
+material = SubResource("Material_panel")
+size = Vector3(1.34, 1.82, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_trim"]
+material = SubResource("Material_brass")
+size = Vector3(1.72, 0.12, 1.05)
+
+[sub_resource type="BoxMesh" id="Mesh_handle"]
+material = SubResource("Material_brass")
+size = Vector3(0.06, 0.18, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(1.6, 2.2, 0.95)
+
+[node name="MuseumStorageCabinet" type="StaticBody3D" groups=["museum_hiding_cover"]]
+collision_layer = 1
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.1, 0)
+mesh = SubResource("Mesh_body")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("Shape_body")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+position = Vector3(0, 1.1, 0)
+avoidance_enabled = true
+radius = 1.0
+height = 2.2
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.09, 0)
+mesh = SubResource("Mesh_trim")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.18, 0)
+mesh = SubResource("Mesh_trim")
+
+[node name="DoorPanel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.12, 0.5)
+mesh = SubResource("Mesh_door")
+
+[node name="HandleLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42, 1.12, 0.56)
+mesh = SubResource("Mesh_handle")
+
+[node name="HandleRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.42, 1.12, 0.56)
+mesh = SubResource("Mesh_handle")

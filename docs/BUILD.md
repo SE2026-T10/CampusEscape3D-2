@@ -10,7 +10,7 @@ The current directory layout is documented in [Working on a map](architecture/MA
 |---|---|---|
 | Godot | 4.7.2 stable, official build | `GODOT_VERSION` in `.github/workflows/build.yml`; checked by `tools/ci/validate.sh` and `tests/test_scene.gd` |
 | Godot download | `Godot_v4.7.2-stable_linux.x86_64.zip` from `github.com/godotengine/godot-builds` releases, checked against the release's `SHA512-SUMS.txt` | `tools/ci/setup_godot.sh` |
-| Export templates | `Godot_v4.7.2-stable_export_templates.tpz` from the same release, same checksum check; only the Windows x64 templates are kept | `tools/ci/setup_godot.sh` |
+| Export templates | `Godot_v4.7.2-stable_export_templates.tpz` from the same release, same checksum check; the requested Windows x64 or single-threaded Web templates are kept | `tools/ci/setup_godot.sh` |
 | Export preset | "Windows Desktop": x86_64, release, `.pck` next to the `.exe`; root/map tests and tools, map docs, templates and CI logs excluded | `export_presets.cfg` |
 | Game version | `application/config/version` (now `1.2.0`), with the preset's file and product versions at `1.2.0.0` | `project.godot`, `export_presets.cfg`; checked by `tools/ci/validate.sh` |
 | CI runner | `ubuntu-24.04` | workflow |
@@ -47,7 +47,7 @@ bash tools/ci/export_windows.sh
 
 | Event | What runs |
 |---|---|
-| push to `Development` or `main`, pull request into them, or **Run workflow** by hand | **Validate and test** → **Export Windows x64** (uploads the build as an artifact) |
+| push or pull request to `Development`, `main` or `twp`, or **Run workflow** by hand | **Validate and test** → **Export Windows x64** (uploads the build as an artifact) |
 | push of a tag `vX.Y.Z` | the same, then **GitHub Release**: creates the release for the tag with the zipped build and `docs/release-notes/vX.Y.Z.md` |
 
 **Failure rules:**
@@ -58,6 +58,14 @@ bash tools/ci/export_windows.sh
 **Downloading a build:** open the workflow run on GitHub → **Artifacts** → `CampusEscape3D-<version>-windows-x64`. It is kept for 30 days. Test and export logs are attached as `test-logs` and `export-logs`.
 
 **Speed:** the Godot download (about 60 MB) and the Windows templates are cached between runs. The first run downloads the full 1.3 GB template archive once.
+
+## Web and GitHub Pages
+
+The `Web` preset produces `build/web/index.html` and its companion files. It uses the Compatibility renderer and the single-threaded Web template. The same menu and playable maps ship in the Web pack.
+
+For a local browser check, open **Project → Export → Web** in Godot with the 4.7.2 export templates installed. Use the editor's **Run in Browser** button, or export to `build/web/index.html` and serve that folder over HTTP. For example, from the repository root run `python -m http.server --bind 127.0.0.1 --directory build/web 8060` and open `http://127.0.0.1:8060/`. Test with a desktop browser and a keyboard and mouse.
+
+In GitHub, a maintainer or admin sets **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once. Pull requests targeting `main` run the Web export and pack check after tests pass. Pushes and manual workflow runs on `main` also publish the validated build. Use the URL shown by the **Deploy Web to GitHub Pages** job to verify the public game in a private browser window. [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 ## Release process
 
