@@ -331,21 +331,6 @@ func batch_visuals(parent: Node3D) -> void:
 			var welded := ArrayMesh.new()
 			welded.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 			batch.mesh = welded
-		elif parent.name in [&"Arcade", &"Balustrades"]:
-			var shared := members[0].mesh as ArrayMesh
-			if shared != null and shared.surface_get_array_len(0) >= 1024 \
-					and members.all(func(member: MeshInstance3D) -> bool: return member.mesh == shared):
-				# Pack the large repeated batches offline, preserving their custom vertex channels.
-				var baked := batch.mesh as ArrayMesh
-				var packed := ArrayMesh.new()
-				var flags := baked.surface_get_format(0) | Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
-				packed.add_surface_from_arrays(baked.surface_get_primitive_type(0),
-					baked.surface_get_arrays(0), [], {}, flags)
-				if packed.get_surface_count() == 1:
-					packed.surface_set_material(0, baked.surface_get_material(0))
-					batch.mesh = packed
-				else:
-					push_error("Could not compress courtyard batch in " + String(parent.name))
 		batch.material_override = members[0].material_override
 		batch.set_meta("art_batch",true)
 		if members[0].has_meta("material_role"): batch.set_meta("material_role",members[0].get_meta("material_role"))
