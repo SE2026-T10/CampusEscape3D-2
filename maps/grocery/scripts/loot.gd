@@ -11,7 +11,7 @@ signal taken(loot: Loot)
 @export var objective_id: StringName = GroceryHeist.STEAL
 @export var waiting_prompt := "Shelf item (not yet)"
 @export var spin_speed := 45.0
-@export var marker_offset := Vector3(0, 0.95, 0)
+@export var marker_offset := Vector3(0, 0.48, 0.2)
 ## The beam over the item (metres tall): rises above the shelves so it is seen down the aisles.
 @export var beam_height := 3.2
 
@@ -40,7 +40,7 @@ func _ready() -> void:
 ## A big "!" that shows through shelves, a thin golden beam and a glowing ring on the shelf,
 ## all hidden with the item once it is taken (they are its children).
 func _add_highlight() -> void:
-	var marker := PickupMarker.new(marker_offset, 0.009)
+	var marker := PickupMarker.new(marker_offset, 0.0024)
 	marker.no_depth_test = true
 	marker.render_priority = 10
 	marker.outline_render_priority = 9
@@ -64,13 +64,28 @@ func _add_highlight() -> void:
 	var ring := MeshInstance3D.new()
 	ring.name = "Ring"
 	var torus := TorusMesh.new()
-	torus.inner_radius = 0.22
-	torus.outer_radius = 0.3
+	torus.inner_radius = 0.14
+	torus.outer_radius = 0.18
 	ring.mesh = torus
 	ring.material_override = glow
 	ring.position = Vector3(0, 0.02, 0)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring)
+
+
+## Puts the item on a "loot_spots" marker, inside a piece of furniture whose open side is the
+## marker's +z (meta "open" = "front": a shelf) or its top ("top": a chest, a crate). Furniture is
+## solid to the interaction ray, so the shape reaches out through that side.
+func place_at(spot: Node3D) -> void:
+	global_transform = spot.global_transform
+	var shape := _find_shape()
+	if shape == null:
+		return
+	var from_top: bool = spot.get_meta("open", "front") == "top"
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 0.6, 0.5) if from_top else Vector3(0.5, 0.5, 0.62)
+	shape.shape = box
+	shape.position = Vector3(0, 0.2, 0) if from_top else Vector3(0, 0.2, 0.12)
 
 
 ## Builds the model for `entry` (a GroceryHeist.ITEMS dictionary) and the prompt.

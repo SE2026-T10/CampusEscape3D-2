@@ -87,7 +87,7 @@ func _ready() -> void:
 			vault_name = entry.name
 			loots[i].global_position = (vault_spots[0] as Node3D).global_position
 		elif pick.spots[i] >= 0:
-			loots[i].global_position = positions[pick.spots[i]]
+			loots[i].place_at(spots[pick.spots[i]] as Node3D)
 		loots[i].set_item(entry)
 		loots[i].taken.connect(_on_loot_taken)
 	_setup_vault(pick, card_spots, note_spots)
@@ -197,12 +197,12 @@ static func build_objectives(item_names: Array, vault_name := "") -> Array[Dicti
 	var list := ", ".join(PackedStringArray(item_names))
 	var extra := ""
 	if vault_name != "":
-		extra = " The %s is in the manager's office safe: find the staff card and the code." % vault_name.to_lower()
+		extra = " The %s is in the manager's safe: find the staff card and the code." % vault_name.to_lower()
 	return [
 		{"id": ENTER, "title": "Walk into the store",
 			"hint": "Go through the front doors like any other customer.", "done": "You're inside"},
 		{"id": STEAL, "title": "Steal %d items: %s" % [item_names.size(), list],
-			"hint": "Find them all (a gold beam marks each). Staff and cameras only start watching once you take the first item." + extra,
+			"hint": "They stand on the shelves, each marked with a gold \"!\"." + extra,
 			"done": "All %d items taken" % item_names.size()},
 		{"id": REACH_EXIT, "title": "Get to an exit",
 			"hint": "The back door (east wall) or the stock-room door (north wall). Staff will come if a customer sees you.", "done": "Exit reached"},

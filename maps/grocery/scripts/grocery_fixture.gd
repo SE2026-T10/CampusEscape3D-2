@@ -30,6 +30,8 @@ const WOOD_DARK := Color(0.42, 0.28, 0.17)
 @export var seed_value := 1
 ## "butcher_wall": how many metres of it, from the left, are the seafood end.
 @export var split := 9.0
+## Places (from this node) left free of goods, for the items to steal.
+@export var clear := PackedVector3Array()
 
 var _rng := RandomNumberGenerator.new()
 ## "mesh|material" -> Array of [Transform3D, Color, Color].
@@ -51,10 +53,23 @@ func _ready() -> void:
 # --- Drawing -----------------------------------------------------------------------------------
 
 func _put(mesh: StringName, at: Vector3, dims: Vector3, colour: Color, second := Color.BLACK, pattern := 0, turn := Basis.IDENTITY, material: StringName = &"product") -> void:
+	if mesh != &"box" and _is_kept_clear(_frame * at, dims):
+		return
 	var key := "%s|%s" % [mesh, material]
 	if not _batches.has(key):
 		_batches[key] = []
 	_batches[key].append([_frame * Transform3D(turn * Basis.from_scale(dims), at), colour, Color(second.r, second.g, second.b, pattern / 10.0)])
+
+
+## True if goods of size `dims` standing at `at` would be in one of the `clear` places.
+## Cartons count in full (`whole`); rows of goods may overhang a little.
+func _is_kept_clear(at: Vector3, dims: Vector3, whole := false) -> bool:
+	var reach := dims if whole else Vector3(minf(dims.x, 0.5), dims.y, minf(dims.z, 0.3))
+	for spot in clear:
+		if absf(at.x - spot.x) < 0.14 + reach.x / 2.0 and absf(at.z - spot.z) < 0.16 + reach.z / 2.0 \
+				and at.y + dims.y > spot.y + 0.01 and at.y < spot.y + 0.36:
+			return true
+	return false
 
 
 ## A plain box, by its centre.
@@ -701,6 +716,8 @@ func _build_pallet() -> void:
 
 
 func _carton(at: Vector3, dims: Vector3) -> void:
+	if _is_kept_clear(at, dims, true):
+		return
 	var card := Color("b98d5a").lightened(_rng.randf_range(0.0, 0.12))
 	_put(&"pack", at, dims, card)
 	_box(at + Vector3(0, dims.y * 0.5, 0), Vector3(0.06, dims.y + 0.006, dims.z + 0.008), Color("d9bf8f"))

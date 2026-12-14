@@ -90,13 +90,18 @@ const WALL_SHELVES := [
 	{"name": "EastFrontShelves", "x": 39.4, "z": 7.75, "sx": 0.8, "sz": 9.5, "theme": &"drinks", "title": "DRINKS", "colour": Color(0.14, 0.4, 0.66)},
 ]
 
-## Where the target can lie (marker positions = the item's resting point).
+## Where the targets can stand: inside the displays, among the goods (GroceryFixture leaves the
+## place free). `pos` is the item's resting point on its board; `yaw` points from it to the open side
+## of the furniture (0 = +z, 90 = +x, 180 = -z, -90 = -x); "top" = taken from above.
 const LOOT_SPOTS := [
-	Vector3(-24.0, 2.0, -4.0), Vector3(-12.0, 2.0, -16.5), Vector3(0.0, 2.0, -4.0),
-	Vector3(12.0, 2.0, -16.5), Vector3(24.0, 2.0, -4.0), Vector3(30.0, 2.0, -16.5),
-	Vector3(-38.2, 1.15, -5.0), Vector3(14.0, 1.14, -28.8), Vector3(-22.0, 1.05, 9.0),
-	Vector3(20.0, 1.55, 5.5), Vector3(12.0, 1.2, 11.8), Vector3(-28.0, 2.2, -23.4),
-	Vector3(-39.4, 2.6, -17.5), Vector3(-36.0, 2.4, -28.6), Vector3(39.2, 2.2, -20.0),
+	{"pos": Vector3(-23.6, 1.06, -4.0), "yaw": 90.0}, {"pos": Vector3(-12.4, 1.51, -16.5), "yaw": -90.0},
+	{"pos": Vector3(0.4, 0.61, -4.0), "yaw": 90.0}, {"pos": Vector3(12.4, 1.06, -16.5), "yaw": 90.0},
+	{"pos": Vector3(23.6, 1.51, -4.0), "yaw": -90.0}, {"pos": Vector3(30.4, 0.61, -16.5), "yaw": 90.0},
+	{"pos": Vector3(17.6, 1.06, -4.0), "yaw": -90.0}, {"pos": Vector3(-29.6, 1.06, -16.5), "yaw": 90.0},
+	{"pos": Vector3(-39.24, 1.04, 6.0), "yaw": 90.0}, {"pos": Vector3(-39.24, 1.48, -17.5), "yaw": 90.0},
+	{"pos": Vector3(33.5, 1.04, -29.24), "yaw": 0.0}, {"pos": Vector3(-37.3, 0.92, -28.1), "yaw": 0.0},
+	{"pos": Vector3(17.7, 0.745, -24.2), "yaw": 0.0, "top": true}, {"pos": Vector3(1.3, 0.745, -24.2), "yaw": 0.0, "top": true},
+	{"pos": Vector3(-21.48, 0.84, 9.48), "yaw": 0.0, "top": true},
 ]
 
 ## Wall cameras: name, mount, point they look at, view range. Mounted high on the walls; their
@@ -309,6 +314,16 @@ func _furniture(parent: Node, node_name: String, kind: StringName, at: Vector3, 
 	_add(body, cs)
 	_fixture(body, "Look", kind, Vector3(0, -dims.y / 2.0, 0), dims, yaw, look)
 	_bodies += 1
+	# Keep the goods off the places where a target may stand.
+	var to_local := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), at).affine_inverse()
+	var clear := PackedVector3Array()
+	for spot in LOOT_SPOTS:
+		var p: Vector3 = to_local * (spot.pos as Vector3)
+		if absf(p.x) < dims.x / 2.0 and absf(p.z) < dims.z / 2.0 and p.y >= 0.0 and p.y < dims.y:
+			clear.append(p)
+	if not clear.is_empty():
+		look = look.duplicate()
+		look["clear"] = clear
 	return body
 
 
@@ -638,7 +653,10 @@ func _add_loot_spots() -> void:
 	for i in LOOT_SPOTS.size():
 		var m := Marker3D.new()
 		m.name = "Spot%d" % i
-		m.position = LOOT_SPOTS[i]
+		m.position = LOOT_SPOTS[i].pos
+		m.rotation_degrees.y = LOOT_SPOTS[i].yaw
+		if LOOT_SPOTS[i].get("top", false):
+			m.set_meta("open", "top")
 		_add(spots, m)
 		m.add_to_group("loot_spots", true)
 
@@ -749,7 +767,7 @@ func _add_gameplay() -> void:
 	for i in GroceryHeist.COUNT:
 		var loot := Loot.new()
 		loot.name = "Loot%d" % i
-		loot.position = LOOT_SPOTS[i]
+		loot.position = LOOT_SPOTS[i].pos
 		_add(gameplay, loot)
 	# After the ObjectiveManager (it is ready first), so setup() runs before anything listens.
 	_add_scripted("GroceryHeist", Node.new(), "res://maps/grocery/scripts/grocery_heist.gd", gameplay)
