@@ -44,6 +44,8 @@ const Z_MAX := 20.0
 const WALL_H := 6.0
 const WALL_T := 0.4
 const ROOF_T := 0.3
+## Height of the exit doorways.
+const DOOR_H := 2.9
 
 const C_ROOF := Color(0.45, 0.45, 0.48)
 const C_ROOF_TRIM := Color(0.8, 0.78, 0.72)
@@ -187,6 +189,7 @@ func _build() -> void:
 	_add_shell(region)
 	_add_furniture(region)
 	_add_street_view()
+	_add_back_lots()
 	_add_roof()
 
 	# Bake from the static colliders (needs the level in the tree), then take it out again so
@@ -455,6 +458,9 @@ func _add_shell(region: Node3D) -> void:
 	_wall_z(shell, "EastWallB", X_MAX, -10.8, Z_MAX)
 	_wall_x(shell, "NorthWallA", Z_MIN, X_MIN, STOCK_DOOR_X - 1.2)
 	_wall_x(shell, "NorthWallB", Z_MIN, STOCK_DOOR_X + 1.2, X_MAX)
+	# Over the doorways the wall goes on up to the roof.
+	_box(shell, "BackDoorLintel", Vector3(X_MAX, (DOOR_H + WALL_H) / 2.0, -12.0), Vector3(WALL_T, WALL_H - DOOR_H, 2.4), C_WALL)
+	_box(shell, "StockDoorLintel", Vector3(STOCK_DOOR_X, (DOOR_H + WALL_H) / 2.0, Z_MIN), Vector3(2.4, WALL_H - DOOR_H, WALL_T), C_WALL)
 	# The street side is a kerb-high barrier so the street stays in view (the player cannot cross it).
 	_box(shell, "StreetBarrier", Vector3(0, 0.6, Z_MAX), Vector3(width, 1.2, WALL_T), C_WALL)
 	# Front wall with the open entrance (x -3..3): solid piers, and shop windows between them.
@@ -976,19 +982,19 @@ func _exit_door(e: Dictionary) -> void:
 	_add(door, cs)
 	var panel := StaticBody3D.new()
 	panel.name = "Panel"
-	panel.position = Vector3(0, WALL_H / 2.0 - 1.4, 0)
+	panel.position = Vector3(0, DOOR_H / 2.0 - 1.4, 0)
 	_add(door, panel)
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(2.4, WALL_H, 0.3)
+	mesh.size = Vector3(2.4, DOOR_H, 0.3)
 	mi.mesh = mesh
 	mi.material_override = _material(e.colour)
 	_add(panel, mi)
 	var pcs := CollisionShape3D.new()
 	pcs.name = "Shape"
 	var pbox := BoxShape3D.new()
-	pbox.size = Vector3(2.4, WALL_H, 0.3)
+	pbox.size = Vector3(2.4, DOOR_H, 0.3)
 	pcs.shape = pbox
 	_add(panel, pcs)
 	door.set("door_mesh", mi)
@@ -1078,15 +1084,7 @@ func _add_street_view() -> void:
 	var car_colours := [Color(0.75, 0.15, 0.15), Color(0.2, 0.35, 0.7), Color(0.85, 0.85, 0.8), Color(0.9, 0.7, 0.15), Color(0.2, 0.2, 0.22)]
 	var car_x := [-32.0, -14.0, 9.0, 26.0, 36.0]
 	for i in car_x.size():
-		var c := Node3D.new()
-		c.name = "Car%d" % i
-		c.position = Vector3(car_x[i], 0, 23.0)
-		_add(view, c)
-		_deco(c, "Body", Vector3(0, 0.55, 0), Vector3(4.2, 0.8, 1.8), car_colours[i])
-		_deco(c, "Cabin", Vector3(-0.2, 1.15, 0), Vector3(2.2, 0.6, 1.6), Color(0.7, 0.82, 0.9, 0.6))
-		for wx in [-1.3, 1.3]:
-			for wz in [-0.9, 0.9]:
-				_deco(c, "Wheel", Vector3(wx, 0.3, wz), Vector3(0.6, 0.6, 0.25), Color(0.05, 0.05, 0.06))
+		_parked_car(view, "Car%d" % i, Vector3(car_x[i], 0, 23.0), 0.0, car_colours[i])
 	# Trees on the pavement outside the windows.
 	for tx in [-36.0, -28.0, -14.0, -4.5, 4.5, 14.0, 28.0, 36.0]:
 		var t := Node3D.new()
@@ -1116,6 +1114,76 @@ func _add_roof() -> void:
 	roof.name = "Roof"
 	_add(_level, roof)
 	var width := X_MAX - X_MIN + 2 * WALL_T
+## What the two exits look out on: a delivery yard behind the east and the north wall, with a
+## boundary wall, bins, a lorry, trees and houses beyond. Visual only, like the street.
+func _add_back_lots() -> void:
+	var view := Node3D.new()
+	view.name = "BackLots"
+	_add(_level, view)
+	var asphalt := Color(0.3, 0.31, 0.33)
+	var brick := Color(0.62, 0.42, 0.34)
+	var line := Color(0.9, 0.9, 0.86)
+	_deco(view, "Ground", Vector3(0, -0.4, 0), Vector3(400, 0.2, 400), Color(0.45, 0.55, 0.36))
+	_deco(view, "EastYard", Vector3(51.2, -0.1, -18.2), Vector3(22.0, 0.14, 64.4), asphalt)
+	_deco(view, "NorthYard", Vector3(-1.0, -0.1, -40.3), Vector3(82.4, 0.14, 20.2), asphalt)
+	_deco(view, "EastFence", Vector3(62.2, 1.2, -18.2), Vector3(0.3, 2.4, 64.4), brick)
+	_deco(view, "NorthFence", Vector3(10.0, 1.2, -50.4), Vector3(104.4, 2.4, 0.3), brick)
+	_deco(view, "WestFence", Vector3(-42.2, 1.2, -40.3), Vector3(0.3, 2.4, 20.4), brick)
+	for i in 6:
+		_deco(view, "EastBay%d" % i, Vector3(58.5, -0.02, -22.0 + i * 3.4), Vector3(5.0, 0.02, 0.12), line)
+		_deco(view, "NorthBay%d" % i, Vector3(-36.0 + i * 3.4, -0.02, -46.8), Vector3(0.12, 0.02, 5.0), line)
+	for car in [[Vector3(58.6, 0, -17.0), 0.0, Color(0.2, 0.4, 0.7)], [Vector3(58.6, 0, -10.2), 0.0, Color(0.8, 0.8, 0.78)],
+			[Vector3(-30.9, 0, -46.8), 90.0, Color(0.7, 0.2, 0.18)], [Vector3(-20.7, 0, -46.8), 90.0, Color(0.25, 0.45, 0.35)]]:
+		_parked_car(view, "YardCar%d" % view.get_child_count(), car[0], car[1], car[2])
+	# A delivery lorry by each door, and the bins.
+	for lorry in [[Vector3(49.0, 0, -22.0), 90.0], [Vector3(-13.0, 0, -37.0), 0.0]]:
+		var l := Node3D.new()
+		l.name = "Lorry%d" % view.get_child_count()
+		l.position = lorry[0]
+		l.rotation_degrees.y = lorry[1]
+		_add(view, l)
+		_deco(l, "Load", Vector3(0.6, 1.9, 0), Vector3(5.6, 2.5, 2.3), Color(0.94, 0.94, 0.92))
+		_deco(l, "Stripe", Vector3(0.6, 1.5, 0), Vector3(5.62, 0.4, 2.32), C_CANOPY)
+		_deco(l, "Cab", Vector3(-3.1, 1.35, 0), Vector3(1.6, 1.9, 2.1), C_CANOPY)
+		_deco(l, "Screen", Vector3(-3.5, 1.75, 0), Vector3(0.84, 0.7, 1.9), Color(0.6, 0.75, 0.85))
+		for wx in [-2.9, 1.4, 2.5]:
+			for wz in [-1.0, 1.0]:
+				_deco(l, "Wheel", Vector3(wx, 0.42, wz), Vector3(0.84, 0.84, 0.3), Color(0.05, 0.05, 0.06))
+	for i in 3:
+		_deco(view, "BinEast%d" % i, Vector3(41.2, 0.65, -5.5 + i * 1.6), Vector3(1.2, 1.3, 1.4), Color(0.16, 0.36, 0.24))
+		_deco(view, "BinNorth%d" % i, Vector3(-33.0 + i * 1.6, 0.65, -31.2), Vector3(1.4, 1.3, 1.2), Color(0.16, 0.36, 0.24))
+	for i in 7:
+		_yard_tree(view, Vector3(65.5, 0, -46.0 + i * 9.0))
+		_yard_tree(view, Vector3(-40.0 + i * 9.0, 0, -53.5))
+	var walls := [Color(0.82, 0.7, 0.58), Color(0.7, 0.74, 0.8), Color(0.78, 0.78, 0.74), Color(0.65, 0.5, 0.45)]
+	for i in 6:
+		var h := 8.0 + (i * 5) % 7
+		_deco(view, "EastHouse%d" % i, Vector3(76.0, h / 2.0, -52.0 + i * 13.0), Vector3(10.0, h, 11.0), walls[i % 4])
+		_deco(view, "NorthHouse%d" % i, Vector3(-48.0 + i * 13.0, h / 2.0, -64.0), Vector3(11.0, h, 10.0), walls[(i + 1) % 4])
+		for row in int(h / 3.5):
+			for col in 2:
+				_deco(view, "EastPane%d_%d_%d" % [i, row, col], Vector3(70.95, 2.6 + row * 3.0, -54.4 + i * 13.0 + col * 4.8), Vector3(0.1, 1.5, 1.8), Color(0.35, 0.5, 0.65))
+				_deco(view, "NorthPane%d_%d_%d" % [i, row, col], Vector3(-50.4 + i * 13.0 + col * 4.8, 2.6 + row * 3.0, -58.95), Vector3(1.8, 1.5, 0.1), Color(0.35, 0.5, 0.65))
+
+
+func _parked_car(view: Node3D, car_name: String, at: Vector3, yaw: float, colour: Color) -> void:
+	var c := Node3D.new()
+	c.name = car_name
+	c.position = at
+	c.rotation_degrees.y = yaw
+	_add(view, c)
+	_deco(c, "Body", Vector3(0, 0.55, 0), Vector3(4.2, 0.8, 1.8), colour)
+	_deco(c, "Cabin", Vector3(-0.2, 1.15, 0), Vector3(2.2, 0.6, 1.6), Color(0.7, 0.82, 0.9, 0.6))
+	for wx in [-1.3, 1.3]:
+		for wz in [-0.9, 0.9]:
+			_deco(c, "Wheel", Vector3(wx, 0.3, wz), Vector3(0.6, 0.6, 0.25), Color(0.05, 0.05, 0.06))
+
+
+func _yard_tree(view: Node3D, at: Vector3) -> void:
+	_deco(view, "Trunk%d" % view.get_child_count(), at + Vector3(0, 1.2, 0), Vector3(0.35, 2.4, 0.35), Color(0.4, 0.28, 0.18))
+	_deco(view, "Crown%d" % view.get_child_count(), at + Vector3(0, 3.6, 0), Vector3(2.8, 2.8, 2.8), Color(0.28, 0.55, 0.25))
+
+
 	var span := FRONT_Z - Z_MIN
 	var mid := (Z_MIN + FRONT_Z) / 2.0
 	_box(roof, "RoofSlab", Vector3(0, WALL_H + ROOF_T / 2.0, mid), Vector3(width, ROOF_T, span + 2 * WALL_T), C_ROOF)
