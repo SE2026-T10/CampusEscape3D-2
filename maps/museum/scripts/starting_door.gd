@@ -7,8 +7,7 @@ signal escaped
 @export_range(0.1, 5.0, 0.1) var open_duration := 1.4
 @export_range(45.0, 150.0, 1.0) var open_angle_degrees := 105.0
 @export var escape_objective_id: StringName = ObjectiveManager.ESCAPE
-@export var escape_prompt := "Escape through main entrance"
-@export var outside_required_prompt := "Escape locked (go outside main entrance)"
+@export var escape_prompt := "Escape"
 @export var exterior_min_x := -0.4
 @export var exterior_max_distance := 7.2
 @export var exterior_half_width := 9.2
@@ -38,6 +37,10 @@ func _ready() -> void:
 	_connect_objectives.call_deferred()
 
 
+func _physics_process(_delta: float) -> void:
+	_sync_escape_availability()
+
+
 func _connect_objectives() -> void:
 	var objectives := ObjectiveManager.find(self)
 	if objectives != null and not objectives.objective_changed.is_connected(_on_objective_changed):
@@ -49,7 +52,7 @@ func _on_objective_changed(_id: StringName, _state: ObjectiveManager.State) -> v
 	_sync_escape_availability()
 
 
-func _sync_escape_availability() -> void:
+func _sync_escape_availability(by: Node = null) -> void:
 	if is_opening:
 		enabled = false
 		return
@@ -57,7 +60,9 @@ func _sync_escape_availability() -> void:
 		enabled = true
 		return
 	var flow := GameFlow.find(self)
-	enabled = flow != null and flow.state == GameStateMachine.State.PLAYING and _is_escape_active()
+	var actor := by if by != null else (get_tree().get_first_node_in_group("player") if is_inside_tree() else null)
+	enabled = flow != null and flow.state == GameStateMachine.State.PLAYING \
+		and _is_escape_active() and is_player_outside(actor)
 
 
 func _is_escape_active() -> bool:
@@ -81,12 +86,13 @@ func is_player_outside(by: Node) -> bool:
 func get_prompt(by: Node) -> String:
 	if not is_open:
 		return prompt
-	if _is_escape_active():
-		return escape_prompt if is_player_outside(by) else outside_required_prompt
-	return prompt
+	if _is_escape_active() and is_player_outside(by):
+		return escape_prompt
+	return ""
 
 
 func can_interact(by: Node) -> bool:
+	_sync_escape_availability(by)
 	var flow := GameFlow.find(self)
 	if not super(by) or is_opening or flow == null:
 		return false

@@ -766,16 +766,21 @@ func _check_exit_interaction() -> void:
 	player.velocity = Vector3.ZERO
 	player.camera.look_at(door.global_position)
 	await _physics_frames(3)
-	_expect(objectives.is_completed(ObjectiveManager.REACH_EXIT),
-		"Being inside the exit trigger should complete the final reach objective.")
-	_expect(door.is_unlocked(), "Exit must unlock when the card is obtained and escape becomes active.")
+	_expect(objectives.is_completed(ObjectiveManager.REACH_EXIT)
+		and objectives.current() == ObjectiveManager.ESCAPE,
+		"Being inside the exit trigger should complete Objective 4 and activate Objective 5.")
+	_expect(not door.is_unlocked(),
+		"Interior ExitDoor must remain locked and not act as the Objective 5 escape.")
+	_expect(not interactor.get_prompt_text().to_lower().contains("escape"),
+		"Objective 4 location and ExitDoor must not display an Escape prompt.")
 	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
-		"Reaching or entering the exit trigger must not win before pressing E.")
-	_expect(interactor.find_target() == door, "Unlocked exit must still be detected by the player raycast.")
+		"Reaching or entering the exit trigger must not win.")
+	_expect(interactor.find_target() == door, "ExitDoor must still be focusable with unchanged locked behavior.")
 	await _press_physical_e()
 	await _physics_frames(5)
-	_expect(objectives.is_finished(), "Using the unlocked exit should finish all Museum Heist objectives.")
-	_expect(flow.state == GameStateMachine.State.WIN, "Using E on the unlocked exit should transition GameFlow to WIN.")
+	_expect(door.rejections == 2 and not objectives.is_finished()
+		and flow.state == GameStateMachine.State.PLAYING,
+		"Pressing E at ExitDoor must continue its locked rejection behavior without winning.")
 	level.queue_free()
 	await _physics_frames(2)
 
@@ -800,8 +805,9 @@ func _check_starting_door_escape() -> void:
 	player.velocity = Vector3.ZERO
 	player.camera.look_at(starting_door.global_position + Vector3(0, 1.4, 0))
 	await _physics_frames(3)
-	_expect(not starting_door.can_interact(player) and not starting_door.interact(player),
-		"StartingDoor must not allow escape before Objective 5 is active.")
+	_expect(interactor.find_target() == null and interactor.get_prompt_text() == ""
+		and not starting_door.can_interact(player) and not starting_door.interact(player),
+		"StartingDoor must not expose escape interaction before Objective 5 is active.")
 	await _press_physical_e()
 	await _physics_frames(3)
 	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
@@ -811,6 +817,7 @@ func _check_starting_door_escape() -> void:
 		_expect(objectives.complete(objective_id), "Could not complete prerequisite objective '%s'." % objective_id)
 	player.global_position = Vector3(-15, 0.05, 13)
 	player.velocity = Vector3.ZERO
+	player.camera.look_at(exit_door.global_position)
 	await _physics_frames(3)
 	_expect(objectives.is_completed(ObjectiveManager.REACH_EXIT)
 		and objectives.current() == ObjectiveManager.ESCAPE,
@@ -818,6 +825,12 @@ func _check_starting_door_escape() -> void:
 	_expect(exit_indicator.visible
 		and exit_indicator.get_node(exit_indicator.waypoint_path) == starting_door,
 		"Objective 5 wayfinding must target StartingDoor at the main entrance.")
+	_expect(not interactor.get_prompt_text().to_lower().contains("escape"),
+		"Remaining at the Objective 4 location must not display an Escape prompt.")
+	await _press_physical_e()
+	await _physics_frames(3)
+	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
+		"Pressing E at the Objective 4 location must not trigger victory.")
 
 	player.global_position = exit_door.global_position * Vector3(1, 0, 1) + Vector3(0, 0.05, 0)
 	player.velocity = Vector3.ZERO
@@ -831,9 +844,8 @@ func _check_starting_door_escape() -> void:
 	await _physics_frames(3)
 	_expect(not starting_door.is_player_outside(player) and not starting_door.can_interact(player),
 		"Standing inside the main entrance must not satisfy the exterior escape requirement.")
-	_expect(interactor.find_target() == starting_door
-		and interactor.get_prompt_text().contains("locked"),
-		"Looking at StartingDoor from inside during Objective 5 should indicate the player must go outside.")
+	_expect(interactor.find_target() == null and interactor.get_prompt_text() == "",
+		"Standing inside the main entrance must not show an Escape prompt.")
 	await _press_physical_e()
 	await _physics_frames(3)
 	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
@@ -844,8 +856,9 @@ func _check_starting_door_escape() -> void:
 	player.camera.look_at(starting_door.global_position + Vector3(0, 1.4, 0))
 	await _physics_frames(10)
 	_expect(starting_door.is_player_outside(player) and starting_door.can_interact(player)
-		and interactor.find_target() == starting_door,
-		"Standing outside StartingDoor during Objective 5 must make the escape interaction available.")
+		and interactor.find_target() == starting_door
+		and interactor.get_prompt_text() == "[E] Escape",
+		"Standing outside StartingDoor during Objective 5 must display the Escape prompt.")
 	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
 		"Standing outside StartingDoor without pressing E must not complete the mission.")
 
@@ -931,8 +944,9 @@ func _check_full_playthrough() -> void:
 	player.camera.look_at(starting_door.global_position + Vector3(0, 1.4, 0))
 	await _physics_frames(3)
 	_expect(not starting_door.can_interact(player)
+		and interactor.find_target() == null and interactor.get_prompt_text() == ""
 		and flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
-		"Reaching the interior side of StartingDoor must not complete the mission.")
+		"Reaching the interior side of StartingDoor must not show an Escape prompt or complete the mission.")
 
 	player.velocity = Vector3.ZERO
 	player.rotation.y = PI / 2.0
@@ -950,8 +964,9 @@ func _check_full_playthrough() -> void:
 
 	player.camera.look_at(starting_door.global_position + Vector3(0, 1.4, 0))
 	await _physics_frames(3)
-	_expect(interactor.find_target() == starting_door and starting_door.can_interact(player),
-		"Outside StartingDoor during Objective 5 should be focusable and interactable with E.")
+	_expect(interactor.find_target() == starting_door and starting_door.can_interact(player)
+		and interactor.get_prompt_text() == "[E] Escape",
+		"Outside StartingDoor during Objective 5 should display [E] Escape and allow interaction.")
 	await _press_physical_e()
 	await _physics_frames(5)
 	_expect(objectives.is_finished() and flow.state == GameStateMachine.State.WIN,

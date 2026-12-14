@@ -765,7 +765,7 @@ script = ExtResource("19_h4c2s")
 [node name="ExitDoor" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.4, 14.5)
 script = ExtResource("18_4u2kq")
-objective_id = &"escape"
+objective_id = &""
 key_objective_id = &"take_card"
 locked_sign = "LOCKED · ACCESS CARD"
 locked_reason = "The museum exit is locked. You need the access card."
