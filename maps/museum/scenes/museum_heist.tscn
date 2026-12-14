@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://shared/scenes/player/player.tscn" id="1_ubg7m"]
-[ext_resource type="PackedScene" path="res://shared/scenes/npc/guard.tscn" id="2_z4p61"]
 [ext_resource type="NavigationMesh" path="res://maps/museum/resources/museum_navmesh.tres" id="3_0ok2u"]
 [ext_resource type="Script" path="res://shared/scripts/npc/patrol_route.gd" id="4_2e6xv"]
 [ext_resource type="Script" path="res://shared/scripts/npc/patrol_point.gd" id="5_hndcw"]
@@ -37,6 +36,17 @@
 [ext_resource type="PackedScene" path="res://maps/museum/scenes/museum_wings.tscn" id="35_museum_wings"]
 [ext_resource type="Script" path="res://maps/museum/scripts/restricted_area_indicator.gd" id="36_restricted_indicator"]
 [ext_resource type="PackedScene" path="res://maps/museum/scenes/props/museum_welcome_sign.tscn" id="37_welcome_sign"]
+[ext_resource type="PackedScene" path="res://maps/museum/assets/props/real_modern_bust.tscn" id="38_real_bust"]
+[ext_resource type="PackedScene" path="res://maps/museum/assets/props/reused_display_case.tscn" id="39_real_case"]
+[ext_resource type="PackedScene" path="res://maps/museum/assets/props/turner_venice_painting.tscn" id="40_turner_painting"]
+[ext_resource type="Material" path="res://maps/museum/assets/materials/presets/marble.tres" id="41_marble"]
+[ext_resource type="Material" path="res://maps/museum/assets/materials/presets/dark_wood.tres" id="42_dark_wood"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/npc/museum_guard.tscn" id="43_museum_guard"]
+[ext_resource type="PackedScene" path="res://maps/museum/assets/props/metal_office_desk.tscn" id="44_metal_desk"]
+[ext_resource type="PackedScene" path="res://maps/museum/assets/props/wooden_display_shelves.tscn" id="45_wood_shelves"]
+[ext_resource type="PackedScene" path="res://maps/museum/assets/props/potted_plant.tscn" id="46_potted_plant"]
+[ext_resource type="PackedScene" path="res://maps/museum/assets/props/ceiling_lamp.tscn" id="47_ceiling_lamp"]
+[ext_resource type="PackedScene" path="res://maps/museum/assets/props/visual_security_camera.tscn" id="48_camera"]
 
 [sub_resource type="Environment" id="Environment_museum"]
 background_mode = 1
@@ -175,7 +185,7 @@ position = Vector3(10, 0, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Ground"]
 mesh = SubResource("BoxMesh_floor")
-material_override = SubResource("Material_floor")
+material_override = ExtResource("41_marble")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Ground"]
 shape = SubResource("BoxShape_floor")
@@ -338,24 +348,24 @@ spot_angle = 26.0
 
 [node name="MuseumDecor" type="Node3D" parent="." groups=["museum_navmesh_sources"]]
 
-[node name="ReceptionDesk" parent="MuseumDecor" instance=ExtResource("24_reception")]
+[node name="ReceptionDesk" parent="MuseumDecor" instance=ExtResource("44_metal_desk")]
 position = Vector3(-17.5, 0.225, 5)
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="LobbyBench" parent="MuseumDecor" instance=ExtResource("25_bench")]
 position = Vector3(-16.5, 0.225, -6.5)
 
-[node name="LobbyPlanterWest" parent="MuseumDecor" instance=ExtResource("26_planter")]
+[node name="LobbyPlanterWest" parent="MuseumDecor" instance=ExtResource("46_potted_plant")]
 position = Vector3(-17.2, 0.225, 5.5)
 
-[node name="LobbyPlanterEast" parent="MuseumDecor" instance=ExtResource("26_planter")]
+[node name="LobbyPlanterEast" parent="MuseumDecor" instance=ExtResource("46_potted_plant")]
 position = Vector3(-12.2, 0.225, -6.5)
 scale = Vector3(0.8, 0.8, 0.8)
 
 [node name="LobbyDisplayCase" parent="MuseumDecor" instance=ExtResource("20_display_case")]
 position = Vector3(-9, 0.225, -1)
 
-[node name="GalleryDisplayCase" parent="MuseumDecor" instance=ExtResource("20_display_case")]
+[node name="GalleryDisplayCase" parent="MuseumDecor" instance=ExtResource("39_real_case")]
 position = Vector3(1.5, 0.225, 3)
 rotation_degrees = Vector3(0, 28, 0)
 
@@ -366,11 +376,11 @@ rotation_degrees = Vector3(0, -18, 0)
 [node name="GalleryPedestal" parent="MuseumDecor" instance=ExtResource("21_art_pedestal")]
 position = Vector3(-3.5, 0.225, 2.5)
 
-[node name="GallerySculpture" parent="MuseumDecor" instance=ExtResource("22_statue")]
+[node name="GallerySculpture" parent="MuseumDecor" instance=ExtResource("38_real_bust")]
 position = Vector3(4, 0.225, -1)
 scale = Vector3(1.05, 1.05, 1.05)
 
-[node name="GalleryPaintingWest" parent="MuseumDecor" instance=ExtResource("23_painting")]
+[node name="GalleryPaintingWest" parent="MuseumDecor" instance=ExtResource("40_turner_painting")]
 position = Vector3(-19.64, 2.45, -8)
 rotation_degrees = Vector3(0, 90, 0)
 
@@ -386,10 +396,10 @@ position = Vector3(0, 0.225, 11)
 position = Vector3(5, 0.225, -7)
 rotation_degrees = Vector3(0, 90, 0)
 
-[node name="ArchiveShelfWest" parent="MuseumDecor" instance=ExtResource("28_archive_shelf")]
+[node name="ArchiveShelfWest" parent="MuseumDecor" instance=ExtResource("45_wood_shelves")]
 position = Vector3(17, 0.225, -12)
 
-[node name="ArchiveShelfEast" parent="MuseumDecor" instance=ExtResource("28_archive_shelf")]
+[node name="ArchiveShelfEast" parent="MuseumDecor" instance=ExtResource("45_wood_shelves")]
 position = Vector3(17, 0.225, -8)
 rotation_degrees = Vector3(0, 180, 0)
 
@@ -399,6 +409,20 @@ rotation_degrees = Vector3(0, 180, 0)
 
 [node name="LobbyColumn" parent="MuseumDecor" instance=ExtResource("30_column")]
 position = Vector3(-13, 0.225, -10)
+
+[node name="LobbyCeilingLamp" parent="MuseumDecor" instance=ExtResource("47_ceiling_lamp")]
+position = Vector3(-13, 3.7, 0)
+
+[node name="ArchiveCeilingLamp" parent="MuseumDecor" instance=ExtResource("47_ceiling_lamp")]
+position = Vector3(28, 3.7, -10)
+
+[node name="LobbyVisualCamera" parent="MuseumDecor" instance=ExtResource("48_camera")]
+position = Vector3(-4, 3.4, 13)
+rotation_degrees = Vector3(-18, 0, 0)
+
+[node name="ArchiveVisualCamera" parent="MuseumDecor" instance=ExtResource("48_camera")]
+position = Vector3(38, 3.4, -10)
+rotation_degrees = Vector3(-18, 180, 0)
 
 [node name="HidingBehindLobbyDisplay" type="Area3D" parent="MuseumDecor"]
 position = Vector3(-7.2, 0.05, -1)
@@ -458,7 +482,7 @@ position = Vector3(-23.2, 0.1, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorLanding"]
 mesh = SubResource("BoxMesh_exterior_landing")
-material_override = SubResource("Material_floor")
+material_override = ExtResource("41_marble")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorLanding"]
 shape = SubResource("BoxShape_exterior_landing")
@@ -583,31 +607,31 @@ script = ExtResource("5_hndcw")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 12)
 script = ExtResource("5_hndcw")
 
-[node name="LobbyGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
+[node name="LobbyGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("43_museum_guard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 8)
 patrol_route = NodePath("../LobbyPatrolRoute")
 patrol_speed = 2.0
 expanded_security = true
 
-[node name="ArchiveGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
+[node name="ArchiveGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("43_museum_guard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -4)
 patrol_route = NodePath("../ArchivePatrolRoute")
 patrol_speed = 2.1
 expanded_security = true
 
-[node name="ControlGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
+[node name="ControlGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("43_museum_guard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 10)
 patrol_route = NodePath("../ControlPatrolRoute")
 patrol_speed = 2.0
 expanded_security = true
 
-[node name="VaultGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
+[node name="VaultGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("43_museum_guard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -10)
 patrol_route = NodePath("../VaultPatrolRoute")
 patrol_speed = 2.1
 expanded_security = true
 
-[node name="ExitGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("2_z4p61")]
+[node name="ExitGuard" parent="Guards" node_paths=PackedStringArray("patrol_route") instance=ExtResource("43_museum_guard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 11)
 patrol_route = NodePath("../ExitPatrolRoute")
 patrol_speed = 2.0

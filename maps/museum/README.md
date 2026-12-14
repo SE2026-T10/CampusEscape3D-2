@@ -11,6 +11,10 @@ Museum Heist là map bảo tàng graybox có thể chơi, được đăng ký tr
 - `scenes/starting_door.tscn`, `scripts/starting_door.gd`, `scripts/mission_start_controller.gd`: cửa vào đóng lúc tải map; E chạy Tween, sau đó GameFlow mới bắt đầu mission và controller kích hoạt gameplay.
 - Preparation area: landing đá 7.2 × 18 m có floor collider khớp mesh, hai tường biên bên và một tường sau bằng đá; lối vào phía trước vẫn mở.
 - `scenes/props/`: các prop có thể tái sử dụng gồm display case, bust, pedestal, hai painting, reception/security desks, bench, planter, archive shelf, rope barrier và decorative column.
+- `assets/`: resource bảo tàng tổ chức theo model, material, texture và prop wrapper. Xem [`ASSET_GUIDE.md`](ASSET_GUIDE.md) để tra các asset lấy từ ISG Museum, lý do chọn và giấy phép.
+- Added visual reuse: imported modern abstract bust, small museum display case, Turner Venice artwork, and marble/dark-wood presets.
+- Five guards now use the Museum-local articulated low-poly security model and Mixamo animation library while preserving the shared guard controller and patrol routes.
+- Reception, archive shelving, potted plants, ceiling lamps and visual security cameras add richer exhibition and security details without adding gameplay camera rules.
 - Vật liệu và hình học prop được tạo từ primitive mesh/`StandardMaterial3D`; ghế nhân viên tái sử dụng scene ghế dùng chung, không thêm dependency lên asset của map khác.
 - `resources/museum_navmesh.tres`: navmesh được bake từ static collider sources của `NavigationRegion3D` và `MuseumDecor` (bao gồm child `MuseumWings`); bounds ngang khớp khu trong nhà 60 × 44 m, còn bounds đứng đủ cao cho divider nhưng thấp hơn mặt trên của chúng để guard không đi trên tường. Footprint display case được carve để guard đi vòng quanh tủ. Tránh runtime obstacle riêng của display case để không xung đột với route đã bake.
 - `tools/bake_navigation.tscn` / `tools/bake_navigation.gd`: công cụ rebuild mesh sau khi đổi collision/layout; chạy `godot --headless --path . res://maps/museum/tools/bake_navigation.tscn`.

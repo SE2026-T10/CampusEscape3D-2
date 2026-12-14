@@ -3,7 +3,7 @@ extends RefCounted
 ## Museum Heist navigation and exit regressions. Called from tests/test_scene.gd.
 
 const LEVEL_SCENE := "res://maps/museum/scenes/museum_heist.tscn"
-const GUARD_SCENE := "res://shared/scenes/npc/guard.tscn"
+const GUARD_SCENE := "res://maps/museum/scenes/npc/museum_guard.tscn"
 const TestUtils := preload("res://tests/test_utils.gd")
 
 var failures: Array[String] = []
@@ -13,6 +13,7 @@ var _host: Node
 func run(host: Node) -> Array[String]:
 	_host = host
 	await _check_preparation_and_starting_door()
+	await _check_guard_skeletal_animations()
 	await _check_capture_resets_mission()
 	await _check_hiding_system()
 	await _check_full_playthrough()
@@ -24,6 +25,71 @@ func run(host: Node) -> Array[String]:
 func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		failures.append("[museum-heist] " + message)
+
+
+func _check_guard_skeletal_animations() -> void:
+	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
+	await TestUtils.add_level_and_wait_for_navigation(_host, level, Vector3(-15, 0.05, 0))
+
+	var guards: Array[Node] = level.find_children("*", "Guard", true, false)
+	_expect(guards.size() == 5, "Museum Heist should contain five MuseumGuard actors.")
+	for guard_node: Node in guards:
+		var guard := guard_node as Guard
+		_expect(is_instance_valid(guard) and guard.has_node("Model/VisualPivot/GuardRig/Skeleton3D"),
+			"%s should use the Museum skeletal guard visual." % guard_node.name)
+		if not is_instance_valid(guard) or not guard.has_node("Model/VisualPivot/GuardRig/Skeleton3D"):
+			continue
+
+		var skeleton := guard.get_node("Model/VisualPivot/GuardRig/Skeleton3D") as Skeleton3D
+		var player := guard.get_node("Model/AnimationPlayer") as AnimationPlayer
+		_expect(skeleton != null and skeleton.get_bone_count() == 65,
+			"%s should contain a 65-bone guard skeleton." % guard_node.name)
+		_expect(player != null,
+			"%s should contain an AnimationPlayer." % guard_node.name)
+		if player == null:
+			continue
+
+		var has_idle := player.has_animation("idle")
+		var has_walk := player.has_animation("walk")
+		var has_run := player.has_animation("run")
+		_expect(has_idle and has_walk and has_run,
+			"%s should expose idle, walk, and run clips." % guard_node.name)
+		if not (has_idle and has_walk and has_run):
+			continue
+
+		var skins_valid := true
+		var mesh_count := 0
+		for child: Node in skeleton.get_children():
+			if child is MeshInstance3D:
+				mesh_count += 1
+				var mesh_instance := child as MeshInstance3D
+				skins_valid = skins_valid and mesh_instance.skin != null
+		_expect(mesh_count >= 9 and skins_valid,
+			"%s should contain nine skinned guard meshes." % guard_node.name)
+
+		player.play("walk")
+		player.seek(0.10, true)
+		skeleton.force_update_all_bone_transforms()
+		var left_leg := skeleton.find_bone("mixamorig_LeftLeg")
+		var pose_a := skeleton.get_bone_pose(left_leg)
+		player.seek(0.65, true)
+		skeleton.force_update_all_bone_transforms()
+		var pose_b := skeleton.get_bone_pose(left_leg)
+		_expect(left_leg >= 0 and not pose_a.is_equal_approx(pose_b),
+			"%s walk playback should rotate the left leg bone." % guard_node.name)
+
+		player.play("run")
+		player.seek(0.10, true)
+		_expect(player.current_animation == "run",
+			"%s should expose and play the chase run clip." % guard_node.name)
+
+		player.play("idle")
+		player.advance(0.1)
+		_expect(player.current_animation == "idle",
+			"%s should return to the idle clip when stationary." % guard_node.name)
+
+	level.queue_free()
+	await _physics_frames(3)
 
 
 func _check_preparation_and_starting_door() -> void:
