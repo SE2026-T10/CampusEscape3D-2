@@ -53,7 +53,8 @@ func _load(vault: int) -> void:
 	_heist = _level.get_node("Gameplay/GroceryHeist")
 	_heist.seed_value = 5
 	_heist.forced_vault = vault
-	var menus := _level.get_node("GameMenus")
+	var menus := _level.get_node("GameMenus") as GameMenus
+	_expect(not menus.win_message.contains("library"), "The win screen shows another map's text.")
 	_level.remove_child(menus)
 	menus.free()
 	_host.add_child(_level)

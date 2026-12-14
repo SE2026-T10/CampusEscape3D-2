@@ -770,7 +770,8 @@ func _add_systems() -> void:
 	_add_scripted("NoiseSystem", Node3D.new(), "res://shared/scripts/noise/noise_system.gd")
 	_add_scripted("ObjectiveHud", CanvasLayer.new(), "res://maps/grocery/scripts/grocery_objective_hud.gd")
 	_add_scripted("GameFlow", Node.new(), "res://shared/scripts/game/game_flow.gd")
-	_add_scripted("GameMenus", CanvasLayer.new(), "res://shared/scripts/ui/game_menus.gd")
+	var menus := _add_scripted("GameMenus", CanvasLayer.new(), "res://shared/scripts/ui/game_menus.gd")
+	menus.set("win_message", "You slipped out of the store with all three items.")
 	_add_scripted("AudioDirector", Node.new(), "res://shared/scripts/presentation/audio_director.gd")
 
 
@@ -950,8 +951,6 @@ func _add_office_door() -> void:
 
 
 func _add_doors_and_triggers() -> void:
-	var gameplay := _level.get_node("Gameplay")
-	var heist := gameplay.get_node("GroceryHeist")
 	_trigger("EnterStoreTrigger", Vector3(0, 1.5, 11.0), Vector3(7, 3, 4), GroceryHeist.ENTER)
 	# The entrance doors, just inside the front wall (added after the bake: no part of the navmesh).
 	var front := _add_scripted("FrontDoor", StaticBody3D.new(), "res://maps/grocery/scripts/grocery_front_door.gd", _level) as Node3D
