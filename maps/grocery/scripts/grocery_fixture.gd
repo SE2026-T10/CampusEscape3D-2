@@ -607,7 +607,7 @@ func _build_butcher_wall() -> void:
 	tile.name = "Tiles"
 	tile.mesh = mesh
 	tile.position = Vector3(0, 1.5, 0.02)
-	tile.material_override = GroceryMeshes.tiles(Color(0.93, 0.94, 0.92), Color(0.9, 0.92, 0.9), Color(0.68, 0.7, 0.7), Vector2(0.4, 0.2), true)
+	tile.material_override = preload("res://maps/grocery/assets/materials/wall_tiles.tres")
 	add_child(tile)
 	for part in [[left, cut, teal], [cut, -left, red]]:
 		var centre: float = (part[0] + part[1]) / 2.0

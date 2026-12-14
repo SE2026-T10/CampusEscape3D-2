@@ -33,6 +33,8 @@ extends SceneTree
 
 const SCENE_PATH := "res://maps/grocery/scenes/grocery_morning.tscn"
 const NAVMESH_PATH := "res://maps/grocery/resources/grocery_navmesh.tres"
+## Models, furniture and materials (made by build_assets.gd, or replaced by hand).
+const ASSETS := "res://maps/grocery/assets/"
 const PLAYER_SCENE := "res://shared/scenes/player/player.tscn"
 const GUARD_SCENE := "res://shared/scenes/npc/guard.tscn"
 
@@ -332,11 +334,25 @@ func _furniture(parent: Node, node_name: String, kind: StringName, at: Vector3, 
 	return body
 
 
+## An instance of one of the scenes in assets/.
+func _asset(path: String) -> Node3D:
+	return (load(ASSETS + path + ".tscn") as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+
+
+## Puts a prop from assets/props into `parent`.
+func _prop(parent: Node, node_name: String, prop: String, at: Vector3, yaw := 0.0) -> Node3D:
+	var node := _asset("props/%s" % prop)
+	node.name = node_name
+	node.position = at
+	node.rotation_degrees.y = yaw
+	_add(parent, node)
+	return node
+
+
 ## Only the look, without collision.
 func _fixture(parent: Node, node_name: String, kind: StringName, at: Vector3, dims: Vector3, yaw := 0.0, look := {}) -> void:
-	var fixture := GroceryFixture.new()
+	var fixture := _asset("fixtures/%s" % kind) as GroceryFixture
 	fixture.name = node_name
-	fixture.kind = kind
 	fixture.size = dims
 	_fixtures += 1
 	fixture.seed_value = _fixtures
@@ -449,7 +465,7 @@ func _add_shell(region: Node3D) -> void:
 	var width := X_MAX - X_MIN
 	var depth := Z_MAX - Z_MIN
 	var ground := _box(shell, "Floor", Vector3(0, -0.125, (Z_MIN + Z_MAX) / 2.0), Vector3(width, 0.25, depth), C_FLOOR)
-	(ground.get_node("Mesh") as MeshInstance3D).material_override = GroceryMeshes.tiles(Color(0.8, 0.78, 0.73), Color(0.77, 0.75, 0.7), Color(0.62, 0.6, 0.56), Vector2(0.8, 0.8))
+	(ground.get_node("Mesh") as MeshInstance3D).material_override = load(ASSETS + "materials/shop_floor.tres")
 	_box(shell, "StreetPaving", Vector3(0, -0.12, (FRONT_Z + Z_MAX) / 2.0), Vector3(width, 0.26, Z_MAX - FRONT_Z), C_STREET)
 	# Outer walls: the east wall has the back-door gap (z -13.2..-10.8), the north wall the
 	# stock-room door gap (2.4 m wide, round STOCK_DOOR_X).
@@ -573,7 +589,7 @@ func _add_meat_and_seafood(f: Node3D) -> void:
 		_furniture(f, "ChilledIsland_%d" % i, &"bunker", Vector3(2.5 + i * 7.0, 0, -24.6), Vector3(4.6, 0.95, 1.5), 0.0,
 			{"theme": &"seafood" if fish else &"meat", "title": "FRESH SEAFOOD" if fish else "FRESH MEAT", "accent": teal if fish else red})
 	var floor_tiles := _deco(f, "MeatFloor", Vector3(10.2, 0.006, -25.4), Vector3(32.0, 0.012, 7.2), Color.WHITE)
-	floor_tiles.material_override = GroceryMeshes.tiles(Color(0.86, 0.85, 0.81), Color(0.42, 0.47, 0.49), Color(0.55, 0.55, 0.53), Vector2(0.6, 0.6))
+	floor_tiles.material_override = load(ASSETS + "materials/meat_floor.tres")
 
 
 func _add_stock_room(f: Node3D) -> void:
@@ -1096,12 +1112,7 @@ func _add_street_view() -> void:
 		_parked_car(view, "Car%d" % i, Vector3(car_x[i], 0, 23.0), 0.0, car_colours[i])
 	# Trees on the pavement outside the windows.
 	for tx in [-36.0, -28.0, -14.0, -4.5, 4.5, 14.0, 28.0, 36.0]:
-		var t := Node3D.new()
-		t.name = "Tree_%d" % int(tx)
-		t.position = Vector3(tx, 0, 17.0)
-		_add(view, t)
-		_deco(t, "Trunk", Vector3(0, 1.2, 0), Vector3(0.35, 2.4, 0.35), Color(0.4, 0.28, 0.18))
-		_deco(t, "Crown", Vector3(0, 3.2, 0), Vector3(2.2, 2.0, 2.2), Color(0.28, 0.55, 0.25))
+		_prop(view, "Tree_%d" % int(tx), "tree", Vector3(tx, 0, 17.0))
 	# Buildings across the road.
 	var heights := [9.0, 14.0, 7.0, 12.0, 10.0, 16.0, 8.0, 13.0, 11.0]
 	var tints := [Color(0.82, 0.7, 0.58), Color(0.7, 0.74, 0.8), Color(0.85, 0.8, 0.7), Color(0.65, 0.5, 0.45), Color(0.78, 0.78, 0.74), Color(0.6, 0.66, 0.7)]
@@ -1137,21 +1148,10 @@ func _add_back_lots() -> void:
 		_parked_car(view, "YardCar%d" % view.get_child_count(), car[0], car[1], car[2])
 	# A delivery lorry by each door, and the bins.
 	for lorry in [[Vector3(49.0, 0, -22.0), 90.0], [Vector3(-13.0, 0, -37.0), 0.0]]:
-		var l := Node3D.new()
-		l.name = "Lorry%d" % view.get_child_count()
-		l.position = lorry[0]
-		l.rotation_degrees.y = lorry[1]
-		_add(view, l)
-		_deco(l, "Load", Vector3(0.6, 1.9, 0), Vector3(5.6, 2.5, 2.3), Color(0.94, 0.94, 0.92))
-		_deco(l, "Stripe", Vector3(0.6, 1.5, 0), Vector3(5.62, 0.4, 2.32), C_CANOPY)
-		_deco(l, "Cab", Vector3(-3.1, 1.35, 0), Vector3(1.6, 1.9, 2.1), C_CANOPY)
-		_deco(l, "Screen", Vector3(-3.5, 1.75, 0), Vector3(0.84, 0.7, 1.9), Color(0.6, 0.75, 0.85))
-		for wx in [-2.9, 1.4, 2.5]:
-			for wz in [-1.0, 1.0]:
-				_deco(l, "Wheel", Vector3(wx, 0.42, wz), Vector3(0.84, 0.84, 0.3), Color(0.05, 0.05, 0.06))
+		_prop(view, "Lorry%d" % view.get_child_count(), "lorry", lorry[0], lorry[1])
 	for i in 3:
-		_deco(view, "BinEast%d" % i, Vector3(41.2, 0.65, -5.5 + i * 1.6), Vector3(1.2, 1.3, 1.4), Color(0.16, 0.36, 0.24))
-		_deco(view, "BinNorth%d" % i, Vector3(-33.0 + i * 1.6, 0.65, -31.2), Vector3(1.4, 1.3, 1.2), Color(0.16, 0.36, 0.24))
+		_prop(view, "BinEast%d" % i, "bin", Vector3(41.2, 0, -5.5 + i * 1.6))
+		_prop(view, "BinNorth%d" % i, "bin", Vector3(-33.0 + i * 1.6, 0, -31.2), 90.0)
 	for i in 7:
 		_yard_tree(view, Vector3(65.5, 0, -46.0 + i * 9.0))
 		_yard_tree(view, Vector3(-40.0 + i * 9.0, 0, -53.5))
@@ -1167,21 +1167,11 @@ func _add_back_lots() -> void:
 
 
 func _parked_car(view: Node3D, car_name: String, at: Vector3, yaw: float, colour: Color) -> void:
-	var c := Node3D.new()
-	c.name = car_name
-	c.position = at
-	c.rotation_degrees.y = yaw
-	_add(view, c)
-	_deco(c, "Body", Vector3(0, 0.55, 0), Vector3(4.2, 0.8, 1.8), colour)
-	_deco(c, "Cabin", Vector3(-0.2, 1.15, 0), Vector3(2.2, 0.6, 1.6), Color(0.7, 0.82, 0.9, 0.6))
-	for wx in [-1.3, 1.3]:
-		for wz in [-0.9, 0.9]:
-			_deco(c, "Wheel", Vector3(wx, 0.3, wz), Vector3(0.6, 0.6, 0.25), Color(0.05, 0.05, 0.06))
+	_prop(view, car_name, "car", at, yaw).set("colour", colour)
 
 
 func _yard_tree(view: Node3D, at: Vector3) -> void:
-	_deco(view, "Trunk%d" % view.get_child_count(), at + Vector3(0, 1.2, 0), Vector3(0.35, 2.4, 0.35), Color(0.4, 0.28, 0.18))
-	_deco(view, "Crown%d" % view.get_child_count(), at + Vector3(0, 3.6, 0), Vector3(2.8, 2.8, 2.8), Color(0.28, 0.55, 0.25))
+	_prop(view, "Tree%d" % view.get_child_count(), "tree", at).scale = Vector3.ONE * 1.2
 
 
 # --- Roof and ceiling light panels --------------------------------------------------------------

@@ -76,6 +76,13 @@ func _take_all() -> void:
 
 
 func _check_draw() -> void:
+	for item in GroceryHeist.ITEMS:
+		var model := (item.model as PackedScene).instantiate() as Node3D
+		var box := AABB()
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D"):
+			box = box.merge(part.transform * part.get_aabb())
+		_expect(box.size.x > 0.05 and box.size.x < 0.4 and box.size.y < 0.45 and box.position.y > -0.05, "%s does not fit its place on the shelf (%s)." % [item.name, box])
+		model.free()
 	var spots := []
 	for i in 15:
 		spots.append(Vector3(i * 6.0, 0, 0))

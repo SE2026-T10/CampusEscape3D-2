@@ -92,7 +92,7 @@ func set_item(entry: Dictionary) -> void:
 	item = entry
 	if _model:
 		_model.queue_free()
-	_model = GroceryHeist.make_model(entry)
+	_model = (entry.model as PackedScene).instantiate() as Node3D
 	add_child(_model)
 	prompt = "Take the %s" % String(entry.name).to_lower()
 	_marker.title = entry.name

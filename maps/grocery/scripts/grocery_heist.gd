@@ -25,13 +25,14 @@ const ESCAPE := &"escape"
 ## How many items must be stolen.
 const COUNT := 3
 
-## id -> what the target is. Looks are built from boxes/cylinders by make_model() ("look").
+## What the targets can be. `model` (assets/items) rests on y = 0, at most 0.3 m wide and 0.4 m tall
+## to fit its place on the shelf; `colour` is its mark on the shopping list.
 const ITEMS := [
-	{"id": &"saffron", "name": "Premium saffron tin", "size": Vector3(0.2, 0.17, 0.2), "colour": Color(0.9, 0.42, 0.08), "look": "tin"},
-	{"id": &"whisky", "name": "Aged whisky bottle", "size": Vector3(0.14, 0.38, 0.14), "colour": Color(0.6, 0.3, 0.08), "look": "bottle"},
-	{"id": &"cigars", "name": "Box of cigars", "size": Vector3(0.3, 0.12, 0.2), "colour": Color(0.42, 0.2, 0.1), "look": "box"},
-	{"id": &"formula", "name": "Imported baby formula", "size": Vector3(0.2, 0.27, 0.2), "colour": Color(0.25, 0.55, 0.92), "look": "can"},
-	{"id": &"caviar", "name": "Jar of caviar", "size": Vector3(0.2, 0.15, 0.2), "colour": Color(0.09, 0.09, 0.14), "look": "jar"},
+	{"id": &"saffron", "name": "Premium saffron tin", "colour": Color(0.9, 0.42, 0.08), "model": preload("res://maps/grocery/assets/items/saffron.tscn")},
+	{"id": &"whisky", "name": "Aged whisky bottle", "colour": Color(0.6, 0.3, 0.08), "model": preload("res://maps/grocery/assets/items/whisky.tscn")},
+	{"id": &"cigars", "name": "Box of cigars", "colour": Color(0.42, 0.2, 0.1), "model": preload("res://maps/grocery/assets/items/cigars.tscn")},
+	{"id": &"formula", "name": "Imported baby formula", "colour": Color(0.25, 0.55, 0.92), "model": preload("res://maps/grocery/assets/items/formula.tscn")},
+	{"id": &"caviar", "name": "Jar of caviar", "colour": Color(0.09, 0.09, 0.14), "model": preload("res://maps/grocery/assets/items/caviar.tscn")},
 ]
 
 ## 0 draws randomly; any other value gives the same draw every time.
@@ -328,77 +329,3 @@ func get_result_lines() -> Array[String]:
 			names.append(entry.name)
 		lines.append("Stolen: %s" % ", ".join(PackedStringArray(names)))
 	return lines
-
-
-# --- Models ------------------------------------------------------------------------------------
-
-const GOLD := Color(0.95, 0.75, 0.2)
-const CREAM := Color(0.97, 0.94, 0.84)
-## How far the golden outline stands out round an item (metres).
-const OUTLINE := 0.014
-
-## A model of an ITEMS entry, resting on y = 0 and centred on x/z, in a node named "Model": a
-## little larger than life and outlined in gold, so it stands out from the goods round it.
-static func make_model(entry: Dictionary) -> Node3D:
-	var model := Node3D.new()
-	model.name = "Model"
-	var size: Vector3 = entry.size
-	var r := size.x / 2.0
-	var h := size.y
-	var colour: Color = entry.colour
-	match entry.look:
-		"bottle":
-			_round(model, r, h * 0.62, 0.0, colour, true)
-			_round(model, r * 0.4, h * 0.3, h * 0.62, colour, true)
-			_round(model, r * 0.46, h * 0.08, h * 0.92, GOLD, true)
-			_round(model, r * 1.02, h * 0.26, h * 0.16, CREAM)
-		"can":
-			_round(model, r, h * 0.9, 0.0, colour, true)
-			_round(model, r * 1.03, h * 0.1, h * 0.9, CREAM, true)
-			_round(model, r * 1.01, h * 0.36, h * 0.24, CREAM)
-		"tin", "jar":
-			_round(model, r, h * 0.76, 0.0, colour, true)
-			_round(model, r * 1.04, h * 0.24, h * 0.76, GOLD, true)
-			_round(model, r * 1.01, h * 0.3, h * 0.22, CREAM if entry.look == "jar" else GOLD)
-		_:
-			_block(model, Vector3(size.x, h * 0.62, size.z), 0.0, colour, true)
-			_block(model, Vector3(size.x * 1.03, h * 0.38, size.z * 1.04), h * 0.62, colour.lightened(0.12), true)
-			_block(model, Vector3(size.x * 0.4, h * 0.3, size.z * 1.07), h * 0.42, GOLD)
-	return model
-
-
-static func _round(model: Node3D, radius: float, height: float, y: float, colour: Color, outlined := false) -> void:
-	var grow := func(by: float) -> Mesh:
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = radius + by
-		mesh.bottom_radius = radius + by
-		mesh.height = height + by * 2.0
-		mesh.radial_segments = 20
-		mesh.rings = 1
-		return mesh
-	_piece(model, grow, y + height / 2.0, colour, outlined)
-
-
-static func _block(model: Node3D, size: Vector3, y: float, colour: Color, outlined := false) -> void:
-	var grow := func(by: float) -> Mesh:
-		var mesh := BoxMesh.new()
-		mesh.size = size + Vector3.ONE * by * 2.0
-		return mesh
-	_piece(model, grow, y + size.y / 2.0, colour, outlined)
-
-
-## One piece and, if `outlined`, a slightly larger golden copy of which only the far side is drawn.
-static func _piece(model: Node3D, grow: Callable, y: float, colour: Color, outlined: bool) -> void:
-	for by in [0.0, OUTLINE] if outlined else [0.0]:
-		var material := StandardMaterial3D.new()
-		material.albedo_color = colour if by == 0.0 else Color(1.0, 0.85, 0.15)
-		material.roughness = 0.4
-		if by > 0.0:
-			material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			material.cull_mode = BaseMaterial3D.CULL_FRONT
-		var mi := MeshInstance3D.new()
-		mi.mesh = grow.call(by)
-		mi.material_override = material
-		mi.position.y = y
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		model.add_child(mi)
