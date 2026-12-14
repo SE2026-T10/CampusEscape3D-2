@@ -14,12 +14,49 @@ func run(host: Node) -> Array[String]:
 	_host = host
 	await _check_preparation_and_starting_door()
 	await _check_guard_skeletal_animations()
+	_check_exhibition_artwork()
 	await _check_capture_resets_mission()
 	await _check_hiding_system()
 	await _check_full_playthrough()
 	await _check_navigation_and_guards()
 	await _check_exit_interaction()
 	return failures
+
+
+func _check_exhibition_artwork() -> void:
+	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
+	var wings := level.get_node("MuseumDecor/MuseumWings")
+	var painting_names := [
+		"HistoricalDiptychLeft",
+		"HistoricalDiptychRight",
+		"AncientGalleryArtworkLeft",
+		"AncientGalleryArtworkRight",
+		"AncientGalleryArtworkFeature",
+	]
+	for painting_name: String in painting_names:
+		var painting := wings.get_node_or_null(painting_name) as Node3D
+		_expect(painting != null, "%s should be integrated into MuseumWings." % painting_name)
+		if painting == null:
+			continue
+		_expect(is_equal_approx(painting.position.y, 1.9),
+			"%s should hang at a consistent gallery viewing height." % painting_name)
+		_expect(painting.find_children("*", "CollisionObject3D", true, false).is_empty(),
+			"%s must remain visual-only and not obstruct player or guard movement." % painting_name)
+
+	var sculpture := wings.get_node_or_null("CanovaSculpture")
+	var label: Label3D = null
+	if sculpture != null:
+		label = sculpture.get_node_or_null("ExhibitionLabel") as Label3D
+	_expect(label != null and label.text == "TERPSICHORE, LYRA PLAYER\nAFTER ANTONIO CANOVA",
+		"The Ancient Gallery should include the reused Canova sculpture with its exhibit label.")
+	if sculpture != null:
+		_expect(sculpture.find_children("*", "CollisionObject3D", true, false).is_empty(),
+			"The Canova sculpture must remain visual-only to preserve navigation clearance.")
+	var pocket_watch := wings.get_node_or_null("AncientDisplayCase/AncientPocketWatch")
+	_expect(pocket_watch != null
+		and not pocket_watch.find_children("*", "MeshInstance3D", true, false).is_empty(),
+		"The Ancient Gallery display case should show the reused pocket watch model.")
+	level.free()
 
 
 func _expect(condition: bool, message: String) -> void:

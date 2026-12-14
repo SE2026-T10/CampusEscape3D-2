@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://maps/isg_museum/assets/models/exhibits/terpsichore_lyran/terpsichore_lyran_by_canova.glb" id="1_lyran"]
+
+[node name="ClassicalLyranSculpture" type="Node3D"]
+
+[node name="OriginalSculpture" parent="." instance=ExtResource("1_lyran")]
+position = Vector3(0, 0.22, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="ExhibitionLabel" type="Label3D" parent="."]
+position = Vector3(0, 0.42, 0.7)
+pixel_size = 0.003
+text = "TERPSICHORE, LYRA PLAYER\nAFTER ANTONIO CANOVA"
+font_size = 22
+outline_size = 3
+modulate = Color(0.94, 0.83, 0.62, 1)

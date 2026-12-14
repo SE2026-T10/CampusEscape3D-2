@@ -21,6 +21,13 @@ Museum Heist uses a mix of museum-specific assets from the existing ISG Museum m
 
 ## Integrated assets
 
+### Exhibition expansion
+
+- Five wall-mounted works in `scenes/museum_wings.tscn`: a Turner Venice image, low-poly abstract paintings, and a landscape composition arranged as a Historical Gallery diptych and an Ancient Gallery triptych. The frames share a consistent size, hang with their centers at 1.9 m, and have no collision.
+- `assets/props/classical_lyran_sculpture.tscn` reuses the Canova Terpsichore GLB from `maps/isg_museum/assets/models/exhibits/terpsichore_lyran/`. The source asset remains unmodified. A Museum-local exhibit label identifies the sculpture and attribution. The model is visual-only.
+- `MuseumWings/AncientDisplayCase/AncientPocketWatch` reuses the pocket watch glTF and its existing textures from `maps/isg_museum/assets/models/exhibits/pocket_watch/`, scaled for the existing case interior. It adds no collision; the parent display case retains its existing collision and navmesh carve. The source model is CC0-1.0 (Poly Haven).
+- The reused sculpture remains under its source asset's CC BY-SA 4.0 terms. Keep the adjacent source/license records in ISG Museum intact when editing or replacing the resource.
+
 ### Models
 
 - `assets/models/exhibits/modern_abstract_bust/modern-abstract-bust.glb`
@@ -90,6 +97,7 @@ assets/
 - The reused bust and display case keep StaticBody3D collision separate from visual meshes.
 - Display-case navigation is carved through `NavigationObstacle3D`; the Museum navmesh should be rebuilt after significant wrapper or footprint changes.
 - Imported artwork and models contain no interactable or objective behavior.
+- Wall paintings and the Canova sculpture add no collision or navigation obstacle; this art-only placement does not require a navmesh rebake.
 - Do not increase display-case scale or move wrapper positions beyond the existing regression-tested gallery footprint.
 
 ## Licenses and attribution

@@ -9,6 +9,8 @@
 
 Museum Heist hiện dùng prop low-poly ghép từ nhiều mesh thay cho khối màu đơn: tủ kính, bust/pedestal, tranh, quầy, bench, kệ hồ sơ, bàn an ninh, tủ gỗ, cột và dây phân cách. Scene `museum_wings.tscn` mở rộng không gian thành một sảnh nối các gallery Historical/Ancient, restricted corridor/archive và security area. Cửa vào có khung đá, cánh gỗ mahogany, nẹp đồng và tay nắm; phía trên cửa là bảng chào mừng 3D bằng gỗ tối, viền đồng và chữ serif màu champagne. Player bắt đầu ở bậc ngoài cửa đóng, nhìn thẳng về cửa và bảng. Map vẫn là graybox gameplay, chưa có camera, vault, puzzle, artifact mục tiêu hay nhiều exit riêng.
 
+Hai nhóm artwork được bố trí thành diptych tại Historical Gallery và triptych tại Ancient Gallery, với tâm khung cao 1.9 m và hướng về phía lối xem trong sảnh. Tượng Terpsichore của Canova được tái sử dụng từ ISG Museum, kèm nhãn triển lãm; tủ kính Ancient Gallery trưng bày thêm pocket watch Poly Haven. Các artwork và đồng hồ chỉ để trình bày, không thêm collider, tương tác hoặc thay đổi navmesh.
+
 ### Welcome sign
 
 The non-colliding plaque above the exterior lintel faces the initial player spawn and displays:
