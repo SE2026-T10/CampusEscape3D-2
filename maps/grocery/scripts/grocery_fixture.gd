@@ -66,8 +66,8 @@ func _put(mesh: StringName, at: Vector3, dims: Vector3, colour: Color, second :=
 func _is_kept_clear(at: Vector3, dims: Vector3, whole := false) -> bool:
 	var reach := dims if whole else Vector3(minf(dims.x, 0.5), dims.y, minf(dims.z, 0.3))
 	for spot in clear:
-		if absf(at.x - spot.x) < 0.14 + reach.x / 2.0 and absf(at.z - spot.z) < 0.16 + reach.z / 2.0 \
-				and at.y + dims.y > spot.y + 0.01 and at.y < spot.y + 0.36:
+		if absf(at.x - spot.x) < 0.2 + reach.x / 2.0 and absf(at.z - spot.z) < 0.2 + reach.z / 2.0 \
+				and at.y + dims.y > spot.y + 0.01 and at.y < spot.y + 0.42:
 			return true
 	return false
 

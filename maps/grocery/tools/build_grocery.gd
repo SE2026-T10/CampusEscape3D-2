@@ -848,9 +848,10 @@ func _add_vault() -> void:
 	note.name = "SafeNote"
 	note.position = NOTE_SPOTS[0]
 	note.set("document_id", &"safe_code")
+	card.set("show_marker", false)   # GroceryHeist marks it
 	note.set("title", "Manager's memo")
 	note.set("text", "(the code is written here each round)")
-	note.set("show_marker", true)
+	# GroceryHeist marks it.
 	_add(vault, note)
 	note.add_to_group("vault_note", true)
 	# The safe's door swings open on its hinge (the left edge) and carries the keypad.

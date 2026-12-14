@@ -11,9 +11,9 @@ signal taken(loot: Loot)
 @export var objective_id: StringName = GroceryHeist.STEAL
 @export var waiting_prompt := "Shelf item (not yet)"
 @export var spin_speed := 45.0
-@export var marker_offset := Vector3(0, 0.48, 0.2)
+@export var marker_offset := Vector3(0, 0.5, 0.1)
 ## The beam over the item (metres tall): rises above the shelves so it is seen down the aisles.
-@export var beam_height := 3.2
+@export var beam_height := 4.2
 
 var item: Dictionary = {}
 ## False while it is locked away (the safe's item until the code is right; the safe's keypad
@@ -21,6 +21,7 @@ var item: Dictionary = {}
 var available := true
 var _taken := false
 var _model: Node3D
+var _marker: GroceryMarker
 
 
 func _ready() -> void:
@@ -37,23 +38,21 @@ func _ready() -> void:
 	_connect_manager.call_deferred()
 
 
-## A big "!" that shows through shelves, a thin golden beam and a glowing ring on the shelf,
+## A "!" with the item's name that shows through shelves (GroceryMarker, once the player is in the
+## store), a golden beam and a glowing ring on the shelf,
 ## all hidden with the item once it is taken (they are its children).
 func _add_highlight() -> void:
-	var marker := PickupMarker.new(marker_offset, 0.0024)
-	marker.no_depth_test = true
-	marker.render_priority = 10
-	marker.outline_render_priority = 9
-	add_child(marker)
+	_marker = GroceryMarker.new("", GroceryMarker.GOLD, marker_offset, _is_wanted)
+	add_child(_marker)
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glow.albedo_color = Color(1.0, 0.82, 0.1, 0.35)
+	glow.albedo_color = Color(1.0, 0.82, 0.1, 0.45)
 	var beam := MeshInstance3D.new()
 	beam.name = "Beam"
 	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 0.03
-	cylinder.bottom_radius = 0.06
+	cylinder.top_radius = 0.04
+	cylinder.bottom_radius = 0.07
 	cylinder.height = beam_height
 	cylinder.radial_segments = 8
 	beam.mesh = cylinder
@@ -64,8 +63,8 @@ func _add_highlight() -> void:
 	var ring := MeshInstance3D.new()
 	ring.name = "Ring"
 	var torus := TorusMesh.new()
-	torus.inner_radius = 0.14
-	torus.outer_radius = 0.18
+	torus.inner_radius = 0.16
+	torus.outer_radius = 0.2
 	ring.mesh = torus
 	ring.material_override = glow
 	ring.position = Vector3(0, 0.02, 0)
@@ -96,6 +95,7 @@ func set_item(entry: Dictionary) -> void:
 	_model = GroceryHeist.make_model(entry)
 	add_child(_model)
 	prompt = "Take the %s" % String(entry.name).to_lower()
+	_marker.title = entry.name
 	_update()
 
 
@@ -111,9 +111,14 @@ func _process(delta: float) -> void:
 		_model.rotate_y(deg_to_rad(spin_speed) * delta)
 
 
-func can_interact(by: Node) -> bool:
+## True while the player is after it: the STEAL objective is the current one.
+func _is_wanted() -> bool:
 	var manager := ObjectiveManager.find(self)
-	return super(by) and available and not _taken and manager != null and manager.get_state(objective_id) == ObjectiveManager.State.ACTIVE
+	return manager != null and manager.get_state(objective_id) == ObjectiveManager.State.ACTIVE
+
+
+func can_interact(by: Node) -> bool:
+	return super(by) and available and not _taken and _is_wanted()
 
 
 func get_prompt(by: Node) -> String:
