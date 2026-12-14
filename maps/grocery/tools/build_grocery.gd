@@ -23,7 +23,7 @@ extends SceneTree
 ##                   cross aisle at z -10; dairy cases at the north end of the west aisles
 ##   walls           deli counter (west), meat counter (north-east), freezers (east)
 ##   back of house   stock room x -40..-6, z -30..-24 (pallet racks, door into the store)
-##   exits           stock-room door (north wall, x -20) and back door (east wall, z -12): walk-through
+##   exits           stock-room door (north wall, x -25) and back door (east wall, z -12): walk-through
 ##                   doors with a steel frame, a lit EXIT lamp and the leaves swung open outside
 ##   manager office  x -12.9..-6, z -30..-24 at the east end of the stock room: a card-locked door, a
 ##                   desk and a safe with a keypad. Some rounds one target is in the safe (see GroceryHeist)
@@ -111,7 +111,7 @@ const CAMERAS := [
 	{"name": "BackDoorCam", "title": "BACK DOOR", "pos": Vector3(39.4, 5.3, -6.5), "look": Vector3(30.0, 0.0, -12.0), "range": 14.0, "fov": 55.0},
 	{"name": "MeatCam", "title": "MEAT", "pos": Vector3(14.0, 5.3, -29.4), "look": Vector3(14.0, 0.0, -19.0), "range": 15.0, "fov": 60.0},
 	{"name": "CrossAisleCam", "title": "CROSS AISLE", "pos": Vector3(-39.4, 5.3, -10.0), "look": Vector3(-25.0, 0.0, -10.0), "range": 17.0, "fov": 45.0},
-	{"name": "StockCam", "title": "STOCK ROOM", "pos": Vector3(-13.15, 5.3, -29.4), "look": Vector3(-20.0, 0.0, -27.0), "range": 16.0, "fov": 45.0},
+	{"name": "StockCam", "title": "STOCK ROOM", "pos": Vector3(-13.15, 5.3, -29.4), "look": Vector3(-21.0, 0.0, -27.0), "range": 16.0, "fov": 45.0},
 ]
 ## The camera breaker, on the office's west wall (the stock-room side) below StockCam (it sits in the
 ## camera's blind spot). Faces west (-x).
@@ -135,15 +135,17 @@ const DISTRACTIONS := [
 ]
 
 ## The exits. Doors in the east wall have yaw 90, in the north wall yaw 0. `zone`: where being counts as "reached the exit"; `out`: the trigger past the doorway.
+## The stock-room door stands between two pallet racks, with clear floor on both sides.
+const STOCK_DOOR_X := -25.0
 const EXITS := [
 	{"name": "BackDoor", "title": "Back door", "pos": Vector3(40.0, 1.4, -12.0), "yaw": 90.0, "colour": C_DOOR,
 		"zone": Vector3(37.5, 1.5, -12.0), "zone_size": Vector3(4, 3, 5),
 		"out": Vector3(41.4, 1.5, -12.0), "out_size": Vector3(2.0, 3.0, 3.0),
 		"landing": Vector3(43.0, -0.125, -12.0), "landing_size": Vector3(6.0, 0.25, 8.0)},
-	{"name": "StockRoomDoor", "title": "Stock-room door", "pos": Vector3(-20.0, 1.4, Z_MIN), "yaw": 0.0, "colour": C_STOCK_DOOR,
-		"zone": Vector3(-20.0, 1.5, -27.5), "zone_size": Vector3(5, 3, 4),
-		"out": Vector3(-20.0, 1.5, -31.4), "out_size": Vector3(3.0, 3.0, 2.0),
-		"landing": Vector3(-20.0, -0.125, -33.0), "landing_size": Vector3(8.0, 0.25, 6.0)},
+	{"name": "StockRoomDoor", "title": "Stock-room door", "pos": Vector3(STOCK_DOOR_X, 1.4, Z_MIN), "yaw": 0.0, "colour": C_STOCK_DOOR,
+		"zone": Vector3(STOCK_DOOR_X, 1.5, -27.5), "zone_size": Vector3(5, 3, 4),
+		"out": Vector3(STOCK_DOOR_X, 1.5, -31.4), "out_size": Vector3(3.0, 3.0, 2.0),
+		"landing": Vector3(STOCK_DOOR_X, -0.125, -33.0), "landing_size": Vector3(8.0, 0.25, 6.0)},
 ]
 
 ## name, role ("staff" / "customer"), speed, [start, end] on the navmesh, wait at each end. A customer
@@ -312,8 +314,6 @@ func _furniture(parent: Node, node_name: String, kind: StringName, at: Vector3, 
 	shape.size = Vector3(dims.z, dims.y, dims.x) if turned else dims
 	cs.shape = shape
 	_add(body, cs)
-	_fixture(body, "Look", kind, Vector3(0, -dims.y / 2.0, 0), dims, yaw, look)
-	_bodies += 1
 	# Keep the goods off the places where a target may stand.
 	var to_local := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), at).affine_inverse()
 	var clear := PackedVector3Array()
@@ -324,6 +324,8 @@ func _furniture(parent: Node, node_name: String, kind: StringName, at: Vector3, 
 	if not clear.is_empty():
 		look = look.duplicate()
 		look["clear"] = clear
+	_fixture(body, "Look", kind, Vector3(0, -dims.y / 2.0, 0), dims, yaw, look)
+	_bodies += 1
 	return body
 
 
@@ -447,12 +449,12 @@ func _add_shell(region: Node3D) -> void:
 	(ground.get_node("Mesh") as MeshInstance3D).material_override = GroceryMeshes.tiles(Color(0.8, 0.78, 0.73), Color(0.77, 0.75, 0.7), Color(0.62, 0.6, 0.56), Vector2(0.8, 0.8))
 	_box(shell, "StreetPaving", Vector3(0, -0.12, (FRONT_Z + Z_MAX) / 2.0), Vector3(width, 0.26, Z_MAX - FRONT_Z), C_STREET)
 	# Outer walls: the east wall has the back-door gap (z -13.2..-10.8), the north wall the
-	# stock-room door gap (x -21.2..-18.8).
+	# stock-room door gap (2.4 m wide, round STOCK_DOOR_X).
 	_wall_z(shell, "WestWall", X_MIN, Z_MIN, Z_MAX)
 	_wall_z(shell, "EastWallA", X_MAX, Z_MIN, -13.2)
 	_wall_z(shell, "EastWallB", X_MAX, -10.8, Z_MAX)
-	_wall_x(shell, "NorthWallA", Z_MIN, X_MIN, -21.2)
-	_wall_x(shell, "NorthWallB", Z_MIN, -18.8, X_MAX)
+	_wall_x(shell, "NorthWallA", Z_MIN, X_MIN, STOCK_DOOR_X - 1.2)
+	_wall_x(shell, "NorthWallB", Z_MIN, STOCK_DOOR_X + 1.2, X_MAX)
 	# The street side is a kerb-high barrier so the street stays in view (the player cannot cross it).
 	_box(shell, "StreetBarrier", Vector3(0, 0.6, Z_MAX), Vector3(width, 1.2, WALL_T), C_WALL)
 	# Front wall with the open entrance (x -3..3): solid piers, and shop windows between them.
@@ -569,7 +571,7 @@ func _add_meat_and_seafood(f: Node3D) -> void:
 
 
 func _add_stock_room(f: Node3D) -> void:
-	for rx in [-36.0, -29.0, -22.0]:
+	for rx in [-36.4, -30.6, -20.4]:
 		_furniture(f, "PalletRack_%d" % int(rx), &"rack", Vector3(rx, 0, -28.6), Vector3(5.0, 2.4, 1.4))
 	for crate in [["StockCrateA", Vector3(-16.5, 0, -29.2)], ["StockCrateB", Vector3(-15.2, 0, -29.2)], ["StockCrateC", Vector3(-15.85, 1.0, -29.2)], ["StockCrateD", Vector3(-39.0, 0, -25.5)]]:
 		_furniture(f, crate[0], &"crate", crate[1], Vector3.ONE)
