@@ -44,25 +44,29 @@ func _run() -> void:
 				var column_bounds: AABB = column.transform*builder.compute_visual_bounds(column)
 				foliage_valid = foliage_valid and not bounds.intersects(column_bounds.grow(.035))
 	check(foliage_valid and foliage_count >= 16,"Dense hedge segments stay below 1.2m and outside transformed column exclusions")
-	var offsets_valid := true
-	var wood_count := 0
-	var paints: Array = saved_geometry.get_node("WallFinishes").get_children()
-	for node in saved_geometry.get_node("EnvironmentArt").get_children():
-		if node is MeshInstance3D and node.mesh is QuadMesh:
-			paints.append(node)
-	for panel in saved_geometry.get_node("EnvironmentArt/InteriorFinishes").get_children():
-		if not str(panel.name).begins_with("Wainscot") or absf(panel.position.y) > .01:
-			continue
-		for wood in panel.get_children():
-			wood_count += 1
+	for room_id in ["GalleryA", "GalleryB", "GalleryC"]:
+		var room := saved_geometry.get_node("EnvironmentArt/InteriorFinishes/"+room_id)
+		var paints := room.get_node("Walls")
+		var panels := room.get_node("Wainscot")
+		check(panels.get_child_count() > 0, "%s has wood panels to verify" % room_id)
+		for panel: MeshInstance3D in panels.get_children():
+			# Match the wall segment by orientation and horizontal footprint.
+			# Panel height differs from paint height, so measure along the face normal.
+			var normal := panel.basis.z
+			var tangent := panel.basis.x
 			var separation := INF
-			for paint in paints:
-				if wood.rotation.is_equal_approx(paint.rotation):
-					var delta: Vector3 = wood.position-paint.position
-					delta.y = 0
-					separation = minf(separation,delta.length())
-			offsets_valid = offsets_valid and separation >= .015 and separation <= .021
-	check(offsets_valid and wood_count > 10,"Every upper gallery wood face is separated from its matching paint by 15-21mm")
+			for paint: MeshInstance3D in paints.get_children():
+				if not panel.basis.is_equal_approx(paint.basis):
+					continue
+				var delta := panel.position-paint.position
+				if absf(delta.dot(tangent)) > .001 or absf(panel.mesh.size.x-paint.mesh.size.x) > .001:
+					continue
+				var candidate := delta.dot(normal)
+				if absf(candidate) < absf(separation):
+					separation = candidate
+			check(absf(separation-.012) < .001,
+				"%s/%s sits 12 mm in front of its painted wall (measured %.2f mm)" %
+				[room_id, panel.name, separation*1000.0])
 	saved_geometry.free()
 	var column := load(Art.BASE+"scenes/art/modules/gothic_column.tscn").instantiate() as Node3D
 	check(column.get_node("VisualPivot").get_child(0).material_override.get_meta("material_role","") == "architectural_stone",
