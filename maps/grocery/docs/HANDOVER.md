@@ -2,6 +2,17 @@
 
 Bản ghi lại toàn bộ công việc từ lúc bắt đầu làm map tạp hóa đến ngày 01/12/2026: mục tiêu, các quyết định, những gì đã làm và đã kiểm tra, những gì còn thiếu, và cách làm tiếp. Chỉ ghi những điều đã xác minh trong quá trình làm; điều chưa xác minh được nêu rõ.
 
+> ## Cập nhật ngày 14/12/2026
+>
+> Các mục 2-12 bên dưới là bản ghi ngày 01/12/2026. Chỗ nào khác thì theo phần này và `README.md`.
+>
+> - **Nhiệm vụ:** trộm **3 món** (không phải 1), đồ nằm **trong** gian hàng (không phải trên nóc kệ). Có két ở phòng quản lý, cần thẻ và mã.
+> - **Cửa thoát:** cửa kho ở **x = -25** (không phải -20). Cả hai cửa là loại đi xuyên qua, không nhấn E. Cửa chính khóa sau khi vào.
+> - **NPC:** **5 nhân viên, 7 khách**.
+> - **Đã làm:** camera, cầu dao, kho đồ, ném đồ đánh lạc hướng, test riêng của map (`tests/grocery_tests.gd`), `README.md`, merge `main` lần đầu.
+> - **Chuông két** gọi nhân viên kể cả trước khi trộm; mọi tiếng động khác lúc đó vẫn bị bỏ qua.
+> - **Chưa có:** chỗ trốn (trạng thái HIDDEN không bao giờ xuất hiện).
+
 ## 1. Mục tiêu và các quyết định đã chốt
 
 Làm một map mới: **đột nhập siêu thị buổi sáng để trộm một món đồ**.
