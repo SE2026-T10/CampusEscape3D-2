@@ -726,7 +726,7 @@ func _add_systems() -> void:
 	_add_scripted("StealthDirector", Node.new(), "res://shared/scripts/stealth/stealth_director.gd")
 	_add_scripted("StealthHud", CanvasLayer.new(), "res://shared/scripts/ui/stealth_hud.gd")
 	_add_scripted("NoiseSystem", Node3D.new(), "res://shared/scripts/noise/noise_system.gd")
-	_add_scripted("ObjectiveHud", CanvasLayer.new(), "res://shared/scripts/ui/objective_hud.gd")
+	_add_scripted("ObjectiveHud", CanvasLayer.new(), "res://maps/grocery/scripts/grocery_objective_hud.gd")
 	_add_scripted("GameFlow", Node.new(), "res://shared/scripts/game/game_flow.gd")
 	_add_scripted("GameMenus", CanvasLayer.new(), "res://shared/scripts/ui/game_menus.gd")
 	_add_scripted("AudioDirector", Node.new(), "res://shared/scripts/presentation/audio_director.gd")

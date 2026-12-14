@@ -250,6 +250,24 @@ func _on_respawned(_checkpoint: Checkpoint) -> void:
 		loot.set_taken(done)
 
 
+## The targets for the mission panel: [{name, colour, taken, safe}].
+func get_targets() -> Array:
+	var targets := []
+	for i in items.size():
+		targets.append({"name": items[i].name, "colour": items[i].colour, "taken": loots[i].is_taken(), "safe": loots[i] == vault_loot})
+	return targets
+
+
+## The safe's steps for the mission panel: [[label, done]]; empty in a round without it.
+func get_safe_steps() -> Array:
+	if not vault_mode:
+		return []
+	var inventory := PlayerInventory.find(self)
+	var open := vault_lock != null and vault_lock.is_solved
+	return [["Card", open or (inventory != null and inventory.has(ItemCatalog.STAFF_CARD))],
+		["Code", open or (inventory != null and inventory.has_document(&"safe_code"))], ["Open", open]]
+
+
 # --- MapHudProvider ----------------------------------------------------------------------------
 
 func get_status_lines() -> Array[String]:
