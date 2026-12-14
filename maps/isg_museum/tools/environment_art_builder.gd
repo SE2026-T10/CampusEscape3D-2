@@ -217,6 +217,7 @@ func hide_legacy(root: Node, path: String) -> void:
 func apply_to_geometry(scene: Node3D, layout: Dictionary) -> void:
 	var art := replace_owned_visual(scene, "EnvironmentArt")
 	build_courtyard(scene, art, layout.courtyard,layout)
+	build_stair_finishes(scene, art, int(layout.visual_feedback.stair_steps))
 	var props := group(art, "Interiors")
 	for entry in layout.geometry_props:
 		place(props, entry.id, entry.source, vec(entry.size), vec(entry.position), entry.yaw)
@@ -275,6 +276,38 @@ func apply_to_geometry(scene: Node3D, layout: Dictionary) -> void:
 					palette._room_wall_faces(panel,str(body.name),clipped,room,wood,layout.visual_feedback.wood_offset)
 					panel.position.y = base-4.5
 	gardner.apply_geometry_palette(scene)
+
+func build_stair_finishes(scene: Node3D, art: Node3D, step_count: int) -> void:
+	var palette := Gardner.new()
+	var walnut := palette.material_for_role("walnut_wood")
+	var stone := palette.material_for_role("architectural_stone")
+	var trim := SurfaceTool.new()
+	trim.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nosing := BoxMesh.new()
+	for stair_id in ["StairA", "StairB"]:
+		var stair := scene.get_node(stair_id)
+		for flight in 2:
+			var ramp_name := "LowerRamp" if flight == 0 else "UpperRamp"
+			var ramp := stair.get_node(ramp_name) as Node3D
+			var ramp_size: Vector3 = ramp.get_node("Collision").shape.size
+			var rail := stair.get_node("SlopeRail%d" % flight) as Node3D
+			var rail_size: Vector3 = rail.get_node("Collision").shape.size
+			var cap := box(art, "%sRailCap%d" % [stair_id,flight],
+				Vector3(rail_size.x,.065,rail_size.z),rail.position+rail.transform.basis.y*(rail_size.y/2-.031),walnut)
+			cap.rotation = rail.rotation
+			var steps := stair.get_node(ramp_name+"Steps") as MeshInstance3D
+			var bounds := steps.get_aabb()
+			var direction := 1.0 if ramp.rotation.z>0 else -1.0
+			var run := bounds.size.x/step_count
+			nosing.size = Vector3(.045,.012,ramp_size.z-.05)
+			for index in step_count:
+				var x := bounds.position.x+(index*run+.025 if direction>0 else bounds.size.x-index*run-.025)
+				var y := bounds.position.y+.15+index*absf(sin(ramp.rotation.z))*ramp_size.x/step_count
+				trim.append_from(nosing,0,Transform3D(Basis.IDENTITY,Vector3(x,y+.005,bounds.get_center().z)))
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = trim.commit()
+	mesh.material_override = stone
+	add(art,mesh,"StairNosings")
 
 func batch_visuals(parent: Node3D) -> void:
 	# Batch small and nonidentical pieces. Large repeated courtyard pieces save
@@ -556,6 +589,18 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 	var garden := scene.get_node("Courtyard")
 	var arcade := group(art, "Arcade")
 	var gothic := "architecture/gothic_architectural_structures/gothic_architectural_structures.glb"
+	var mouldings := SurfaceTool.new()
+	mouldings.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var collar := CylinderMesh.new()
+	collar.top_radius = .205
+	collar.bottom_radius = .205
+	collar.height = .045
+	collar.radial_segments = 12
+	collar.rings = 0
+	var arch_trim_profiles := {}
+	var trim_config: Dictionary = layout.visual_feedback.duplicate()
+	trim_config.arch_thickness = .038
+	trim_config.arch_depth = .018
 	var occupied_columns := {}
 	# The central 2 m opening is bounded at 17/19 or 14/16, never filled by a post.
 	for side in 4:
@@ -575,6 +620,8 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 				if occupied_columns.has(p):
 					continue
 				occupied_columns[p] = true
+				for height in [.23,2.94]:
+					mouldings.append_from(collar,0,Transform3D(Basis.IDENTITY,p+Vector3.UP*height))
 				place(arcade,"Column%d" % arcade.get_child_count(),gothic,Vector3(.55,3.05,.55),p,
 					0,["Object_4"],stone)
 				var body := StaticBody3D.new()
@@ -604,11 +651,25 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 				if side >= 2:
 					arch.position = Vector3(12 if side == 2 else 24,base_y+3.05,9+(pair[0]+pair[1])/2)
 					arch.rotation.y = PI/2
+				if not arch_trim_profiles.has(width):
+					var profile := build_pointed_arch(width,trim_config)
+					arch_trim_profiles[width] = profile.get_node("Ribbon").mesh
+					profile.free()
+				var inward := 1 if side in [0,2] else -1
+				var trim_transform := arch.transform
+				trim_transform.origin += arch.basis*Vector3(0,.038,inward*(layout.visual_feedback.arch_depth/2+.008))
+				trim_transform.basis.x *= .96
+				mouldings.append_from(arch_trim_profiles[width],0,trim_transform)
 				var top: float = layout.post_b.spandrel_top_y[0 if base_y==0 else 1]
 				var spandrel := build_arch_spandrel(width,arch_profile(width,layout.visual_feedback),top-arch.position.y,
 					layout.visual_feedback,arch.transform,side,pair[0]==0,pair[1]==12)
 				add(arch,spandrel,"Spandrel")
 				assign_owners(arch,art.owner)
+	var trim_mesh := MeshInstance3D.new()
+	trim_mesh.mesh = mouldings.commit()
+	trim_mesh.material_override = Gardner.new().material_for_role("architectural_stone")
+	trim_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add(art,trim_mesh,"ArcadeMouldings")
 	# A small stone junction caps each unchanged column and closes the outer miter.
 	for base_y in [0.0,4.5]:
 		for corner in [Vector3(12,0,9),Vector3(24,0,9),Vector3(12,0,21),Vector3(24,0,21)]:
@@ -647,7 +708,7 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 			var core := box(art,"HedgeCore"+id,Vector3(size.x,.3,size.z),child.position+Vector3(0,.45,0),leaves)
 			core.hide() # Collision remains in Ground*; visible leafy shell replaces cube.
 			core.set_meta("art_hidden",true)
-			for segment in build_hedge_segments(child.position,size,arcade,layout.visual_feedback.foliage_clearance):
+			for segment in build_hedge_segments(child.position,size,arcade,layout.visual_feedback.foliage_clearance+.035):
 				build_hedge_shell(art,segment.position,segment.size,id+"_%d" % art.get_child_count(),layout.vegetation)
 		elif id.begins_with("UpperRail"):
 			# Replace solid wall with real bars and spindles. Rays pass the visible gaps.
@@ -673,9 +734,21 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 	disc.bottom_radius = 1.27
 	disc.height = .025
 	surface.mesh = disc
-	surface.material_override = water
+	surface.material_override = preload("res://maps/isg_museum/resources/courtyard_water.tres")
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add(art,surface,"Water")
 	surface.position = Vector3(18,.29,15)
+	var rim := MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 1.40
+	ring.outer_radius = 1.49
+	ring.rings = 48
+	ring.ring_segments = 8
+	rim.mesh = ring
+	rim.material_override = Gardner.new().material_for_role("architectural_stone")
+	rim.position = Vector3(18,.445,15)
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add(art,rim,"FountainRim")
 	var jet := MeshInstance3D.new()
 	var nozzle := CylinderMesh.new()
 	nozzle.top_radius = .025
@@ -685,7 +758,7 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 	jet.material_override = water
 	add(art,jet,"SmallJet")
 	jet.position = Vector3(18,.57,15)
-	for p in [Vector3(13,.02,12.8),Vector3(23,.02,12.8),Vector3(13,.02,17.2),Vector3(23,.02,17.2)]:
+	for p in [Vector3(13.35,.02,12.8),Vector3(22.65,.02,12.8),Vector3(13.35,.02,17.2),Vector3(22.65,.02,17.2)]:
 		place(art,"Fern%d" % art.get_child_count(),"vegetation/fern_02/fern_02_2k.gltf",Vector3(.9,.65,.9),p)
 	for i in config.tree.positions.size():
 		for lod in layout.quality.tree_lods:
@@ -713,6 +786,10 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 
 func build_railings(art: Node3D, stone: Material) -> void:
 	var rails := group(art,"Balustrades")
+	var finish := SurfaceTool.new()
+	finish.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cap := BoxMesh.new()
+	cap.size = Vector3(11.68,.055,.302)
 	for side in 4:
 		var rail := group(rails,"Side%d" % side)
 		rail.position = Vector3(12,4.5,9 if side == 0 else 21)
@@ -721,6 +798,7 @@ func build_railings(art: Node3D, stone: Material) -> void:
 			rail.rotation.y = PI/2
 		for y in [.12,1.08]:
 			box(rail,"Bar%d" % rail.get_child_count(),Vector3(12,.24,.3),Vector3(6,y,0),stone,true)
+		finish.append_from(cap,0,rail.transform*Transform3D(Basis.IDENTITY,Vector3(6,1.17,0)))
 		for i in 5:
 			box(rail,"Post%d" % i,Vector3(.32,1.2,.32),Vector3(i*3,.6,0),stone,true)
 		for i in 4:
@@ -730,6 +808,12 @@ func build_railings(art: Node3D, stone: Material) -> void:
 		for i in 48:
 			var spindle := box(rail,"Spindle%d" % i,Vector3(.12,.72,.2),Vector3(.125+i*.25,.6,0),stone,true)
 			spindle.set_meta("rail_spindle",true)
+
+	var handrail := MeshInstance3D.new()
+	handrail.mesh = finish.commit()
+	handrail.material_override = Gardner.new().material_for_role("balustrade_cap")
+	handrail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add(art,handrail,"HandrailFinish")
 
 func build_hedge_shell(parent: Node3D, at: Vector3, size: Vector3, id: String, config: Dictionary) -> void:
 	if hedge_material == null:
@@ -832,7 +916,7 @@ func build_roof(art: Node3D, config: Dictionary, metal: Material) -> void:
 			var beam := box(roof,"Rafter%d" % roof.get_child_count(),Vector3(sqrt(36+rise*rise),.1,.1),
 				Vector3(18+side*3,config.roof_eave+rise/2,z),metal)
 			beam.rotation.z = -side*slope
-		for x in [0.0,2.0,4.0,6.0]:
+		for x in ([0.0,2.0,4.0,6.0] if side == 1 else [2.0,4.0,6.0]):
 			box(roof,"Purlin%d" % roof.get_child_count(),Vector3(.08,.1,12),
 				Vector3(18+side*x,config.roof_ridge-rise*x/6,15),metal)
 
