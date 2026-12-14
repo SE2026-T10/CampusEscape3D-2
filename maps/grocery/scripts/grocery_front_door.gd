@@ -12,8 +12,8 @@ extends StaticBody3D
 ## Shown by ObjectiveHud (group "puzzles").
 signal feedback(text: String, good: bool)
 
-const CLOSED_TEXT := "The front doors locked behind you. Leave by the back door or the stock-room door."
-const REFUSED_TEXT := "The front doors are locked. Use the back door or the stock-room door."
+const CLOSED_TEXT := "Front doors locked! Use the back door or the stock room."
+const REFUSED_TEXT := "Locked. Use the back door or the stock room."
 
 @export var opening_width := 6.0
 @export var leaf_height := 3.05

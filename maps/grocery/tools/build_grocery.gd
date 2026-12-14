@@ -825,7 +825,7 @@ func _add_distractions() -> void:
 	holder.name = "Distractions"
 	_add(_level, holder)
 	for d in DISTRACTIONS:
-		var pickup := ItemPickup.new()
+		var pickup := GroceryItemPickup.new()
 		pickup.name = d.name
 		pickup.position = d.pos
 		pickup.set("item_id", d.item)
@@ -844,7 +844,7 @@ func _add_vault() -> void:
 		_add_marker(vault, "CardSpot%d" % i, CARD_SPOTS[i], "card_spots")
 	for i in NOTE_SPOTS.size():
 		_add_marker(vault, "NoteSpot%d" % i, NOTE_SPOTS[i], "note_spots")
-	var card := ItemPickup.new()
+	var card := GroceryItemPickup.new()
 	card.name = "StaffCard"
 	card.position = CARD_SPOTS[0]
 	card.set("item_id", ItemCatalog.STAFF_CARD)

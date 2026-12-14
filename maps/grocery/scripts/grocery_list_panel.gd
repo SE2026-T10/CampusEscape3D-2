@@ -27,7 +27,7 @@ func _ready() -> void:
 
 
 ## `data`: step, steps (ints), title, hint (Strings), targets ([{name, colour, taken, safe}]),
-## safe ([[label, done]], empty without the safe), watched (bool). Redraws only on a change.
+## safe ([[label, done]], empty without the safe), watched (bool), watch_text. Redraws only on a change.
 func show_list(data: Dictionary) -> void:
 	if data == _data:
 		return
@@ -92,7 +92,7 @@ func _layout(paint: bool) -> float:
 		_dashes(y)
 		var colour: Color = RED if _data.watched else GREEN
 		draw_circle(Vector2(PAD + 6, y + 16), 5.0, colour)
-		_write(font, Vector2(PAD + 18, y + 21), "Staff and cameras are watching" if _data.watched else "Nobody suspects you yet", 13, colour)
+		_write(font, Vector2(PAD + 18, y + 21), _data.watch_text, 13, colour)
 	return y + FOOTER
 
 

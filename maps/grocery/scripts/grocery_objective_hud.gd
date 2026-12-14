@@ -8,6 +8,18 @@ extends ObjectiveHud
 var _shopping_list: GroceryListPanel
 
 
+func _ready() -> void:
+	super()
+	# Messages wrap between the sound captions (left) and the list (right), at every HUD scale.
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_message.add_theme_font_size_override("font_size", 22)
+	_message.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_message.offset_left = 305.0
+	_message.offset_right = -305.0
+	_message.offset_top = -200.0
+	_message.offset_bottom = -115.0
+
+
 func _build_panel() -> void:
 	_shopping_list = GroceryListPanel.new()
 	_panel = _shopping_list
@@ -31,4 +43,4 @@ func _update_panel(objectives: ObjectiveManager) -> void:
 		# "Steal 3 items: a, b, c": the list below names them.
 		"title": objectives.get_title(id).get_slice(":", 0), "hint": objectives.get_hint(id),
 		"targets": heist.get_targets() if heist else [], "safe": heist.get_safe_steps() if heist else [],
-		"watched": heist != null and heist.has_loot()})
+		"watched": heist != null and heist.has_loot(), "watch_text": heist.get_watch_text() if heist else ""})

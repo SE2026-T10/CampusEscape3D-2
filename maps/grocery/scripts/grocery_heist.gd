@@ -280,6 +280,16 @@ func get_targets() -> Array:
 	return targets
 
 
+## What the mission panel says about who is watching.
+func get_watch_text() -> String:
+	if not has_loot():
+		return "Nobody suspects you yet"
+	var power := PowerNetwork.find(self)
+	if power and not power.is_powered(&"surveillance"):
+		return "Staff are watching (cameras off)"
+	return "Staff and cameras are watching"
+
+
 ## The safe's steps for the mission panel: [[label, done]]; empty in a round without it.
 func get_safe_steps() -> Array:
 	if not vault_mode:
