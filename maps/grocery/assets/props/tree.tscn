@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_id6ih"]
+albedo_color = Color(0.4, 0.28, 0.18, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_4w1sc"]
+size = Vector3(0.35, 2.4, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p222e"]
+albedo_color = Color(0.28, 0.55, 0.25, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_t8xmi"]
+size = Vector3(2.2, 2, 2.2)
+
+[node name="Tree" type="Node3D" unique_id=356760864]
+
+[node name="Trunk" type="MeshInstance3D" parent="." unique_id=370788988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_id6ih")
+mesh = SubResource("BoxMesh_4w1sc")
+
+[node name="Crown" type="MeshInstance3D" parent="." unique_id=177798903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+material_override = SubResource("StandardMaterial3D_p222e")
+mesh = SubResource("BoxMesh_t8xmi")

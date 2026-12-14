@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_fixture.gd" id="1_e84ef"]
+
+[node name="Cooler" type="Node3D" unique_id=608882423]
+script = ExtResource("1_e84ef")
+kind = &"cooler"
+size = Vector3(8, 2.2, 1.2)
+theme = &"frozen"
+title = "FROZEN FOOD"
+clear = PackedVector3Array()
