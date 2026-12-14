@@ -4,7 +4,7 @@ Bản ghi lại toàn bộ công việc từ lúc bắt đầu làm map tạp h�
 
 > ## Cập nhật ngày 14/12/2026
 >
-> Các mục 2-12 bên dưới là bản ghi ngày 01/12/2026. Chỗ nào khác thì theo phần này và `README.md`.
+> Mục 2 đã viết lại theo luật hiện tại. Các mục 3-12 là bản ghi ngày 01/12/2026. Chỗ nào khác thì theo phần này và `README.md`.
 >
 > - **Nhiệm vụ:** trộm **3 món** (không phải 1), đồ nằm **trong** gian hàng (không phải trên nóc kệ). Có két ở phòng quản lý, cần thẻ và mã.
 > - **Cửa thoát:** cửa kho ở **x = -25** (không phải -20). Cả hai cửa là loại đi xuyên qua, không nhấn E. Cửa chính khóa sau khi vào.
@@ -15,7 +15,7 @@ Bản ghi lại toàn bộ công việc từ lúc bắt đầu làm map tạp h�
 
 ## 1. Mục tiêu và các quyết định đã chốt
 
-Làm một map mới: **đột nhập siêu thị buổi sáng để trộm một món đồ**.
+Làm một map mới: **đột nhập siêu thị buổi sáng để trộm ba món đồ**.
 
 | Chủ đề | Quyết định |
 |---|---|
@@ -31,11 +31,15 @@ Làm một map mới: **đột nhập siêu thị buổi sáng để trộm mộ
 
 ## 2. Cách chơi hiện tại
 
-1. Người chơi xuất hiện ngoài phố (z = 17), đi vào cửa hàng qua lối vào rộng 6 m.
-2. HUD hiện **TARGET** (món cần trộm) và **IN HAND** (đã lấy hay chưa).
-3. Lấy món đồ bằng **E** (nó nằm trên đỉnh kệ, quầy, bàn hoặc giá trong kho).
-4. Khi đang cầm đồ, nếu một khách thấy mình đủ ~1,5 giây (lâu hơn nếu cúi), khách hiện "!" và gọi tất cả nhân viên trong bán kính 60 m. Nhân viên chạy tới vị trí đó và đuổi.
-5. Thoát bằng **cửa kho** (tường bắc, x = -20) hoặc **cửa sau** (tường đông, z = -12), nhấn **E**. Cửa chỉ cho thoát khi đã lấy đồ và đã tới khu vực cửa.
+1. Người chơi xuất hiện ngoài phố, đi vào bằng cửa chính. Cửa chính khóa lại sau lưng và không dùng để thoát.
+2. Tờ **Shopping List** hiện ba món cần lấy. Mỗi món có viền vàng, cột sáng và dấu "!" kèm khoảng cách, nằm trong gian hàng. Lấy bằng **E**.
+3. Khoảng một nửa số lượt có **két**: món thứ ba nằm trong két ở phòng quản lý.
+   - Lấy **thẻ nhân viên** (dấu "!" xanh) để mở cửa phòng quản lý.
+   - Đọc **tờ ghi nhớ** (dấu "!" xanh) để biết mã bốn số, rồi nhập vào két.
+   - Nhập sai mã làm chuông kêu, nhân viên gần đó tới xem. Sai ba lần thì két khóa 20 giây.
+4. Trước khi lấy món đầu tiên, nhân viên và camera không để ý người chơi. Sau đó khách nhìn thấy đủ ~1,5 giây (lâu hơn nếu cúi) sẽ gọi nhân viên trong bán kính 60 m.
+5. Đủ ba món thì **đi xuyên qua** cửa kho (tường bắc, x = -25) hoặc cửa sau (tường đông, z = -12) để thoát. Chưa đủ thì cửa chặn lại và báo lý do.
+6. Bị bắt thì về lại ngoài phố: bộ mục tiêu và vị trí giữ nguyên, đồ đã lấy trở về chỗ cũ, két khóa lại.
 
 Chuỗi nhiệm vụ: `enter_store` → `steal_item` → `reach_exit` → `escape`.
 
