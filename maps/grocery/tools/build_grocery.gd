@@ -53,24 +53,30 @@ const C_FLOOR := Color(0.74, 0.72, 0.66)
 const C_STREET := Color(0.42, 0.43, 0.45)
 const C_WALL := Color(0.9, 0.87, 0.8)
 const C_STOCK_WALL := Color(0.72, 0.68, 0.6)
-const C_SHELF := Color(0.55, 0.38, 0.24)
-const C_WALL_SHELF := Color(0.42, 0.3, 0.2)
 const C_COUNTER := Color(0.35, 0.5, 0.62)
-const C_FRIDGE := Color(0.82, 0.9, 0.95)
-const C_DELI := Color(0.85, 0.82, 0.78)
-const C_MEAT := Color(0.8, 0.5, 0.5)
-const C_CRATE := Color(0.6, 0.45, 0.27)
-const C_RACK := Color(0.3, 0.4, 0.6)
 const C_DOOR := Color(0.3, 0.32, 0.36)
 const C_STOCK_DOOR := Color(0.4, 0.3, 0.22)
-const C_TABLE := Color(0.6, 0.5, 0.35)
-const PRODUCT_COLOURS := [Color(0.85, 0.25, 0.2), Color(0.95, 0.75, 0.2), Color(0.25, 0.6, 0.85),
-	Color(0.3, 0.7, 0.35), Color(0.9, 0.9, 0.85), Color(0.7, 0.35, 0.6), Color(0.95, 0.5, 0.15)]
 
 ## Double-sided gondolas along z: centre x of each, and the z spans of its two segments
 ## (a cross aisle between them at z -12..-8; the north end leaves room for the dairy lane).
 const GONDOLA_X := [-30.0, -24.0, -18.0, -12.0, -6.0, 0.0, 6.0, 12.0, 18.0, 24.0, 30.0]
 const GONDOLA_SPANS := [[-21.0, -12.0], [-8.0, 1.0]]
+## What the aisles sell: theme, sign text and colour. Aisle n lies between gondolas n-1 and n; the
+## outer faces of the first and last gondola are the first and last entry.
+const AISLES := [
+	[&"snacks", "", Color(0.8, 0.45, 0.12)],
+	[&"cereal", "CEREAL & BREAKFAST", Color(0.8, 0.52, 0.12)],
+	[&"pasta", "PASTA & SAUCES", Color(0.7, 0.2, 0.16)],
+	[&"canned", "CANNED FOOD", Color(0.2, 0.45, 0.28)],
+	[&"snacks", "SNACKS & CHIPS", Color(0.78, 0.22, 0.16)],
+	[&"drinks", "DRINKS", Color(0.14, 0.4, 0.66)],
+	[&"baking", "BAKING & SPICES", Color(0.6, 0.38, 0.2)],
+	[&"coffee", "COFFEE & TEA", Color(0.36, 0.23, 0.16)],
+	[&"cleaning", "HOUSEHOLD", Color(0.15, 0.48, 0.62)],
+	[&"care", "PERSONAL CARE", Color(0.56, 0.3, 0.52)],
+	[&"pet", "PET CARE", Color(0.22, 0.46, 0.4)],
+	[&"drinks", "", Color(0.14, 0.4, 0.66)],
+]
 const GONDOLA_W := 1.2
 const GONDOLA_H := 2.0
 
@@ -78,17 +84,17 @@ const WALL_SHELF_H := 2.6
 ## Tall shelves against the walls (centre x / z and size x / z). Those along z face +x or -x,
 ## those along x face +z.
 const WALL_SHELVES := [
-	{"name": "WestFrontShelves", "x": -39.4, "z": 7.75, "sx": 0.8, "sz": 9.5},
-	{"name": "WestDairyShelves", "x": -39.4, "z": -17.5, "sx": 0.8, "sz": 9.0},
-	{"name": "NorthEastShelves", "x": 33.5, "z": -29.4, "sx": 11.0, "sz": 0.8},
-	{"name": "EastFrontShelves", "x": 39.4, "z": 7.75, "sx": 0.8, "sz": 9.5},
+	{"name": "WestFrontShelves", "x": -39.4, "z": 7.75, "sx": 0.8, "sz": 9.5, "theme": &"baking", "title": "BAKING ESSENTIALS", "colour": Color(0.6, 0.38, 0.2)},
+	{"name": "WestDairyShelves", "x": -39.4, "z": -17.5, "sx": 0.8, "sz": 9.0, "theme": &"coffee", "title": "COFFEE & TEA", "colour": Color(0.36, 0.23, 0.16)},
+	{"name": "NorthEastShelves", "x": 33.5, "z": -29.4, "sx": 11.0, "sz": 0.8, "theme": &"pasta", "title": "SAUCES & MARINADES", "colour": Color(0.7, 0.2, 0.16)},
+	{"name": "EastFrontShelves", "x": 39.4, "z": 7.75, "sx": 0.8, "sz": 9.5, "theme": &"drinks", "title": "DRINKS", "colour": Color(0.14, 0.4, 0.66)},
 ]
 
 ## Where the target can lie (marker positions = the item's resting point).
 const LOOT_SPOTS := [
 	Vector3(-24.0, 2.0, -4.0), Vector3(-12.0, 2.0, -16.5), Vector3(0.0, 2.0, -4.0),
 	Vector3(12.0, 2.0, -16.5), Vector3(24.0, 2.0, -4.0), Vector3(30.0, 2.0, -16.5),
-	Vector3(-38.2, 1.15, -5.0), Vector3(14.0, 1.2, -28.8), Vector3(-22.0, 1.05, 9.0),
+	Vector3(-38.2, 1.15, -5.0), Vector3(14.0, 1.14, -28.8), Vector3(-22.0, 1.05, 9.0),
 	Vector3(20.0, 1.55, 5.5), Vector3(12.0, 1.2, 11.8), Vector3(-28.0, 2.2, -23.4),
 	Vector3(-39.4, 2.6, -17.5), Vector3(-36.0, 2.4, -28.6), Vector3(39.2, 2.2, -20.0),
 ]
@@ -156,6 +162,7 @@ const WALKERS := [
 var _level: Node3D
 var _materials := {}
 var _bodies := 0
+var _fixtures := 0
 
 
 func _init() -> void:
@@ -285,6 +292,41 @@ func _box(parent: Node, node_name: String, centre: Vector3, size: Vector3, colou
 	return body
 
 
+## A piece of shop furniture: a plain collision box (what the navmesh, the NPCs' sight and the player
+## know of it) with a GroceryFixture "Look" in it. `dims` is length, height, depth; `at` is on the
+## floor; `yaw` (a multiple of 90) turns its front from +z: 90 faces +x, -90 faces -x.
+func _furniture(parent: Node, node_name: String, kind: StringName, at: Vector3, dims: Vector3, yaw := 0.0, look := {}) -> StaticBody3D:
+	var turned := absf(fmod(yaw, 180.0)) > 45.0
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = at + Vector3(0, dims.y / 2.0, 0)
+	_add(parent, body)
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(dims.z, dims.y, dims.x) if turned else dims
+	cs.shape = shape
+	_add(body, cs)
+	_fixture(body, "Look", kind, Vector3(0, -dims.y / 2.0, 0), dims, yaw, look)
+	_bodies += 1
+	return body
+
+
+## Only the look, without collision.
+func _fixture(parent: Node, node_name: String, kind: StringName, at: Vector3, dims: Vector3, yaw := 0.0, look := {}) -> void:
+	var fixture := GroceryFixture.new()
+	fixture.name = node_name
+	fixture.kind = kind
+	fixture.size = dims
+	_fixtures += 1
+	fixture.seed_value = _fixtures
+	for key in look:
+		fixture.set(key, look[key])
+	fixture.position = at
+	fixture.rotation_degrees.y = yaw
+	_add(parent, fixture)
+
+
 ## A visual-only box (no collision, so it takes no part in the navmesh).
 func _deco(parent: Node, node_name: String, centre: Vector3, size: Vector3, colour: Color) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -299,13 +341,14 @@ func _deco(parent: Node, node_name: String, centre: Vector3, size: Vector3, colo
 
 
 ## Text on a sign. `yaw` turns it: 0 faces +z (south), 180 faces -z, 90 faces +x, -90 faces -x.
-func _label(parent: Node, node_name: String, text: String, at: Vector3, size: int, pixel: float, yaw := 0.0) -> void:
+func _label(parent: Node, node_name: String, text: String, at: Vector3, size: int, pixel: float, yaw := 0.0, colour := Color.WHITE) -> void:
 	var label := Label3D.new()
 	label.name = node_name
 	label.text = text
 	label.font_size = size
 	label.pixel_size = pixel
 	label.outline_size = 0
+	label.modulate = colour
 	label.position = at
 	label.rotation_degrees = Vector3(0, yaw, 0)
 	_add(parent, label)
@@ -348,7 +391,10 @@ func _add_environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.1
+	# Mostly neutral: light taken from the blue sky alone tinted everything indoors blue.
+	env.ambient_light_color = Color(1.0, 0.97, 0.92)
+	env.ambient_light_sky_contribution = 0.25
+	env.ambient_light_energy = 0.75
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
@@ -361,6 +407,17 @@ func _add_environment() -> void:
 	sun.light_energy = 1.3
 	sun.shadow_enabled = true
 	_add(_level, sun)
+	# The ceiling lights' share, as two shadowless directional lights (they cost no per-mesh light):
+	# one from above that shapes the goods, one weak bounce off the floor for the ceiling.
+	for light in [["CeilingLight", Vector3(-62, 28, 0), 0.5], ["FloorBounce", Vector3(70, -20, 0), 0.22]]:
+		var fill := DirectionalLight3D.new()
+		fill.name = light[0]
+		fill.rotation_degrees = light[1]
+		fill.light_color = Color(1.0, 0.97, 0.91)
+		fill.light_energy = light[2]
+		fill.light_specular = 0.2
+		fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+		_add(_level, fill)
 
 
 # --- Geometry -------------------------------------------------------------------------------
@@ -371,7 +428,8 @@ func _add_shell(region: Node3D) -> void:
 	_add(region, shell)
 	var width := X_MAX - X_MIN
 	var depth := Z_MAX - Z_MIN
-	_box(shell, "Floor", Vector3(0, -0.125, (Z_MIN + Z_MAX) / 2.0), Vector3(width, 0.25, depth), C_FLOOR)
+	var ground := _box(shell, "Floor", Vector3(0, -0.125, (Z_MIN + Z_MAX) / 2.0), Vector3(width, 0.25, depth), C_FLOOR)
+	(ground.get_node("Mesh") as MeshInstance3D).material_override = GroceryMeshes.tiles(Color(0.8, 0.78, 0.73), Color(0.77, 0.75, 0.7), Color(0.62, 0.6, 0.56), Vector2(0.8, 0.8))
 	_box(shell, "StreetPaving", Vector3(0, -0.12, (FRONT_Z + Z_MAX) / 2.0), Vector3(width, 0.26, Z_MAX - FRONT_Z), C_STREET)
 	# Outer walls: the east wall has the back-door gap (z -13.2..-10.8), the north wall the
 	# stock-room door gap (x -21.2..-18.8).
@@ -414,142 +472,93 @@ func _add_furniture(region: Node3D) -> void:
 	_add_front_end(f)
 
 
-## Double-sided shelving along z, with colourful product bands on both faces and an aisle sign.
+## Double-sided shelving along z, each side stocked for the aisle it faces, and the aisle signs.
 func _add_gondolas(f: Node3D) -> void:
 	for i in GONDOLA_X.size():
 		var x: float = GONDOLA_X[i]
 		for s in GONDOLA_SPANS.size():
 			var z0: float = GONDOLA_SPANS[s][0]
 			var z1: float = GONDOLA_SPANS[s][1]
-			var length := z1 - z0
-			var body := _box(f, "Gondola_%d_%d" % [i, s], Vector3(x, GONDOLA_H / 2.0, (z0 + z1) / 2.0), Vector3(GONDOLA_W, GONDOLA_H, length), C_SHELF)
-			_dress_gondola(body, length, i * 2 + s)
+			_furniture(f, "Gondola_%d_%d" % [i, s], &"gondola", Vector3(x, 0, (z0 + z1) / 2.0), Vector3(z1 - z0, GONDOLA_H, GONDOLA_W), 90.0,
+				{"theme": AISLES[i + 1][0], "theme_back": AISLES[i][0], "accent": AISLES[i + 1][2]})
 		# Aisle sign hanging over the front end of each aisle between two gondolas.
 		if i < GONDOLA_X.size() - 1:
 			var ax: float = x + 3.0
 			var number := i + 1
 			for hx in [-0.9, 0.9]:
-				_deco(f, "SignHanger_%d_%d" % [number, int(hx * 10)], Vector3(ax + hx, WALL_H - 0.8, 1.6), Vector3(0.04, 1.6, 0.04), Color(0.6, 0.62, 0.65))
-			_deco(f, "AisleSign_%d" % number, Vector3(ax, WALL_H - 1.7, 1.6), Vector3(2.4, 0.6, 0.08), Color(0.15, 0.4, 0.55))
-			_label(f, "AisleText_%d" % number, "AISLE %d" % number, Vector3(ax, WALL_H - 1.7, 1.66), 64, 0.0045)
-
-
-## Makes a gondola look like shop shelving: a dark plinth, a pale cap, shelf boards with a price
-## rail and, on every board, a row of differently coloured products. Visual only.
-func _dress_gondola(body: Node3D, length: float, seed: int) -> void:
-	var half := GONDOLA_W / 2.0
-	_deco(body, "Plinth", Vector3(0, -GONDOLA_H / 2.0 + 0.09, 0), Vector3(GONDOLA_W + 0.08, 0.18, length + 0.08), Color(0.22, 0.23, 0.26))
-	_deco(body, "Cap", Vector3(0, GONDOLA_H / 2.0 + 0.03, 0), Vector3(GONDOLA_W + 0.1, 0.06, length + 0.1), Color(0.86, 0.84, 0.78))
-	for face in [-1.0, 1.0]:
-		for tier in 3:
-			var y := -0.62 + tier * 0.58
-			var colour_a: Color = PRODUCT_COLOURS[(seed + tier) % PRODUCT_COLOURS.size()]
-			_deco(body, "Board_%d_%d" % [tier, int(face)], Vector3(face * (half + 0.15), y, 0), Vector3(0.34, 0.035, length - 0.06), Color(0.78, 0.79, 0.82))
-			_deco(body, "Rail_%d_%d" % [tier, int(face)], Vector3(face * (half + 0.32), y + 0.03, 0), Vector3(0.02, 0.07, length - 0.06), Color(0.95, 0.95, 0.9))
-			var blocks := 3
-			var seg := (length - 0.3) / blocks
-			for b in blocks:
-				var colour: Color = PRODUCT_COLOURS[(seed + tier + b * 2) % PRODUCT_COLOURS.size()] if b != 1 else colour_a.lightened(0.15)
-				_deco(body, "Goods_%d_%d_%d" % [tier, int(face), b], Vector3(face * (half + 0.15), y + 0.2, -length / 2.0 + 0.15 + seg * (b + 0.5)),
-					Vector3(0.26, 0.36, seg - 0.08), colour)
-
-
-## A glass-fronted cabinet (dairy / freezer): framed glass doors with handles, a lit header and
-## colourful stock behind the glass. `along_x`: the long side runs along x (front faces +z, else
-## the front faces `face` on x). Visual only.
-func _dress_cabinet(body: Node3D, length: float, height: float, depth: float, along_x: bool, face: float) -> void:
-	var frame := Color(0.28, 0.3, 0.34)
-	var doors := maxi(int(length / 1.2), 1)
-	var door_w := length / doors
-	var front := depth / 2.0 + 0.03
-	for tier in 3:
-		var colour: Color = PRODUCT_COLOURS[(tier * 2 + int(length)) % PRODUCT_COLOURS.size()]
-		var at := Vector3(0, -height / 2.0 + 0.55 + tier * 0.5, 0)
-		var size := Vector3(length - 0.2, 0.34, 0.06)
-		_cabinet_piece(body, "Stock_%d" % tier, at, size, colour, along_x, face, front - 0.02)
-	_cabinet_piece(body, "Glass", Vector3(0, 0.05, 0), Vector3(length - 0.1, height - 0.35, 0.04), C_GLASS, along_x, face, front + 0.01)
-	_cabinet_piece(body, "Header", Vector3(0, height / 2.0 - 0.1, 0), Vector3(length, 0.2, 0.1), Color(0.95, 0.96, 0.98), along_x, face, front + 0.04)
-	_cabinet_piece(body, "Kick", Vector3(0, -height / 2.0 + 0.1, 0), Vector3(length, 0.2, 0.08), frame, along_x, face, front + 0.02)
-	for k in doors + 1:
-		var off := -length / 2.0 + door_w * k
-		_cabinet_piece(body, "Divider_%d" % k, Vector3(off, 0.05, 0), Vector3(0.06, height - 0.3, 0.07), frame, along_x, face, front + 0.03, true)
-		if k < doors:
-			_cabinet_piece(body, "Handle_%d" % k, Vector3(off + door_w * 0.82, 0.05, 0), Vector3(0.04, 0.7, 0.06), Color(0.82, 0.83, 0.86), along_x, face, front + 0.07, true)
-
-
-func _cabinet_piece(body: Node3D, piece: String, at: Vector3, size: Vector3, colour: Color, along_x: bool, face: float, front: float, slide := false) -> void:
-	# `at.x` slides along the cabinet's length (slide = true), `at.y` is height; the piece's depth is size.z.
-	var pos := Vector3(at.x if slide else 0.0, at.y, 0)
-	if along_x:
-		pos.z = front
-		_deco(body, piece, pos, size, colour)
-	else:
-		var turned := Vector3(front * face, at.y, at.x if slide else 0.0)
-		_deco(body, piece, turned, Vector3(size.z, size.y, size.x), colour)
+				_deco(f, "SignHanger_%d_%d" % [number, int(hx * 10)], Vector3(ax + hx, WALL_H - 0.7, 1.6), Vector3(0.04, 1.4, 0.04), Color(0.6, 0.62, 0.65))
+			_deco(f, "AisleSign_%d" % number, Vector3(ax, WALL_H - 1.75, 1.6), Vector3(2.7, 0.8, 0.08), Color(0.13, 0.17, 0.2))
+			_deco(f, "AisleBand_%d" % number, Vector3(ax, WALL_H - 2.0, 1.6), Vector3(2.7, 0.3, 0.09), AISLES[number][2])
+			for side in 2:
+				var off := 0.06 if side == 0 else -0.06
+				_label(f, "AisleText_%d_%d" % [number, side], "AISLE %d" % number, Vector3(ax, WALL_H - 1.6, 1.6 + off), 64, 0.0045, side * 180.0)
+				_label(f, "AisleGoods_%d_%d" % [number, side], AISLES[number][1], Vector3(ax, WALL_H - 2.0, 1.6 + off), 64, 0.0026, side * 180.0)
 
 
 func _add_produce(f: Node3D) -> void:
-	var produce := [Color(0.85, 0.2, 0.15), Color(0.95, 0.75, 0.15), Color(0.35, 0.65, 0.25), Color(0.9, 0.45, 0.1), Color(0.55, 0.2, 0.45)]
 	var n := 0
 	for ix in [-34.0, -28.0, -22.0, -16.0, -10.0]:
 		for iz in [5.0, 9.0]:
-			var table := _box(f, "ProduceTable_%d" % n, Vector3(ix, 0.45, iz), Vector3(4.2, 0.9, 1.8), C_TABLE)
-			for k in 4:
-				_deco(table, "Fruit_%d" % k, Vector3(-1.5 + k * 1.0, 0.5, 0), Vector3(0.8, 0.14, 1.4), produce[(n + k) % produce.size()])
+			_furniture(f, "ProduceTable_%d" % n, &"produce", Vector3(ix, 0, iz), Vector3(4.2, 0.9, 1.8), 0.0, {"seed_value": n})
 			n += 1
-	_label(f, "ProduceSign", "FRESH PRODUCE", Vector3(-22.0, WALL_H - 1.5, 11.0), 96, 0.01)
+	_label(f, "ProduceSign", "FRESH PRODUCE", Vector3(-22.0, WALL_H - 1.5, 11.0), 96, 0.01, 0.0, Color(0.16, 0.42, 0.2))
 	# Seasonal pallet displays on the east side of the front end.
-	var pallet_colours := [Color(0.9, 0.7, 0.2), Color(0.8, 0.3, 0.25), Color(0.3, 0.55, 0.8), Color(0.4, 0.7, 0.4)]
-	var p := 0
-	for px in [12.0, 20.0, 28.0, 36.0]:
-		var pallet := _box(f, "PalletDisplay_%d" % p, Vector3(px, 0.75, 5.5), Vector3(3.0, 1.5, 1.2), C_TABLE)
-		_deco(pallet, "Stack", Vector3(0, 0.55, 0), Vector3(2.6, 0.5, 1.0), pallet_colours[p])
-		p += 1
+	var offers := [["HONEY\n2 FOR $5", Color(0.85, 0.6, 0.12)], ["TOMATO\nJUICE $1.99", Color(0.75, 0.2, 0.16)],
+		["SPARKLING\nWATER $0.99", Color(0.18, 0.45, 0.7)], ["GREEN TEA\n-20%", Color(0.25, 0.52, 0.28)]]
+	for p in 4:
+		_furniture(f, "PalletDisplay_%d" % p, &"pallet", Vector3(12.0 + p * 8.0, 0, 5.5), Vector3(3.0, 1.5, 1.2), 0.0, {"title": offers[p][0], "accent": offers[p][1]})
 
 
 func _add_walls_and_counters(f: Node3D) -> void:
 	for ws in WALL_SHELVES:
-		var body := _box(f, ws.name, Vector3(ws.x, WALL_SHELF_H / 2.0, ws.z), Vector3(ws.sx, WALL_SHELF_H, ws.sz), C_WALL_SHELF)
 		var along_z: bool = ws.sz > ws.sx
-		var face := (1.0 if ws.x < 0.0 else -1.0) if along_z else 1.0
-		for tier in 3:
-			var colour: Color = PRODUCT_COLOURS[(tier * 3 + int(absf(ws.z))) % PRODUCT_COLOURS.size()]
-			var y := -0.7 + tier * 0.75
-			if along_z:
-				_deco(body, "Goods_%d" % tier, Vector3(face * 0.43, y, 0), Vector3(0.06, 0.4, ws.sz - 0.3), colour)
-			else:
-				_deco(body, "Goods_%d" % tier, Vector3(0, y, face * 0.43), Vector3(ws.sx - 0.3, 0.4, 0.06), colour)
+		var yaw := (90.0 if ws.x < 0.0 else -90.0) if along_z else 0.0
+		_furniture(f, ws.name, &"wall_shelf", Vector3(ws.x, 0, ws.z), Vector3(maxf(ws.sx, ws.sz), WALL_SHELF_H, minf(ws.sx, ws.sz)), yaw,
+			{"theme": ws.theme, "title": ws.title, "accent": ws.colour})
 	# Dairy cases along the stock-room wall (a gap at x -17..-13 for the door), freezers on the
 	# east wall (a gap at z -13.2..-10.8 for the back door) and a freezer island.
-	_dress_cabinet(_box(f, "DairyCaseA", Vector3(-27.75, 1.1, -23.4), Vector3(19.5, 2.2, 1.0), C_FRIDGE), 19.5, 2.2, 1.0, true, 1.0)
-	_dress_cabinet(_box(f, "DairyCaseB", Vector3(-10.0, 1.1, -23.4), Vector3(4.0, 2.2, 1.0), C_FRIDGE), 4.0, 2.2, 1.0, true, 1.0)
-	_dress_cabinet(_box(f, "FreezerA", Vector3(39.2, 1.1, -20.0), Vector3(1.2, 2.2, 11.6), C_FRIDGE), 11.6, 2.2, 1.2, false, -1.0)
-	_dress_cabinet(_box(f, "FreezerB", Vector3(39.2, 1.1, -5.0), Vector3(1.2, 2.2, 8.0), C_FRIDGE), 8.0, 2.2, 1.2, false, -1.0)
-	_box(f, "FreezerIsland", Vector3(35.0, 0.6, -12.0), Vector3(1.6, 1.2, 16.0), C_FRIDGE)
-	# Deli counter on the west wall and the meat counter on the north wall, with glass fronts.
-	var deli := _box(f, "DeliCounter", Vector3(-38.2, 0.55, -5.0), Vector3(1.2, 1.1, 14.0), C_DELI)
-	_deco(deli, "Glass", Vector3(0.7, 0.35, 0), Vector3(0.06, 0.5, 13.6), C_GLASS)
-	_deco(deli, "Top", Vector3(0, 0.58, 0), Vector3(1.4, 0.08, 14.2), Color(0.3, 0.3, 0.32))
-	var meat := _box(f, "MeatCounter", Vector3(14.0, 0.55, -28.8), Vector3(24.0, 1.1, 1.2), C_MEAT)
-	_deco(meat, "Glass", Vector3(0, 0.35, 0.65), Vector3(23.6, 0.5, 0.06), C_GLASS)
-	_deco(meat, "Top", Vector3(0, 0.58, 0), Vector3(24.2, 0.08, 1.4), Color(0.3, 0.3, 0.32))
+	var dairy := {"theme": &"dairy", "title": "DAIRY & EGGS", "accent": Color(0.16, 0.42, 0.66)}
+	var frozen := {"theme": &"frozen", "title": "FROZEN FOOD", "accent": Color(0.12, 0.3, 0.52)}
+	_furniture(f, "DairyCaseA", &"cooler", Vector3(-27.75, 0, -23.4), Vector3(19.5, 2.2, 1.0), 0.0, dairy)
+	_furniture(f, "DairyCaseB", &"cooler", Vector3(-10.0, 0, -23.4), Vector3(4.0, 2.2, 1.0), 0.0, dairy)
+	_furniture(f, "FreezerA", &"cooler", Vector3(39.2, 0, -20.0), Vector3(11.6, 2.2, 1.2), -90.0, frozen)
+	_furniture(f, "FreezerB", &"cooler", Vector3(39.2, 0, -5.0), Vector3(8.0, 2.2, 1.2), -90.0, frozen)
+	_furniture(f, "FreezerIsland", &"freezer_island", Vector3(35.0, 0, -12.0), Vector3(16.0, 1.2, 1.6), 90.0, frozen)
+	# Deli and bakery counter on the west wall, with the bread shelves behind it.
+	_furniture(f, "DeliCounter", &"counter", Vector3(-38.2, 0, -5.0), Vector3(14.0, 1.1, 1.2), 90.0, {"theme": &"deli", "accent": Color(0.5, 0.33, 0.2)})
+	_fixture(f, "BreadWall", &"bread_wall", Vector3(X_MIN + WALL_T / 2.0, 0, -5.0), Vector3(13.6, 3.0, 0.34), 90.0, {"title": "FRESH BREAD DAILY"})
+	_add_meat_and_seafood(f)
 	# Department signs.
-	_label(f, "DeliSign", "DELI & BAKERY", Vector3(-39.7, WALL_H - 1.6, -5.0), 96, 0.01, 90.0)
-	_label(f, "DairySign", "DAIRY", Vector3(-27.0, WALL_H - 2.6, -22.8), 96, 0.01)
-	_label(f, "MeatSign", "MEAT & SEAFOOD", Vector3(14.0, WALL_H - 1.6, -29.7), 96, 0.01)
-	_label(f, "FrozenSign", "FROZEN", Vector3(39.7, WALL_H - 2.6, -20.0), 96, 0.01, -90.0)
+	_label(f, "DeliSign", "DELI & BAKERY", Vector3(-39.7, WALL_H - 1.6, -5.0), 96, 0.01, 90.0, Color(0.36, 0.22, 0.13))
+	_label(f, "DairySign", "DAIRY", Vector3(-27.0, WALL_H - 2.6, -22.8), 96, 0.01, 0.0, Color(0.12, 0.33, 0.55))
+	_label(f, "FrozenSign", "FROZEN", Vector3(39.7, WALL_H - 2.6, -20.0), 96, 0.01, -90.0, Color(0.1, 0.25, 0.45))
+
+
+## The meat and seafood department along the north wall: the seafood counter (x 2..11) and the
+## butcher's (x 11..26) under one awning, a lobster tank and a chiller to their west, and four open
+## chilled islands on a checkered floor in front, low enough (0.95 m) to see over standing up.
+func _add_meat_and_seafood(f: Node3D) -> void:
+	var teal := Color(0.12, 0.42, 0.47)
+	var red := Color(0.61, 0.16, 0.15)
+	_furniture(f, "SeafoodCounter", &"counter", Vector3(6.5, 0, -28.8), Vector3(9.0, 1.1, 1.2), 0.0, {"theme": &"seafood", "accent": teal})
+	_furniture(f, "MeatCounter", &"counter", Vector3(18.5, 0, -28.8), Vector3(15.0, 1.1, 1.2), 0.0, {"theme": &"meat", "accent": red})
+	_fixture(f, "ButcherWall", &"butcher_wall", Vector3(14.0, 0, Z_MIN + WALL_T / 2.0), Vector3(24.0, 5.0, 1.0), 0.0, {"title": "MEAT & SEAFOOD", "split": 9.0})
+	_furniture(f, "LobsterTank", &"tank", Vector3(-0.4, 0, -29.3), Vector3(3.0, 2.0, 0.9), 0.0, {"title": "LIVE LOBSTER", "accent": teal})
+	_furniture(f, "ChilledMeatCase", &"cooler", Vector3(-4.0, 0, -29.25), Vector3(3.2, 2.2, 1.0), 0.0, {"theme": &"chilled_meat", "title": "BACON & HAM", "accent": red})
+	for i in 4:
+		var fish := i == 0
+		_furniture(f, "ChilledIsland_%d" % i, &"bunker", Vector3(2.5 + i * 7.0, 0, -24.6), Vector3(4.6, 0.95, 1.5), 0.0,
+			{"theme": &"seafood" if fish else &"meat", "title": "FRESH SEAFOOD" if fish else "FRESH MEAT", "accent": teal if fish else red})
+	var floor_tiles := _deco(f, "MeatFloor", Vector3(10.2, 0.006, -25.4), Vector3(32.0, 0.012, 7.2), Color.WHITE)
+	floor_tiles.material_override = GroceryMeshes.tiles(Color(0.86, 0.85, 0.81), Color(0.42, 0.47, 0.49), Color(0.55, 0.55, 0.53), Vector2(0.6, 0.6))
 
 
 func _add_stock_room(f: Node3D) -> void:
 	for rx in [-36.0, -29.0, -22.0]:
-		var rack := _box(f, "PalletRack_%d" % int(rx), Vector3(rx, 1.2, -28.6), Vector3(5.0, 2.4, 1.4), C_RACK)
-		for tier in 3:
-			_deco(rack, "Boxes_%d" % tier, Vector3(0, -0.8 + tier * 0.8, 0.72), Vector3(4.6, 0.5, 0.06), PRODUCT_COLOURS[(tier + int(absf(rx))) % PRODUCT_COLOURS.size()].lightened(0.1))
-	_box(f, "StockCrateA", Vector3(-16.5, 0.5, -29.2), Vector3(1.0, 1.0, 1.0), C_CRATE)
-	_box(f, "StockCrateB", Vector3(-15.2, 0.5, -29.2), Vector3(1.0, 1.0, 1.0), C_CRATE)
-	_box(f, "StockCrateC", Vector3(-15.85, 1.5, -29.2), Vector3(1.0, 1.0, 1.0), C_CRATE)
-	_box(f, "StockCrateD", Vector3(-39.0, 0.5, -25.5), Vector3(1.0, 1.0, 1.0), C_CRATE)
-	_box(f, "StockCrateE", Vector3(-39.0, 0.75, -27.0), Vector3(1.6, 1.5, 1.0), C_CRATE)
+		_furniture(f, "PalletRack_%d" % int(rx), &"rack", Vector3(rx, 0, -28.6), Vector3(5.0, 2.4, 1.4))
+	for crate in [["StockCrateA", Vector3(-16.5, 0, -29.2)], ["StockCrateB", Vector3(-15.2, 0, -29.2)], ["StockCrateC", Vector3(-15.85, 1.0, -29.2)], ["StockCrateD", Vector3(-39.0, 0, -25.5)]]:
+		_furniture(f, crate[0], &"crate", crate[1], Vector3.ONE)
+	_furniture(f, "StockCrateE", &"crate", Vector3(-39.0, 0, -27.0), Vector3(1.6, 1.5, 1.0))
 
 
 ## The manager's office furniture: desk, chair, filing cabinets, rug, a sign over the door, and the
@@ -617,8 +626,7 @@ func _add_front_end(f: Node3D) -> void:
 	_deco(desk, "Top", Vector3(0, 0.58, 0), Vector3(5.2, 0.08, 1.4), Color(0.85, 0.8, 0.7))
 	_deco(f, "ServiceSignBoard", Vector3(-17.0, 3.6, 12.4), Vector3(3.2, 0.7, 0.1), Color(0.15, 0.4, 0.55))
 	_label(f, "ServiceSignText", "CUSTOMER SERVICE", Vector3(-17.0, 3.6, 12.33), 64, 0.0035, 180.0)
-	for i in 6:
-		_deco(f, "Cart%d" % i, Vector3(-9.5 + i * 0.5, 0.5, 13.0), Vector3(0.6, 0.9, 1.0), Color(0.72, 0.74, 0.78))
+	_fixture(f, "Carts", &"carts", Vector3(-8.2, 0, 13.1), Vector3(3.6, 1.0, 0.6), 0.0, {"accent": Color(0.15, 0.45, 0.3)})
 
 
 # --- Runtime content (added outside the tree, after the bake) --------------------------------
