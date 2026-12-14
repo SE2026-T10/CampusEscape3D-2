@@ -39,3 +39,24 @@ Runner toàn dự án hoàn tất với một lỗi `[expanded-hud] Navigation n
 Kiểm tra vật lý trên PCK cuối đạt ở cả hai chế độ. Bài kiểm tra dùng ray qua bốn lối vào sân, ray ở độ cao người cúi qua tường thấp và ray kiểm tra mặt dốc va chạm của bốn nhịp cầu thang. Kiểm tra đi qua ngưỡng cửa tầng 2 dùng nhân vật thật trong bộ Post-B.
 
 Chạy riêng bộ kiểm tra Expanded HUD cho kết quả đạt.
+
+## Giai đoạn D · Nội thất
+
+Đối chứng là PCK của commit `22814ed`. Mỗi ảnh đối chiếu đặt C bên trái và D bên phải. Ảnh gốc ở 1280 × 720, cùng góc máy, ánh sáng B2 và GL Compatibility.
+
+| Khu vực | Ảnh trước và sau |
+|---|---|
+| Ba phòng tranh | [A](images/stage-d/gallery-a.jpg) · [B](images/stage-d/gallery-b.jpg) · [C](images/stage-d/gallery-c.jpg) |
+| Sảnh và tiếp đón | [Sảnh](images/stage-d/lobby.jpg) · [Dịch vụ](images/stage-d/service.jpg) |
+| Tầng 1 | [Điêu khắc](images/stage-d/sculpture.jpg) · [Lịch sử](images/stage-d/history.jpg) · [Nhân viên](images/stage-d/staff.jpg) |
+| Kho | [Kho phụ](images/stage-d/storage.jpg) · [Phục chế](images/stage-d/restoration.jpg) |
+
+Phòng A dùng xanh rêu, B dùng xanh navy và C dùng đỏ rượu. Ba sàn parquet dùng chung texture với ba sắc độ. Lớp ốp và phào bám theo từng đoạn tường có thật, chừa ô cửa. Quầy tiếp đón có nẹp đồng trên gỗ óc chó. Hai ngăn hiện vật Lịch sử có lớp lót nhung.
+
+Gói Web Godot 4.7.2 tăng từ **208.535.700** lên **208.549.732 byte**, thêm **14.032 byte** trước nén HTTP. Cả chín scene qua kiểm tra PCK và kiểm tra dựng lại. Hai chế độ ISG mở từ menu trên Edge qua HTTP. Khi đóng lượt tự động, Edge ghi lỗi pointer lock như ở đợt C.
+
+Kiểm kê hai PCK xác nhận **510 collider** trùng với bản C, gồm 492 trong scene hình học, 8 trong scene hiện vật và 10 trong scene dịch vụ. Hai nhóm mesh dùng chung và **10 mục navmesh** cũng trùng khớp. T3 kích hoạt báo động đang bật khi mục tiêu hoàn thành. Gửi lại cùng sự kiện T3 giữ nguyên số báo động.
+
+Tám bộ kiểm tra ISG đạt **361/361**. Kết quả gồm T1 để lại khung, T2 mang và tập kết, thao tác bàn tiếp đón, lịch và chìa khóa phòng nhân viên, cùng lối lấy dây trong kho. Chuỗi 18 ảnh từ camera di chuyển cho thấy ốp gỗ dừng ở mép cửa và các khung vẫn bám mặt tường. Nhãn nổi T1 vẫn bị che một phần từ một số góc, hiện tượng cũng thấy trong ảnh đối chứng C.
+
+Runner tích hợp trả mã 0 và báo `All tests passed`. Ảnh gốc, PCK và nhật ký nằm trong `.local/venetian-night-v2/stage-d/`.

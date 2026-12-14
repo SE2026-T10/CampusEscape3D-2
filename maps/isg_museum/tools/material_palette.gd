@@ -148,9 +148,9 @@ static func _wall_finishes(scene: Node3D) -> void:
 
 
 static func _room_wall_faces(parent: Node3D, prefix: String, wall: AABB,
-		room: Rect2, mat: Material, offset := 0.002) -> void:
-	var bottom := maxf(4.5, wall.position.y)
-	var top := minf(9.0, wall.end.y)
+		room: Rect2, mat: Material, offset := 0.002, from_y := 4.5, to_y := 9.0) -> void:
+	var bottom := maxf(from_y, wall.position.y)
+	var top := minf(to_y, wall.end.y)
 	if top <= bottom:
 		return
 	var x0 := maxf(room.position.x, wall.position.x)

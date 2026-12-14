@@ -133,12 +133,22 @@ func production_run(host: Node) -> void:
 			var mesh := body.get_node_or_null("Mesh") as MeshInstance3D
 			if mesh: primitive_ok = primitive_ok and mesh.mesh is BoxMesh
 	check(primitive_ok,"Original BoxMesh bounds and original outside-scope surface materials are retained")
-	var sage := false
-	var burgundy := false
-	for paint in geometry.get_node("WallFinishes").get_children():
-		sage = sage or paint.material_override.resource_path.ends_with("plaster_sage.tres")
-		burgundy = burgundy or paint.material_override.resource_path.ends_with("plaster_burgundy.tres")
-	check(sage and burgundy,"Gallery A/C room-facing finishes retain their distinct palettes")
+	var rooms := geometry.get_node("EnvironmentArt/InteriorFinishes")
+	var palettes_ok := true
+	var floor_texture: Texture2D
+	var floor_colours := {}
+	var wall_colours := {"GalleryA": "#475843", "GalleryB": "#293e51", "GalleryC": "#713638"}
+	for id in wall_colours:
+		var room := rooms.get_node(id)
+		var walls := room.get_node("Walls")
+		palettes_ok = palettes_ok and walls.get_child_count()>0
+		for paint in walls.get_children():
+			palettes_ok = palettes_ok and paint.material_override.albedo_color.is_equal_approx(Color(wall_colours[id]))
+		var parquet: StandardMaterial3D = room.get_node("Parquet").material_override
+		if floor_texture == null: floor_texture = parquet.albedo_texture
+		palettes_ok = palettes_ok and floor_texture!=null and parquet.albedo_texture==floor_texture
+		floor_colours[parquet.albedo_color] = true
+	check(palettes_ok and floor_colours.size()==3,"Gallery walls and parquet distinguish all three rooms with a shared floor texture")
 	check(geometry.get_node("FloorFinishes/RestorationConcrete").material_override.resource_path.ends_with("concrete.tres"),"Restoration concrete finish remains unchanged")
 	var rail_roles := {}
 	var batches_valid := true

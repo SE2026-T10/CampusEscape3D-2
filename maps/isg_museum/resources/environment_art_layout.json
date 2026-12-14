@@ -87,6 +87,20 @@
 			]
 		}
 	},
+	"interior_finishes": {
+		"rooms": [
+			{"id": "GalleryA", "bounds": [0.15, 6.15, 8.7, 17.7], "floor": 2, "wall": "#475843", "wood": "#f0d6b3"},
+			{"id": "GalleryB", "bounds": [27.15, 6.15, 8.7, 11.7], "floor": 2, "wall": "#293e51", "wood": "#cfad88"},
+			{"id": "GalleryC", "bounds": [0.15, 0.15, 26.7, 5.7], "floor": 2, "wall": "#713638", "wood": "#ac8567"},
+			{"id": "Sculpture", "bounds": [0.15, 6.15, 8.7, 17.7], "floor": 1, "wall": "#b6aa96"},
+			{"id": "History", "bounds": [0.15, 0.15, 26.7, 5.7], "floor": 1, "wall": "#875950"},
+			{"id": "Staff", "bounds": [27.15, 6.15, 8.7, 11.7], "floor": 1, "wall": "#5d7172"},
+			{"id": "Storage", "bounds": [27.15, 18.15, 8.7, 5.7], "floor": 1, "wall": "#9a968c"},
+			{"id": "Service", "bounds": [27.15, 24.15, 8.7, 5.7], "floor": 1, "wall": "#b8a792"},
+			{"id": "Restoration", "bounds": [27.15, 18.15, 8.7, 5.7], "floor": 2, "wall": "#8f8a80"}
+		],
+		"reception_inlay": {"position": [31.399, 0.88, 27], "size": [0.012, 0.026, 2.48]}
+	},
 	"geometry_props": [
 		{
 			"id": "desk_a",
