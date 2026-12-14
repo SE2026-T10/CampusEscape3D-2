@@ -25,15 +25,32 @@ Cầu dao cạnh phòng quản lý tắt toàn bộ camera. Chai và sách nhặ
 godot --headless --path . --script res://maps/grocery/tools/build_grocery.gd
 ```
 
+### Đồ vật trong `assets/`
+
+| Thư mục | Nội dung |
+|---|---|
+| `items/` | 5 món cần lấy: saffron, whisky, xì gà, sữa, caviar |
+| `fixtures/` | 14 loại gian hàng: kệ, tủ lạnh, quầy thịt, bàn rau, giá kho... |
+| `props/` | Xe, xe tải, cây, thùng rác ngoài trời |
+| `meshes/` | Hình khối hàng hóa trên kệ: hộp, chai, lon, túi, cá... |
+| `materials/`, `shaders/` | Vật liệu và shader |
+
+- **Đổi hình một món:** mở file của nó trong Godot và sửa, hoặc thay bằng model khác với cùng tên file. Món trong `items/` cần đứng trên y = 0, rộng tối đa 0,3 m và cao tối đa 0,4 m để vừa kệ.
+- `tools/build_assets.gd` chỉ tạo lại file **còn thiếu**, không ghi đè file đã sửa.
+- Danh mục hàng hóa và màu nhãn nằm ở `scripts/grocery_products.gd`. Chai, sách và thẻ nhân viên là đồ dùng chung của dự án (`features/inventory`).
+
+### Script
+
 | File trong `scripts/` | Vai trò |
 |---|---|
-| `grocery_heist.gd` | Chọn món, vị trí, két; nhiệm vụ; model các món cần lấy |
+| `grocery_heist.gd` | Chọn món, vị trí, két; nhiệm vụ; danh sách các món cần lấy |
 | `loot.gd`, `grocery_marker.gd` | Món cần lấy và dấu "!" chỉ đường |
 | `grocery_item_pickup.gd` | Thẻ, chai, sách nhặt được |
 | `grocery_staff.gd`, `shopper.gd`, `grocery_camera.gd` | Nhân viên, khách, camera |
 | `grocery_front_door.gd`, `grocery_exit_door.gd` | Cửa chính và hai cửa thoát |
 | `grocery_list_panel.gd`, `grocery_objective_hud.gd`, `grocery_stealth_hud.gd` | Giao diện |
-| `grocery_fixture.gd`, `grocery_meshes.gd`, `grocery_products.gd`, `grocery_style.gd` | Hình gian hàng, hàng hóa, trang phục |
+| `grocery_fixture.gd`, `grocery_meshes.gd`, `grocery_products.gd` | Xếp hàng hóa lên gian hàng từ `assets/` |
+| `grocery_style.gd`, `grocery_car.gd` | Trang phục NPC, màu xe |
 
 ## Kiểm thử
 
