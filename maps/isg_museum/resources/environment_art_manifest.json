@@ -90,6 +90,7 @@
 		},
 		"roles": {
 			"architectural_stone": {
+				"albedo_color": "#fff0dd",
 				"contrast": 0.13,
 				"derived_color": "res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/architectural_stone.png",
 				"material": "res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/architectural_stone.tres",
@@ -185,6 +186,7 @@
 				]
 			},
 			"courtyard_plaster": {
+				"albedo_color": "#ffe4d2",
 				"contrast": 0.1,
 				"derived_color": "res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/courtyard_plaster.png",
 				"material": "res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/courtyard_plaster.tres",

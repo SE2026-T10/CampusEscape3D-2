@@ -972,6 +972,16 @@ func apply_to_main(scene: Node3D, layout: Dictionary) -> void:
 	sunlight.light_color = rgb(lighting.sun.color)
 	sunlight.rotation_degrees = vec(lighting.sun.rotation_degrees)
 	sunlight.shadow_enabled = layout.quality.shadows and lighting.sun.shadows
+	var accents: Dictionary = lighting.courtyard_accents
+	var lights := replace_owned_visual(scene, "CourtyardAccents")
+	for position in accents.positions:
+		var lamp := OmniLight3D.new()
+		lamp.position = vec(position)
+		lamp.light_color = Color(accents.color)
+		lamp.light_energy = accents.energy
+		lamp.omni_range = accents.range
+		add(lights, lamp, "Accent%d" % lights.get_child_count())
+
 
 func apply_to_door(scene: Node3D, _layout: Dictionary) -> void:
 	var panel := scene.get_node("Panel") as Node3D

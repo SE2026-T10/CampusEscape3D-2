@@ -56,8 +56,8 @@
 size = Vector3(0.36, 0.5, 0.22)
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_e2m2s"]
-sky_top_color = Color(0.32, 0.44, 0.6, 1)
-sky_horizon_color = Color(0.67, 0.72, 0.77, 1)
+sky_top_color = Color(0.0627451, 0.1019608, 0.1686275, 1)
+sky_horizon_color = Color(0.2235294, 0.2784314, 0.3921569, 1)
 ground_horizon_color = Color(0.48, 0.49, 0.46, 1)
 
 [sub_resource type="Sky" id="Sky_ks0v8"]
@@ -65,10 +65,10 @@ sky_material = SubResource("ProceduralSkyMaterial_e2m2s")
 
 [sub_resource type="Environment" id="Environment_ubg8b"]
 background_mode = 2
-background_color = Color(0.67, 0.72, 0.77, 1)
+background_color = Color(0.2235294, 0.2784314, 0.3921569, 1)
 sky = SubResource("Sky_ks0v8")
 ambient_light_source = 2
-ambient_light_color = Color(0.82, 0.86, 0.94, 1)
+ambient_light_color = Color(0.6196078, 0.6823529, 0.7882353, 1)
 ambient_light_energy = 0.32
 
 [sub_resource type="CapsuleShape3D" id="Capsule_guard"]
@@ -296,8 +296,8 @@ script = ExtResource("24_player")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1237713027]
 transform = Transform3D(0.8829473, 0.3488854, -0.3141378, 0, 0.66913056, 0.74314487, 0.46947142, -0.656158, 0.5908072, 0, 0, 0)
-light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 0.85
+light_color = Color(0.5686275, 0.6627451, 0.7803922, 1)
+light_energy = 0.43
 shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1870825592]
@@ -966,6 +966,34 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 billboard = 1
 text = "THOÁT"
 font_size = 64
+
+[node name="CourtyardAccents" type="Node3D" parent="." unique_id=2123873315]
+metadata/environment_art = true
+metadata/preserve_source_material = true
+
+[node name="Accent0" type="OmniLight3D" parent="CourtyardAccents" unique_id=1654445471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.2, 15)
+light_color = Color(1, 0.78039217, 0.5137255, 1)
+light_energy = 2.5
+omni_range = 4.5
+
+[node name="Accent1" type="OmniLight3D" parent="CourtyardAccents" unique_id=2032510581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 6.6, 9.4)
+light_color = Color(1, 0.78039217, 0.5137255, 1)
+light_energy = 2.5
+omni_range = 4.5
+
+[node name="Accent2" type="OmniLight3D" parent="CourtyardAccents" unique_id=1952493486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 6.6, 9.4)
+light_color = Color(1, 0.78039217, 0.5137255, 1)
+light_energy = 2.5
+omni_range = 4.5
+
+[node name="Accent3" type="OmniLight3D" parent="CourtyardAccents" unique_id=1785205901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.6, 15)
+light_color = Color(1, 0.78039217, 0.5137255, 1)
+light_energy = 2.5
+omni_range = 4.5
 
 [editable path="Guard_G3"]
 [editable path="Interactables/Painting_T3"]

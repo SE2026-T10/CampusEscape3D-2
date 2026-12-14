@@ -6,6 +6,7 @@
 	"border_width": 0.22,
 	"roles": {
 		"courtyard_plaster": {
+			"albedo_color": "#ffe4d2",
 			"material": "res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/courtyard_plaster.tres",
 			"source_color": "res://maps/isg_museum/assets/materials/textures/plaster_002/Plaster002_2K-JPG_Color.jpg",
 			"source_normal": "res://maps/isg_museum/assets/materials/textures/plaster_002/Plaster002_2K-JPG_NormalGL.jpg",
@@ -63,6 +64,7 @@
 			"mottle": 0.012
 		},
 		"architectural_stone": {
+			"albedo_color": "#fff0dd",
 			"material": "res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/architectural_stone.tres",
 			"source_color": "res://maps/isg_museum/assets/materials/textures/marble_012/Marble012_2K-JPG_Color.jpg",
 			"source_normal": "res://maps/isg_museum/assets/materials/textures/marble_012/Marble012_2K-JPG_NormalGL.jpg",
