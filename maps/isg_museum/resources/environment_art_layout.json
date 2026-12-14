@@ -385,14 +385,25 @@
 			{"id": "StorageRope", "position": [33.4, 3.55, 21.1], "target": [35.35, 1.4, 20.6], "color": "#d9e5f8", "energy": 1.0, "range": 3.4, "angle": 31},
 			{"id": "RestorationBench", "position": [31.7, 8.2, 22], "target": [33, 5.2, 22], "color": "#ffe0b0", "energy": 1.95, "range": 4.8, "angle": 53},
 			{"id": "RestorationDepot", "position": [31, 8.35, 26.1], "target": [32, 4.7, 26], "color": "#e4eaff", "energy": 1.45, "range": 4.7, "angle": 49},
-			{"id": "StairALanding", "position": [1.15, 5.0, 27], "target": [1.4, 2.3, 27], "color": "#ffdaab", "energy": 1.6, "range": 3.5, "angle": 46},
-			{"id": "StairBLanding", "position": [34.9, 5.0, 3], "target": [34.65, 2.3, 3], "color": "#ffdaab", "energy": 1.6, "range": 3.5, "angle": 46}
+			{"id": "StairALanding", "position": [1.15, 5.0, 27], "target": [1.4, 2.3, 27], "color": "#ffdaab", "energy": 2.05, "range": 3.5, "angle": 46},
+			{"id": "StairBLanding", "position": [34.9, 5.0, 3], "target": [34.65, 2.3, 3], "color": "#ffdaab", "energy": 2.05, "range": 3.5, "angle": 46}
+		],
+		"route_lights": [
+			{"id":"StatueNW","position":[14,0.7,12.5],"target":[14,1.9,11],"color":"#ffe0b8","energy":1.1,"range":3.2,"angle":30},
+			{"id":"StatueNE","position":[22,0.7,12.5],"target":[22,1.9,11],"color":"#ffe0b8","energy":1.1,"range":3.2,"angle":30},
+			{"id":"StatueSW","position":[14,0.7,17.5],"target":[14,1.9,19],"color":"#ffe0b8","energy":1.1,"range":3.2,"angle":30},
+			{"id":"StatueSE","position":[22,0.7,17.5],"target":[22,1.9,19],"color":"#ffe0b8","energy":1.1,"range":3.2,"angle":30},
+			{"id":"FountainFill","position":[18,2.1,15.8],"target":[18,0.45,15],"color":"#a8d9e5","energy":0.65,"range":2.8,"angle":40},
+			{"id":"EntryWest","position":[16.8,2.45,30.7],"target":[17.7,1.05,30],"color":"#ffd19a","energy":1.6,"range":3.5,"angle":46},
+			{"id":"EntryEast","position":[19.2,2.45,30.7],"target":[18.3,1.05,30],"color":"#ffd19a","energy":1.6,"range":3.5,"angle":46},
+			{"id":"UpperEast","position":[26,7.25,15],"target":[25,4.75,15],"color":"#f5c58c","energy":0.95,"range":3.7,"angle":42},
+			{"id":"UpperSouth","position":[18,7.25,23],"target":[18,4.75,22],"color":"#f5c58c","energy":0.95,"range":3.7,"angle":42}
 		],
 		"courtyard_accents": {
 			"color": "#ffc783",
 			"energy": 2.5,
 			"range": 4.5,
-			"positions": [[18, 2.2, 15], [14, 6.6, 9.4], [21, 6.6, 9.4], [10, 6.6, 15]]
+			"positions": [[14, 6.6, 9.4], [21, 6.6, 9.4], [10, 6.6, 15]]
 		},
 		"ambient": {
 			"energy": 0.32,

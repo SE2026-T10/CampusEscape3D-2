@@ -768,20 +768,6 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 	jet.material_override = water
 	add(art,jet,"SmallJet")
 	jet.position = Vector3(18,.57,15)
-	for p in [Vector3(13.35,.02,12.8),Vector3(22.65,.02,12.8),Vector3(13.35,.02,17.2),Vector3(22.65,.02,17.2)]:
-		place(art,"Fern%d" % art.get_child_count(),"vegetation/fern_02/fern_02_2k.gltf",Vector3(.9,.65,.9),p)
-	for i in config.tree.positions.size():
-		for lod in layout.quality.tree_lods:
-			var tree := place(art,"Tree%d_%s" % [i,lod.id],"derived/tree_small_02_%s.scn" % lod.id,
-				Vector3(config.tree.max_canopy_width,config.tree.target_height,config.tree.max_canopy_depth),
-				vec(config.tree.positions[i]),0,[],null,config.tree)
-			tree.set_meta("tree_lod",lod.id)
-			for mesh in tree.get_node("VisualPivot").get_children():
-				mesh.visibility_range_begin = lod.begin
-				mesh.visibility_range_end = lod.end
-				# Identical cards/anchor remove silhouette pop; avoid overlapping levels.
-				mesh.visibility_range_begin_margin = 0
-				mesh.visibility_range_end_margin = 0
 	build_roof(art,config,metal)
 	var lighting: Dictionary = layout.lighting.courtyard
 	for fixture in lighting.fixtures:
@@ -1054,7 +1040,6 @@ func apply_to_service(scene: Node3D, layout: Dictionary) -> void:
 	place(art,"Chair","furniture/dining_chair_02/dining_chair_02_2k.gltf",Vector3(.7,1.2,.7),Vector3(33.05,0,27),-90)
 	hide_legacy(scene,"ReceptionChair/Visual")
 	hide_legacy(scene,"ChairBack")
-	place(art,"ServicePlant","vegetation/potted_plant_01/potted_plant_01_2k.gltf",Vector3(.8,1.6,.8),Vector3(34.9,0,29))
 	place(art,"CeilingLamp","lighting/modern_ceiling_lamp_01/modern_ceiling_lamp_01_2k.gltf",Vector3(.8,.35,.8),Vector3(32,3.8,27))
 	var map_art := replace_owned_visual(scene.get_node("WallMap"),"EnvironmentArt")
 	place(map_art,"MapFrame","frames/hanging_picture_frame_01/hanging_picture_frame_01_2k.gltf",
@@ -1097,7 +1082,7 @@ func apply_to_main(scene: Node3D, layout: Dictionary) -> void:
 		add(lights, lamp, "Accent%d" % lights.get_child_count())
 
 	var interiors := replace_owned_visual(scene, "InteriorLighting")
-	for fixture in lighting.interiors:
+	for fixture in lighting.interiors + lighting.route_lights:
 		var spot := SpotLight3D.new()
 		var origin := vec(fixture.position)
 		var direction := vec(fixture.target)-origin

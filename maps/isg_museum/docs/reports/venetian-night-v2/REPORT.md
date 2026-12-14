@@ -122,3 +122,25 @@ Bộ kiểm thử gameplay trong WebAssembly dùng một bản sao PCK có đi�
 Lượt thao tác trên gói phát hành xác nhận Esc mở màn hình tạm dừng và trở lại game. Console Edge headless ghi lỗi pointer lock khi chuyển trạng thái chuột, và một số bài tự động ghi cảnh báo WebAudio hoặc dọn bộ nhớ lúc thoát. Kết quả pass/fail của gameplay lấy từ từng bài kiểm tra, riêng với cảnh báo console.
 
 Runner toàn dự án trả mã 0 và báo `All tests passed`. Kiểm tra dựng lại môi trường và 12 bài xác minh riêng trên Godot headless cũng trả mã 0. PCK phát hành, bản PCK kiểm thử, script chạy, ảnh gốc và nhật ký được lưu dưới `.local/venetian-night-v2/stage-f/`.
+
+## Giai đoạn G · Cây trang trí và ánh sáng lối đi
+
+Bỏ hai cây sân, bốn cụm dương xỉ và chậu phòng dịch vụ. Chậu ở sảnh tiếp tục dùng bộ texture chung. Bản Web loại ba scene LOD cây, tài nguyên lá, dương xỉ và scene nguồn dẫn xuất của chậu. Các nguồn dựng còn trong dự án.
+
+Dùng đèn hắt vàng cho bốn tượng và cửa chính, ánh xanh trắng nhẹ cho đài phun, tăng đèn sẵn có ở hai chiếu nghỉ và bổ sung đèn hành lang trên. Sau lượt đo đầu, bỏ hai đèn thử tầng dưới và dùng lại đèn lồng hiện có.
+
+Ảnh F/G cùng góc ở 1280 × 720 nằm trong [thư mục ảnh](images/stage-g). Sáu góc bao gồm sân, hai hành lang, hai thang và cửa chính.
+
+| Góc | F median / p95 (ms) | G median / p95 (ms) |
+| --- | ---: | ---: |
+| Sân | 3,812 / 8,289 | 4,170 / 7,798 |
+| Hành lang dưới | 2,663 / 3,427 | 3,039 / 3,870 |
+| Hành lang trên | 2,056 / 3,503 | 1,979 / 3,190 |
+
+Các số liệu là trung vị của ba lượt 100 mẫu trong Godot Compatibility trên RTX 3050, với camera cố định. Sân dao động giữa các lượt. Hành lang dưới vẫn tăng khoảng 0,38 ms median sau khi bỏ cặp đèn thử.
+
+Kiểm tra dựng lại cả chín scene đạt. Bộ kiểm tra môi trường đạt 96/97, gồm che tầm nhìn thực tại hàng rào và cúi nấp ở bốn bệ tượng. Kiểm tra khoảng cách giữa mặt gỗ và mặt sơn phòng tranh vẫn báo lỗi.
+
+Web Godot 4.7.2 giảm từ 208.556.180 xuống 186.574.280 byte, tiết kiệm 21.981.900 byte (20,96 MiB, 10,54%). Mục cây, lá LOD và dương xỉ biến mất khỏi bảng kê PCK. Bộ chậu còn 13 mục nguồn/import khoảng 5,34 MiB cho cây sảnh. Trình kiểm tra PCK tải thành công cả chín scene.
+
+Cả hai chế độ vào được từ menu Web trên Edge headless. Console ghi cảnh báo pointer lock khi vào màn trên Edge headless. Không phát hiện báo lỗi thiếu tài nguyên trong hai lượt mở màn.

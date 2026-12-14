@@ -643,49 +643,15 @@
 				}
 			}
 		},
-		"vegetation/fern_02/fern_02_2k.gltf": {
-			"instances": 4,
-			"selected_triangles_total": 24928,
-			"source_metadata": "res://maps/isg_museum/assets/models/vegetation/fern_02/source.json",
-			"variants": {
-				"6232:vegetation/fern_02/fern_02_2k.gltf": {
-					"instances": 4,
-					"runtime_source": "res://maps/isg_museum/assets/models/vegetation/fern_02/fern_02_2k.gltf",
-					"triangles": 6232
-				}
-			}
-		},
 		"vegetation/potted_plant_01/potted_plant_01_2k.gltf": {
-			"instances": 3,
-			"selected_triangles_total": 31908,
+			"instances": 2,
+			"selected_triangles_total": 21272,
 			"source_metadata": "res://maps/isg_museum/assets/models/vegetation/potted_plant_01/source.json",
 			"variants": {
 				"10636:derived/potted_plant_01.scn": {
-					"instances": 3,
+					"instances": 2,
 					"runtime_source": "res://maps/isg_museum/assets/models/derived/potted_plant_01.scn",
 					"triangles": 10636
-				}
-			}
-		},
-		"vegetation/tree_small_02/tree_small_02_2k.gltf": {
-			"instances": 6,
-			"selected_triangles_total": 114786,
-			"source_metadata": "res://maps/isg_museum/assets/models/vegetation/tree_small_02/source.json",
-			"variants": {
-				"11384:derived/tree_small_02_mid.scn": {
-					"instances": 2,
-					"runtime_source": "res://maps/isg_museum/assets/models/derived/tree_small_02_mid.scn",
-					"triangles": 11384
-				},
-				"3189:derived/tree_small_02_far.scn": {
-					"instances": 2,
-					"runtime_source": "res://maps/isg_museum/assets/models/derived/tree_small_02_far.scn",
-					"triangles": 3189
-				},
-				"42820:derived/tree_small_02_near.scn": {
-					"instances": 2,
-					"runtime_source": "res://maps/isg_museum/assets/models/derived/tree_small_02_near.scn",
-					"triangles": 42820
 				}
 			}
 		}

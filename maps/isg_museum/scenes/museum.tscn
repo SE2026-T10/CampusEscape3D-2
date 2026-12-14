@@ -847,11 +847,11 @@ billboard = 1
 text = "T3 · NIÊM PHONG PHÒNG C"
 font_size = 64
 
-[node name="EnvironmentArt" parent="Interactables/Painting_T3" index="3" unique_id=432011744]
+[node name="EnvironmentArt" parent="Interactables/Painting_T3" index="3" unique_id=1325360374]
 metadata/environment_art = true
 metadata/preserve_source_material = true
 
-[node name="Frame" parent="Interactables/Painting_T3/EnvironmentArt" index="0" unique_id=1710738785]
+[node name="Frame" parent="Interactables/Painting_T3/EnvironmentArt" index="0" unique_id=1807988608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.46, 0)
 metadata/preserve_source_material = true
 metadata/source = "frames/fancy_picture_frame_01/fancy_picture_frame_01_2k.gltf"
@@ -859,13 +859,13 @@ metadata/fit_scale = Vector3(1.8904524, 1.9822184, 3.5012124)
 metadata/fit_anchor = Vector3(0, -0.23206323, 0.011895584)
 metadata/fit_reference_bounds = AABB(-0.30151513, -0.23206323, 0.0018990466, 0.60303026, 0.46412647, 0.019993074)
 
-[node name="VisualPivot" parent="Interactables/Painting_T3/EnvironmentArt/Frame" index="0" unique_id=1332510763]
+[node name="VisualPivot" parent="Interactables/Painting_T3/EnvironmentArt/Frame" index="0" unique_id=1424370973]
 transform = Transform3D(1.8904524, 0, 0, 0, 1.9822184, 0, 0, 0, 3.5012124, 0, 0.46, -0.041648965)
 
-[node name="fancy_picture_frame_01" parent="Interactables/Painting_T3/EnvironmentArt/Frame/VisualPivot" index="0" unique_id=985015132]
+[node name="fancy_picture_frame_01" parent="Interactables/Painting_T3/EnvironmentArt/Frame/VisualPivot" index="0" unique_id=1586605576]
 mesh = SubResource("ArrayMesh_eu04g")
 
-[node name="Artwork" parent="Interactables/Painting_T3/EnvironmentArt" index="1" unique_id=130526225]
+[node name="Artwork" parent="Interactables/Painting_T3/EnvironmentArt" index="1" unique_id=1358911527]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
 material_override = SubResource("StandardMaterial3D_jibbc")
 mesh = SubResource("QuadMesh_08s7b")
@@ -931,11 +931,11 @@ billboard = 1
 text = "R · DÂY"
 font_size = 56
 
-[node name="EnvironmentArt" type="Node3D" parent="Interactables/Rope" unique_id=1017726211]
+[node name="EnvironmentArt" type="Node3D" parent="Interactables/Rope" unique_id=1389473209]
 metadata/environment_art = true
 metadata/preserve_source_material = true
 
-[node name="RopeCoil" type="Node3D" parent="Interactables/Rope/EnvironmentArt" unique_id=811509313]
+[node name="RopeCoil" type="Node3D" parent="Interactables/Rope/EnvironmentArt" unique_id=716439768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
 metadata/preserve_source_material = true
 metadata/source = "storage/rope_coil/rope-coil.glb"
@@ -943,10 +943,10 @@ metadata/fit_scale = Vector3(0.36699614, 4.798008, 1.2580774)
 metadata/fit_anchor = Vector3(0, 0, 0)
 metadata/fit_reference_bounds = AABB(-0.21798594, 0, -0.25833067, 0.4359719, 0.13547288, 0.51666135)
 
-[node name="VisualPivot" type="Node3D" parent="Interactables/Rope/EnvironmentArt/RopeCoil" unique_id=570120165]
+[node name="VisualPivot" type="Node3D" parent="Interactables/Rope/EnvironmentArt/RopeCoil" unique_id=2033271120]
 transform = Transform3D(-1.6041911e-08, 0, 0.36699614, 0, 4.798008, 0, -1.2580774, 0, -5.499231e-08, 0, 0, 0)
 
-[node name="rope-coil_body" type="MeshInstance3D" parent="Interactables/Rope/EnvironmentArt/RopeCoil/VisualPivot" unique_id=743883767]
+[node name="rope-coil_body" type="MeshInstance3D" parent="Interactables/Rope/EnvironmentArt/RopeCoil/VisualPivot" unique_id=182951553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08641359, 0, 0.041415185)
 mesh = SubResource("ArrayMesh_mimb5")
 
@@ -967,176 +967,233 @@ billboard = 1
 text = "THOÁT"
 font_size = 64
 
-[node name="CourtyardAccents" type="Node3D" parent="." unique_id=2123873315]
+[node name="CourtyardAccents" type="Node3D" parent="." unique_id=1857858162]
 metadata/environment_art = true
 metadata/preserve_source_material = true
 
-[node name="Accent0" type="OmniLight3D" parent="CourtyardAccents" unique_id=1654445471]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.2, 15)
-light_color = Color(1, 0.78039217, 0.5137255, 1)
-light_energy = 2.5
-omni_range = 4.5
-
-[node name="Accent1" type="OmniLight3D" parent="CourtyardAccents" unique_id=2032510581]
+[node name="Accent0" type="OmniLight3D" parent="CourtyardAccents" unique_id=728094140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 6.6, 9.4)
 light_color = Color(1, 0.78039217, 0.5137255, 1)
 light_energy = 2.5
 omni_range = 4.5
 
-[node name="Accent2" type="OmniLight3D" parent="CourtyardAccents" unique_id=1952493486]
+[node name="Accent1" type="OmniLight3D" parent="CourtyardAccents" unique_id=2134147551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 6.6, 9.4)
 light_color = Color(1, 0.78039217, 0.5137255, 1)
 light_energy = 2.5
 omni_range = 4.5
 
-[node name="Accent3" type="OmniLight3D" parent="CourtyardAccents" unique_id=1785205901]
+[node name="Accent2" type="OmniLight3D" parent="CourtyardAccents" unique_id=1560886573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.6, 15)
 light_color = Color(1, 0.78039217, 0.5137255, 1)
 light_energy = 2.5
 omni_range = 4.5
 
-[node name="InteriorLighting" type="Node3D" parent="." unique_id=671854043]
+[node name="InteriorLighting" type="Node3D" parent="." unique_id=1909178861]
 metadata/environment_art = true
 metadata/preserve_source_material = true
 
-[node name="GalleryAArtwork" type="SpotLight3D" parent="InteriorLighting" unique_id=289150188]
+[node name="GalleryAArtwork" type="SpotLight3D" parent="InteriorLighting" unique_id=662823581]
 transform = Transform3D(0, -0.53663594, 0.84381384, 0, 0.84381384, 0.53663594, -1, 0, 0, 2.5, 7.25, 12)
 light_color = Color(1, 0.8352941, 0.6431373, 1)
 light_energy = 2.6
 spot_range = 3.5
 spot_angle = 29.0
 
-[node name="GalleryAAisle" type="SpotLight3D" parent="InteriorLighting" unique_id=511838230]
+[node name="GalleryAAisle" type="SpotLight3D" parent="InteriorLighting" unique_id=760006355]
 transform = Transform3D(-0.8479983, -0.51650214, 0.118845664, 0, 0.22423759, 0.9745345, -0.52999884, 0.8264036, -0.1901531, 5.5, 8.6, 14)
 light_color = Color(1, 0.9019608, 0.8039216, 1)
 light_energy = 1.7
 spot_range = 5.5
 spot_angle = 56.0
 
-[node name="GalleryBArtwork" type="SpotLight3D" parent="InteriorLighting" unique_id=418481465]
+[node name="GalleryBArtwork" type="SpotLight3D" parent="InteriorLighting" unique_id=941981048]
 transform = Transform3D(0, 0.56279117, -0.82659906, 0, 0.82659906, 0.56279117, 1, 0, 0, 33.4, 7.35, 10)
 light_color = Color(1, 0.8745098, 0.7176471, 1)
 light_energy = 2.8
 spot_range = 3.6
 spot_angle = 27.0
 
-[node name="GalleryBAisle" type="SpotLight3D" parent="InteriorLighting" unique_id=296982451]
+[node name="GalleryBAisle" type="SpotLight3D" parent="InteriorLighting" unique_id=1197209201]
 transform = Transform3D(0.8137334, 0.5688523, -0.11935247, 0, 0.20534173, 0.9786903, 0.5812383, -0.796393, 0.16709341, 30.8, 8.6, 13)
 light_color = Color(0.79607844, 0.8627451, 1, 1)
 light_energy = 1.9
 spot_range = 5.4
 spot_angle = 56.0
 
-[node name="GalleryCArtwork" type="SpotLight3D" parent="InteriorLighting" unique_id=1363038637]
+[node name="GalleryCArtwork" type="SpotLight3D" parent="InteriorLighting" unique_id=425325291]
 transform = Transform3D(1, 0, 0, 0, 0.85344285, 0.5211865, 0, -0.5211865, 0.85344285, 18, 7.45, 2.85)
 light_color = Color(1, 0.8, 0.6117647, 1)
 light_energy = 3.0
 spot_range = 3.8
 spot_angle = 29.0
 
-[node name="GalleryCAisle" type="SpotLight3D" parent="InteriorLighting" unique_id=1091702389]
+[node name="GalleryCAisle" type="SpotLight3D" parent="InteriorLighting" unique_id=1947149829]
 transform = Transform3D(0.14834054, 0.95948225, -0.2395596, 0, 0.24223965, 0.97021645, 0.9889363, -0.14392243, 0.035933964, 14, 8.55, 3)
 light_color = Color(1, 0.8862745, 0.7921569, 1)
 light_energy = 1.8
 spot_range = 5.5
 spot_angle = 59.0
 
-[node name="Lobby" type="SpotLight3D" parent="InteriorLighting" unique_id=449184699]
+[node name="Lobby" type="SpotLight3D" parent="InteriorLighting" unique_id=2042782237]
 transform = Transform3D(-1, 0, 0, 0, 0.14654875, 0.98920345, 0, 0.98920345, -0.14654875, 18, 4.05, 27)
 light_color = Color(1, 0.81960785, 0.6039216, 1)
 light_energy = 2.5
 spot_range = 5.7
 spot_angle = 59.0
 
-[node name="SouthVestibule" type="SpotLight3D" parent="InteriorLighting" unique_id=1177739480]
+[node name="SouthVestibule" type="SpotLight3D" parent="InteriorLighting" unique_id=1434434421]
 transform = Transform3D(-1, 0, 0, 0, 0.14479925, 0.989461, 0, 0.989461, -0.14479925, 18, 8.6, 27)
 light_color = Color(1, 0.8784314, 0.7176471, 1)
 light_energy = 1.9
 spot_range = 5.4
 spot_angle = 54.0
 
-[node name="Reception" type="SpotLight3D" parent="InteriorLighting" unique_id=1841329708]
+[node name="Reception" type="SpotLight3D" parent="InteriorLighting" unique_id=704560417]
 transform = Transform3D(0, 0.85606444, -0.5168692, 0, 0.5168692, 0.85606444, 1, 0, 0, 30.6, 3.55, 27)
 light_color = Color(1, 0.8627451, 0.6901961, 1)
 light_energy = 2.4
 spot_range = 4.5
 spot_angle = 53.0
 
-[node name="ServiceMap" type="SpotLight3D" parent="InteriorLighting" unique_id=2064823029]
+[node name="ServiceMap" type="SpotLight3D" parent="InteriorLighting" unique_id=726543120]
 transform = Transform3D(0.99353266, 0.076346934, -0.08404803, 0, 0.7402047, 0.67238164, 0.11354703, -0.6680331, 0.7354175, 31.8, 3.1, 26.1)
 light_color = Color(1, 0.9372549, 0.8509804, 1)
 light_energy = 1.2
 spot_range = 3.6
 spot_angle = 37.0
 
-[node name="SculptureNorth" type="SpotLight3D" parent="InteriorLighting" unique_id=263892820]
+[node name="SculptureNorth" type="SpotLight3D" parent="InteriorLighting" unique_id=1614696775]
 transform = Transform3D(0, -0.8436615, 0.53687555, 0, 0.53687555, 0.8436615, -1, 0, 0, 5.6, 3.35, 11.5)
 light_color = Color(1, 0.90588236, 0.76862746, 1)
 light_energy = 2.7
 spot_range = 4.1
 spot_angle = 40.0
 
-[node name="SculptureSouth" type="SpotLight3D" parent="InteriorLighting" unique_id=886698837]
+[node name="SculptureSouth" type="SpotLight3D" parent="InteriorLighting" unique_id=1195845033]
 transform = Transform3D(0, -0.8436615, 0.53687555, 0, 0.53687555, 0.8436615, -1, 0, 0, 5.6, 3.35, 18)
 light_color = Color(1, 0.90588236, 0.76862746, 1)
 light_energy = 2.7
 spot_range = 4.1
 spot_angle = 40.0
 
-[node name="HistoryMedal" type="SpotLight3D" parent="InteriorLighting" unique_id=1516578987]
+[node name="HistoryMedal" type="SpotLight3D" parent="InteriorLighting" unique_id=1082018149]
 transform = Transform3D(0.7808687, -0.5319554, 0.32751706, 0, 0.52428305, 0.8515441, -0.6246951, -0.6649441, 0.40939623, 11.3, 3.4, 3.8)
 light_color = Color(1, 0.81960785, 0.6431373, 1)
 light_energy = 2.45
 spot_range = 3.8
 spot_angle = 43.0
 
-[node name="HistoryWatch" type="SpotLight3D" parent="InteriorLighting" unique_id=569642042]
+[node name="HistoryWatch" type="SpotLight3D" parent="InteriorLighting" unique_id=249337318]
 transform = Transform3D(0.74329424, 0.5617067, -0.36331683, 0, 0.5431032, 0.8396659, 0.66896456, -0.6241188, 0.40368554, 21.1, 3.4, 3.8)
 light_color = Color(1, 0.81960785, 0.6431373, 1)
 light_energy = 2.45
 spot_range = 3.8
 spot_angle = 43.0
 
-[node name="StaffFill" type="SpotLight3D" parent="InteriorLighting" unique_id=995496656]
+[node name="StaffFill" type="SpotLight3D" parent="InteriorLighting" unique_id=1925789744]
 transform = Transform3D(-0.21693033, 0.94646096, -0.23906672, 0, 0.24489845, 0.96954876, 0.97618705, 0.21032453, -0.053125907, 31.1, 3.65, 11.8)
 light_color = Color(1, 0.8784314, 0.7176471, 1)
 light_energy = 1.45
 spot_range = 4.8
 spot_angle = 55.0
 
-[node name="StorageRope" type="SpotLight3D" parent="InteriorLighting" unique_id=179982631]
+[node name="StorageRope" type="SpotLight3D" parent="InteriorLighting" unique_id=1528817269]
 transform = Transform3D(0.2483757, 0.70709383, -0.66206324, 0, 0.6834809, 0.7299683, 0.96866375, -0.18130639, 0.16976006, 33.4, 3.55, 21.1)
 light_color = Color(0.8509804, 0.8980392, 0.972549, 1)
 spot_range = 3.4
 spot_angle = 31.0
 
-[node name="RestorationBench" type="SpotLight3D" parent="InteriorLighting" unique_id=45773817]
+[node name="RestorationBench" type="SpotLight3D" parent="InteriorLighting" unique_id=766680693]
 transform = Transform3D(0, 0.9175557, -0.39760724, 0, 0.39760724, 0.9175557, 1, 0, 0, 31.7, 8.2, 22)
 light_color = Color(1, 0.8784314, 0.6901961, 1)
 light_energy = 1.95
 spot_range = 4.8
 spot_angle = 53.0
 
-[node name="RestorationDepot" type="SpotLight3D" parent="InteriorLighting" unique_id=380188134]
+[node name="RestorationDepot" type="SpotLight3D" parent="InteriorLighting" unique_id=1384604297]
 transform = Transform3D(0.09950409, 0.959337, -0.26414293, 0, 0.26546034, 0.9641218, 0.99503714, -0.09593406, 0.026414393, 31, 8.35, 26.1)
 light_color = Color(0.89411765, 0.91764706, 1, 1)
 light_energy = 1.45
 spot_range = 4.7
 spot_angle = 49.0
 
-[node name="StairALanding" type="SpotLight3D" parent="InteriorLighting" unique_id=1001250725]
+[node name="StairALanding" type="SpotLight3D" parent="InteriorLighting" unique_id=607676541]
 transform = Transform3D(0, 0.99574065, -0.09219821, 0, 0.09219821, 0.99574065, 1, 0, 0, 1.15, 5, 27)
 light_color = Color(1, 0.85490197, 0.67058825, 1)
+light_energy = 2.05
+spot_range = 3.5
+spot_angle = 46.0
+
+[node name="StairBLanding" type="SpotLight3D" parent="InteriorLighting" unique_id=660254645]
+transform = Transform3D(0, -0.99574065, 0.09219821, 0, 0.09219821, 0.99574065, -1, 0, 0, 34.9, 5, 3)
+light_color = Color(1, 0.85490197, 0.67058825, 1)
+light_energy = 2.05
+spot_range = 3.5
+spot_angle = 46.0
+
+[node name="StatueNW" type="SpotLight3D" parent="InteriorLighting" unique_id=483174171]
+transform = Transform3D(1, 0, 0, 0, 0.78086877, -0.62469506, 0, 0.62469506, 0.78086877, 14, 0.7, 12.5)
+light_color = Color(1, 0.8784314, 0.72156864, 1)
+light_energy = 1.1
+spot_range = 3.2
+spot_angle = 30.0
+
+[node name="StatueNE" type="SpotLight3D" parent="InteriorLighting" unique_id=102204317]
+transform = Transform3D(1, 0, 0, 0, 0.78086877, -0.62469506, 0, 0.62469506, 0.78086877, 22, 0.7, 12.5)
+light_color = Color(1, 0.8784314, 0.72156864, 1)
+light_energy = 1.1
+spot_range = 3.2
+spot_angle = 30.0
+
+[node name="StatueSW" type="SpotLight3D" parent="InteriorLighting" unique_id=1976843686]
+transform = Transform3D(-1, 0, 0, 0, 0.78086877, -0.62469506, 0, -0.62469506, -0.78086877, 14, 0.7, 17.5)
+light_color = Color(1, 0.8784314, 0.72156864, 1)
+light_energy = 1.1
+spot_range = 3.2
+spot_angle = 30.0
+
+[node name="StatueSE" type="SpotLight3D" parent="InteriorLighting" unique_id=506281143]
+transform = Transform3D(-1, 0, 0, 0, 0.78086877, -0.62469506, 0, -0.62469506, -0.78086877, 22, 0.7, 17.5)
+light_color = Color(1, 0.8784314, 0.72156864, 1)
+light_energy = 1.1
+spot_range = 3.2
+spot_angle = 30.0
+
+[node name="FountainFill" type="SpotLight3D" parent="InteriorLighting" unique_id=1357135256]
+transform = Transform3D(1, 0, 0, 0, 0.4362736, 0.899814, 0, -0.899814, 0.4362736, 18, 2.1, 15.8)
+light_color = Color(0.65882355, 0.8509804, 0.8980392, 1)
+light_energy = 0.65
+spot_range = 2.8
+spot_angle = 40.0
+
+[node name="EntryWest" type="SpotLight3D" parent="InteriorLighting" unique_id=1212180529]
+transform = Transform3D(0.6139404, 0.6120543, -0.49846444, 0, 0.63148534, 0.7753879, 0.7893524, -0.47604197, 0.38769433, 16.8, 2.45, 30.7)
+light_color = Color(1, 0.81960785, 0.6039216, 1)
 light_energy = 1.6
 spot_range = 3.5
 spot_angle = 46.0
 
-[node name="StairBLanding" type="SpotLight3D" parent="InteriorLighting" unique_id=1751411968]
-transform = Transform3D(0, -0.99574065, 0.09219821, 0, 0.09219821, 0.99574065, -1, 0, 0, 34.9, 5, 3)
-light_color = Color(1, 0.85490197, 0.67058825, 1)
+[node name="EntryEast" type="SpotLight3D" parent="InteriorLighting" unique_id=1480916226]
+transform = Transform3D(0.6139404, -0.6120543, 0.49846444, 0, 0.63148534, 0.7753879, -0.7893524, -0.47604197, 0.38769433, 19.2, 2.45, 30.7)
+light_color = Color(1, 0.81960785, 0.6039216, 1)
 light_energy = 1.6
 spot_range = 3.5
 spot_angle = 46.0
+
+[node name="UpperEast" type="SpotLight3D" parent="InteriorLighting" unique_id=1761424823]
+transform = Transform3D(0, -0.9284767, 0.37139067, 0, 0.37139067, 0.9284767, -1, 0, 0, 26, 7.25, 15)
+light_color = Color(0.9607843, 0.77254903, 0.54901963, 1)
+light_energy = 0.95
+spot_range = 3.7
+spot_angle = 42.0
+
+[node name="UpperSouth" type="SpotLight3D" parent="InteriorLighting" unique_id=1254586439]
+transform = Transform3D(1, 0, 0, 0, 0.37139067, 0.9284767, 0, -0.9284767, 0.37139067, 18, 7.25, 23)
+light_color = Color(0.9607843, 0.77254903, 0.54901963, 1)
+light_energy = 0.95
+spot_range = 3.7
+spot_angle = 42.0
 
 [editable path="Guard_G3"]
 [editable path="Interactables/Painting_T3"]
