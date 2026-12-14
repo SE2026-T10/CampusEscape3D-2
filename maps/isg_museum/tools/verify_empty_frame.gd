@@ -128,6 +128,9 @@ func start_at_inspection() -> void:
 
 func _run() -> void:
 	await fresh()
+	var label := painting.get_node("Label3D") as Label3D
+	check(label.billboard == BaseMaterial3D.BILLBOARD_DISABLED and label.position.z >= .025
+		and not label.no_depth_test, "T1 label stays in front of its wall and respects intervening geometry")
 	check(not painting.is_artwork_missing() and painting.get_node("Canvas").visible
 		and painting.get_node("Frame").visible, "T1 initially contains a canvas and persistent frame")
 	await pose(Vector3(2.25,4.5,12))

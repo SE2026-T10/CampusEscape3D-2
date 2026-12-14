@@ -973,6 +973,11 @@ func apply_to_exhibits(scene: Node3D, _layout: Dictionary) -> void:
 		apply_painting(scene.get_node(id))
 
 func apply_painting(scene: Node3D) -> void:
+	if scene.name == &"PaintingT1":
+		var label := scene.get_node("Label3D") as Label3D
+		# A camera-facing label rotates one edge into the nearby gallery wall.
+		label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		label.position.z = .03
 	# Preserve Canvas as the script's visibility target, and preserve T2's Visual.
 	var visual := scene.get_node_or_null("Visual")
 	if visual == null:

@@ -93,3 +93,32 @@ Phép đo đối chiếu bật và tắt nhóm đèn trên cùng scene E dùng b
 Bảy bộ kiểm tra tập trung đạt **314/314**, gồm khung trống T1, tập kết T2, báo động phòng C, vé, phòng nhân viên, kho và ngưỡng cửa. Đối chiếu hai PCK cho thấy cả **541 trạng thái collider** trong mỗi chế độ ISG trùng khớp về hình dạng, transform, layer, mask và trạng thái bật.
 
 Runner toàn dự án trả mã 0 và báo `All tests passed`. PCK, ảnh gốc và nhật ký lưu trong `.local/venetian-night-v2/stage-e/`.
+
+## Giai đoạn F · Kiểm thử Web và nhãn T1
+
+Nhãn T1 trước đây xoay theo camera trong khi nằm sát mặt tường. Khi nhìn xiên, một phần chữ xoay vào tường. Nhãn hiện nằm song song mặt tranh và cách 3 cm theo trục pháp tuyến của tranh. Kiểm tra độ sâu vẫn bật để vật cản thật che được nhãn.
+
+Ảnh E ở trái và F ở phải, cùng góc máy ở 1280 × 720 từ PCK. [Chính diện](images/stage-f/t1-front.jpg) · [Xiên trái](images/stage-f/t1-left.jpg) · [Xiên phải](images/stage-f/t1-right.jpg).
+
+Nhãn đủ hai ký tự trên WebGL của Edge ở cả hai góc xiên. [Edge nhìn xéo trái](images/stage-f/t1-edge-left.jpg) · [Edge nhìn xéo phải](images/stage-f/t1-edge-right.jpg).
+
+Gói Web Godot 4.7.2 nạp đủ 9 scene và cả hai chế độ ISG mở từ menu gốc trên Edge qua HTTP. Dung lượng **208.556.180 byte**, giảm 32 byte so với E. Bảng kê xác nhận chỉ scene nhị phân của T1 thay đổi. Tài nguyên vật liệu, hình học bảo tàng và navmesh trong PCK giữ nguyên hash.
+
+Bộ kiểm thử gameplay trong WebAssembly dùng một bản sao PCK có điểm khởi chạy kiểm thử cục bộ. Các mục của gói phát hành giữ nguyên từng byte. Các bài tự động dùng input giả lập và logic của game, với vòng render tắt để giảm tải khi chạy nhiều bài. Lượt kiểm tra menu và ảnh T1 dùng WebGL đang render. Gói Web phát hành được kiểm tra riêng, không chứa lớp kiểm thử.
+
+**11/11 bộ đạt, 592/592 kiểm tra trong WebAssembly trên Edge.**
+
+| Nhóm | Kết quả |
+|---|---:|
+| Nhận, hoàn thành và nhận lại hợp đồng, bốn biến thể | 113/113 |
+| T1 khung trống và phản ứng của G6 | 49/49 |
+| T2 mang, đặt, tập kết và qua thang A/B | 89/89 |
+| Hiện vật và báo động phòng C | 32/32 |
+| Nhân viên tiếp đón, vé và bản đồ | 31/31 |
+| Phòng nhân viên, chìa khóa, kho phụ và dây thoát | 89/89 |
+| Chế độ chỉnh map và vòng đời scene | 75/75 |
+| Mặt bằng, vùng nấp, sân, cầu thang và tuần tra | 114/114 |
+
+Lượt thao tác trên gói phát hành xác nhận Esc mở màn hình tạm dừng và trở lại game. Console Edge headless ghi lỗi pointer lock khi chuyển trạng thái chuột, và một số bài tự động ghi cảnh báo WebAudio hoặc dọn bộ nhớ lúc thoát. Kết quả pass/fail của gameplay lấy từ từng bài kiểm tra, riêng với cảnh báo console.
+
+Runner toàn dự án trả mã 0 và báo `All tests passed`. Kiểm tra dựng lại môi trường và 12 bài xác minh riêng trên Godot headless cũng trả mã 0. PCK phát hành, bản PCK kiểm thử, script chạy, ảnh gốc và nhật ký được lưu dưới `.local/venetian-night-v2/stage-f/`.
