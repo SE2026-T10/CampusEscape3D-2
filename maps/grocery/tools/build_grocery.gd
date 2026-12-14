@@ -921,7 +921,7 @@ func _exit_door(e: Dictionary) -> void:
 	door.name = e.name
 	door.position = e.pos
 	door.rotation_degrees = Vector3(0, e.yaw, 0)
-	door.set_script(load("res://features/objectives/exit_door.gd"))
+	door.set_script(load("res://maps/grocery/scripts/grocery_exit_door.gd"))
 	door.set("objective_id", ObjectiveManager.ESCAPE)
 	door.set("key_objective_id", GroceryHeist.STEAL)
 	door.set("locked_sign", "EXIT · TAKE ALL 3 ITEMS FIRST")

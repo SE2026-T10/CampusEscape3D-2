@@ -28,7 +28,7 @@
 [ext_resource type="Script" path="res://features/objectives/access_door.gd" id="26_mhlsg"]
 [ext_resource type="Script" path="res://shared/scripts/noise/noise_maker.gd" id="27_uekdm"]
 [ext_resource type="Script" path="res://features/objectives/objective_trigger.gd" id="28_vy43u"]
-[ext_resource type="Script" path="res://features/objectives/exit_door.gd" id="29_x835w"]
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_exit_door.gd" id="29_x835w"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_mt15b"]
 sky_top_color = Color(0.38, 0.6, 0.9, 1)
