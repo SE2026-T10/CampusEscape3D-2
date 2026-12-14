@@ -848,13 +848,13 @@ func _add_vault() -> void:
 	card.name = "StaffCard"
 	card.position = CARD_SPOTS[0]
 	card.set("item_id", ItemCatalog.STAFF_CARD)
+	card.set("show_marker", false)   # GroceryHeist marks it
 	_add(vault, card)
 	card.add_to_group("vault_card", true)
 	var note := DocumentPickup.new()
 	note.name = "SafeNote"
 	note.position = NOTE_SPOTS[0]
 	note.set("document_id", &"safe_code")
-	card.set("show_marker", false)   # GroceryHeist marks it
 	note.set("title", "Manager's memo")
 	note.set("text", "(the code is written here each round)")
 	# GroceryHeist marks it.
@@ -872,11 +872,20 @@ func _add_vault() -> void:
 	lock.set("puzzle_name", "Safe")
 	lock.set("lock_style", "keypad")
 	lock.set("code", "0000")
-	lock.set("alarm_radius", 18.0)
+	lock.set("alarm_radius", 70.0)   # through the office walls: the stock-room staff hear it
 	lock.set("door_visual_path", NodePath("../SafeHinge"))
 	lock.set("door_open_angle", -100.0)
 	_add(vault, lock)
 	lock.add_to_group("vault_lock", true)
+	# Its state, under the keys: the shared default place is over the digits.
+	var display := Label3D.new()
+	display.name = "Display"
+	display.font_size = 30
+	display.pixel_size = 0.0019
+	display.outline_size = 8
+	display.double_sided = false
+	display.position = Vector3(0, -0.3, 0.01)
+	_add(lock, display)
 	_add_office_door()
 
 
@@ -1105,15 +1114,6 @@ func _add_street_view() -> void:
 					Vector3(1.8, 1.6, 0.1), Color(0.35, 0.5, 0.65))
 
 
-# --- Roof and ceiling light panels --------------------------------------------------------------
-
-## A flat roof over the shop (z -30..14) with a canopy over the street side, a low parapet, the
-## shop sign and rows of glowing ceiling panels. Outside the NavigationRegion3D.
-func _add_roof() -> void:
-	var roof := Node3D.new()
-	roof.name = "Roof"
-	_add(_level, roof)
-	var width := X_MAX - X_MIN + 2 * WALL_T
 ## What the two exits look out on: a delivery yard behind the east and the north wall, with a
 ## boundary wall, bins, a lorry, trees and houses beyond. Visual only, like the street.
 func _add_back_lots() -> void:
@@ -1184,6 +1184,15 @@ func _yard_tree(view: Node3D, at: Vector3) -> void:
 	_deco(view, "Crown%d" % view.get_child_count(), at + Vector3(0, 3.6, 0), Vector3(2.8, 2.8, 2.8), Color(0.28, 0.55, 0.25))
 
 
+# --- Roof and ceiling light panels --------------------------------------------------------------
+
+## A flat roof over the shop (z -30..14) with a canopy over the street side, a low parapet, the
+## shop sign and rows of glowing ceiling panels. Outside the NavigationRegion3D.
+func _add_roof() -> void:
+	var roof := Node3D.new()
+	roof.name = "Roof"
+	_add(_level, roof)
+	var width := X_MAX - X_MIN + 2 * WALL_T
 	var span := FRONT_Z - Z_MIN
 	var mid := (Z_MIN + FRONT_Z) / 2.0
 	_box(roof, "RoofSlab", Vector3(0, WALL_H + ROOF_T / 2.0, mid), Vector3(width, ROOF_T, span + 2 * WALL_T), C_ROOF)
