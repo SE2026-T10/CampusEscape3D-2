@@ -1091,6 +1091,19 @@ func apply_to_main(scene: Node3D, layout: Dictionary) -> void:
 		lamp.omni_range = accents.range
 		add(lights, lamp, "Accent%d" % lights.get_child_count())
 
+	var interiors := replace_owned_visual(scene, "InteriorLighting")
+	for fixture in lighting.interiors:
+		var spot := SpotLight3D.new()
+		var origin := vec(fixture.position)
+		var direction := vec(fixture.target)-origin
+		spot.transform = Transform3D(Basis.looking_at(direction,Vector3.UP),origin)
+		spot.light_color = Color(fixture.color)
+		spot.light_energy = fixture.energy
+		spot.spot_range = fixture.range
+		spot.spot_angle = fixture.angle
+		# Local pools keep the existing directional shadow budget.
+		spot.shadow_enabled = false
+		add(interiors,spot,fixture.id)
 
 func apply_to_door(scene: Node3D, _layout: Dictionary) -> void:
 	var panel := scene.get_node("Panel") as Node3D

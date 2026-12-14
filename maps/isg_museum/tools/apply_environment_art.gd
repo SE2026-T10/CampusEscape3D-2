@@ -182,6 +182,8 @@ static func _signature(root_node: Node, node: Node, rows: Array[String], directi
 		row += str(node.light_color)+str(node.light_energy)+str(node.shadow_enabled)
 	if node is OmniLight3D:
 		row += str(node.omni_range)
+	if node is SpotLight3D:
+		row += str(node.spot_range)+str(node.spot_angle)
 	if node is WorldEnvironment:
 		row += resource_key(node.environment)
 	for key in ["environment_art","preserve_source_material","source","fit_scale","fit_anchor","fit_reference_bounds","tree_lod",

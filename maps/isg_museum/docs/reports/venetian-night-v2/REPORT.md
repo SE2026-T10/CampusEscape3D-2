@@ -60,3 +60,36 @@ Kiểm kê hai PCK xác nhận **510 collider** trùng với bản C, gồm 492 
 Tám bộ kiểm tra ISG đạt **361/361**. Kết quả gồm T1 để lại khung, T2 mang và tập kết, thao tác bàn tiếp đón, lịch và chìa khóa phòng nhân viên, cùng lối lấy dây trong kho. Chuỗi 18 ảnh từ camera di chuyển cho thấy ốp gỗ dừng ở mép cửa và các khung vẫn bám mặt tường. Nhãn nổi T1 vẫn bị che một phần từ một số góc, hiện tượng cũng thấy trong ảnh đối chứng C.
 
 Runner tích hợp trả mã 0 và báo `All tests passed`. Ảnh gốc, PCK và nhật ký nằm trong `.local/venetian-night-v2/stage-d/`.
+
+## Giai đoạn E · Ánh sáng ban đêm
+
+Đối chứng là PCK của `b6ecbd3`. Ảnh D ở trái và E ở phải, cùng góc máy ở 1280 × 720 trong GL Compatibility.
+
+| Khu vực | Ảnh đối chiếu |
+|---|---|
+| Phòng tranh | [A](images/stage-e/gallery-a.jpg) · [B](images/stage-e/gallery-b.jpg) · [C](images/stage-e/gallery-c.jpg) |
+| Sảnh và chiếu nghỉ | [Sảnh](images/stage-e/lobby.jpg) · [Phòng đệm nam](images/stage-e/south-vestibule.jpg) · [Thang A](images/stage-e/stair-a.jpg) · [Thang B](images/stage-e/stair-b.jpg) |
+| Tiếp đón và hiện vật | [Dịch vụ](images/stage-e/service.jpg) · [Điêu khắc](images/stage-e/sculpture.jpg) · [Lịch sử](images/stage-e/history.jpg) |
+| Phòng phụ | [Nhân viên](images/stage-e/staff.jpg) · [Kho phụ](images/stage-e/storage.jpg) · [Phục chế](images/stage-e/restoration.jpg) |
+| Sân trong | [Đối chiếu B2](images/stage-e/courtyard.jpg) |
+
+Hai mươi đèn rọi bổ sung tạo vùng sáng cục bộ cho tranh, hiện vật, quầy tiếp đón, bản đồ, phòng nhân viên, dây thoát, bàn phục chế và các chiếu nghỉ. Phòng tranh B và kho phụ dùng ánh sáng mát hơn. Các đèn này dùng cấu hình chung của cả hai chế độ ISG và tắt bóng đổ. Ánh trăng và đèn sân dùng cấu hình B2. Nhãn T1 vẫn bị che một phần từ một số góc trong cả hai bản.
+
+PCK tăng từ **208.549.732** lên **208.556.212 byte**, thêm **6.480 byte** trước nén HTTP. Bảng kê PCK chỉ ghi khác biệt ở cấu hình layout và scene chính chứa đèn. Tất cả mục tài nguyên hình học, collider đóng gói và navmesh trùng bản D. Kiểm tra dựng lại và kiểm tra PCK đạt cả chín scene. Hai chế độ ISG đã mở từ menu trên Edge qua HTTP. Edge ghi lỗi pointer lock khi kết thúc lượt tự động như ở đợt D.
+
+### Đo hiệu năng
+
+RTX 3050 Laptop, GL Compatibility 1280 × 720, tắt VSync. Thứ tự đo D–E–E–D. Mỗi lần mở đo ba lượt 150 khung hình sau khi làm nóng. Bảng lấy trung vị của sáu lượt cho mỗi bản. Các tác vụ kiểm tra khác chạy cùng thời điểm với lượt đo.
+
+| Góc | Median D → E (ms) | p95 D → E (ms) | Draw calls D → E |
+|---|---:|---:|---:|
+| Phòng A | 1,978 → 2,830 | 3,098 → 4,222 | 126 → 126 |
+| Phòng B | 2,435 → 2,275 | 3,367 → 3,645 | 279 → 279 |
+| Dịch vụ | 2,096 → 1,846 | 3,163 → 3,240 | 112 → 112 |
+| Sân trong | 3,941 → 4,438 | 5,293 → 6,582 | 1.174 → 1.174 |
+
+Phép đo đối chiếu bật và tắt nhóm đèn trên cùng scene E dùng ba lượt 180 khung cho mỗi trạng thái. Phòng A đo **1,299 → 1,230 ms** ở median và **1,880 → 1,794 ms** ở p95. Sân trong đo **2,756 → 3,144 ms** ở median và **3,739 → 4,570 ms** ở p95. Mức tăng tại phòng A trong bảng trên không lặp lại ở phép đo xen kẽ.
+
+Bảy bộ kiểm tra tập trung đạt **314/314**, gồm khung trống T1, tập kết T2, báo động phòng C, vé, phòng nhân viên, kho và ngưỡng cửa. Đối chiếu hai PCK cho thấy cả **541 trạng thái collider** trong mỗi chế độ ISG trùng khớp về hình dạng, transform, layer, mask và trạng thái bật.
+
+Runner toàn dự án trả mã 0 và báo `All tests passed`. PCK, ảnh gốc và nhật ký lưu trong `.local/venetian-night-v2/stage-e/`.

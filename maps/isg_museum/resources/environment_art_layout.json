@@ -366,6 +366,28 @@
 		}
 	],
 	"lighting": {
+		"interiors": [
+			{"id": "GalleryAArtwork", "position": [2.5, 7.25, 12], "target": [0.22, 5.8, 12], "color": "#ffd5a4", "energy": 2.6, "range": 3.5, "angle": 29},
+			{"id": "GalleryAAisle", "position": [5.5, 8.6, 14], "target": [5, 4.5, 14.8], "color": "#ffe6cd", "energy": 1.7, "range": 5.5, "angle": 56},
+			{"id": "GalleryBArtwork", "position": [33.4, 7.35, 10], "target": [35.75, 5.75, 10], "color": "#ffdfb7", "energy": 2.8, "range": 3.6, "angle": 27},
+			{"id": "GalleryBAisle", "position": [30.8, 8.6, 13], "target": [31.3, 4.5, 12.3], "color": "#cbdcff", "energy": 1.9, "range": 5.4, "angle": 56},
+			{"id": "GalleryCArtwork", "position": [18, 7.45, 2.85], "target": [18, 5.85, 0.23], "color": "#ffcc9c", "energy": 3.0, "range": 3.8, "angle": 29},
+			{"id": "GalleryCAisle", "position": [14, 8.55, 3], "target": [15, 4.5, 2.85], "color": "#ffe2ca", "energy": 1.8, "range": 5.5, "angle": 59},
+			{"id": "Lobby", "position": [18, 4.05, 27], "target": [18, 0, 27.6], "color": "#ffd19a", "energy": 2.5, "range": 5.7, "angle": 59},
+			{"id": "SouthVestibule", "position": [18, 8.6, 27], "target": [18, 4.5, 27.6], "color": "#ffe0b7", "energy": 1.9, "range": 5.4, "angle": 54},
+			{"id": "Reception", "position": [30.6, 3.55, 27], "target": [32.2, 0.9, 27], "color": "#ffdcb0", "energy": 2.4, "range": 4.5, "angle": 53},
+			{"id": "ServiceMap", "position": [31.8, 3.1, 26.1], "target": [32, 1.5, 24.35], "color": "#ffefd9", "energy": 1.2, "range": 3.6, "angle": 37},
+			{"id": "SculptureNorth", "position": [5.6, 3.35, 11.5], "target": [4.2, 1.15, 11.5], "color": "#ffe7c4", "energy": 2.7, "range": 4.1, "angle": 40},
+			{"id": "SculptureSouth", "position": [5.6, 3.35, 18], "target": [4.2, 1.15, 18], "color": "#ffe7c4", "energy": 2.7, "range": 4.1, "angle": 40},
+			{"id": "HistoryMedal", "position": [11.3, 3.4, 3.8], "target": [10.5, 1.32, 2.8], "color": "#ffd1a4", "energy": 2.45, "range": 3.8, "angle": 43},
+			{"id": "HistoryWatch", "position": [21.1, 3.4, 3.8], "target": [22, 1.32, 2.8], "color": "#ffd1a4", "energy": 2.45, "range": 3.8, "angle": 43},
+			{"id": "StaffFill", "position": [31.1, 3.65, 11.8], "target": [32, 0, 12], "color": "#ffe0b7", "energy": 1.45, "range": 4.8, "angle": 55},
+			{"id": "StorageRope", "position": [33.4, 3.55, 21.1], "target": [35.35, 1.4, 20.6], "color": "#d9e5f8", "energy": 1.0, "range": 3.4, "angle": 31},
+			{"id": "RestorationBench", "position": [31.7, 8.2, 22], "target": [33, 5.2, 22], "color": "#ffe0b0", "energy": 1.95, "range": 4.8, "angle": 53},
+			{"id": "RestorationDepot", "position": [31, 8.35, 26.1], "target": [32, 4.7, 26], "color": "#e4eaff", "energy": 1.45, "range": 4.7, "angle": 49},
+			{"id": "StairALanding", "position": [1.15, 5.0, 27], "target": [1.4, 2.3, 27], "color": "#ffdaab", "energy": 1.6, "range": 3.5, "angle": 46},
+			{"id": "StairBLanding", "position": [34.9, 5.0, 3], "target": [34.65, 2.3, 3], "color": "#ffdaab", "energy": 1.6, "range": 3.5, "angle": 46}
+		],
 		"courtyard_accents": {
 			"color": "#ffc783",
 			"energy": 2.5,
