@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://shared/scripts/noise/noise_maker.gd" id="27_uekdm"]
 [ext_resource type="Script" path="res://features/objectives/objective_trigger.gd" id="28_vy43u"]
 [ext_resource type="Script" path="res://maps/grocery/scripts/grocery_exit_door.gd" id="29_x835w"]
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_front_door.gd" id="30_front"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_mt15b"]
 sky_top_color = Color(0.38, 0.6, 0.9, 1)
@@ -12810,6 +12811,10 @@ objective_id = &"enter_store"
 
 [node name="Shape" type="CollisionShape3D" parent="EnterStoreTrigger" unique_id=1769206159]
 shape = SubResource("BoxShape3D_6e4r4")
+
+[node name="FrontDoor" type="StaticBody3D" parent="." unique_id=730418265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13.8)
+script = ExtResource("30_front")
 
 [node name="BackDoorTrigger" type="Area3D" parent="." unique_id=168343405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 1.5, -12)

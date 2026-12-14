@@ -15,7 +15,8 @@ extends SceneTree
 ## NPCs are instances of the shared scenes.
 ##
 ## A big American supermarket, 80 x 44 m under a 6 m roof (metres; x east, z south):
-##   street          z 14..20   spawn at (0, 17); the entrance is a 6 m gap in the front wall
+##   street          z 14..20   spawn at (0, 17); the entrance is a 6 m gap in the front wall,
+##                   whose glass doors (GroceryFrontDoor) shut behind the player: not an exit
 ##   front end       z 8..14    four checkout lanes (cashiers walk behind them), customer service
 ##   produce         x -38..-8, z 3..11 (tables); seasonal pallets on the east side
 ##   aisles          11 double-sided gondolas along z (x -30..30 every 6 m): 10 aisles, with a
@@ -892,6 +893,9 @@ func _add_doors_and_triggers() -> void:
 	var gameplay := _level.get_node("Gameplay")
 	var heist := gameplay.get_node("GroceryHeist")
 	_trigger("EnterStoreTrigger", Vector3(0, 1.5, 11.0), Vector3(7, 3, 4), GroceryHeist.ENTER)
+	# The entrance doors, just inside the front wall (added after the bake: no part of the navmesh).
+	var front := _add_scripted("FrontDoor", StaticBody3D.new(), "res://maps/grocery/scripts/grocery_front_door.gd", _level) as Node3D
+	front.position = Vector3(0, 0, FRONT_Z - 0.2)
 	for e in EXITS:
 		_trigger("%sTrigger" % e.name, e.zone, e.zone_size, GroceryHeist.REACH_EXIT)
 		_exit_door(e)
