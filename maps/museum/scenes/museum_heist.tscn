@@ -668,8 +668,8 @@ objectives = Array[Dictionary]([{
 "done": "Main exit reached"
 }, {
 "id": &"escape",
-"title": "Escape through the main exit",
-"hint": "Use E at the exit after reaching it.",
+"title": "Escape through the main entrance",
+"hint": "Exit through the main entrance and press E outside.",
 "done": "Escaped from the museum"
 }])
 
@@ -685,6 +685,14 @@ script = ExtResource("36_restricted_indicator")
 objective_manager_path = NodePath("../../Gameplay/ObjectiveManager")
 player_path = NodePath("../../Player")
 waypoint_path = NodePath("../../MuseumDecor/MuseumWings/RestrictedArchiveWaypoint")
+
+[node name="MainExitIndicator" type="Control" parent="ObjectiveHud"]
+script = ExtResource("36_restricted_indicator")
+objective_manager_path = NodePath("../../Gameplay/ObjectiveManager")
+player_path = NodePath("../../Player")
+waypoint_path = NodePath("../../StartingDoor")
+objective_id = &"escape"
+target_label = "MAIN ENTRANCE"
 
 [node name="GameFlow" type="Node" parent="."]
 script = ExtResource("12_4w7nq")
