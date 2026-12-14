@@ -526,7 +526,7 @@ func _build_bunker() -> void:
 		for i in nx:
 			for j in 3:
 				for k in (2 if _rng.randf() < 0.75 else 1):
-					_packed_tray(Vector3((i - (nx - 1) / 2.0) * (w + 0.012), 0.745 + k * 0.075, 0.13 + j * (d + 0.012)), w, d, (i / 4 + side) % 4, fish)
+					_packed_tray(Vector3((i - (nx - 1) / 2.0) * (w + 0.012), 0.745 + k * 0.075, 0.13 + j * (d + 0.012)), w, d, (int(i / 4.0) + side) % 4, fish)
 	_frame = Transform3D.IDENTITY
 
 
@@ -621,7 +621,7 @@ func _build_butcher_wall() -> void:
 		_put(&"fish", Vector3(fx, 1.84, 0.14), Vector3(1.3, 0.42, 0.16), Color("3f6276") if k == 0 else Color("b5553f"), Color("dfe6e6"), 6, Basis(Vector3.UP, 0.0 if k == 0 else PI))
 	for a in 16:
 		var angle := a * TAU / 16.0
-		_box(Vector3(left + split / 2.0 + cos(angle) * 0.34, 2.05 + sin(angle) * 0.34, 0.1 + 0.004 * (a % 2)), Vector3(0.14, 0.15, 0.1), Color.WHITE if (a / 2) % 2 == 0 else Color("c8372d"), &"product", Basis(Vector3.BACK, angle))
+		_box(Vector3(left + split / 2.0 + cos(angle) * 0.34, 2.05 + sin(angle) * 0.34, 0.1 + 0.004 * (a % 2)), Vector3(0.14, 0.15, 0.1), Color.WHITE if a % 4 < 2 else Color("c8372d"), &"product", Basis(Vector3.BACK, angle))
 	var meat := l - split
 	for b in [[left + split * 0.25, "SALMON FILLET   $12.99\nTIGER PRAWNS   $14.50"], [left + split * 0.75, "WHOLE SEA BASS   $9.80\nMUSSELS   $5.20"],
 			[cut + meat / 6.0, "RIBEYE STEAK   $18.90\nBEEF MINCE   $7.40"], [cut + meat / 2.0, "PORK SAUSAGES   $6.20\nRIB RACK   $11.00"],

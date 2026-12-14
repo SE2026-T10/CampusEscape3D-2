@@ -26,13 +26,13 @@ func _ready() -> void:
 	GroceryStyle.dress_staff(self, int(get_index()))
 
 
-## A customer reports the thief at `position`: head there and chase.
-func alert(position: Vector3) -> void:
-	_report_position = position
+## A customer reports the thief at `at`: head there and chase.
+func alert(at: Vector3) -> void:
+	_report_position = at
 	_report_until_msec = Time.get_ticks_msec() + int(REPORT_LIFETIME * 1000.0)
 	if machine and machine.current == GuardStateMachine.CHASE:
 		# Already chasing: the state only re-targets on its own sighting, so redirect here.
-		navigate_to(position, chase_speed)
+		navigate_to(at, chase_speed)
 
 
 func _physics_process(delta: float) -> void:

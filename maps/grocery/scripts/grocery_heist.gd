@@ -153,18 +153,18 @@ static func find(node: Node) -> GroceryHeist:
 ## `spots` are `count` different (and, when possible, `min_gap` metres apart) spot indices, the last
 ## being -1 when `vault` is true (that one lies in the safe); `code` is the safe's four digits and
 ## `card` / `note` the indices of their spots. Pure, so tests can check it without a scene.
-## `forced_vault`: -1 draws it with `vault_chance`, 0 / 1 fixes it.
-static func choose(seed_value: int, item_count: int, spot_positions: Array, count := COUNT,
-		forced_items: Array = [], forced_spots: Array = [], min_gap := 0.0,
-		forced_vault := -1, vault_chance := 0.5, card_spot_count := 0, note_spot_count := 0) -> Dictionary:
+## `fixed_vault`: -1 draws it with `vault_odds`, 0 / 1 fixes it.
+static func choose(draw_seed: int, item_count: int, spot_positions: Array, count := COUNT,
+		fixed_items: Array = [], fixed_spots: Array = [], min_gap := 0.0,
+		fixed_vault := -1, vault_odds := 0.5, card_spot_count := 0, note_spot_count := 0) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
-	if seed_value == 0:
+	if draw_seed == 0:
 		rng.randomize()
 	else:
-		rng.seed = seed_value
-	var vault := rng.randf() < vault_chance
-	if forced_vault >= 0:
-		vault = forced_vault == 1
+		rng.seed = draw_seed
+	var vault := rng.randf() < vault_odds
+	if fixed_vault >= 0:
+		vault = fixed_vault == 1
 	var item_pool: Array[int] = []
 	for i in item_count:
 		item_pool.append(i)
@@ -172,8 +172,8 @@ static func choose(seed_value: int, item_count: int, spot_positions: Array, coun
 	var picked_spots: Array[int] = []
 	for k in count:
 		var item := -1
-		if k < forced_items.size() and forced_items[k] >= 0:
-			item = mini(forced_items[k], item_count - 1)
+		if k < fixed_items.size() and fixed_items[k] >= 0:
+			item = mini(fixed_items[k], item_count - 1)
 			item_pool.erase(item)
 		elif not item_pool.is_empty():
 			item = item_pool.pop_at(rng.randi_range(0, item_pool.size() - 1))
@@ -183,8 +183,8 @@ static func choose(seed_value: int, item_count: int, spot_positions: Array, coun
 		var spot := -1
 		var in_safe := vault and k == count - 1
 		if not spot_positions.is_empty() and not in_safe:
-			if k < forced_spots.size() and forced_spots[k] >= 0:
-				spot = mini(forced_spots[k], spot_positions.size() - 1)
+			if k < fixed_spots.size() and fixed_spots[k] >= 0:
+				spot = mini(fixed_spots[k], spot_positions.size() - 1)
 			else:
 				spot = _draw_spot(rng, spot_positions, picked_spots, min_gap)
 		picked_spots.append(spot)

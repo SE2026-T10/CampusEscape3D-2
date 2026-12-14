@@ -214,7 +214,7 @@ func _make_prop(id: StringName) -> Node3D:
 			_part(prop, "Cab", Vector3(-3.1, 1.35, 0), Vector3(1.6, 1.9, 2.1), green)
 			_part(prop, "Screen", Vector3(-3.5, 1.75, 0), Vector3(0.84, 0.7, 1.9), Color(0.6, 0.75, 0.85))
 			for i in 6:
-				_part(prop, "Wheel%d" % i, Vector3([-2.9, 1.4, 2.5][i / 2], 0.42, -1.0 if i % 2 == 0 else 1.0), Vector3(0.84, 0.84, 0.3), tyre)
+				_part(prop, "Wheel%d" % i, Vector3([-2.9, 1.4, 2.5][int(i / 2.0)], 0.42, -1.0 if i % 2 == 0 else 1.0), Vector3(0.84, 0.84, 0.3), tyre)
 		&"tree":
 			_part(prop, "Trunk", Vector3(0, 1.2, 0), Vector3(0.35, 2.4, 0.35), Color(0.4, 0.28, 0.18))
 			_part(prop, "Crown", Vector3(0, 3.2, 0), Vector3(2.2, 2.0, 2.2), Color(0.28, 0.55, 0.25))
@@ -367,7 +367,6 @@ func _crescent(st: SurfaceTool) -> void:
 		var t := i / 5.0
 		var a := lerpf(-1.1, 1.1, t)
 		var centre := Vector3(sin(a) * 0.5, 0.5, cos(a) * 0.9 - 0.65)
-		var along := Vector3(cos(a), 0, -sin(a))
 		var out := Vector3(sin(a), 0, cos(a))
 		var r: float = [0.05, 0.2, 0.25, 0.25, 0.19, 0.04][i]
 		var ring: Array = []
