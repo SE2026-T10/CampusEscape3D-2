@@ -15,11 +15,14 @@ func _draw() -> void:
 		[Rect2(27,0,9,6),"THANG B"],
 		[Rect2(0,6,9,18),"ĐIÊU KHẮC" if floor_index == 0 else "PHÒNG A"],
 		[Rect2(27,6,9,12),"NHÂN VIÊN" if floor_index == 0 else "PHÒNG B"],
-		[Rect2(27,18,9,6),"KHO PHỤ · DÂY" if floor_index == 0 else "KHO PHỤC CHẾ"],
-		[Rect2(27,24,9,6),"DỊCH VỤ" if floor_index == 0 else "TẬP KẾT T2"],
 		[Rect2(0,24,9,6),"THANG A"],
 		[Rect2(9,24,18,6),"SẢNH CHÍNH" if floor_index == 0 else "PHÒNG ĐỆM NAM"],
 	]
+	if floor_index == 0:
+		rooms.append([Rect2(27,18,9,6),"KHO PHỤ · DÂY"])
+		rooms.append([Rect2(27,24,9,6),"DỊCH VỤ"])
+	else:
+		rooms.append([Rect2(27,18,9,12),"TẬP KẾT T2"])
 	draw_rect(Rect2(origin,Vector2(36,30)*scale_factor),Color(0.65,0.65,0.52))
 	for entry in rooms:
 		var rect: Rect2 = entry[0]

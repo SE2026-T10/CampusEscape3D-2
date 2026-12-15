@@ -9340,7 +9340,7 @@ font_size = 64
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 26.8, 7.6, 27)
 pixel_size = 0.006
 modulate = Color(1, 0.89, 0.65, 1)
-text = "KHO PHỤC CHẾ · TẬP KẾT T2 / LỐI THOÁT"
+text = "TẬP KẾT T2 / LỐI THOÁT"
 font_size = 64
 
 [node name="FrontYard" type="Node3D" parent="." unique_id=830222987]
@@ -16083,7 +16083,7 @@ metadata/material_role = "dark_metal"
 [node name="CourtyardLight_NW" type="OmniLight3D" parent="EnvironmentArt" unique_id=487965436]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.34, 2.65, 11.5)
 light_color = Color(1, 0.81, 0.58, 1)
-light_energy = 0.75
+light_energy = 0.85
 omni_range = 5.5
 
 [node name="Lantern_NW" type="Node3D" parent="EnvironmentArt" unique_id=699679286]
@@ -16162,7 +16162,7 @@ metadata/material_role = "dark_metal"
 [node name="CourtyardLight_NE" type="OmniLight3D" parent="EnvironmentArt" unique_id=1441657831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.66, 2.65, 11.5)
 light_color = Color(1, 0.81, 0.58, 1)
-light_energy = 0.75
+light_energy = 0.85
 omni_range = 5.5
 
 [node name="Lantern_NE" type="Node3D" parent="EnvironmentArt" unique_id=402469212]
@@ -16241,7 +16241,7 @@ metadata/material_role = "dark_metal"
 [node name="CourtyardLight_SW" type="OmniLight3D" parent="EnvironmentArt" unique_id=1336281026]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.34, 2.65, 18.5)
 light_color = Color(1, 0.81, 0.58, 1)
-light_energy = 0.75
+light_energy = 0.85
 omni_range = 5.5
 
 [node name="Lantern_SW" type="Node3D" parent="EnvironmentArt" unique_id=2069275254]
@@ -16320,7 +16320,7 @@ metadata/material_role = "dark_metal"
 [node name="CourtyardLight_SE" type="OmniLight3D" parent="EnvironmentArt" unique_id=130099200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.66, 2.65, 18.5)
 light_color = Color(1, 0.81, 0.58, 1)
-light_energy = 0.75
+light_energy = 0.85
 omni_range = 5.5
 
 [node name="Lantern_SE" type="Node3D" parent="EnvironmentArt" unique_id=1419146080]

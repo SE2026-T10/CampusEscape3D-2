@@ -584,12 +584,12 @@
 			}
 		},
 		"lighting/modern_ceiling_lamp_01/modern_ceiling_lamp_01_2k.gltf": {
-			"instances": 1,
-			"selected_triangles_total": 5602,
+			"instances": 3,
+			"selected_triangles_total": 16806,
 			"source_metadata": "res://maps/isg_museum/assets/models/lighting/modern_ceiling_lamp_01/source.json",
 			"variants": {
 				"5602:lighting/modern_ceiling_lamp_01/modern_ceiling_lamp_01_2k.gltf": {
-					"instances": 1,
+					"instances": 3,
 					"runtime_source": "res://maps/isg_museum/assets/models/lighting/modern_ceiling_lamp_01/modern_ceiling_lamp_01_2k.gltf",
 					"triangles": 5602
 				}

@@ -416,7 +416,7 @@ func _build() -> void:
 		if previous:
 			previous.free()
 		storage_interior()
-		geometry.get_node("Signs/Restoration").text = "KHO PHỤC CHẾ · TẬP KẾT T2 / LỐI THOÁT"
+		geometry.get_node("Signs/Restoration").text = "TẬP KẾT T2 / LỐI THOÁT"
 		save_geometry()
 		return
 	if "--update-staff-interior" in OS.get_cmdline_user_args():
@@ -539,7 +539,7 @@ func _build() -> void:
 	label(signs, "GalleryA", "PHÒNG A · T1", Vector3(9.2,7.6,9), PI/2)
 	label(signs, "GalleryB", "PHÒNG B · T2 · CẦN K", Vector3(26.8,7.6,10), -PI/2)
 	label(signs, "GalleryC", "PHÒNG C · T3", Vector3(15,7.6,6.2))
-	label(signs, "Restoration", "KHO PHỤC CHẾ · TẬP KẾT T2 / LỐI THOÁT", Vector3(26.8,7.6,27), -PI/2)
+	label(signs, "Restoration", "TẬP KẾT T2 / LỐI THOÁT", Vector3(26.8,7.6,27), -PI/2)
 	front_yard()
 	save_geometry()
 

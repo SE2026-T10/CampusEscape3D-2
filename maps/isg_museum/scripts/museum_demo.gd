@@ -20,7 +20,7 @@ const OBJECTIVES := [
 	 "hint": "Kho phụ phía đông tầng 1. Lịch C và giấy G trong phòng nhân viên gợi ý mã cửa; E lấy dây trên giá.",
 	 "done": "Đã lấy dây thoát", "requires": []},
 	{"id": &"escape", "title": "Buộc dây và thoát",
-	 "hint": "Cắt đuôi bảo vệ rồi dùng cửa sổ phía đông kho phục chế, tầng 2.",
+	 "hint": "Cắt đuôi bảo vệ rồi dùng cửa sổ phía đông khu tập kết T2, tầng 2.",
 	 "done": "Đã thoát khỏi bảo tàng!",
 	 "requires": []},
 ]

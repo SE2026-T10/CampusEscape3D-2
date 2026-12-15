@@ -336,10 +336,10 @@
 		}
 	],
 	"lighting": {
-		"interiors": [
-			{"id":"ServiceCeiling","position":[32,3.76,27],"target":[32,0,27.05],"color":"#ffe0b7","energy":3.5,"range":5.7,"angle":68},
-			{"id": "StairALanding", "position": [0.46, 5.65, 27], "mount": [-0.34,0,0], "target": [1.4, 2.3, 27], "color": "#ffdaab", "energy": 2.05, "range": 3.5, "angle": 46},
-			{"id": "StairBLanding", "position": [35.54, 5.65, 3], "mount": [0.34,0,0], "target": [34.65, 2.3, 3], "color": "#ffdaab", "energy": 2.05, "range": 3.5, "angle": 46}
+		"ceiling_lamps": [
+			{"id":"ServiceCeiling","ceiling":[31,4.2,27],"energy":5,"range":6.4,"angle":70},
+			{"id":"StairACeiling","ceiling":[4.5,9.045,27],"energy":7,"range":10.5,"angle":56},
+			{"id":"StairBCeiling","ceiling":[31.5,9.045,3],"energy":7,"range":10.5,"angle":56}
 		],
 		"chandeliers": [
 			{"id":"Lobby","position":[18,3.465,27],"energy":4,"range":6},
@@ -349,9 +349,8 @@
 			{"id":"GalleryA","position":[4.5,8.31,15],"energy":4.5,"range":8},
 			{"id":"GalleryB","position":[31.5,8.31,12],"energy":4,"range":7},
 			{"id":"GalleryC","position":[13.5,8.31,3],"energy":5,"range":9},
-			{"id":"Restoration","position":[31.5,8.31,21],"energy":3,"range":5.5},
 			{"id":"SouthVestibule","position":[18,8.31,27],"energy":3.5,"range":6.5},
-			{"id":"T2Depot","position":[31.5,8.31,27],"energy":3,"range":5.5}
+			{"id":"T2Depot","position":[31.5,8.31,24],"energy":4,"range":7}
 		],
 		"route_lights": [
 			{"id":"EntryWest","position":[16.8,2.45,30.46],"mount":[0,0,-0.34],"target":[17.7,1.05,30],"color":"#ffd19a","energy":1.6,"range":3.5,"angle":46},
@@ -359,7 +358,7 @@
 		],
 		"courtyard_accents": {
 			"color": "#ffc783",
-			"energy": 2.0,
+			"energy": 2.25,
 			"range": 4.5,
 			"positions": [[9.46, 7.5, 15], [26.54, 7.5, 15], [19, 7.5, 6.46]],
 			"mounts": [[-0.34,0,0], [0.34,0,0], [0,0,-0.34]]
@@ -388,7 +387,7 @@
 			]
 		},
 		"courtyard": {
-			"energy": 0.75,
+			"energy": 0.85,
 			"range": 5.5,
 			"color": [
 				1,

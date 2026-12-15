@@ -26,6 +26,29 @@ func collision_signature(scene: Node3D) -> String:
 	rows.sort()
 	return "\n".join(rows).sha256_text()
 
+func check_ceiling_lights(main: Node3D) -> void:
+	var lighting := main.get_node("InteriorLighting")
+	var fixtures := lighting.find_children("modern_ceiling_lamp_01", "MeshInstance3D", true, false)
+	check(fixtures.size() == 3, "Service and both stairwells use one ceiling lamp each")
+	for fixture: MeshInstance3D in fixtures:
+		var shade := fixture.get_active_material(0) as ShaderMaterial
+		check(fixture.mesh == fixtures[0].mesh and shade != null and shade.shader != null,
+			"Shared ceiling mesh has illuminated glass: " + str(fixture.get_parent().get_parent().name))
+	for id in ["ServiceCeiling", "StairACeiling", "StairBCeiling"]:
+		var lamp := lighting.get_node(id) as Node3D
+		var spot := lamp.get_node("Light") as SpotLight3D
+		check(spot.visible and spot.light_energy > 0 and spot.spot_range > lamp.position.y
+			and (-spot.basis.z).is_equal_approx(Vector3.DOWN), id + " lights the floor below")
+		if id != "ServiceCeiling":
+			var stair := "StairA" if id == "StairACeiling" else "StairB"
+			var divider := main.get_node("NavigationRegion3D/Geometry/" + stair + "/CentreDivider") as Node3D
+			check(Vector2(lamp.position.x, lamp.position.z).is_equal_approx(Vector2(divider.position.x, divider.position.z)),
+				stair + " ceiling lamp is centred over the two flights")
+	var depot := lighting.get_node("Chandelier_T2Depot") as Node3D
+	check(not lighting.has_node("Chandelier_Restoration") and depot.has_node("Light")
+		and Vector2(depot.position.x, depot.position.z).is_equal_approx(Vector2(31.5, 24)),
+		"The merged T2 depot has one central chandelier")
+
 func _run() -> void:
 	var builder := Art.new()
 	var layout := builder.load_layout()
@@ -125,6 +148,7 @@ func _run() -> void:
 			check(not scene.get_node("EnvironmentArt/CourtyardLight_NW").shadow_enabled,"Quality shadow switch controls local fixtures")
 		scene.free()
 	var main := load(SCENE).instantiate() as Node3D
+	check_ceiling_lights(main)
 	builder.apply_to_main(main,layout)
 	check(is_equal_approx(main.get_node("WorldEnvironment").environment.ambient_light_energy,layout.lighting.ambient.energy),"Ambient energy comes from JSON")
 	var environment: Environment = main.get_node("WorldEnvironment").environment

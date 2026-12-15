@@ -1060,7 +1060,6 @@ func apply_to_service(scene: Node3D, layout: Dictionary) -> void:
 	place(art,"Chair","furniture/dining_chair_02/dining_chair_02_2k.gltf",Vector3(.7,1.2,.7),Vector3(33.05,0,27),-90)
 	hide_legacy(scene,"ReceptionChair/Visual")
 	hide_legacy(scene,"ChairBack")
-	place(art,"CeilingLamp","lighting/modern_ceiling_lamp_01/modern_ceiling_lamp_01_2k.gltf",Vector3(.8,.35,.8),Vector3(32,3.8,27))
 	var map_art := replace_owned_visual(scene.get_node("WallMap"),"EnvironmentArt")
 	place(map_art,"MapFrame","frames/hanging_picture_frame_01/hanging_picture_frame_01_2k.gltf",
 		Vector3(2.3,1.5,.1),Vector3(0,-.75,0),0,["material:hanging_picture_frame_01"])
@@ -1105,7 +1104,7 @@ func apply_to_main(scene: Node3D, layout: Dictionary) -> void:
 		build_lantern(lights,"Accent%d" % index,lamp.position,lamp.light_color,metal,vec(accents.mounts[index]))
 
 	var interiors := replace_owned_visual(scene, "InteriorLighting")
-	for fixture in lighting.interiors + lighting.route_lights:
+	for fixture in lighting.route_lights:
 		var spot := SpotLight3D.new()
 		var origin := vec(fixture.position)
 		var direction := vec(fixture.target)-origin
@@ -1123,8 +1122,35 @@ func apply_to_main(scene: Node3D, layout: Dictionary) -> void:
 	warm_glass.emission_enabled = true
 	warm_glass.emission = warm_glass.albedo_color
 	warm_glass.emission_energy_multiplier = 1.35
+	var shade := ShaderMaterial.new()
+	shade.shader = preload("res://maps/isg_museum/resources/ceiling_lamp_glass.gdshader")
+	for fixture in lighting.ceiling_lamps:
+		build_ceiling_lamp(interiors, fixture, shade, warm_glass)
 	for fixture in lighting.chandeliers:
 		build_chandelier(interiors,fixture,metal,warm_glass)
+
+func build_ceiling_lamp(parent: Node3D, config: Dictionary, shade: Material, bulb: StandardMaterial3D) -> void:
+	const SOURCE := "lighting/modern_ceiling_lamp_01/modern_ceiling_lamp_01_2k.gltf"
+	const SIZE := Vector3(.8, .35, .8)
+	# The fitted model's origin is at the bottom of the shade.
+	var fixture := place(parent, config.id, SOURCE, SIZE, vec(config.ceiling) - Vector3.UP * SIZE.y)
+	var visual := fixture.get_node("VisualPivot/modern_ceiling_lamp_01") as MeshInstance3D
+	for index in visual.mesh.get_surface_count():
+		match visual.mesh.surface_get_material(index).resource_name:
+			"modern_ceiling_lamp_01_glass":
+				visual.set_surface_override_material(index, shade)
+			"modern_ceiling_globe":
+				visual.set_surface_override_material(index, bulb)
+	var light := SpotLight3D.new()
+	light.position.y = -.04
+	light.rotation.x = -PI / 2
+	light.light_color = bulb.emission
+	light.light_energy = config.energy
+	light.spot_range = config.range
+	light.spot_angle = config.angle
+	light.light_specular = .35
+	light.shadow_enabled = false
+	add(fixture, light, "Light")
 
 func build_chandelier(parent: Node3D, config: Dictionary, metal: Material, glass: StandardMaterial3D) -> void:
 	var fixture := group(parent,"Chandelier_"+config.id)
