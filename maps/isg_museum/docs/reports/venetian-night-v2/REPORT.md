@@ -204,3 +204,12 @@ Godot GL Compatibility trên RTX 3050 Laptop, 1280 × 720. Mỗi góc làm nóng
 | Tập kết | 1,71 → 1,72 | 2,27 → 2,19 |
 
 Runner tích hợp tests/test_scene.tscn ban đầu báo hai lỗi lưu thiết lập HUD Expanded Library. Bài HUD độc lập và lượt chạy lại toàn bộ với APPDATA trỏ đến .local/architecture-user đều đạt. Godot 4.7.2 --headless --fixed-fps 60 trả mã 0 và in All tests passed. Log ở .local/architecture-final-runner.log.
+
+
+## Vi?n lan can t?ng 2 v? ??u t??ng s?n trong
+
+- Lan can d?ng v?n g? c?a c?a v?i ba ?? s?ng ri?ng. D?i v?a v? g? ?? n?m v? ph?a s?n, th?p h?n m?t ?i.
+- T??ng th?p v? h?ng l? d?ng t?i c?t c?nh l?i v?o. Collider t??ng k?t th?c t?i tr?c c?t, h?ng l? r?ng 28 cm n?m gi?a m?t t??ng r?ng 30 cm.
+- Ki?m tra d?ng l?i qua 9 scene. M?i tr??ng 130/130, l?i ?i v? tu?n tra 118/118. B?i h?i quy ki?n tr?c v? c?a tr? m? 0.
+- Hai c?p ?nh Godot GL Compatibility ? 1280 ? 720. Lan can [tr??c](images/rail-end-01-before.png) v? [sau](images/rail-end-01-after.png). L?i s?n [tr??c](images/rail-end-02-before.png) v? [sau](images/rail-end-02-after.png).
+- T?i g?c lan can, trung v? c?a ba l??t ?o t?ng t? 6,57 l?n 7,12 ms v? p95 t? 11,22 l?n 11,26 ms. ?o l?c c?c b?i ki?m tra headless ch?y ??ng th?i, n?n ??y l? s? tham kh?o.

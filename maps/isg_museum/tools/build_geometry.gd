@@ -199,10 +199,10 @@ func front_yard() -> void:
 
 func courtyard_ground(courtyard: Node3D) -> void:
 	# Four 2 m openings share clear, level paths through the centre.
-	wall(courtyard, "GroundNorth", true, 9, 12, 24, 0, [[18,2]], 1.2, green)
-	wall(courtyard, "GroundSouth", true, 21, 12, 24, 0, [[18,2]], 1.2, green)
-	wall(courtyard, "GroundWest", false, 12, 9, 21, 0, [[15,2]], 1.2, green)
-	wall(courtyard, "GroundEast", false, 24, 9, 21, 0, [[15,2]], 1.2, green)
+	wall(courtyard, "GroundNorth", true, 9, 12, 24, 0, [[18,2.56]], 1.2, green)
+	wall(courtyard, "GroundSouth", true, 21, 12, 24, 0, [[18,2.56]], 1.2, green)
+	wall(courtyard, "GroundWest", false, 12, 9, 21, 0, [[15,2.56]], 1.2, green)
+	wall(courtyard, "GroundEast", false, 24, 9, 21, 0, [[15,2.56]], 1.2, green)
 	box(courtyard, "FountainBase", Vector3(3,0.6,3), Vector3(18,0.3,15), blue)
 	var planter_index := 0
 	for p in [Vector3(14,0.6,11), Vector3(22,0.6,11), Vector3(14,0.6,19), Vector3(22,0.6,19)]:

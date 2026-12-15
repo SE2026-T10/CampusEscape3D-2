@@ -796,12 +796,12 @@ func build_railings(art: Node3D, stone: Material) -> void:
 	var rails := group(art,"Balustrades")
 	var palette := Gardner.new()
 	var plaster := palette.material_for_role("courtyard_plaster")
-	var wood := palette.material_for_role("walnut_wood")
+	var wood := palette.material_for_role("door_wood")
 	var tones := []
-	for tint in ["563b2b","70503a","493023"]:
+	for brightness in [0.94, 1.16, 0.86]:
 		var mat := wood.duplicate() as StandardMaterial3D
-		mat.albedo_color = Color(tint).lightened(.24)
-		mat.roughness = .84
+		mat.albedo_color = Color(brightness, brightness, brightness)
+		mat.roughness = .8
 		tones.append(mat)
 	var lathe := SurfaceTool.new()
 	lathe.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -824,8 +824,12 @@ func build_railings(art: Node3D, stone: Material) -> void:
 		if side >= 2:
 			rail.position = Vector3(12 if side == 2 else 24,4.5,21)
 			rail.rotation.y = PI/2
-		box(rail,"Fascia",Vector3(12.55 if side<2 else 11.45,.302,.55),Vector3(6,-.151,0),plaster)
-		box(rail,"Lip",Vector3(12.57 if side<2 else 11.43,.035,.57),Vector3(6,-.024,0),stone)
+		# The slab owns the corridor side of the edge. Trim ends butt into the cross pieces.
+		var inward := 1.0 if side in [0, 2] else -1.0
+		var fascia_length := 12.0 if side < 2 else 11.45
+		var lip_length := 12.0 if side < 2 else 11.43
+		box(rail,"Fascia",Vector3(fascia_length,.300,.275),Vector3(6,-.152,inward*.1375),plaster)
+		box(rail,"Lip",Vector3(lip_length,.035,.285),Vector3(6,-.024,inward*.1425),stone)
 		for i in 5:
 			var width: float = offsets[i+1]-offsets[i]
 			var mid: float = offsets[i]+width*.5
@@ -848,12 +852,7 @@ func build_hedge_shell(parent: Node3D, at: Vector3, size: Vector3, id: String, c
 	var length := maxf(size.x,size.z)
 	var depth: float = config.hedge_foliage_depth
 	var height: float = config.hedge_foliage_height
-	var inward := 1.0 if (at.z < 15 if along_x else at.x < 18) else -1.0
 	var center := at+Vector3(0,.3,0)
-	if along_x:
-		center.z += inward*(depth-size.z)/2
-	else:
-		center.x += inward*(depth-size.x)/2
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var steps := int(ceil(length/.075))
@@ -874,6 +873,19 @@ func build_hedge_shell(parent: Node3D, at: Vector3, size: Vector3, id: String, c
 				surface.set_color(Color(.25,.42,.2))
 				point.y *= height/.3
 				surface.add_vertex(center+point)
+	# Close both ends using the same profile as the leafy shell.
+	for end in [-1, 1]:
+		for j in range(1, profile.size()-1):
+			var indices := [0, j, j+1] if end == 1 else [0, j+1, j]
+			for index in indices:
+				var cross: Vector2 = profile[index]
+				var t: float = end*length*.5
+				var p := Vector3(t,clampf(cross.y+.015*sin(t*19+index*2),0,.3)*height/.3,cross.x*depth)
+				if not along_x:
+					p = Vector3(p.z,p.y,p.x)
+				surface.set_uv(Vector2(.17,.21))
+				surface.set_color(Color(.25,.42,.2))
+				surface.add_vertex(center+p)
 	# Dense individual folded leaves cover the top and both visible vertical faces.
 	for i in steps:
 		for j in 13:

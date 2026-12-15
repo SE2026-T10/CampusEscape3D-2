@@ -376,7 +376,7 @@
 		"hedge_spacing": 0.65,
 		"hedge_core_height": 0.3,
 		"hedge_foliage_height": 0.3,
-		"hedge_foliage_depth": 0.36,
+		"hedge_foliage_depth": 0.28,
 		"prop_budgets": {
 			"shrub_04": 2400,
 			"potted_plant_01": 10000,

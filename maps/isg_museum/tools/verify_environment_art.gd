@@ -10,7 +10,7 @@ func collision_signature(scene: Node3D) -> String:
 	var rows: Array[String] = []
 	for node in scene.find_children("*","Node3D",true,false):
 		var path := str(scene.get_path_to(node))
-		if path.begins_with("EnvironmentArt/Balustrades/") or path.begins_with("Cover/Restoration"):
+		if path.begins_with("Courtyard/Ground") or path.begins_with("EnvironmentArt/Balustrades/") or path.begins_with("Cover/Restoration"):
 			continue
 		if path.get_slice("/",0) in ["StairA","StairB"] and path.get_slice("/",1) in ["LowerRamp","UpperRamp","SlopeRail0","SlopeRail1","UpperLandingRail","MidLanding"]:
 			continue

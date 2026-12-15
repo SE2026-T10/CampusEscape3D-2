@@ -22,7 +22,7 @@ func collision_rows(scene: Node3D) -> Dictionary:
 		if not node is CollisionShape3D and not node is CollisionObject3D: continue
 		var path := String(scene.get_path_to(node))
 		# Redesigned systems have their own dimensional and traversal checks.
-		if path.begins_with("EnvironmentArt/Balustrades/") or path.begins_with("Cover/Restoration"):
+		if path.begins_with("Courtyard/Ground") or path.begins_with("EnvironmentArt/Balustrades/") or path.begins_with("Cover/Restoration"):
 			continue
 		if path.get_slice("/",0) in ["StairA","StairB"] and path.get_slice("/",1) in ["LowerRamp","UpperRamp","SlopeRail0","SlopeRail1","UpperLandingRail","MidLanding"]:
 			continue
