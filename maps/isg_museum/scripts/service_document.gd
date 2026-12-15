@@ -16,7 +16,7 @@ func refresh() -> void:
 		$Caption.text = contract.contract_info.host.to_upper()+"\nNhân viên tiếp đón"
 	else:
 		title = "Áp phích sự kiện"
-		$Caption.text = contract.contract_info.event.to_upper()+"\nTiếp đón tại phòng dịch vụ"
+		$Caption.text = contract.contract_info.event.to_upper()+"\nSự kiện hôm nay"
 
 func get_content() -> String:
 	var contract := get_tree().get_first_node_in_group("museum_contract")

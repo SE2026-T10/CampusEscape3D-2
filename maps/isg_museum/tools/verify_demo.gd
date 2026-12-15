@@ -285,7 +285,7 @@ func _run() -> void:
 		and not get_first_node_in_group("museum_contract").collected_ids().has("t2"),
 		"Rope permits retreat while carried T2 remains uncredited until depot delivery")
 	var depot := level.get_node("Interactables/T2Depot") as Interactable
-	await aim_at(depot, Vector3(32,4.5,27.5))
+	await aim_at(depot, Vector3(34.2,4.5,24))
 	player.camera.look_at(depot.global_position + Vector3(0,0.65,0))
 	await frames(3)
 	check(interactor.find_target() == depot, "Held T2 does not block camera interaction with depot")

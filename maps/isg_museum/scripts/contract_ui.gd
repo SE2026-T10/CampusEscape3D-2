@@ -220,7 +220,7 @@ func summary_text(summary: Dictionary) -> String:
 	if summary.extras.is_empty():
 		text += "Không có.\n"
 	text += "\nThưởng không bị truy đuổi: "+("+200" if summary.bonus else "không đạt")
-	text += "\nT2 chỉ được tính khi đã giao tới thảm tập kết."
+	text += "\nT2 chỉ được tính khi đã giao lên gờ gỗ sát tường."
 	return text
 
 

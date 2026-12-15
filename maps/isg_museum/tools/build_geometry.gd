@@ -395,6 +395,14 @@ func storage_interior() -> void:
 
 
 func _build() -> void:
+	if "--refresh-depot" in OS.get_cmdline_user_args():
+		geometry.free()
+		geometry = (load(OUTPUT) as PackedScene).instantiate()
+		for id in ["RestorationWest","RestorationEast"]:
+			var obstacle := geometry.get_node_or_null("Cover/"+id)
+			if obstacle: obstacle.free()
+		save_geometry()
+		return
 	if "--update-feedback" in OS.get_cmdline_user_args():
 		geometry.free()
 		geometry = (load(OUTPUT) as PackedScene).instantiate()
@@ -527,8 +535,6 @@ func _build() -> void:
 	staff_interior()
 	storage_interior()
 	box(covers, "GalleryBPlinth", Vector3(2.4,1.2,3), Vector3(31.3,5.1,12), blue)
-	box(covers, "RestorationWest", Vector3(1.8,1.2,3), Vector3(29.6,5.1,21.8), blue)
-	box(covers, "RestorationEast", Vector3(1.8,1.2,3), Vector3(34.2,5.1,21.8), blue)
 	var signs := group("Signs")
 	label(signs, "Welcome", "BẢO TÀNG · SẢNH\nK: phía đông tầng 1  |  A/B: lối lên tầng 2", Vector3(18,3.2,24.2))
 	label(signs, "A0", "THANG A · LÊN TẦNG 2", Vector3(9.2,3.1,27), PI/2)

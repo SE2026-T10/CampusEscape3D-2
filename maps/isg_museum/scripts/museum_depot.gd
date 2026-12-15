@@ -29,5 +29,5 @@ func _on_interact(by: Node) -> bool:
 		return false
 	enabled = false
 	collision_layer = 0
-	$Label3D.text = "ĐÃ TẬP KẾT T2"
+	$Label3D.hide()
 	return true

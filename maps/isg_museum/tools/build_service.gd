@@ -81,6 +81,11 @@ func document(node_name: String,at: Vector3,yaw: float,title: String,text: Strin
 	board.set("content",text)
 	board.set("prompt","Đọc "+title.to_lower())
 	visual(board,"Paper",Vector3(1.7,1.1,.04),Vector3.ZERO,paper)
+	for side in [-1,1]:
+		visual(board,"FrameV%d"%side,Vector3(.04,1.18,.056),Vector3(side*.87,0,0),wood)
+		visual(board,"FrameH%d"%side,Vector3(1.7,.04,.056),Vector3(0,side*.57,0),wood)
+		for y in [-.51,.51]:
+			visual(board,"Pin%d"%board.get_child_count(),Vector3(.026,.026,.012),Vector3(.81*side,y,.025),metal)
 	sign_label(board,"Caption",caption,Vector3(0,0,.035),0,.0018)
 
 
@@ -129,7 +134,7 @@ func _build() -> void:
 	sign_label(npc,"WatchNotice","Đang kiểm tra giấy hẹn...",Vector3(0,.85,0),-PI/2,.0015)
 	npc.get_node("WatchNotice").visible = false
 	sign_label(npc,"Name","N1 · TIẾP ĐÓN",Vector3(0,.65,0),-PI/2,.0018)
-	document("EventPoster",Vector3(22,1.7,29.72),PI,"Áp phích sự kiện",
+	document("EventPoster",Vector3(27.21,1.7,28.82),PI/2,"Áp phích sự kiện",
 		"BẢO TÀNG · ĐÊM DI SẢN\n\nKhách có giấy hẹn vui lòng tới phòng dịch vụ để nhận vé tham quan tầng 2.\n\nMang theo thông tin người phụ trách và giờ hẹn.","ĐÊM DI SẢN\nNhận vé tại phòng dịch vụ")
 	var plate := interactive(scene,"ReceptionNotice",Vector3(31.48,1.23,26.35),Vector3(.65,.3,.2),"res://maps/isg_museum/scripts/service_document.gd")
 	plate.rotation.y = -PI/2

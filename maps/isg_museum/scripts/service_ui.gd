@@ -151,7 +151,7 @@ func _build_questions() -> void:
 	questions.clear()
 	var fields := ["event","host","appointment"]
 	var titles := ["Bạn tới tham dự sự kiện nào?","Ai là người phụ trách đón khách?","Bạn được hẹn vào thời gian nào?"]
-	var hints := ["Kiểm tra áp phích ở sảnh chính.","Đọc bảng tên trên bàn tiếp đón.","Xem giấy hẹn đồng đội giao ngoài cửa."]
+	var hints := ["Kiểm tra áp phích cạnh cửa trong phòng dịch vụ.","Đọc bảng tên trên bàn tiếp đón.","Xem giấy hẹn đồng đội giao ngoài cửa."]
 	for i in fields.size():
 		var choices: Array = []
 		for info in preload("res://maps/isg_museum/scripts/museum_contract.gd").CONTRACTS:

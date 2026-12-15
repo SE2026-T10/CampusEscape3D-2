@@ -97,7 +97,7 @@
 			{"id": "Staff", "bounds": [27.15, 6.15, 8.7, 11.7], "floor": 1, "wall": "#5d7172"},
 			{"id": "Storage", "bounds": [27.15, 18.15, 8.7, 5.7], "floor": 1, "wall": "#9a968c"},
 			{"id": "Service", "bounds": [27.15, 24.15, 8.7, 5.7], "floor": 1, "wall": "#b8a792"},
-			{"id": "Restoration", "bounds": [27.15, 18.15, 8.7, 5.7], "floor": 2, "wall": "#8f8a80"}
+			{"id": "Restoration", "bounds": [27.15, 18.15, 8.7, 11.7], "floor": 2, "wall": "#8f8a80"}
 		],
 		"reception_inlay": {"position": [31.399, 0.88, 27], "size": [0.012, 0.026, 2.48]}
 	},
@@ -235,66 +235,6 @@
 				3,
 				2.4,
 				0.8
-			],
-			"yaw": 0
-		},
-		{
-			"id": "restoration_cabinet",
-			"source": "storage/painted_wooden_cabinet/painted_wooden_cabinet_2k.gltf",
-			"position": [
-				35.1,
-				4.5,
-				20.2
-			],
-			"size": [
-				1.3,
-				2.2,
-				0.65
-			],
-			"yaw": -90
-		},
-		{
-			"id": "restoration_shelf",
-			"source": "storage/steel_frame_shelves_01/steel_frame_shelves_01_2k.gltf",
-			"position": [
-				30,
-				4.5,
-				18.65
-			],
-			"size": [
-				3,
-				2.1,
-				0.7
-			],
-			"yaw": 0
-		},
-		{
-			"id": "restoration_desk",
-			"source": "furniture/metal_office_desk/metal_office_desk_2k.gltf",
-			"position": [
-				32.4,
-				4.5,
-				19.4
-			],
-			"size": [
-				2.4,
-				0.95,
-				0.9
-			],
-			"yaw": 0
-		},
-		{
-			"id": "restoration_lamp",
-			"source": "lighting/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf",
-			"position": [
-				32.8,
-				5.45,
-				19.4
-			],
-			"size": [
-				0.5,
-				0.6,
-				0.4
 			],
 			"yaw": 0
 		},

@@ -53,7 +53,7 @@ func _capture() -> void:
 	level.get_node("ObjectiveHud").show_message("",Color.WHITE)
 	await save_view("t2-carry")
 	var depot := level.get_node("Interactables/T2Depot")
-	player.position = Vector3(32,4.5,27.5)
+	player.position = Vector3(34.2,4.5,24)
 	player.rotation = Vector3.ZERO
 	player.camera.look_at(depot.global_position + Vector3(0,0.65,0))
 	if not depot.interact(player):

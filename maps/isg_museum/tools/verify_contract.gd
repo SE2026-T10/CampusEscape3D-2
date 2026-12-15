@@ -257,7 +257,7 @@ func _run() -> void:
 	await aim(painting,Vector3(32,4.5,16))
 	await press_e()
 	var depot := level.get_node("Interactables/T2Depot") as Node3D
-	await aim(depot,Vector3(32,4.5,27.5))
+	await aim(depot,Vector3(34.2,4.5,24))
 	await press_e()
 	check(objectives.is_completed(&"take_t2") and contract.report().collected.has("t2")
 		and contract.report().extras.has("t2"),"Only E delivery at depot credits T2 as collected extra")

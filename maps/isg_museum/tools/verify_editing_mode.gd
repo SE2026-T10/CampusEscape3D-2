@@ -220,7 +220,7 @@ func _run() -> void:
 		"T2 uses the original carry controller and visual reparenting")
 	check(await walk(player, [Vector3(34.3,4.5,8.5),Vector3(28.7,4.5,8.5),Vector3(28.7,4.5,10),
 		Vector3(25.5,4.5,10),Vector3(25.5,4.5,22.5),Vector3(18,4.5,22.5),Vector3(18,4.5,27),
-		Vector3(25.5,4.5,27),Vector3(28.5,4.5,27),Vector3(32,4.5,27.5)]),
+		Vector3(25.5,4.5,27),Vector3(28.5,4.5,27),Vector3(34.2,4.5,24)]),
 		"Player carries T2 along the original corridor and warehouse route")
 	var depot := level.get_node("Interactables/T2Depot") as Interactable
 	player.camera.look_at(depot.get_node("DepositPose").global_position)
