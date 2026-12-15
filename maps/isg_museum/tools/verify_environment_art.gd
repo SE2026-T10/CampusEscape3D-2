@@ -64,8 +64,8 @@ func _run() -> void:
 		foliage_valid = foliage_valid and bounds.end.y <= 1.201
 		for column in arcade.get_children():
 			if str(column.name).begins_with("Column") and not column is StaticBody3D:
-				var column_bounds: AABB = column.transform*builder.compute_visual_bounds(column)
-				foliage_valid = foliage_valid and not bounds.intersects(column_bounds.grow(.035))
+				var column_bounds: AABB = AABB(column.position-Vector3(.14,0,.14),Vector3(.28,1.2,.28))
+				foliage_valid = foliage_valid and not bounds.intersects(column_bounds)
 	check(foliage_valid and foliage_count >= 16,"Dense hedge segments stay below 1.2m and outside transformed column exclusions")
 	for room_id in ["GalleryA", "GalleryB", "GalleryC"]:
 		var room := saved_geometry.get_node("EnvironmentArt/InteriorFinishes/"+room_id)

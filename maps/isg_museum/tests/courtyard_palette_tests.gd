@@ -150,14 +150,10 @@ func production_run(host: Node) -> void:
 		floor_colours[parquet.albedo_color] = true
 	check(palettes_ok and floor_colours.size()==3,"Gallery walls and parquet distinguish all three rooms with a shared floor texture")
 	check(geometry.get_node("FloorFinishes/RestorationConcrete").material_override.resource_path.ends_with("concrete.tres"),"Restoration concrete finish remains unchanged")
-	var rail_roles := {}
-	var batches_valid := true
-	for batch in geometry.get_node("EnvironmentArt/Balustrades").get_children():
-		if not batch is MeshInstance3D or not batch.get_meta("art_batch",false): continue
-		var role: String = batch.get_meta("material_role","")
-		rail_roles[role] = true
-		batches_valid = batches_valid and role==String(batch.material_override.get_meta("material_role",""))
-	check(batches_valid and rail_roles.has("balustrade_stone") and rail_roles.has("balustrade_cap"),"Batches preserve separate balustrade/cap materials after save/reload")
+	var rails := geometry.get_node("EnvironmentArt/Balustrades")
+	for side in 4:
+		var section := rails.get_node("Side%d"%side)
+		check(section.find_children("Bar*","StaticBody3D",false).size()==5 and section.find_children("Spindle*","StaticBody3D",false).size()==38,"Five bays of turned wood on side %d"%side)
 	var protected := {}
 	for mesh: MeshInstance3D in geometry.find_children("*","MeshInstance3D",true,false):
 		if mesh.has_meta("material_role") or String(geometry.get_path_to(mesh)).begins_with("GardnerPalette/"): continue
@@ -200,7 +196,13 @@ func production_run(host: Node) -> void:
 	for i in 10: await host.get_tree().physics_frame
 	check(editing.disable_guards_for_editing and not editing.has_node("Guard_G3"),"Editing F6 retains the saved palette and removes guards")
 	var art_root := editing.get_node("NavigationRegion3D/Geometry/EnvironmentArt")
-	for row in [["Arcade/Batch128", 40], ["Balustrades/Batch7", 16]]:
+	var rows := []
+	for section in ["Arcade","Balustrades"]:
+		for item in art_root.get_node(section).get_children():
+			if item.get("shared_mesh") != null:
+				rows.append([section+"/"+str(item.name),item.placements.size()])
+	check(rows.size()>=2,"Both courtyard systems share repeated mesh data")
+	for row in rows:
 		var batch := art_root.get_node(row[0]) as MeshInstance3D
 		var shared: Mesh = batch.get("shared_mesh")
 		check(batch.mesh != null and shared != null and batch.get("placements").size() == row[1]

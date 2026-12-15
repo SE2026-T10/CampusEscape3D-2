@@ -391,18 +391,6 @@
 	},
 	"schema_version": 1,
 	"sources": {
-		"architecture/balustrade_balcony/balustrade_balcony.glb": {
-			"instances": 16,
-			"selected_triangles_total": 158400,
-			"source_metadata": "res://maps/isg_museum/assets/models/architecture/balustrade_balcony/source.json",
-			"variants": {
-				"9900:architecture/balustrade_balcony/balustrade_balcony.glb": {
-					"instances": 16,
-					"runtime_source": "res://maps/isg_museum/assets/models/architecture/balustrade_balcony/balustrade_balcony.glb",
-					"triangles": 9900
-				}
-			}
-		},
 		"architecture/gothic_architectural_structures/gothic_architectural_structures.glb": {
 			"instances": 40,
 			"selected_triangles_total": 92160,

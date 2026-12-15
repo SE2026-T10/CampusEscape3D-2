@@ -350,7 +350,7 @@ func batch_visuals(parent: Node3D) -> void:
 		var shared := first.mesh as ArrayMesh
 		var share_mesh: bool = parent.name in [&"Arcade", &"Balustrades"] and shared != null \
 			and not first.get_meta("arch_spandrel", false) \
-			and shared.surface_get_array_len(0) >= 1024 \
+			and (shared.surface_get_array_len(0) >= 1024 or first.get_parent().get_meta("rail_spindle",false)) \
 			and members.all(func(member: MeshInstance3D) -> bool: return member.mesh == shared)
 		var batch: GeometryInstance3D
 		var placements: Array[Transform3D] = []
@@ -564,7 +564,7 @@ func build_hedge_segments(at: Vector3, size: Vector3, arcade: Node3D, clearance:
 		var cross_distance := absf(column.position.z-at.z) if along_x else absf(column.position.x-at.x)
 		if cross_distance > .3:
 			continue
-		var bounds: AABB = column.transform*compute_visual_bounds(column)
+		var bounds := AABB(column.position-Vector3(.15,0,.15),Vector3(.3,1.2,.3))
 		var cut := Vector2(bounds.position.x-clearance,bounds.end.x+clearance) if along_x else Vector2(bounds.position.z-clearance,bounds.end.z+clearance)
 		var next: Array = []
 		for interval: Vector2 in intervals:
@@ -726,11 +726,17 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 			mesh.position.y = -.15
 			mesh.material_override = stone
 			var size: Vector3 = child.get_node("Collision").shape.size
+			mesh.hide()
+			mesh.set_meta("art_hidden",true)
+			for segment in build_hedge_segments(child.position,size,arcade,-.005):
+				var span: Vector3 = segment.size
+				span.y = .9
+				box(art,"Masonry"+str(art.get_child_count()),span,segment.position-Vector3.UP*.15,Gardner.new().material_for_role("garden_wall_stone"))
 			# Dense visible foliage core matches the top 0.3 m of solid sight cover.
 			var core := box(art,"HedgeCore"+id,Vector3(size.x,.3,size.z),child.position+Vector3(0,.45,0),leaves)
 			core.hide() # Collision remains in Ground*; visible leafy shell replaces cube.
 			core.set_meta("art_hidden",true)
-			for segment in build_hedge_segments(child.position,size,arcade,layout.visual_feedback.foliage_clearance+.035):
+			for segment in build_hedge_segments(child.position,size,arcade,-.003):
 				build_hedge_shell(art,segment.position,segment.size,id+"_%d" % art.get_child_count(),layout.vegetation)
 		elif id.begins_with("UpperRail"):
 			# Replace solid wall with real bars and spindles. Rays pass the visible gaps.
@@ -794,34 +800,49 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 
 func build_railings(art: Node3D, stone: Material) -> void:
 	var rails := group(art,"Balustrades")
-	var finish := SurfaceTool.new()
-	finish.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cap := BoxMesh.new()
-	cap.size = Vector3(11.68,.055,.302)
+	var palette := Gardner.new()
+	var plaster := palette.material_for_role("courtyard_plaster")
+	var wood := palette.material_for_role("walnut_wood")
+	var tones := []
+	for tint in ["563b2b","70503a","493023"]:
+		var mat := wood.duplicate() as StandardMaterial3D
+		mat.albedo_color = Color(tint).lightened(.24)
+		mat.roughness = .84
+		tones.append(mat)
+	var lathe := SurfaceTool.new()
+	lathe.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var profile := [Vector2(.055,-.36),Vector2(.055,-.30),Vector2(.034,-.26),Vector2(.065,-.14),Vector2(.052,-.07),Vector2(.029,.16),Vector2(.045,.25),Vector2(.055,.30),Vector2(.055,.36)]
+	for j in range(profile.size()-1):
+		for k in 12:
+			for idx in [0,1,2,2,1,3]:
+				var p: Vector2 = profile[j+(idx>>1)]
+				var u: float = (k+(idx&1))/12.0
+				var direction := Vector3(cos(TAU*u),0,sin(TAU*u))
+				lathe.set_uv(Vector2(u,p.y+.36))
+				lathe.set_normal(direction)
+				lathe.add_vertex(direction*p.x+Vector3.UP*p.y)
+	lathe.index()
+	var turned := lathe.commit()
+	var offsets := [0.0,2.5,4.72,7.28,9.5,12.0]
 	for side in 4:
 		var rail := group(rails,"Side%d" % side)
 		rail.position = Vector3(12,4.5,9 if side == 0 else 21)
 		if side >= 2:
 			rail.position = Vector3(12 if side == 2 else 24,4.5,21)
 			rail.rotation.y = PI/2
-		for y in [.12,1.08]:
-			box(rail,"Bar%d" % rail.get_child_count(),Vector3(12,.24,.3),Vector3(6,y,0),stone,true)
-		finish.append_from(cap,0,rail.transform*Transform3D(Basis.IDENTITY,Vector3(6,1.17,0)))
+		box(rail,"Fascia",Vector3(12.55 if side<2 else 11.45,.302,.55),Vector3(6,-.151,0),plaster)
+		box(rail,"Lip",Vector3(12.57 if side<2 else 11.43,.035,.57),Vector3(6,-.024,0),stone)
 		for i in 5:
-			box(rail,"Post%d" % i,Vector3(.32,1.2,.32),Vector3(i*3,.6,0),stone,true)
-		for i in 4:
-			place(rail,"Balusters%d" % i,"architecture/balustrade_balcony/balustrade_balcony.glb",
-				Vector3(2.6,.72,.2),Vector3(i*3+1.5,.24,0),0,["Baluster 001_Baluster Texture_0"],stone)
-		# Small spindle colliders keep capsule inside while leaving truthful ray gaps.
-		for i in 48:
-			var spindle := box(rail,"Spindle%d" % i,Vector3(.12,.72,.2),Vector3(.125+i*.25,.6,0),stone,true)
-			spindle.set_meta("rail_spindle",true)
-
-	var handrail := MeshInstance3D.new()
-	handrail.mesh = finish.commit()
-	handrail.material_override = Gardner.new().material_for_role("balustrade_cap")
-	handrail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add(art,handrail,"HandrailFinish")
+			var width: float = offsets[i+1]-offsets[i]
+			var mid: float = offsets[i]+width*.5
+			box(rail,"Base%d"%i,Vector3(width-.46,.24,.24),Vector3(mid,.12,0),tones[0],true)
+			box(rail,"Bar%d"%i,Vector3(width-.28,.24,.24),Vector3(mid,1.08,0),tones[2],true)
+			var count := roundi((width-.44)/.25)
+			for j in count:
+				var x: float = offsets[i]+.22+(j+.5)*(width-.44)/count
+				var spindle := box(rail,"Spindle%d_%d"%[i,j],Vector3(.12,.72,.12),Vector3(x,.6,0),tones[1],true)
+				spindle.get_node("Mesh").mesh = turned
+				spindle.set_meta("rail_spindle",true)
 
 func build_hedge_shell(parent: Node3D, at: Vector3, size: Vector3, id: String, config: Dictionary) -> void:
 	if hedge_material == null:
