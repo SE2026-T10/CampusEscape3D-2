@@ -750,6 +750,9 @@ door_name = "museum staff door"
 key_objective_id = &"take_card"
 key_name = "museum access card"
 
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaffDoor"]
+shape = SubResource("BoxShape_exit_interactable")
+
 [node name="Panel" type="StaticBody3D" parent="StaffDoor"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaffDoor/Panel"]

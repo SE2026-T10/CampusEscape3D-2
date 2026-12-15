@@ -334,8 +334,9 @@ func _check_capture_resets_mission() -> void:
 	]
 	for id in first_objectives:
 		_expect(objectives.complete(id), "The capture test should complete objective %s." % id)
-	_expect(not card.visible and exit_door.is_unlocked(),
-		"The test setup must have a collected card and an unlocked exit.")
+	_expect(not card.visible and objectives.is_completed(ObjectiveManager.TAKE_CARD)
+		and objectives.current() == ObjectiveManager.ESCAPE and not exit_door.is_unlocked(),
+		"The test setup must collect the card, reach Objective 5, and preserve the separately locked ExitDoor.")
 	staff_door.open()
 	exit_door.unlocked = true
 	exit_door.hand_opened = true
@@ -776,9 +777,10 @@ func _check_exit_interaction() -> void:
 	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
 		"Reaching or entering the exit trigger must not win.")
 	_expect(interactor.find_target() == door, "ExitDoor must still be focusable with unchanged locked behavior.")
+	var rejections_before_final_press := door.rejections
 	await _press_physical_e()
 	await _physics_frames(5)
-	_expect(door.rejections == 2 and not objectives.is_finished()
+	_expect(door.rejections == rejections_before_final_press + 1 and not objectives.is_finished()
 		and flow.state == GameStateMachine.State.PLAYING,
 		"Pressing E at ExitDoor must continue its locked rejection behavior without winning.")
 	level.queue_free()
