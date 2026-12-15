@@ -26,11 +26,11 @@ func run() -> void:
 		if debug is Node3D:
 			debug.hide()
 	await process_frame
-	player.position = Vector3(16,0,35.3)
-	player.camera.look_at(Vector3(14.3,1.4,35.3))
-	level.get_node("ContractUI").open_contract(level.get_node("NavigationRegion3D/Teammate"))
-	await shot("contract-paper")
+	player.position = Vector3(20.5,0,33.3)
+	player.camera.look_at(level.get_node("NavigationRegion3D/Teammate").global_position)
 	level.get_node("MuseumContract").accept_contract()
+	level.get_node("ContractUI").open_contract()
+	await shot("contract-paper")
 	level.get_node("ContractUI").close_sheet()
 	var service = level.get_node("NavigationRegion3D/ServiceExpansion")
 	var ui = get_first_node_in_group("museum_service_ui")

@@ -149,7 +149,7 @@ func open_quiz(target: Node3D, by: Node3D) -> bool:
 
 func _build_questions() -> void:
 	questions.clear()
-	var fields := ["event","host","appointment"]
+	var fields := ["event","registrant","appointment"]
 	var titles := ["Bạn tới tham dự sự kiện nào?","Ai là người phụ trách đón khách?","Bạn được hẹn vào thời gian nào?"]
 	var hints := ["Kiểm tra áp phích cạnh cửa trong phòng dịch vụ.","Đọc bảng tên trên bàn tiếp đón.","Xem giấy hẹn đồng đội giao ngoài cửa."]
 	for i in fields.size():
@@ -173,7 +173,7 @@ func open_ticket(target: Node3D, by: Node3D) -> bool:
 	var info: Dictionary = _contract().contract_info
 	title.text = "VÉ THÔNG HÀNH • TẦNG 2"
 	message.text = "Nhân viên tiếp đón trao vé. Đã lưu trong sổ • V: mở lại."
-	question.text = "Sự kiện: %s\n\nNgười xác nhận: %s\n\nGiờ hẹn: %s\n\nCó hiệu lực tại cửa thang A và B."%[info.event,info.host,info.appointment]
+	question.text = "Sự kiện: %s\n\nNgười xác nhận: %s\n\nGiờ hẹn: %s\n\nCó hiệu lực tại cửa thang A và B."%[info.event,info.registrant,info.appointment]
 	question.show()
 	answers.hide()
 	map_buttons.hide()

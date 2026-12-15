@@ -31,7 +31,10 @@ func run() -> void:
 	await shot("entrance-n0")
 	player.position = Vector3(20.5,0,33)
 	player.camera.look_at(teammate.global_position)
-	level.get_node("ContractUI").open_contract(teammate)
+	teammate.interact(player)
+	await shot("conversation")
+	for step in 3: level.get_node("ContractUI").advance_dialogue()
+	level.get_node("ContractUI").open_contract()
 	await shot("contract-04" if "--contract-04" in OS.get_cmdline_user_args() else "contract-01")
 	if "--contract-04" in OS.get_cmdline_user_args():
 		current_scene = null
@@ -39,7 +42,6 @@ func run() -> void:
 		await process_frame
 		quit()
 		return
-	level.get_node("MuseumContract").accept_contract()
 	level.get_node("ContractUI").close_sheet()
 	var service := level.get_node("NavigationRegion3D/ServiceExpansion")
 	player.position = Vector3(30,0,26.35)

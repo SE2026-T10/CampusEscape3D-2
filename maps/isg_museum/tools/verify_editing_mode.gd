@@ -135,12 +135,12 @@ func _run() -> void:
 	check(not level.get_node("Interactables/EscapeWindow").interact(player), "Escape still requires rope")
 	var teammate := level.get_node("NavigationRegion3D/Teammate") as Interactable
 	await _pose(Vector3(20.5,0,33.3), teammate)
-	check(teammate.interact(player), "N0 opens the normal contract sheet")
+	check(teammate.interact(player), "N0 starts a dialogue")
 	var contract_ui = get_first_node_in_group("museum_contract_ui")
 	check(contract_ui.visible and not contract.accepted, "Opening N0 does not silently accept the contract")
-	contract_ui.accept_button.pressed.emit()
+	for step in 3: contract_ui.advance_dialogue()
 	contract_ui.close_sheet()
-	check(contract.accepted, "Normal N0 acceptance button works without guards")
+	check(contract.accepted, "Normal N0 dialogue works without guards")
 	var receptionist := service.get_node("Receptionist") as Interactable
 	await _pose(Vector3(31.1,0,27), receptionist)
 	check(player.get_node("Interactor").find_target() == receptionist and receptionist.interact(player),

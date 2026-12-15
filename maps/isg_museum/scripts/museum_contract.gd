@@ -18,14 +18,15 @@ const CATALOG := {
 
 var catalog: Dictionary = CATALOG.duplicate(true)
 const CONTRACTS := [
-	{"number":1,"event":"Đêm di sản","appointment":"21:30","host":"Lê An","targets":["s1","h1","t1"]},
-	{"number":2,"event":"Dấu ấn thời gian","appointment":"20:45","host":"Trần Minh","targets":["s2","h2","t3"]},
-	{"number":3,"event":"Sắc màu cổ điển","appointment":"22:15","host":"Mai Lan","targets":["h1","a2","b2"]},
-	{"number":4,"event":"Kiệt tác trở về","appointment":"23:00","host":"Hoàng Nam","targets":["h2","t2","c2"]},
+	{"number":1,"event":"Đêm di sản","appointment":"21:30","registrant":"Lê An","targets":["s1","h1","t1"]},
+	{"number":2,"event":"Dấu ấn thời gian","appointment":"20:45","registrant":"Trần Minh","targets":["s2","h2","t3"]},
+	{"number":3,"event":"Sắc màu cổ điển","appointment":"22:15","registrant":"Mai Lan","targets":["h1","a2","b2"]},
+	{"number":4,"event":"Kiệt tác trở về","appointment":"23:00","registrant":"Hoàng Nam","targets":["h2","t2","c2"]},
 ]
 ## Test/capture fixture only. Production scenes leave this at -1.
 @export_range(-1,3) var contract_index_override := -1
 var contract_info: Dictionary
+var ticket_number := ""
 var selected_ids: Array[String] = []
 var accepted := false
 var has_ticket := false
@@ -42,6 +43,7 @@ func _enter_tree() -> void:
 	var index := contract_index_override if contract_index_override >= 0 else sample_contract_index()
 	contract_info = CONTRACTS[index].duplicate(true)
 	selected_ids.assign(contract_info.targets)
+	ticket_number = str(randi_range(1000, 9999))
 
 
 static func sample_contract_index() -> int:
@@ -75,11 +77,10 @@ func accept_contract() -> void:
 	accepted = true
 	ObjectiveManager.find(self).complete(&"accept_contract")
 	changed.emit()
-	show_message("Đã nhận hợp đồng %02d · J xem giấy hẹn."%contract_info.number)
 
 
 func grant_ticket() -> void:
-	if _finished:
+	if has_ticket or _finished:
 		return
 	has_ticket = true
 	ObjectiveManager.find(self).complete(&"get_ticket")

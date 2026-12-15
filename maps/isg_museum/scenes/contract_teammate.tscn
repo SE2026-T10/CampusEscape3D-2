@@ -10,7 +10,7 @@ size = Vector3(0.8, 1.9, 0.8)
 [node name="Teammate" type="Area3D" unique_id=666905253]
 transform = Transform3D(0.90044713, 0, -0.43496552, 0, 1, 0, 0.43496552, 0, 0.90044713, 20.5, 1, 31.5)
 script = ExtResource("1_1gmot")
-prompt = "Nói chuyện với N0 · nhận hợp đồng"
+prompt = "Nói chuyện với đồng đội"
 
 [node name="Interaction" type="CollisionShape3D" parent="." unique_id=1949417927]
 shape = SubResource("BoxShape3D_xwiyn")
@@ -26,6 +26,5 @@ script = ExtResource("3_53k8r")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
 pixel_size = 0.002
 billboard = 1
-text = "N0 · ĐỒNG ĐỘI
-E: NHẬN HỢP ĐỒNG"
+text = "N0 · ĐỒNG ĐỘI"
 font_size = 44

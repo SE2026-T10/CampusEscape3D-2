@@ -1127,7 +1127,7 @@ script = ExtResource("6_p3sau")
 [node name="Teammate" type="Area3D" parent="NavigationRegion3D" unique_id=1139882849 instance=ExtResource("36_teammate")]
 transform = Transform3D(0.90044713, 0, -0.43496552, 0, 1, 0, 0.43496552, 0, 0.90044713, 20.5, 1, 31.5)
 script = ExtResource("8_e2m2s")
-prompt = "Nói chuyện với N0 · nhận hợp đồng"
+prompt = "Nói chuyện với đồng đội"
 
 [node name="Doors" type="Node3D" parent="NavigationRegion3D" unique_id=306904762]
 

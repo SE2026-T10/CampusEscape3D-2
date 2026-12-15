@@ -93,16 +93,16 @@ func aim(target: Node3D, feet: Vector3) -> void:
 	await frames(4)
 
 
-func press_j() -> void:
+func press_key(code: Key) -> void:
 	var press := InputEventKey.new()
-	press.physical_keycode = KEY_J
-	press.keycode = KEY_J
+	press.physical_keycode = code
+	press.keycode = code
 	press.pressed = true
 	Input.parse_input_event(press)
 	await process_frame
 	var release := InputEventKey.new()
-	release.physical_keycode = KEY_J
-	release.keycode = KEY_J
+	release.physical_keycode = code
+	release.keycode = code
 	Input.parse_input_event(release)
 	await process_frame
 	await frames(4)
@@ -162,19 +162,29 @@ func _run() -> void:
 	check(player.get_node("Interactor").find_target() == teammate,"Teammate outside museum is selectable by camera ray")
 	await press_e()
 	var ui := get_first_node_in_group("museum_contract_ui")
-	check(ui.visible and not ui._is_result and player.modal_active and not paused,
-		"Camera E opens teammate contract paper while world continues")
-	check(ui.panel.get_global_rect().get_center().distance_to(root.get_visible_rect().get_center()) < 2
-		and root.get_visible_rect().encloses(ui.panel.get_global_rect()),"Contract paper stays within centre of viewport")
-	check(ui.content.get_children().any(func(node): return node is Label and node.text.contains("21:30")),
-		"Contract paper includes appointment evidence needed for service quiz")
-	ui.accept_button.pressed.emit()
-	await frames(3)
-	check(contract.accepted and not ui.visible and not player.modal_active,"Accept button assigns contract and restores player controls")
-	await press_j()
-	check(ui.visible and not ui._is_result,"J reopens accepted contract without visiting teammate again")
+	check(ui.visible and ui.dialogue.visible and not ui.panel.visible and player.modal_active and not paused,
+		"E starts the lower-third conversation without stopping the world")
+	await press_key(KEY_ESCAPE)
+	check(not contract.accepted and not ui.visible and not player.modal_active, "Esc cancels before accepting")
 	await press_e()
-	check(not ui.visible and not player.modal_active,"E puts contract paper away without changing game state")
+	await press_e()
+	check(not contract.accepted and not teammate.get_node("Label").visible, "Wait for reply with NPC tag hidden")
+	await press_e()
+	check(contract.accepted and ui.dialogue.line.text == "OK!", "The player's reply accepts the contract")
+	await frames(80)
+	check(not ui.visible and not player.modal_active and teammate.get_node("Label").visible, "Reply restores movement and name")
+	await press_key(KEY_J)
+	check(not ui.visible, "J does not open the mission in ISG")
+	await press_key(KEY_F)
+	check(ui.visible and ui.panel.visible and not ui._is_result and ui.page == 0, "F opens the dossier")
+	check(root.get_visible_rect().encloses(ui.panel.get_global_rect()), "Dossier stays within viewport")
+	check(ui.content.find_children("*","Label",true,false).any(func(node): return node.text.contains("21:30")), "Dossier includes event time")
+	await press_key(KEY_RIGHT)
+	check(ui.page == 1, "Right opens hints")
+	await press_key(KEY_LEFT)
+	check(ui.page == 0, "Left returns to the checklist")
+	await press_key(KEY_F)
+	check(not ui.visible and not player.modal_active,"F returns to play")
 	var report: Dictionary = contract.report()
 	check(contract.accepted and report.required.size() >= 2 and report.required.size() <= 3,
 		"Teammate assigns one fixed contract with two to three targets")

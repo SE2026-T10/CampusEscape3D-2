@@ -61,11 +61,10 @@ func run() -> void:
 	player.position = Vector3(20.5,0,33.3)
 	n0.interact(player)
 	# Hide UI controls for pose review while retaining the real modal session.
-	contract_ui.panel.hide()
-	contract_ui._backdrop.hide()
+	contract_ui.dialogue.modulate.a = 0.0
 	await frames(60)
 	await photo("n0-talking")
-	contract_ui.accept_button.pressed.emit()
+	for step in 3: contract_ui.advance_dialogue()
 	player.position = Vector3(18,0,35)
 	contract_ui.open_contract()
 	contract_ui.panel.show()
