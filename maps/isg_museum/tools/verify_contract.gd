@@ -153,8 +153,7 @@ func _run() -> void:
 	check(contract.report().rating == "unassigned","A run without talking to teammate is identified separately")
 	check(not contract.scan_ticket() and not contract.ticket_scanned,"Ticket reader cannot grant access without a ticket")
 	contract.grant_ticket()
-	check(contract.has_ticket and contract.scan_ticket() and contract.ticket_scanned,
-		"Receiving and scanning one ticket unlocks shared upstairs access")
+	check(not contract.has_ticket, "Cannot issue a pass without an event ticket")
 	objectives.complete(&"take_h1")
 	check(not objectives.is_finished(),"Collecting an optional item before assignment keeps gameplay running")
 	var teammate := level.get_node("NavigationRegion3D/Teammate") as Node3D
@@ -185,6 +184,8 @@ func _run() -> void:
 	check(ui.page == 0, "Left returns to the checklist")
 	await press_key(KEY_F)
 	check(not ui.visible and not player.modal_active,"F returns to play")
+	contract.grant_ticket()
+	check(contract.has_ticket and contract.scan_ticket() and contract.ticket_scanned, "One verified ticket can be scanned")
 	var report: Dictionary = contract.report()
 	check(contract.accepted and report.required.size() >= 2 and report.required.size() <= 3,
 		"Teammate assigns one fixed contract with two to three targets")

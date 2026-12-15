@@ -6,6 +6,7 @@ Workspace bắt đầu từ `main` tại `13807bd` ngày 27/10/2026. Godot **4.7
 - Nhấn **F5** để mở menu Campus Escape 3D, chọn **ISG Museum — Phi vụ bảo tàng** hoặc **ISG Museum — Chỉnh map không bảo vệ**. [Kiểm tra tích hợp menu](docs/reports/menu-integration-v1/REPORT.md).
 - Gameplay/stealth: mở [museum.tscn](scenes/museum.tscn), nhấn **F6**; có đủ chín guard.
 - Chỉnh đồ họa và tương tác: mở [museum_editing.tscn](scenes/museum_editing.tscn), nhấn **F6**; scene kế thừa, loại guard trước khởi tạo, giữ NPC và luật nhiệm vụ.
+- Nhấn **E** để nói chuyện với N0 và nhân viên. **F** mở và cất hồ sơ, **← / →** lật trang. Nhấn **Esc** để rời quầy trước khi xem lại vé, **V** xem vé thông hành đã nhận. [Ảnh và kết quả kiểm thử](docs/reports/mission-dialogue/REPORT.md).
 - [Mục lục tài liệu](docs/README.md): thiết kế, hướng dẫn và toàn bộ báo cáo/bằng chứng.
 - [Kiểm kê tài nguyên bản Web](docs/reports/web-export-issue-66/REPORT.md): model nguồn loại khỏi PCK và kết quả kiểm thử.
 

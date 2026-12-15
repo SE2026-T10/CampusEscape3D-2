@@ -60,7 +60,7 @@ static func apply_geometry(scene: Node3D) -> void:
 
 static func apply_service(scene: Node3D) -> void:
 	for path in ["ReceptionCounter/Visual", "CounterTop", "ChairBack",
-			"ReceptionNotice/Base", "WallMap/Frame"]:
+			"WallMap/Frame"]:
 		_set_material(scene, path, WOOD)
 	_set_material(scene, "ReceptionChair/Visual", PAINTED_STEEL)
 	for gate in ["TicketGate_A", "TicketGate_B"]:

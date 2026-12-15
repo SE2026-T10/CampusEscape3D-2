@@ -37,6 +37,8 @@ func run() -> void:
 	player.position = Vector3(31,0,27)
 	player.camera.look_at(service.get_node("Receptionist").global_position)
 	ui.open_quiz(service.get_node("Receptionist"),player)
+	ui.advance_dialogue()
+	ui.advance_dialogue()
 	await shot("service-quiz")
 	ui.close_panel()
 	player.position = Vector3(32,0,25.8)

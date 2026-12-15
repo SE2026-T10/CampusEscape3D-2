@@ -161,7 +161,9 @@ func gameplay() -> void:
 	results.append({"interaction":"receptionist","ok":npc.interact(player)})
 	await frames(30)
 	var service := get_first_node_in_group("museum_service_ui")
-	for i in 3:
+	service.advance_dialogue()
+	service.advance_dialogue()
+	for i in 4:
 		service.answer(int(service.questions[service.question_index].correct))
 		await frames(20)
 	results.append({"interaction":"ticket_after_three_answers","ok":get_first_node_in_group("museum_contract").has_ticket})

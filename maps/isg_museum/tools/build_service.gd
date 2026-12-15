@@ -74,21 +74,6 @@ func interactive(parent: Node,node_name: String,at: Vector3,size: Vector3,script
 	return area
 
 
-func document(node_name: String,at: Vector3,yaw: float,title: String,text: String,caption: String) -> void:
-	var board := interactive(scene,node_name,at,Vector3(1.8,1.2,.18),"res://maps/isg_museum/scripts/service_document.gd")
-	board.rotation.y = yaw
-	board.set("title",title)
-	board.set("content",text)
-	board.set("prompt","Đọc "+title.to_lower())
-	visual(board,"Paper",Vector3(1.7,1.1,.04),Vector3.ZERO,paper)
-	for side in [-1,1]:
-		visual(board,"FrameV%d"%side,Vector3(.04,1.18,.056),Vector3(side*.87,0,0),wood)
-		visual(board,"FrameH%d"%side,Vector3(1.7,.04,.056),Vector3(0,side*.57,0),wood)
-		for y in [-.51,.51]:
-			visual(board,"Pin%d"%board.get_child_count(),Vector3(.026,.026,.012),Vector3(.81*side,y,.025),metal)
-	sign_label(board,"Caption",caption,Vector3(0,0,.035),0,.0018)
-
-
 func ticket_door(node_name: String,at: Vector3,width: float) -> void:
 	var door := interactive(scene,node_name,at,Vector3(width,2.8,.5),"res://maps/isg_museum/scripts/service_ticket_door.gd")
 	door.rotation.y = PI/2
@@ -131,17 +116,9 @@ func _build() -> void:
 	presentation.set_script(load("res://maps/isg_museum/scripts/museum_npc_presentation.gd"))
 	presentation.set("role","receptionist")
 	attach(npc,presentation,"Presentation")
-	sign_label(npc,"WatchNotice","Đang kiểm tra giấy hẹn...",Vector3(0,.85,0),-PI/2,.0015)
+	sign_label(npc,"WatchNotice","Đang xác thực vé…",Vector3(0,.85,0),-PI/2,.0015)
 	npc.get_node("WatchNotice").visible = false
 	sign_label(npc,"Name","N1 · TIẾP ĐÓN",Vector3(0,.65,0),-PI/2,.0018)
-	document("EventPoster",Vector3(27.21,1.7,28.82),PI/2,"Áp phích sự kiện",
-		"BẢO TÀNG · ĐÊM DI SẢN\n\nKhách có giấy hẹn vui lòng tới phòng dịch vụ để nhận vé tham quan tầng 2.\n\nMang theo thông tin người phụ trách và giờ hẹn.","ĐÊM DI SẢN\nNhận vé tại phòng dịch vụ")
-	var plate := interactive(scene,"ReceptionNotice",Vector3(31.48,1.23,26.35),Vector3(.65,.3,.2),"res://maps/isg_museum/scripts/service_document.gd")
-	plate.rotation.y = -PI/2
-	plate.set("document_kind","host")
-	visual(plate,"Base",Vector3(.6,.04,.18),Vector3(0,-.12,0),wood)
-	visual(plate,"Plate",Vector3(.58,.2,.04),Vector3.ZERO,paper)
-	sign_label(plate,"Caption","NHÂN VIÊN\nTiếp đón",Vector3(0,0,.03),0,.0011)
 	var map := interactive(scene,"WallMap",Vector3(32,1.65,24.3),Vector3(2.2,1.4,.22),"res://maps/isg_museum/scripts/service_map.gd")
 	map.set("prompt","Xem bản đồ hai tầng")
 	visual(map,"Frame",Vector3(2.3,1.5,.12),Vector3.ZERO,wood)

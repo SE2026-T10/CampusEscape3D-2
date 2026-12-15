@@ -1,14 +1,5 @@
 extends SceneTree
 
-class TestContract extends Node:
-	var has_ticket := false
-	var ticket_scanned := false
-	func grant_ticket(): has_ticket = true
-	func scan_ticket():
-		if not has_ticket: return false
-		ticket_scanned = true
-		return true
-
 var level: Node3D
 var checks := 0
 var failures := 0
@@ -64,10 +55,7 @@ func run():
 		expansion = load("res://maps/isg_museum/scenes/service_expansion.tscn").instantiate()
 		level.get_node("NavigationRegion3D").add_child(expansion)
 	var contract := get_first_node_in_group("museum_contract")
-	if contract == null:
-		contract = TestContract.new()
-		level.add_child(contract)
-		contract.add_to_group("museum_contract")
+	check(contract != null, "Real contract available")
 	for guard: Guard in get_nodes_in_group("guards"):
 		guard.set_physics_process(false)
 		guard.agent.avoidance_enabled = false
@@ -87,26 +75,65 @@ func run():
 	await frames(5)
 	check(player.get_node("Interactor").find_target() == npc,"Receptionist reachable by actual camera ray above counter")
 	await press_e()
-	check(ui.visible and ui.mode == "quiz" and player.modal_active and not paused,"E opens service quiz without pausing world")
-	await frames(4)
-	check(root.get_visible_rect().encloses(ui.panel.get_global_rect()),"Service quiz fits in viewport")
-	var wrong_index: int = (ui.questions[0].correct+1)%4
-	ui.answers.get_child(wrong_index).pressed.emit()
-	check(not contract.has_ticket and ui.message.text.contains("áp phích"),"Incorrect answer offers clue and gives no ticket")
-	ui.answers.get_child(wrong_index).pressed.emit()
-	ui.answers.get_child(wrong_index).pressed.emit()
-	check(ui.cooldown_left > 9 and not contract.has_ticket,"Three wrong answers start temporary cooldown")
-	ui.answer(0)
-	check(ui.question_index == 0 and not contract.has_ticket,"Cooldown prevents rapid retry")
-	await frames(620)
-	check(ui.cooldown_left <= 0 and not ui.answers.get_child(0).disabled,"Cooldown expires with no permanent lock")
-	ui.answers.get_child(ui.questions[0].correct).pressed.emit()
-	ui.answers.get_child(ui.questions[1].correct).pressed.emit()
-	check(not contract.has_ticket and ui.question_index == 2,"First two correct answers do not grant ticket early")
-	ui.answers.get_child(ui.questions[2].correct).pressed.emit()
-	check(contract.has_ticket and not ui.answers.visible,"All three evidence answers grant ticket")
+	check(ui.visible and ui.mode == "notice" and ui.questions.is_empty(), "Guest must bring the event ticket first")
 	await press_e()
-	check(not ui.visible and not player.modal_active,"E closes quiz and restores player control")
+	contract.accept_contract()
+	var ticket_number: String = contract.ticket_number
+	await press_e()
+	check(ui.mode == "greeting" and ui.dialogue.speaker.text == "BẠN", "Visitor asks for a pass")
+	await press_e()
+	check(ui.mode == "intro" and npc.get_node("Presentation").talking, "Receptionist explains verification")
+	await press_e()
+	check(ui.mode == "quiz" and player.modal_active and not paused, "Quiz locks movement but does not pause")
+	check(root.get_visible_rect().encloses(ui.dialogue.get_global_rect()) and not ui.panel.visible, "Lower panel stays in view")
+	ui.answers.get_child((ui.questions[0].correct+1)%4).pressed.emit()
+	check(ui.wrong_count == 1 and ui.question_index == 0 and not contract.has_ticket, "Incorrect answer leaves the current question open")
+	ui.answer(ui.questions[0].correct)
+	var f := InputEventKey.new()
+	f.physical_keycode = KEY_F
+	f.pressed = true
+	Input.parse_input_event(f)
+	await frames(4)
+	f.pressed = false
+	Input.parse_input_event(f)
+	check(ui.mode=="quiz" and ui.question_index == 1 and not level.get_node("ContractUI").visible, "F never reveals answers during the quiz")
+	ui.close_panel()
+	check(level.get_node("ContractUI").open_contract(), "Guest can inspect ticket away from quiz")
+	level.get_node("ContractUI").close_sheet()
+	await press_e()
+	await press_e()
+	await press_e()
+	check(ui.wrong_count == 1 and ui.question_index == 0 and contract.ticket_number == ticket_number, "Returning always restarts questions and preserves errors and ticket number")
+	for i in 2: ui.answer((ui.questions[0].correct+1)%4)
+	check(ui.mode=="blocked" and is_equal_approx(ui.cooldown_left,30.0) and not contract.has_ticket, "Third error applies 30 seconds")
+	ui.answer(ui.questions[0].correct)
+	check(not contract.has_ticket and ui.question_index == 0, "Cooldown prevents rapid retry")
+	await frames(220)
+	check(not ui.visible and not player.modal_active and npc.get_node("Presentation").watching, "Rejection automatically ends conversation and activates watch")
+	await press_e()
+	check(ui.mode=="blocked" and ui.dialogue.hint.text.contains("giây"), "Returning during lockout shows time left")
+	await press_e()
+	var game := GameFlow.find(level)
+	game.pause()
+	var remaining: float = ui.cooldown_left
+	for i in 10: await process_frame
+	check(is_equal_approx(ui.cooldown_left,remaining), "Game pause freezes lockout timer")
+	game.resume()
+	player.position = Vector3(18,0,35)
+	await frames(1580)
+	check(ui.cooldown_left <= 0 and ui.wrong_count == 0, "Cooldown expires away from the counter")
+	player.position = Vector3(31.1,0,27)
+	player.camera.look_at(npc.global_position)
+	await frames(5)
+	await press_e()
+	await press_e()
+	await press_e()
+	for i in 3: ui.answers.get_child(ui.questions[i].correct).pressed.emit()
+	check(not contract.has_ticket and ui.question_index == 3, "Correct answers 1–3 do not grant a pass")
+	ui.answers.get_child(ui.questions[3].correct).pressed.emit()
+	check(contract.has_ticket and ui.mode == "granted" and not ui.answers.visible, "Fourth answer grants ticket in conversation")
+	await press_e()
+	check(not ui.visible and not player.modal_active,"E closes dialogue and restores player control")
 	player.modal_active = true
 	check(not ui.open_map(expansion.get_node("WallMap"),player),"Map cannot overlap another modal dialogue")
 	player.modal_active = false

@@ -80,7 +80,7 @@ func accept_contract() -> void:
 
 
 func grant_ticket() -> void:
-	if has_ticket or _finished:
+	if not accepted or has_ticket or _finished:
 		return
 	has_ticket = true
 	ObjectiveManager.find(self).complete(&"get_ticket")

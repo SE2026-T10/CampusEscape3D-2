@@ -80,7 +80,7 @@ func _fit() -> void:
 		return
 	var view := get_viewport_rect().size
 	size = Vector2(minf(900, view.x - 48), get_combined_minimum_size().y)
-	position = Vector2((view.x - size.x) * 0.5, view.y - size.y - 26).round()
+	position = Vector2((view.x - size.x) * 0.5, view.y - size.y - 52).round()
 
 
 func _process(delta: float) -> void:

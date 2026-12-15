@@ -203,6 +203,7 @@ func _run() -> void:
 	var spawn := exterior_spawn
 	# This suite verifies traversal after access is earned; service/contract
 	# suites separately exercise refusal without V and the dialogue that grants it.
+	get_first_node_in_group("museum_contract").accept_contract()
 	get_first_node_in_group("museum_contract").grant_ticket()
 	for gate in get_nodes_in_group("museum_ticket_doors"):
 		var approach := Vector3(10.5,4.5,27) if gate.name == &"TicketGate_A" else Vector3(25.5,4.5,3)

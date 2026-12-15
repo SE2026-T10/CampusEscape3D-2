@@ -146,7 +146,9 @@ func _run() -> void:
 	check(player.get_node("Interactor").find_target() == receptionist and receptionist.interact(player),
 		"Receptionist remains selectable by the real camera")
 	var service_ui = service.get_node("ServiceUi")
-	for question in 3:
+	service_ui.advance_dialogue()
+	service_ui.advance_dialogue()
+	for question in 4:
 		service_ui.answers.get_child(service_ui.questions[question].correct).pressed.emit()
 	check(contract.has_ticket, "Answering the normal service quiz grants V")
 	service_ui.close_panel()
@@ -198,7 +200,12 @@ func _run() -> void:
 	check(await walk(player, [Vector3(18,0,28.5)]), "Real player runs through the main entrance")
 	Input.action_release("sprint")
 	check(noise.emitted_count > emitted_before, "Running still emits normal footsteps")
-	check(await walk(player, [Vector3(10.5,0,27),Vector3(8,0,27),Vector3(7.4,0,28.25),
+	check(await walk(player, [Vector3(10.5,0,27)]), "Reach the lobby side of stair A")
+	var stair := doors.get_node("StairA") as Interactable
+	player.camera.look_at(stair.global_position + Vector3.UP * 1.2)
+	await frames(4)
+	check(player.get_node("Interactor").find_target() == stair and stair.interact(player), "Open the ground-floor stair A door before climbing")
+	check(await walk(player, [Vector3(8,0,27),Vector3(7.4,0,28.25),
 		Vector3(1.2,2.25,28.25),Vector3(1.2,2.25,25.75),Vector3(7.5,4.5,25.75),Vector3(8,4.5,27)]),
 		"Player climbs both flights to floor two with original collision")
 	check(gate.interact(player) and await walk(player, [Vector3(10.5,4.5,27)]), "V opens the landing gate and player crosses")

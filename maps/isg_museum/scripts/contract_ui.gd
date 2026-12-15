@@ -283,7 +283,7 @@ func _draw_dossier() -> void:
 	content.add_child(ticket)
 	var heading := _field(ticket, "VÉ THAM DỰ SỰ KIỆN", 0, COPPER, 18)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_field(ticket, "Nº  " + contract.ticket_number, 0, INK, 20)
+	_field(ticket, "Số vé   " + contract.ticket_number, 0, INK, 20)
 	var details := GridContainer.new()
 	details.columns = 2
 	details.add_theme_constant_override("v_separation", 6)
