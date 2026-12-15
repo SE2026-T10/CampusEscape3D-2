@@ -1,6 +1,5 @@
 [gd_scene format=4]
 
-[ext_resource type="PackedScene" path="res://maps/isg_museum/scenes/stair_b_door.tscn" id="wide_stair"]
 [ext_resource type="PackedScene" path="res://shared/scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://shared/scripts/game/game_flow.gd" id="2_game_flow"]
 [ext_resource type="Script" path="res://maps/isg_museum/scripts/contract_menus.gd" id="3_game_menus"]
@@ -56,6 +55,7 @@
 [ext_resource type="Texture2D" path="res://maps/isg_museum/assets/models/lighting/modern_ceiling_lamp_01/textures/modern_ceiling_lamp_01_arm_2k.jpg" id="53_8d61w"]
 [ext_resource type="Texture2D" path="res://maps/isg_museum/assets/models/lighting/modern_ceiling_lamp_01/textures/modern_ceiling_lamp_01_nor_gl_2k.jpg" id="54_asxfe"]
 [ext_resource type="Shader" path="res://maps/isg_museum/resources/ceiling_lamp_glass.gdshader" id="55_8d61w"]
+[ext_resource type="PackedScene" path="res://maps/isg_museum/scenes/stair_b_door.tscn" id="wide_stair"]
 
 [sub_resource type="BoxShape3D" id="Shape_keypad"]
 size = Vector3(0.36, 0.5, 0.22)
@@ -236,10 +236,10 @@ size = Vector3(0.9, 1.8, 0.12)
 size = Vector3(1.1, 2, 0.25)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gdun1"]
-albedo_color = Color(1, 0.78039217, 0.5137255, 1)
+albedo_color = Color(1, 0.827451, 0.627451, 1)
 roughness = 0.78
 emission_enabled = true
-emission = Color(1, 0.78039217, 0.5137255, 1)
+emission = Color(1, 0.827451, 0.627451, 1)
 emission_energy_multiplier = 1.4
 
 [sub_resource type="BoxMesh" id="BoxMesh_ksygl"]
@@ -275,10 +275,10 @@ size = Vector3(0.385, 0.045, 0.045)
 size = Vector3(0.06, 0.28, 0.17)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1vf16"]
-albedo_color = Color(1, 0.78039217, 0.5137255, 1)
+albedo_color = Color(1, 0.827451, 0.627451, 1)
 roughness = 0.78
 emission_enabled = true
-emission = Color(1, 0.78039217, 0.5137255, 1)
+emission = Color(1, 0.827451, 0.627451, 1)
 emission_energy_multiplier = 1.4
 
 [sub_resource type="BoxMesh" id="BoxMesh_eje32"]
@@ -309,10 +309,10 @@ size = Vector3(0.385, 0.045, 0.045)
 size = Vector3(0.06, 0.28, 0.17)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_68bey"]
-albedo_color = Color(1, 0.78039217, 0.5137255, 1)
+albedo_color = Color(1, 0.827451, 0.627451, 1)
 roughness = 0.78
 emission_enabled = true
-emission = Color(1, 0.78039217, 0.5137255, 1)
+emission = Color(1, 0.827451, 0.627451, 1)
 emission_energy_multiplier = 1.4
 
 [sub_resource type="BoxMesh" id="BoxMesh_cevd6"]
@@ -1864,11 +1864,12 @@ font_size = 64
 metadata/environment_art = true
 metadata/preserve_source_material = true
 
-[node name="Accent0" type="OmniLight3D" parent="CourtyardAccents" unique_id=1345360231]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.46, 7.5, 15)
-light_color = Color(1, 0.78039217, 0.5137255, 1)
-light_energy = 2.25
-omni_range = 4.5
+[node name="Accent0" type="SpotLight3D" parent="CourtyardAccents" unique_id=1345360231]
+transform = Transform3D(0, 0.92718387, -0.37460658, 0, 0.37460658, 0.92718387, 1, 0, 0, 9.46, 7.28, 15)
+light_color = Color(1, 0.827451, 0.627451, 1)
+light_energy = 4.5
+light_cull_mask = 2
+spot_angle = 50.0
 
 [node name="Lantern_Accent0" type="Node3D" parent="CourtyardAccents" unique_id=1971864588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.46, 7.5, 15)
@@ -1935,11 +1936,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.306, 0.05, 0)
 material_override = SubResource("StandardMaterial3D_5l2tf")
 mesh = SubResource("BoxMesh_bank2")
 
-[node name="Accent1" type="OmniLight3D" parent="CourtyardAccents" unique_id=778454300]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.54, 7.5, 15)
-light_color = Color(1, 0.78039217, 0.5137255, 1)
-light_energy = 2.25
-omni_range = 4.5
+[node name="Accent1" type="SpotLight3D" parent="CourtyardAccents" unique_id=778454300]
+transform = Transform3D(0, -0.92718387, 0.37460658, 0, 0.37460658, 0.92718387, -1, 0, 0, 26.54, 7.28, 15)
+light_color = Color(1, 0.827451, 0.627451, 1)
+light_energy = 4.5
+light_cull_mask = 2
+spot_angle = 50.0
 
 [node name="Lantern_Accent1" type="Node3D" parent="CourtyardAccents" unique_id=917986729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.54, 7.5, 15)
@@ -2006,11 +2008,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.306, 0.05, 0)
 material_override = SubResource("StandardMaterial3D_5l2tf")
 mesh = SubResource("BoxMesh_kcsvs")
 
-[node name="Accent2" type="OmniLight3D" parent="CourtyardAccents" unique_id=1722105862]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 7.5, 6.46)
-light_color = Color(1, 0.78039217, 0.5137255, 1)
-light_energy = 2.25
-omni_range = 4.5
+[node name="Accent2" type="SpotLight3D" parent="CourtyardAccents" unique_id=1722105862]
+transform = Transform3D(-1, 0, 0, 0, 0.37460658, 0.92718387, 0, 0.92718387, -0.37460658, 19, 7.28, 6.46)
+light_color = Color(1, 0.827451, 0.627451, 1)
+light_energy = 4.5
+light_cull_mask = 2
+spot_angle = 50.0
 
 [node name="Lantern_Accent2" type="Node3D" parent="CourtyardAccents" unique_id=936771266]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 7.5, 6.46)

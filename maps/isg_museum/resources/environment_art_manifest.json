@@ -301,6 +301,25 @@
 					0.36
 				]
 			},
+			"railing_oak": {
+				"contrast": 0.48,
+				"derived_color": "res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/railing_oak.png",
+				"material": "res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/railing_oak.tres",
+				"metallic": 0.0,
+				"mottle": 0.012,
+				"normal_strength": 0.16,
+				"roughness": 0.78,
+				"seed": 13610.0,
+				"source_color": "res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_Color.jpg",
+				"source_normal": "res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_NormalGL.jpg",
+				"source_roughness": "res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_Roughness.jpg",
+				"tile_m": 2.0,
+				"tint": [
+					0.788235,
+					0.603922,
+					0.407843
+				]
+			},
 			"sculpture_stone": {
 				"contrast": 0.08,
 				"derived_color": "res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/sculpture_stone.png",
@@ -352,10 +371,10 @@
 	},
 	"notes": [
 		"Ancestor transforms baked into VisualPivot; source files unchanged.",
-		"Gothic and balustrade stone overrides; Terpsichore lit stone adaptation CC BY-SA 4.0.",
+		"Gothic stone and honey oak balustrades; Terpsichore lit stone adaptation CC BY-SA 4.0.",
 		"Fountain basin extracted without upper tiers. No automatic trimesh colliders.",
 		"Trees use independently budgeted wood LODs and curved source leaf clusters; runtime never instances original tree LOD0.",
-		"Gardner role registry is baked offline: plaster, paving, ivory architecture, concrete-derived balustrade/garden wall and sculpture stone remain distinct.",
+		"Gardner role registry is baked offline: plaster, paving, ivory architecture, garden wall, sculpture stone and railing oak.",
 		"Hedge shell and folded source-UV leaves are visual-only; v1 world cover colliders remain unchanged."
 	],
 	"post_b_fixes": {
@@ -524,12 +543,12 @@
 			}
 		},
 		"furniture/metal_office_desk/metal_office_desk_2k.gltf": {
-			"instances": 2,
-			"selected_triangles_total": 13796,
+			"instances": 1,
+			"selected_triangles_total": 6898,
 			"source_metadata": "res://maps/isg_museum/assets/models/furniture/metal_office_desk/source.json",
 			"variants": {
 				"6898:furniture/metal_office_desk/metal_office_desk_2k.gltf": {
-					"instances": 2,
+					"instances": 1,
 					"runtime_source": "res://maps/isg_museum/assets/models/furniture/metal_office_desk/metal_office_desk_2k.gltf",
 					"triangles": 6898
 				}
@@ -560,12 +579,12 @@
 			}
 		},
 		"lighting/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf": {
-			"instances": 2,
-			"selected_triangles_total": 48204,
+			"instances": 1,
+			"selected_triangles_total": 24102,
 			"source_metadata": "res://maps/isg_museum/assets/models/lighting/desk_lamp_arm_01/source.json",
 			"variants": {
 				"24102:lighting/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf": {
-					"instances": 2,
+					"instances": 1,
 					"runtime_source": "res://maps/isg_museum/assets/models/lighting/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf",
 					"triangles": 24102
 				}
@@ -596,12 +615,12 @@
 			}
 		},
 		"storage/painted_wooden_cabinet/painted_wooden_cabinet_2k.gltf": {
-			"instances": 2,
-			"selected_triangles_total": 4454,
+			"instances": 1,
+			"selected_triangles_total": 2227,
 			"source_metadata": "res://maps/isg_museum/assets/models/storage/painted_wooden_cabinet/source.json",
 			"variants": {
 				"2227:storage/painted_wooden_cabinet/painted_wooden_cabinet_2k.gltf": {
-					"instances": 2,
+					"instances": 1,
 					"runtime_source": "res://maps/isg_museum/assets/models/storage/painted_wooden_cabinet/painted_wooden_cabinet_2k.gltf",
 					"triangles": 2227
 				}
@@ -620,12 +639,12 @@
 			}
 		},
 		"storage/steel_frame_shelves_01/steel_frame_shelves_01_2k.gltf": {
-			"instances": 2,
-			"selected_triangles_total": 8696,
+			"instances": 1,
+			"selected_triangles_total": 4348,
 			"source_metadata": "res://maps/isg_museum/assets/models/storage/steel_frame_shelves_01/source.json",
 			"variants": {
 				"4348:storage/steel_frame_shelves_01/steel_frame_shelves_01_2k.gltf": {
-					"instances": 2,
+					"instances": 1,
 					"runtime_source": "res://maps/isg_museum/assets/models/storage/steel_frame_shelves_01/steel_frame_shelves_01_2k.gltf",
 					"triangles": 4348
 				}

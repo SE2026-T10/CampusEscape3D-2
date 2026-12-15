@@ -796,13 +796,12 @@ func build_railings(art: Node3D, stone: Material) -> void:
 	var rails := group(art,"Balustrades")
 	var palette := Gardner.new()
 	var plaster := palette.material_for_role("courtyard_plaster")
-	var wood := palette.material_for_role("door_wood")
-	var tones := []
-	for brightness in [0.94, 1.16, 0.86]:
-		var mat := wood.duplicate() as StandardMaterial3D
-		mat.albedo_color = Color(brightness, brightness, brightness)
-		mat.roughness = .8
-		tones.append(mat)
+	# The spindles use the full honey oak colour. Share its grain with both rails.
+	var oak := palette.material_for_role("railing_oak") as StandardMaterial3D
+	var base := oak.duplicate() as StandardMaterial3D
+	var handrail := oak.duplicate() as StandardMaterial3D
+	base.albedo_color = Color("#ae7f52") / Color("#c99a68")
+	handrail.albedo_color = Color("#a57245") / Color("#c99a68")
 	var lathe := SurfaceTool.new()
 	lathe.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var profile := [Vector2(.055,-.36),Vector2(.055,-.30),Vector2(.034,-.26),Vector2(.065,-.14),Vector2(.052,-.07),Vector2(.029,.16),Vector2(.045,.25),Vector2(.055,.30),Vector2(.055,.36)]
@@ -833,12 +832,12 @@ func build_railings(art: Node3D, stone: Material) -> void:
 		for i in 5:
 			var width: float = offsets[i+1]-offsets[i]
 			var mid: float = offsets[i]+width*.5
-			box(rail,"Base%d"%i,Vector3(width-.46,.24,.24),Vector3(mid,.12,0),tones[0],true)
-			box(rail,"Bar%d"%i,Vector3(width-.28,.24,.24),Vector3(mid,1.08,0),tones[2],true)
+			box(rail,"Base%d"%i,Vector3(width-.46,.24,.24),Vector3(mid,.12,0),base,true)
+			box(rail,"Bar%d"%i,Vector3(width-.28,.24,.24),Vector3(mid,1.08,0),handrail,true)
 			var count := roundi((width-.44)/.25)
 			for j in count:
 				var x: float = offsets[i]+.22+(j+.5)*(width-.44)/count
-				var spindle := box(rail,"Spindle%d_%d"%[i,j],Vector3(.12,.72,.12),Vector3(x,.6,0),tones[1],true)
+				var spindle := box(rail,"Spindle%d_%d"%[i,j],Vector3(.12,.72,.12),Vector3(x,.6,0),oak,true)
 				spindle.get_node("Mesh").mesh = turned
 				spindle.set_meta("rail_spindle",true)
 
@@ -1120,15 +1119,23 @@ func apply_to_main(scene: Node3D, layout: Dictionary) -> void:
 	var accents: Dictionary = lighting.courtyard_accents
 	var lights := replace_owned_visual(scene, "CourtyardAccents")
 	var metal := colour(Color(.16,.19,.19), .55)
+	var tilt := deg_to_rad(float(accents.tilt_degrees))
 	for index in accents.positions.size():
-		var position: Array = accents.positions[index]
-		var lamp := OmniLight3D.new()
-		lamp.position = vec(position)
+		var fixture_center := vec(accents.positions[index])
+		var mount := vec(accents.mounts[index])
+		# The bracket points back to the wall. Aim away from it, just below the lower rim.
+		var direction := Vector3.DOWN * cos(tilt) - mount.normalized() * sin(tilt)
+		var lamp := SpotLight3D.new()
+		lamp.position = fixture_center + Vector3.DOWN * float(accents.source_drop)
+		lamp.basis = Basis.looking_at(direction, Vector3.UP)
 		lamp.light_color = Color(accents.color)
 		lamp.light_energy = accents.energy
-		lamp.omni_range = accents.range
+		lamp.spot_range = accents.range
+		lamp.spot_angle = accents.angle
+		lamp.light_cull_mask = Gardner.UPPER_CORRIDOR_MASK
+		lamp.shadow_enabled = false
 		add(lights, lamp, "Accent%d" % index)
-		build_lantern(lights,"Accent%d" % index,lamp.position,lamp.light_color,metal,vec(accents.mounts[index]))
+		build_lantern(lights,"Accent%d" % index,fixture_center,lamp.light_color,metal,mount)
 
 	var interiors := replace_owned_visual(scene, "InteriorLighting")
 	for fixture in lighting.route_lights:
@@ -1306,8 +1313,8 @@ func write_manifest() -> void:
 		"tree_reduction":JSON.parse_string(FileAccess.get_file_as_string(MODELS+"derived/tree_lod_manifest.json")),
 		"prop_reduction":JSON.parse_string(FileAccess.get_file_as_string(MODELS+"derived/prop_lod_manifest.json")),
 		"notes":["Ancestor transforms baked into VisualPivot; source files unchanged.",
-		"Gothic and balustrade stone overrides; Terpsichore lit stone adaptation CC BY-SA 4.0.",
+		"Gothic stone and honey oak balustrades; Terpsichore lit stone adaptation CC BY-SA 4.0.",
 		"Fountain basin extracted without upper tiers. No automatic trimesh colliders.",
 		"Trees use independently budgeted wood LODs and curved source leaf clusters; runtime never instances original tree LOD0.",
-		"Gardner role registry is baked offline: plaster, paving, ivory architecture, concrete-derived balustrade/garden wall and sculpture stone remain distinct.",
+		"Gardner role registry is baked offline: plaster, paving, ivory architecture, garden wall, sculpture stone and railing oak.",
 		"Hedge shell and folded source-UV leaves are visual-only; v1 world cover colliders remain unchanged."]},"\t"))

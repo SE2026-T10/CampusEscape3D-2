@@ -297,9 +297,12 @@
 			{"id":"EntryEast","position":[19.2,2.45,30.46],"mount":[0,0,-0.34],"target":[18.3,1.05,30],"color":"#ffd19a","energy":1.6,"range":3.5,"angle":46}
 		],
 		"courtyard_accents": {
-			"color": "#ffc783",
-			"energy": 2.25,
-			"range": 4.5,
+			"color": "#ffd3a0",
+			"energy": 4.5,
+			"range": 5.0,
+			"angle": 50,
+			"tilt_degrees": 22,
+			"source_drop": 0.22,
 			"positions": [[9.46, 7.5, 15], [26.54, 7.5, 15], [19, 7.5, 6.46]],
 			"mounts": [[-0.34,0,0], [0.34,0,0], [0,0,-0.34]]
 		},

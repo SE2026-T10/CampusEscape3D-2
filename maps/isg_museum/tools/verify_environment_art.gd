@@ -53,6 +53,41 @@ func check_ceiling_lights(main: Node3D) -> void:
 		and Vector2(depot.position.x, depot.position.z).is_equal_approx(Vector2(31.5, 24)),
 		"The merged T2 depot has one central chandelier")
 
+func check_corridor_lights(main: Node3D) -> void:
+	var accents := main.get_node("CourtyardAccents")
+	var lights := accents.find_children("*", "Light3D", true, false)
+	check(lights.size() == 3, "One upper corridor light per gallery wall")
+	var targets := [Vector3(10.5,4.5,15), Vector3(25.5,4.5,15), Vector3(19,4.5,7.5)]
+	for i in targets.size():
+		var spot := accents.get_node_or_null("Accent%d" % i) as SpotLight3D
+		var fixture := accents.get_node("Lantern_Accent%d" % i) as Node3D
+		check(spot != null, "Wall lantern %d uses a spotlight" % i)
+		if spot == null:
+			continue
+		var axis := -spot.basis.z
+		var target: Vector3 = targets[i] - spot.position
+		check(spot.position.y < fixture.position.y and spot.spot_range > target.length()
+			and axis.angle_to(target) < deg_to_rad(5.0)
+			and axis.angle_to(Vector3.DOWN) + deg_to_rad(spot.spot_angle) < PI / 2,
+			"Lantern %d aims at the walkway with the entire cone below horizontal" % i)
+		check(not spot.shadow_enabled and spot.light_cull_mask == Art.Gardner.UPPER_CORRIDOR_MASK,
+			"Lantern %d lights only corridor surfaces" % i)
+
+func check_corridor_surfaces(geometry: Node3D) -> void:
+	for id in ["Floor2", "Walls"]:
+		var surface := geometry.get_node("GardnerPalette/" + id) as MeshInstance3D
+		check((surface.layers & Art.Gardner.UPPER_CORRIDOR_MASK) != 0, id + " receives corridor lighting")
+	var oak := Art.Gardner.new().material_for_role("railing_oak") as StandardMaterial3D
+	var tones := {}
+	for batch in geometry.get_node("EnvironmentArt/Balustrades").get_children():
+		if not (batch is MeshInstance3D and batch.get_meta("art_batch", false)):
+			continue
+		var material := batch.material_override as StandardMaterial3D
+		if material and material.albedo_texture == oak.albedo_texture:
+			tones[material.albedo_color] = true
+			check((batch.layers & Art.Gardner.UPPER_CORRIDOR_MASK) != 0, "Oak batch receives corridor lighting: " + str(batch.name))
+	check(tones.size() == 3, "Spindles, base and handrail share oak grain with three distinct tints")
+
 func _run() -> void:
 	var builder := Art.new()
 	var layout := builder.load_layout()
@@ -123,6 +158,8 @@ func _run() -> void:
 		var method: String = {"museum_geometry":"apply_to_geometry","exhibits_expansion":"apply_to_exhibits",
 			"service_expansion":"apply_to_service"}[id]
 		var saved := Apply.rebuild_snapshot(scene)
+		if id == "museum_geometry":
+			check_corridor_surfaces(scene)
 		builder.call(method,scene,layout)
 		check(Apply.rebuild_matches(saved,scene,true),"Saved art matches authoring: "+id)
 		var once := Apply.signature(scene)
@@ -153,6 +190,7 @@ func _run() -> void:
 		scene.free()
 	var main := load(SCENE).instantiate() as Node3D
 	check_ceiling_lights(main)
+	check_corridor_lights(main)
 	builder.apply_to_main(main,layout)
 	check(is_equal_approx(main.get_node("WorldEnvironment").environment.ambient_light_energy,layout.lighting.ambient.energy),"Ambient energy comes from JSON")
 	var environment: Environment = main.get_node("WorldEnvironment").environment

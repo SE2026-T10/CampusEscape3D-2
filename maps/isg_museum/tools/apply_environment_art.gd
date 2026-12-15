@@ -177,9 +177,9 @@ static func _signature(root_node: Node, node: Node, rows: Array[String], directi
 	if node is CollisionObject3D:
 		row += str(node.collision_layer)+str(node.collision_mask)
 	if node is GeometryInstance3D:
-		row += str(node.visibility_range_begin)+str(node.visibility_range_end)
+		row += str(node.visibility_range_begin)+str(node.visibility_range_end)+str(node.layers)
 	if node is Light3D:
-		row += str(node.light_color)+str(node.light_energy)+str(node.shadow_enabled)
+		row += str(node.light_color)+str(node.light_energy)+str(node.shadow_enabled)+str(node.light_cull_mask)
 	if node is OmniLight3D:
 		row += str(node.omni_range)
 	if node is SpotLight3D:

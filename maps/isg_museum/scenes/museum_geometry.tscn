@@ -28,9 +28,10 @@
 [ext_resource type="Texture2D" path="res://maps/isg_museum/assets/models/vegetation/shrub_04/textures/shrub_04_diff_2k.jpg" id="25_px232"]
 [ext_resource type="Material" path="res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/balustrade_stone.tres" id="26_enlwl"]
 [ext_resource type="Texture2D" path="res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_NormalGL.jpg" id="28_3pmoi"]
-[ext_resource type="Texture2D" path="res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/door_wood.png" id="28_r2a1s"]
+[ext_resource type="Texture2D" path="res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/railing_oak.png" id="28_emwfa"]
 [ext_resource type="Texture2D" path="res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_Roughness.jpg" id="29_5fe2x"]
 [ext_resource type="Material" path="res://maps/isg_museum/resources/courtyard_water.tres" id="30_42lgw"]
+[ext_resource type="Material" path="res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/railing_oak.tres" id="31_lde3d"]
 [ext_resource type="Material" path="res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/dark_metal.tres" id="31_xq8ft"]
 [ext_resource type="Texture2D" path="res://maps/isg_museum/assets/models/furniture/metal_office_desk/textures/metal_office_desk_diff_2k.jpg" id="32_8u4c6"]
 [ext_resource type="Texture2D" path="res://maps/isg_museum/assets/models/furniture/metal_office_desk/textures/metal_office_desk_arm_2k.jpg" id="33_gpyjd"]
@@ -3417,11 +3418,11 @@ size = Vector3(12, 0.3, 0.275)
 size = Vector3(12, 0.035, 0.285)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lht41"]
-resource_name = "Gardner preview: door_wood"
-albedo_color = Color(0.94, 0.94, 0.94, 1)
-albedo_texture = ExtResource("28_r2a1s")
+resource_name = "Gardner preview: railing_oak"
+albedo_color = Color(0.86567163, 0.8246753, 0.78846157, 1)
+albedo_texture = ExtResource("28_emwfa")
 metallic_specular = 0.25
-roughness = 0.8
+roughness = 0.78
 roughness_texture = ExtResource("29_5fe2x")
 normal_enabled = true
 normal_scale = 0.16
@@ -3431,7 +3432,7 @@ uv1_triplanar = true
 uv1_triplanar_sharpness = 8.0
 uv1_world_triplanar = true
 texture_filter = 5
-metadata/material_role = "door_wood"
+metadata/material_role = "railing_oak"
 
 [sub_resource type="BoxMesh" id="BoxMesh_e430j"]
 size = Vector3(2.04, 0.24, 0.24)
@@ -3440,11 +3441,11 @@ size = Vector3(2.04, 0.24, 0.24)
 size = Vector3(2.04, 0.24, 0.24)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dgqkf"]
-resource_name = "Gardner preview: door_wood"
-albedo_color = Color(0.86, 0.86, 0.86, 1)
-albedo_texture = ExtResource("28_r2a1s")
+resource_name = "Gardner preview: railing_oak"
+albedo_color = Color(0.82089555, 0.7402597, 0.66346157, 1)
+albedo_texture = ExtResource("28_emwfa")
 metallic_specular = 0.25
-roughness = 0.8
+roughness = 0.78
 roughness_texture = ExtResource("29_5fe2x")
 normal_enabled = true
 normal_scale = 0.16
@@ -3454,30 +3455,13 @@ uv1_triplanar = true
 uv1_triplanar_sharpness = 8.0
 uv1_world_triplanar = true
 texture_filter = 5
-metadata/material_role = "door_wood"
+metadata/material_role = "railing_oak"
 
 [sub_resource type="BoxMesh" id="BoxMesh_75srd"]
 size = Vector3(2.22, 0.24, 0.24)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3nfbt"]
 size = Vector3(2.22, 0.24, 0.24)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w5065"]
-resource_name = "Gardner preview: door_wood"
-albedo_color = Color(1.16, 1.16, 1.16, 1)
-albedo_texture = ExtResource("28_r2a1s")
-metallic_specular = 0.25
-roughness = 0.8
-roughness_texture = ExtResource("29_5fe2x")
-normal_enabled = true
-normal_scale = 0.16
-normal_texture = ExtResource("28_3pmoi")
-uv1_scale = Vector3(0.5, 0.5, 0.5)
-uv1_triplanar = true
-uv1_triplanar_sharpness = 8.0
-uv1_world_triplanar = true
-texture_filter = 5
-metadata/material_role = "door_wood"
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_vipnv"]
 _surfaces = [{
@@ -11888,6 +11872,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9650001, 0)
 shape = SubResource("BoxShape3D_fu410")
 
 [node name="Batch128" type="MeshInstance3D" parent="EnvironmentArt/Arcade" unique_id=961588043]
+layers = 3
 material_override = ExtResource("6_aa1q0")
 script = ExtResource("23_ewqd4")
 shared_mesh = SubResource("ArrayMesh_770kt")
@@ -11896,12 +11881,14 @@ metadata/art_batch = true
 metadata/material_role = "architectural_stone"
 
 [node name="Batch129" type="MeshInstance3D" parent="EnvironmentArt/Arcade" unique_id=1751751991]
+layers = 3
 material_override = ExtResource("22_0fhhh")
 mesh = SubResource("ArrayMesh_i60i5")
 metadata/art_batch = true
 metadata/material_role = "courtyard_plaster"
 
 [node name="Batch130" type="MeshInstance3D" parent="EnvironmentArt/Arcade" unique_id=1025804399]
+layers = 3
 material_override = ExtResource("6_aa1q0")
 mesh = SubResource("ArrayMesh_ibmw7")
 metadata/art_batch = true
@@ -12346,7 +12333,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle0_0" unique_id=292995496]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12360,7 +12347,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle0_1" unique_id=428574994]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12374,7 +12361,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle0_2" unique_id=270638868]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12388,7 +12375,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle0_3" unique_id=1680314593]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12402,7 +12389,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle0_4" unique_id=313780426]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12416,7 +12403,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle0_5" unique_id=1825889637]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12430,7 +12417,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle0_6" unique_id=1278070551]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12444,7 +12431,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle0_7" unique_id=635376935]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12484,7 +12471,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle1_0" unique_id=2042351330]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12498,7 +12485,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle1_1" unique_id=1312063130]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12512,7 +12499,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle1_2" unique_id=1619627942]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12526,7 +12513,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle1_3" unique_id=1357587832]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12540,7 +12527,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle1_4" unique_id=2067560714]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12554,7 +12541,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle1_5" unique_id=1631411967]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12568,7 +12555,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle1_6" unique_id=2123692237]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12608,7 +12595,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle2_0" unique_id=728426075]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12622,7 +12609,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle2_1" unique_id=480899689]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12636,7 +12623,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle2_2" unique_id=138951560]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12650,7 +12637,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle2_3" unique_id=411407034]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12664,7 +12651,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle2_4" unique_id=1532988979]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12678,7 +12665,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle2_5" unique_id=215799997]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12692,7 +12679,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle2_6" unique_id=1647418823]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12706,7 +12693,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle2_7" unique_id=1934631236]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12746,7 +12733,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle3_0" unique_id=538332344]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12760,7 +12747,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle3_1" unique_id=29826670]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12774,7 +12761,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle3_2" unique_id=1493962242]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12788,7 +12775,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle3_3" unique_id=1582630241]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12802,7 +12789,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle3_4" unique_id=815413085]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12816,7 +12803,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle3_5" unique_id=317367776]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12830,7 +12817,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle3_6" unique_id=659308460]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12870,7 +12857,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle4_0" unique_id=2131070018]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12884,7 +12871,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle4_1" unique_id=181113054]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12898,7 +12885,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle4_2" unique_id=1096340630]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12912,7 +12899,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle4_3" unique_id=56810194]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12926,7 +12913,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle4_4" unique_id=849594950]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12940,7 +12927,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle4_5" unique_id=483020739]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12954,7 +12941,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle4_6" unique_id=1539224054]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -12968,7 +12955,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side0/Spindle4_7" unique_id=896568986]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13030,7 +13017,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle0_0" unique_id=47830021]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13044,7 +13031,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle0_1" unique_id=1680103793]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13058,7 +13045,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle0_2" unique_id=1571454921]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13072,7 +13059,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle0_3" unique_id=833791737]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13086,7 +13073,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle0_4" unique_id=1022178636]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13100,7 +13087,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle0_5" unique_id=586297176]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13114,7 +13101,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle0_6" unique_id=1783426554]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13128,7 +13115,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle0_7" unique_id=1902594190]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13168,7 +13155,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle1_0" unique_id=1482690958]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13182,7 +13169,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle1_1" unique_id=1411883169]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13196,7 +13183,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle1_2" unique_id=859251732]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13210,7 +13197,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle1_3" unique_id=1652062227]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13224,7 +13211,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle1_4" unique_id=1581974021]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13238,7 +13225,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle1_5" unique_id=628544535]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13252,7 +13239,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle1_6" unique_id=1081745292]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13292,7 +13279,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle2_0" unique_id=108517333]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13306,7 +13293,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle2_1" unique_id=1396298571]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13320,7 +13307,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle2_2" unique_id=1635664628]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13334,7 +13321,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle2_3" unique_id=2001318797]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13348,7 +13335,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle2_4" unique_id=2007774210]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13362,7 +13349,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle2_5" unique_id=775592114]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13376,7 +13363,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle2_6" unique_id=306114970]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13390,7 +13377,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle2_7" unique_id=2144903627]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13430,7 +13417,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle3_0" unique_id=135221877]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13444,7 +13431,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle3_1" unique_id=678028947]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13458,7 +13445,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle3_2" unique_id=184741461]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13472,7 +13459,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle3_3" unique_id=1096865384]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13486,7 +13473,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle3_4" unique_id=695617747]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13500,7 +13487,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle3_5" unique_id=868010485]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13514,7 +13501,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle3_6" unique_id=4360039]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13554,7 +13541,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle4_0" unique_id=451938224]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13568,7 +13555,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle4_1" unique_id=1555980672]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13582,7 +13569,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle4_2" unique_id=271328765]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13596,7 +13583,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle4_3" unique_id=835162283]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13610,7 +13597,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle4_4" unique_id=93088516]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13624,7 +13611,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle4_5" unique_id=749458692]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13638,7 +13625,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle4_6" unique_id=698791339]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13652,7 +13639,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side1/Spindle4_7" unique_id=405266643]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13714,7 +13701,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle0_0" unique_id=688798424]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13728,7 +13715,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle0_1" unique_id=186488008]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13742,7 +13729,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle0_2" unique_id=1796200557]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13756,7 +13743,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle0_3" unique_id=263938629]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13770,7 +13757,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle0_4" unique_id=345263182]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13784,7 +13771,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle0_5" unique_id=1409510907]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13798,7 +13785,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle0_6" unique_id=906910294]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13812,7 +13799,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle0_7" unique_id=1144848684]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13852,7 +13839,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle1_0" unique_id=844360514]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13866,7 +13853,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle1_1" unique_id=1120096812]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13880,7 +13867,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle1_2" unique_id=792751035]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13894,7 +13881,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle1_3" unique_id=446679100]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13908,7 +13895,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle1_4" unique_id=1448762459]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13922,7 +13909,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle1_5" unique_id=984741674]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13936,7 +13923,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle1_6" unique_id=664786933]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13976,7 +13963,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle2_0" unique_id=1820615395]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -13990,7 +13977,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle2_1" unique_id=2049592594]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14004,7 +13991,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle2_2" unique_id=249188111]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14018,7 +14005,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle2_3" unique_id=797347893]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14032,7 +14019,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle2_4" unique_id=637117945]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14046,7 +14033,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle2_5" unique_id=1233100896]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14060,7 +14047,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle2_6" unique_id=1976166142]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14074,7 +14061,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle2_7" unique_id=1782451406]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14114,7 +14101,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle3_0" unique_id=499761715]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14128,7 +14115,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle3_1" unique_id=175643983]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14142,7 +14129,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle3_2" unique_id=1863801400]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14156,7 +14143,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle3_3" unique_id=1694582296]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14170,7 +14157,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle3_4" unique_id=1895450341]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14184,7 +14171,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle3_5" unique_id=735256216]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14198,7 +14185,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle3_6" unique_id=1747147740]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14238,7 +14225,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle4_0" unique_id=1555775390]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14252,7 +14239,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle4_1" unique_id=179700206]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14266,7 +14253,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle4_2" unique_id=391440377]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14280,7 +14267,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle4_3" unique_id=1432988810]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14294,7 +14281,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle4_4" unique_id=1122760351]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14308,7 +14295,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle4_5" unique_id=1749590114]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14322,7 +14309,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle4_6" unique_id=1091976144]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14336,7 +14323,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side2/Spindle4_7" unique_id=1916501512]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14398,7 +14385,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle0_0" unique_id=743230826]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14412,7 +14399,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle0_1" unique_id=2083347142]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14426,7 +14413,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle0_2" unique_id=1784259197]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14440,7 +14427,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle0_3" unique_id=1358285371]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14454,7 +14441,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle0_4" unique_id=1532960971]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14468,7 +14455,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle0_5" unique_id=1379248258]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14482,7 +14469,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle0_6" unique_id=107642285]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14496,7 +14483,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle0_7" unique_id=1122074543]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14536,7 +14523,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle1_0" unique_id=344551819]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14550,7 +14537,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle1_1" unique_id=2117252957]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14564,7 +14551,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle1_2" unique_id=1896248794]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14578,7 +14565,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle1_3" unique_id=976458605]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14592,7 +14579,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle1_4" unique_id=1068759874]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14606,7 +14593,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle1_5" unique_id=527867376]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14620,7 +14607,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle1_6" unique_id=618645533]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14660,7 +14647,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle2_0" unique_id=1321434653]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14674,7 +14661,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle2_1" unique_id=1855922646]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14688,7 +14675,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle2_2" unique_id=1509160852]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14702,7 +14689,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle2_3" unique_id=1301565405]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14716,7 +14703,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle2_4" unique_id=1522462480]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14730,7 +14717,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle2_5" unique_id=599642084]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14744,7 +14731,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle2_6" unique_id=1280684428]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14758,7 +14745,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle2_7" unique_id=1858543226]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14798,7 +14785,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle3_0" unique_id=821421677]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14812,7 +14799,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle3_1" unique_id=226244256]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14826,7 +14813,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle3_2" unique_id=643850131]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14840,7 +14827,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle3_3" unique_id=1099778345]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14854,7 +14841,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle3_4" unique_id=1467868404]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14868,7 +14855,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle3_5" unique_id=209058166]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14882,7 +14869,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle3_6" unique_id=1305892806]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14922,7 +14909,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle4_0" unique_id=1678882732]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14936,7 +14923,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle4_1" unique_id=486385872]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14950,7 +14937,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle4_2" unique_id=1284549955]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14964,7 +14951,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle4_3" unique_id=448587504]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14978,7 +14965,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle4_4" unique_id=942452667]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -14992,7 +14979,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle4_5" unique_id=1984014467]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -15006,7 +14993,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle4_6" unique_id=1511103138]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -15020,7 +15007,7 @@ metadata/rail_spindle = true
 
 [node name="Mesh" type="MeshInstance3D" parent="EnvironmentArt/Balustrades/Side3/Spindle4_7" unique_id=1827680905]
 visible = false
-material_override = SubResource("StandardMaterial3D_w5065")
+material_override = ExtResource("31_lde3d")
 mesh = SubResource("ArrayMesh_vipnv")
 metadata/art_hidden = true
 
@@ -15028,59 +15015,70 @@ metadata/art_hidden = true
 shape = SubResource("BoxShape3D_sfj6d")
 
 [node name="Batch4" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=1836762917]
+layers = 3
 material_override = ExtResource("22_0fhhh")
 mesh = SubResource("ArrayMesh_cx5a5")
 metadata/art_batch = true
 
 [node name="Batch5" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=1678011628]
+layers = 3
 material_override = ExtResource("26_enlwl")
 mesh = SubResource("ArrayMesh_moxqo")
 metadata/art_batch = true
 metadata/material_role = "balustrade_stone"
 
 [node name="Batch6" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=1700429830]
+layers = 3
 material_override = SubResource("StandardMaterial3D_lht41")
 mesh = SubResource("ArrayMesh_ks6ex")
 metadata/art_batch = true
 
 [node name="Batch7" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=1201741889]
+layers = 3
 material_override = SubResource("StandardMaterial3D_dgqkf")
 mesh = SubResource("ArrayMesh_cjqin")
 metadata/art_batch = true
 
 [node name="Batch8" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=2060290850]
-material_override = SubResource("StandardMaterial3D_w5065")
+layers = 3
+material_override = ExtResource("31_lde3d")
 script = ExtResource("23_ewqd4")
 shared_mesh = SubResource("ArrayMesh_vipnv")
 placements = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.34875, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.60625, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.86375, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.12125, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.37875, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.63625, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.89375, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.15125, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.847143, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.101429, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.355715, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.61, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.864285, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.118572, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.372856, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0725, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.3375, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6025, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8675, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1325, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.3975, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6625, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9275, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.627144, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.881428, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.135715, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.39, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.644287, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.898571, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.152857, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.848751, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.10625, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.36375, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.62125, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.87875, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.13625, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.39375, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.651249, 5.1, 9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.34875, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.60625, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.86375, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.12125, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.37875, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.63625, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.89375, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.15125, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.847143, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.101429, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.355715, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.61, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.864285, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.118572, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.372856, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0725, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.3375, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6025, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8675, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1325, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.3975, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6625, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9275, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.627144, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.881428, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.135715, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.39, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.644287, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.898571, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.152857, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.848751, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.10625, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.36375, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.62125, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.87875, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.13625, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.39375, 5.1, 21), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.651249, 5.1, 21), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 20.65125), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 20.39375), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 20.13625), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 19.87875), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 19.62125), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 19.36375), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 19.10625), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 18.848751), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 18.152857), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 17.898571), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 17.644285), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 17.39), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 17.135714), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 16.881428), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 16.627144), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 15.9275), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 15.6625), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 15.3975), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 15.1325), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 14.8675), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 14.6025), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 14.3375), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 14.0725), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 13.372857), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 13.118571), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 12.864285), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 12.61), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 12.355714), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 12.101429), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 11.847143), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 11.15125), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 10.89375), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 10.63625), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 10.37875), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 5.1, 10.12125), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.999999, 5.1, 9.86375), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.999999, 5.1, 9.60625), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.999999, 5.1, 9.34875), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 20.65125), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 20.39375), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 20.13625), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 19.87875), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 19.62125), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 19.36375), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 19.10625), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 18.848751), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 18.152857), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 17.898571), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 17.644285), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 17.39), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 17.135714), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 16.881428), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 16.627144), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 15.9275), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 15.6625), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 15.3975), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 15.1325), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 14.8675), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 14.6025), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 14.3375), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 14.0725), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 13.372857), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 13.118571), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 12.864285), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 12.61), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 12.355714), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 12.101429), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 11.847143), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 11.15125), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 10.89375), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 10.63625), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 10.37875), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 10.12125), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 9.86375), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 9.60625), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 5.1, 9.34875)])
 metadata/art_batch = true
 
 [node name="Batch9" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=807908351]
+layers = 3
 material_override = SubResource("StandardMaterial3D_lht41")
 mesh = SubResource("ArrayMesh_oox8m")
 metadata/art_batch = true
 
 [node name="Batch10" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=1196016231]
+layers = 3
 material_override = SubResource("StandardMaterial3D_dgqkf")
 mesh = SubResource("ArrayMesh_o8pb1")
 metadata/art_batch = true
 
 [node name="Batch11" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=601965949]
+layers = 3
 material_override = SubResource("StandardMaterial3D_lht41")
 mesh = SubResource("ArrayMesh_wms5c")
 metadata/art_batch = true
 
 [node name="Batch12" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=692598213]
+layers = 3
 material_override = SubResource("StandardMaterial3D_dgqkf")
 mesh = SubResource("ArrayMesh_llhex")
 metadata/art_batch = true
 
 [node name="Batch13" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=1433455706]
+layers = 3
 material_override = ExtResource("22_0fhhh")
 mesh = SubResource("ArrayMesh_86kv6")
 metadata/art_batch = true
 
 [node name="Batch14" type="MeshInstance3D" parent="EnvironmentArt/Balustrades" unique_id=1299755848]
+layers = 3
 material_override = ExtResource("26_enlwl")
 mesh = SubResource("ArrayMesh_o7qk1")
 metadata/art_batch = true
@@ -16524,6 +16522,7 @@ metadata/gardner_palette = true
 metadata/preserve_source_material = true
 
 [node name="Walls" type="MeshInstance3D" parent="GardnerPalette" unique_id=308333176]
+layers = 3
 mesh = SubResource("ArrayMesh_be4ug")
 metadata/material_roles = ["courtyard_plaster"]
 
@@ -16532,6 +16531,7 @@ mesh = SubResource("ArrayMesh_80oxy")
 metadata/material_roles = ["corridor_border", "corridor_floor"]
 
 [node name="Floor2" type="MeshInstance3D" parent="GardnerPalette" unique_id=517749782]
+layers = 3
 mesh = SubResource("ArrayMesh_rs7u2")
 metadata/material_roles = ["corridor_border", "corridor_floor"]
 

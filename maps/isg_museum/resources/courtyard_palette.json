@@ -198,6 +198,21 @@
 			"seed": 6000,
 			"mottle": 0.012
 		},
+		"railing_oak": {
+			"material": "res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/railing_oak.tres",
+			"source_color": "res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_Color.jpg",
+			"source_normal": "res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_NormalGL.jpg",
+			"source_roughness": "res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_Roughness.jpg",
+			"derived_color": "res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/railing_oak.png",
+			"tint": [0.788235, 0.603922, 0.407843],
+			"contrast": 0.48,
+			"normal_strength": 0.16,
+			"roughness": 0.78,
+			"tile_m": 2.0,
+			"metallic": 0,
+			"seed": 13610,
+			"mottle": 0.012
+		},
 		"door_wood": {
 			"material": "res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/door_wood.tres",
 			"source_color": "res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_Color.jpg",

@@ -213,3 +213,44 @@ Runner tích hợp tests/test_scene.tscn ban đầu báo hai lỗi lưu thiết 
 - Ki?m tra d?ng l?i qua 9 scene. M?i tr??ng 130/130, l?i ?i v? tu?n tra 118/118. B?i h?i quy ki?n tr?c v? c?a tr? m? 0.
 - Hai c?p ?nh Godot GL Compatibility ? 1280 ? 720. Lan can [tr??c](images/rail-end-01-before.png) v? [sau](images/rail-end-01-after.png). L?i s?n [tr??c](images/rail-end-02-before.png) v? [sau](images/rail-end-02-after.png).
 - T?i g?c lan can, trung v? c?a ba l??t ?o t?ng t? 6,57 l?n 7,12 ms v? p95 t? 11,22 l?n 11,26 ms. ?o l?c c?c b?i ki?m tra headless ch?y ??ng th?i, n?n ??y l? s? tham kh?o.
+## Đèn hành lang và lan can tầng 2
+
+So với `11b23de`, ba đèn tường A, B và C giữ nguyên vị trí chao. Nguồn sáng nằm thấp hơn tâm chao 22 cm, nghiêng 22° từ phương thẳng đứng xuống phía lối đi. Mỗi đèn dùng `SpotLight3D` màu `#FFD3A0`, năng lượng 4,5, tầm 5 m và góc 50°. Không bật bóng động. Lớp nhận sáng riêng gồm mặt sàn tầng 2, tường hành lang, vòm và lan can. Nhân vật vẫn nhận ánh sáng chung.
+
+Lan can dùng chung một ảnh màu 512 × 512 lấy vân từ Wood051, dùng lại bản đồ pháp tuyến và độ nhám. Nan gỗ sồi màu mật ong `#C99A68`, tay vịn `#A57245`, đế `#AE7F52`. Giữ nguyên hình học, va chạm và ánh sáng môi trường. Khi dựng lại, bảng kê tự đồng bộ số bàn, đèn bàn, tủ và kệ đã giảm từ đợt dọn phòng tập kết.
+
+### Kiểm tra hình ảnh
+
+[So sánh toàn bộ, trước bên trái và sau bên phải](images/upper-light-comparison.png) · [12 góc dọc lan can](images/upper-light-motion.png)
+
+Chụp bằng Godot 4.7.2 GL Compatibility, 1280 × 720, cố định camera và ánh sáng nền. Mỗi hàng đo cùng hình chữ nhật trên hai ảnh, tọa độ tính từ góc trên trái. Giá trị là trung bình 0,2126 R + 0,7152 G + 0,0722 B trên thang 0–255 của ảnh chụp.
+
+| Vùng đo | x, y · rộng × cao (px) | Trước | Sau |
+|---|---|---:|---:|
+| Trần trên đèn A | 600, 152 · 45 × 45 | [160,3](images/upper-light-ceiling-before.png) | [72,3](images/upper-light-ceiling-after.png) |
+| Sàn hành lang A | 533, 493 · 49 × 36 | [45,7](images/upper-light-A-before.png) | [114,3](images/upper-light-A-after.png) |
+| Sàn hành lang B | 690, 493 · 49 × 36 | [40,1](images/upper-light-B-before.png) | [111,6](images/upper-light-B-after.png) |
+| Sàn hành lang C | 525, 493 · 49 × 36 | [78,8](images/upper-light-C-before.png) | [147,4](images/upper-light-C-after.png) |
+| Tay vịn | 330, 280 · 240 × 25 | [29,0](images/upper-light-oak-before.png) | [60,3](images/upper-light-oak-after.png) |
+| Nan | 476, 390 · 9 × 15 | 42,0 | 80,6 |
+| Đế | 330, 459 · 240 × 24 | 30,8 | 65,0 |
+
+Ở mỗi phòng tranh, ảnh nhìn về mặt trong tường treo đèn khi bật và tắt cả ba nguồn sáng có cùng SHA-256. Khi kiểm tra dọc lan can qua 12 vị trí cách nhau 0,5 m, không thấy vạch chồng mặt ở viền.
+
+### Kiểm tra tự động
+
+- `prepare_courtyard_palette.gd -- --check` xác nhận đủ 14 vật liệu. `apply_environment_art.gd -- --check` đạt cả 9 scene.
+- `verify_environment_art.gd` đạt 150/150, gồm hướng chiếu, vùng nhận sáng và ba sắc độ gỗ. `verify_courtyard_palette.gd` đạt 52/52.
+- `tests/test_scene.tscn` chạy với `--headless --fixed-fps 60`, trả mã 0 và báo `All tests passed`. Các lượt headless có cảnh báo về kho chứng chỉ Windows. Công cụ dựng bảng màu đọc trực tiếp ảnh nguồn khi kiểm tra ngoại tuyến.
+
+### Thời gian khung hình
+
+Đo xen kẽ bản gốc và bản mới trên RTX 3050 Laptop, GL Compatibility ở 1280 × 720, tắt VSync, dừng xử lý gameplay. Với mỗi góc, làm nóng 40 khung hình rồi lấy 120 mẫu mỗi lượt. Bảng ghi trung vị của ba lượt cho từng chỉ số, đơn vị ms.
+
+| Góc | Trung vị trước → sau | p95 trước → sau |
+|---|---:|---:|
+| Hành lang A | 5,45 → 4,14 | 11,23 → 7,83 |
+| Hành lang C | 6,29 → 4,59 | 12,28 → 9,32 |
+| Lan can | 8,52 → 4,89 | 16,79 → 11,85 |
+
+Lượt đầu dao động lớn, nhất là tại hành lang A với p95 tăng từ 26,14 lên 34,68 ms. Hai lượt tiếp theo đều thấp hơn ở cả ba góc. Chưa thấy mức chậm lặp lại. Các số này chỉ phản ánh ba góc chụp trên máy thử. Log đo và ảnh kiểm tra ánh sáng lọt qua tường nằm ở `.local/venetian-night-v2/upper-light/`.
