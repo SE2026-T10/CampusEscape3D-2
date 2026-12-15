@@ -144,3 +144,19 @@ Kiá»ƒm tra dá»±ng láº¡i cáº£ chÃ­n scene Ä‘áº¡t. Bá»™ kiá»ƒm tra mÃ´i trÆ°á»ng 
 Web Godot 4.7.2 giáº£m tá»« 208.556.180 xuá»‘ng 186.574.280 byte, tiáº¿t kiá»‡m 21.981.900 byte (20,96 MiB, 10,54%). Má»¥c cÃ¢y, lÃ¡ LOD vÃ  dÆ°Æ¡ng xá»‰ biáº¿n máº¥t khá»i báº£ng kÃª PCK. Bá»™ cháº­u cÃ²n 13 má»¥c nguá»“n/import khoáº£ng 5,34 MiB cho cÃ¢y sáº£nh. TrÃ¬nh kiá»ƒm tra PCK táº£i thÃ nh cÃ´ng cáº£ chÃ­n scene.
 
 Cáº£ hai cháº¿ Ä‘á»™ vÃ o Ä‘Æ°á»£c tá»« menu Web trÃªn Edge headless. Console ghi cáº£nh bÃ¡o pointer lock khi vÃ o mÃ n trÃªn Edge headless. KhÃ´ng phÃ¡t hiá»‡n bÃ¡o lá»—i thiáº¿u tÃ i nguyÃªn trong hai lÆ°á»£t má»Ÿ mÃ n.
+
+## Giai do?n H · Ánh sáng n?i th?t
+
+B?n dèn chùm b? sung ? s?nh, Ğiêu kh?c, L?ch s? và phòng nhân viên. Phòng d?ch v? dùng dèn tr?n s?n có, kho ph? dùng dèn công v?, phòng nhân viên gi? dèn bàn. Ğèn chùm chi?u t?a t? c?m bóng và thay các dèn r?i riêng vào hi?n v?t. Ba dèn hành lang dùng cùng cao d? và cu?ng d? 2,0. Ğèn B d?ch t?i Z=15, dèn C t?i X=19.
+
+[?nh d?i chi?u](images/stage-h) có các góc t?i phòng A, L?ch s?, d?ch v? và sân. ?nh t?t ngu?n sáng dèn chùm ? phòng A cho th?y dèn hành lang v?n t?o vùng sáng nh? trên tr?n. Các ?nh 1280 × 720 còn l?i n?m trong thu m?c k?t qu? local.
+
+| Góc do | Tru?c, median / p95 (ms) | Sau, median / p95 (ms) |
+| --- | ---: | ---: |
+| Phòng A | 5,86 / 9,21 | 3,74 / 6,07 |
+| L?ch s? | 6,18 / 9,01 | 7,85 / 15,04 |
+| Sân | 10,72 / 16,82 | 9,00 / 12,14 |
+
+M?i góc l?y trung v? c?a ba lu?t, m?i lu?t 120 khung hình trên Godot Compatibility và RTX 3050. Có ti?n trình ki?m th? ch?y song song nên phép do ch? mang tính tham kh?o. Góc L?ch s? tang p95 trong l?n do này.
+
+Ki?m tra môi tru?ng d?t 117/117, h?i quy vòm d?t 32/32, tuong tác hi?n v?t d?t 32/32. Gói Web 180.454.896 byte t?i d? 9 scene. Hai ch? d? ISG vào du?c t? menu Edge headless, v?i c?nh báo khóa chu?t c?a trình duy?t.

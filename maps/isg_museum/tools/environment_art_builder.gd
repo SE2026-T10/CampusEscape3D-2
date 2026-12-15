@@ -1122,6 +1122,7 @@ func apply_to_main(scene: Node3D, layout: Dictionary) -> void:
 	var warm_glass := colour(Color("#ffe0b7"))
 	warm_glass.emission_enabled = true
 	warm_glass.emission = warm_glass.albedo_color
+	warm_glass.emission_energy_multiplier = 1.35
 	for fixture in lighting.chandeliers:
 		build_chandelier(interiors,fixture,metal,warm_glass)
 
@@ -1137,13 +1138,13 @@ func build_chandelier(parent: Node3D, config: Dictionary, metal: Material, glass
 		box(arm,"Support",Vector3(.42,.04,.045),Vector3(.21,0,0),metal)
 		box(arm,"Socket",Vector3(.11,.05,.11),Vector3(.42,.045,0),metal)
 		box(arm,"Glass",Vector3(.095,.15,.095),Vector3(.42,.14,0),glass)
-	var light := SpotLight3D.new()
+	var light := OmniLight3D.new()
 	light.position.y = .12
-	light.rotation.x = -PI/2
 	light.light_color = glass.albedo_color
 	light.light_energy = config.energy
-	light.spot_range = config.range
-	light.spot_angle = 70.0
+	light.omni_range = config.range
+	light.omni_attenuation = 1.5
+	light.light_specular = .35
 	light.shadow_enabled = false
 	add(fixture,light,"Light")
 
