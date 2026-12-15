@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://maps/isg_museum/scenes/stair_b_door.tscn" id="wide_stair"]
 [ext_resource type="PackedScene" path="res://shared/scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://shared/scripts/game/game_flow.gd" id="2_game_flow"]
 [ext_resource type="Script" path="res://maps/isg_museum/scripts/contract_menus.gd" id="3_game_menus"]
@@ -1148,6 +1149,18 @@ door_name = "Cửa chính bảo tàng"
 [node name="GalleryB" type="Area3D" parent="NavigationRegion3D/Doors" unique_id=1926861105 instance=ExtResource("18_door")]
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 27, 4.5, 10)
 script = ExtResource("12_ks0v8")
+
+[node name="StairA" type="Area3D" parent="NavigationRegion3D/Doors" instance=ExtResource("18_door")]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 9, 0, 27)
+script = ExtResource("12_ks0v8")
+mode = 2
+door_name = "Cửa thang A"
+
+[node name="StairB" type="Area3D" parent="NavigationRegion3D/Doors" instance=ExtResource("wide_stair")]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 27, 0, 3)
+script = ExtResource("12_ks0v8")
+mode = 2
+door_name = "Cửa thang B"
 
 [node name="Service" type="Area3D" parent="NavigationRegion3D/Doors" unique_id=211117745 instance=ExtResource("18_door")]
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 27, 0, 27)

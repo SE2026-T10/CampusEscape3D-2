@@ -20,6 +20,12 @@ func collision_rows(scene: Node3D) -> Dictionary:
 	var result := {}
 	for node in scene.find_children("*","Node3D",true,false):
 		if not node is CollisionShape3D and not node is CollisionObject3D: continue
+		var path := String(scene.get_path_to(node))
+		# Redesigned systems have their own dimensional and traversal checks.
+		if path.begins_with("EnvironmentArt/Balustrades/") or path.begins_with("Cover/Restoration"):
+			continue
+		if path.get_slice("/",0) in ["StairA","StairB"] and path.get_slice("/",1) in ["LowerRamp","UpperRamp","SlopeRail0","SlopeRail1","UpperLandingRail","MidLanding"]:
+			continue
 		var row := node.get_class()+str(Registry.relative_transform(scene,node))
 		if node is CollisionShape3D: row += Apply.resource_key(node.shape)+str(node.disabled)
 		if node is CollisionObject3D: row += str(node.collision_layer)+str(node.collision_mask)
@@ -30,11 +36,16 @@ func run(host: Node) -> Array[String]:
 	var tree := host.get_tree()
 	var geometry: Node3D = load(BASE+"scenes/museum_geometry.tscn").instantiate()
 	var baseline: Node3D = load(BASE+"docs/reports/post-b-fixes-v1/snapshots/before-source/museum_geometry.tscn").instantiate()
+	for id in ["StairA","StairB"]:
+		var stair := geometry.get_node(id)
+		check(stair.get_node("UpperLandingRail").get_child_count()==13 and not stair.has_node("SlopeRail0") and not stair.has_node("SlopeRail1"),"Open landing guard and clear flights "+id)
+	check(geometry.get_node("EnvironmentArt/Balustrades").find_children("*","CollisionShape3D",true,false).size()==192,"Four sides with 38 spindles and ten bars each")
+	check(not geometry.has_node("Cover/RestorationWest") and not geometry.has_node("Cover/RestorationEast"),"No depot blockers remain")
 	var old := collision_rows(baseline)
 	var current := collision_rows(geometry)
 	var preserved := true
 	for path in old: preserved = preserved and current.get(path,"")==old[path]
-	check(preserved,"Every pre-fix body/shape keeps its exact path, transform, layer and shape")
+	check(preserved,"Every unchanged body/shape keeps its exact path, transform, layer and shape")
 	var extra := 0
 	var additions_valid := true
 	for path in current:
@@ -44,7 +55,7 @@ func run(host: Node) -> Array[String]:
 		var body := node if node is StaticBody3D else node.get_parent()
 		additions_valid = additions_valid and body is StaticBody3D and body.get_meta("arch_spandrel_collision",false)
 		additions_valid = additions_valid and String(path).begins_with("EnvironmentArt/Arcade/") and ("/Spandrel/World" in path or "/SpandrelCorner" in path)
-	check(additions_valid and extra==104,"Exactly 48 new masonry bodies and 56 shapes are permitted; no other collision additions")
+	check(additions_valid and extra==104,"Exactly 48 new masonry bodies and 56 shapes are permitted; outside the redesigned rails, stairs and depot")
 	check(Art.new().validate_arcade_joints(geometry.get_node("EnvironmentArt/Arcade")).is_empty(),"Original columns, spring points and arch joints remain aligned")
 	var role_count := 0
 	for node in geometry.get_node("EnvironmentArt/Arcade").get_children():

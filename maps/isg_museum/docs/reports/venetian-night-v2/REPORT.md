@@ -160,3 +160,47 @@ B?n d�n ch�m b? sung ? s?nh, �i�u kh?c, L?ch s? v� ph�ng nh�n vi�n. Ph�ng d?ch v
 M?i g�c l?y trung v? c?a ba lu?t, m?i lu?t 120 khung h�nh tr�n Godot Compatibility v� RTX 3050. C� ti?n tr�nh ki?m th? ch?y song song n�n ph�p do ch? mang t�nh tham kh?o. G�c L?ch s? tang p95 trong l?n do n�y.
 
 Ki?m tra m�i tru?ng d?t 117/117, h?i quy v�m d?t 32/32, tuong t�c hi?n v?t d?t 32/32. G�i Web 180.454.896 byte t?i d? 9 scene. Hai ch? d? ISG v�o du?c t? menu Edge headless, v?i c?nh b�o kh�a chu?t c?a tr�nh duy?t.
+
+
+## Sân trong, phòng tập kết và cầu thang · 15/12/2026
+
+Godot 4.7.2 GL Compatibility, 1280 × 720, cùng góc máy và ánh sáng. Bảo vệ và nhãn gỡ lỗi có thể khác vị trí.
+
+| Góc máy | 26d2e44 | Bản mới |
+|---|---|---|
+| Áp phích dịch vụ | [Trước](images/architecture-01-before.png) | [Sau](images/architecture-01-after.png) |
+| Mép sàn trên vòm | [Trước](images/architecture-02-before.png) | [Sau](images/architecture-02-after.png) |
+| Tường và hàng cây | [Trước](images/architecture-03-before.png) | [Sau](images/architecture-03-after.png) |
+| Lan can gỗ | [Trước](images/architecture-04-before.png) | [Sau](images/architecture-04-after.png) |
+| Gờ đặt T2 và cửa sổ | [Trước](images/architecture-05-before.png) | [Sau](images/architecture-05-after.png) |
+| Sàn phòng tập kết | [Trước](images/architecture-06-before.png) | [Sau](images/architecture-06-after.png) |
+| Thang A | [Trước](images/architecture-07-before.png) | [Sau](images/architecture-07-after.png) |
+| Thang B | [Trước](images/architecture-08-before.png) | [Sau](images/architecture-08-after.png) |
+| Cửa từ sảnh | [Trước](images/architecture-09-before.png) | [Sau](images/architecture-09-after.png) |
+| Cửa từ Lịch sử | [Trước](images/architecture-10-before.png) | [Sau](images/architecture-10-after.png) |
+
+- Mỗi cạnh sân có 5 nhịp và 38 nan gỗ. Giữ vùng che khi cúi. Áp phích nằm đối diện quầy, bên cạnh cửa dịch vụ.
+- Gờ T2 cách cửa sổ 3 m. E giao tranh, Q đặt tạm. Hai cửa thang mở tự do. Dựng lại cửa B rộng 2 m bằng build_geometry.gd -- --refresh-stairs rồi chạy bake_navigation.gd. Phân vùng monotone giữ chiếu nghỉ B khi cửa đóng.
+- Kiểm tra dựng lại qua 9 scene. Lối đi và tuần tra qua 118/118 mục, dịch vụ 31/31, vận chuyển T2 83/83.
+- Gói Web 181.237.556 byte trước nén HTTP, tăng 782.660 byte (0,75 MiB) so với mốc lịch sử h-web 180.454.896 byte. Kiểm tra trực tiếp PCK bằng Godot headless xác nhận hai chế độ với 9 và 0 bảo vệ, hai cửa, áp phích và gờ T2. Kiểm tra đóng gói đạt 9/9 scene. Chưa thử trực tiếp trên trình duyệt.
+- Môi trường 130/130, phối màu 51/51, hồi quy kiến trúc và cửa 36/36. Lượt đầu phát hiện thang B mất đường đi và kiểm tra cũ giả định có trụ đá giữa nhịp. Sau khi bake lại và kiểm tra đúng vị trí nan gỗ, cả hai thang có đường riêng giữa hai tầng.
+
+### Thời gian khung hình
+
+Godot GL Compatibility trên RTX 3050 Laptop, 1280 × 720. Mỗi góc làm nóng 45 khung rồi đo 3 lượt × 120 khung. Bảng ghi trung vị của ba kết quả từng chỉ số theo ms. Runner tích hợp chạy đồng thời nên số đo có nhiễu, đặc biệt tại lan can có một lượt p95 đạt 15,27 ms.
+
+| Góc | Trung vị trước → sau | p95 trước → sau |
+|---|---|---|
+| Sân | 2,31 → 2,77 | 3,17 → 3,49 |
+| Lan can | 3,46 → 3,76 | 7,49 → 4,53 |
+| Tập kết | 1,87 → 1,74 | 2,57 → 3,14 |
+
+Đo lại sau khi dừng runner, cùng cấu hình và cách tổng hợp. Thời gian ở lan can dao động mạnh, cần theo dõi trên Web.
+
+| Góc | Trung vị trước → sau (ms) | p95 trước → sau (ms) |
+|---|---|---|
+| Sân | 3,16 → 2,52 | 5,93 → 3,09 |
+| Lan can | 3,37 → 4,22 | 4,13 → 11,78 |
+| Tập kết | 1,71 → 1,72 | 2,27 → 2,19 |
+
+Runner tích hợp tests/test_scene.tscn ban đầu báo hai lỗi lưu thiết lập HUD Expanded Library. Bài HUD độc lập và lượt chạy lại toàn bộ với APPDATA trỏ đến .local/architecture-user đều đạt. Godot 4.7.2 --headless --fixed-fps 60 trả mã 0 và in All tests passed. Log ở .local/architecture-final-runner.log.

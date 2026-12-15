@@ -26,6 +26,9 @@ func _bake() -> void:
 	var region := level.get_node("NavigationRegion3D") as NavigationRegion3D
 	# Include closed door panels under this region. Runtime links only bridge
 	# their baked gaps after the corresponding door has actually opened.
+	# Closed stair doors isolate the small switchback landings during baking.
+	region.navigation_mesh.region_min_size = 0.0
+	region.navigation_mesh.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_MONOTONE
 	region.navigation_mesh.agent_height = 1.8
 	region.navigation_mesh.agent_radius = 0.4
 	region.navigation_mesh.agent_max_climb = 0.25

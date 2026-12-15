@@ -10,6 +10,10 @@ func collision_signature(scene: Node3D) -> String:
 	var rows: Array[String] = []
 	for node in scene.find_children("*","Node3D",true,false):
 		var path := str(scene.get_path_to(node))
+		if path.begins_with("EnvironmentArt/Balustrades/") or path.begins_with("Cover/Restoration"):
+			continue
+		if path.get_slice("/",0) in ["StairA","StairB"] and path.get_slice("/",1) in ["LowerRamp","UpperRamp","SlopeRail0","SlopeRail1","UpperLandingRail","MidLanding"]:
+			continue
 		if path.split("/").size() > 1 and path.split("/")[0] == "FrontYard" and path.split("/")[1] in ["Planter7","Planter8","Planter9","Planter10"]:
 			continue # Exactly the four requested exterior bodies, including shapes.
 		if node.get_meta("arch_spandrel_collision",false) or node.get_parent().get_meta("arch_spandrel_collision",false):
@@ -126,7 +130,7 @@ func _run() -> void:
 		check(once == Apply.signature(scene),"Second art pass preserves nodes, resources and colliders: "+id)
 		if id == "museum_geometry":
 			var baseline := load(Art.BASE+"docs/reports/environment-art-v1_1/snapshots/before-source/museum_geometry.tscn").instantiate() as Node3D
-			check(collision_signature(baseline) == collision_signature(scene),"Old collision matches v1 excluding four removed planters and explicitly tagged new spandrels")
+			check(collision_signature(baseline) == collision_signature(scene),"Unchanged collision matches v1 outside redesigned stairs, rails, depot and garden additions")
 			check(builder.validate_arcade_joints(scene.get_node("EnvironmentArt/Arcade")).is_empty(),"Saved transformed arcade spring points join actual capitals")
 			check(not scene.has_node("FrontYard/Planter7") and not scene.has_node("FrontYard/Planter8") and not scene.has_node("FrontYard/Planter9") and not scene.has_node("FrontYard/Planter10"),"Exactly four exterior planter bodies removed")
 			baseline.free()
@@ -225,7 +229,11 @@ func _run() -> void:
 	check(await walk(player,route),"Player completes the full fountain ring without snagging or falling")
 	check(not ray(Vector3(15,1,8),Vector3(15,1,10)).is_empty(),"Dense hedge blocks actual sight ray")
 	check(ray(Vector3(18.5,5.1,8),Vector3(18.5,5.1,10)).is_empty(),"Visible balustrade gap passes sight ray")
-	check(not ray(Vector3(18,5.1,8),Vector3(18,5.1,10)).is_empty(),"Stone balustrade post blocks sight ray")
+	check(not ray(Vector3(18.1325,5.1,8),Vector3(18.1325,5.1,10)).is_empty(),"Wood spindle blocks sight ray")
+	check(not geometry.has_node("Cover/RestorationWest") and not geometry.has_node("Cover/RestorationEast"),"Depot floor is clear")
+	for id in ["StairA","StairB"]:
+		var stair := geometry.get_node(id)
+		check(not stair.has_node("SlopeRail0") and not stair.has_node("SlopeRail1") and is_equal_approx(stair.get_node("LowerRamp/Collision").shape.size.z,2.7) and is_equal_approx(stair.get_node("UpperRamp/Collision").shape.size.z,2.7),"Full-width stair flights "+id)
 	var correct_layers := true
 	for body in geometry.find_children("*","CollisionObject3D",true,false):
 		correct_layers = correct_layers and (body.collision_layer == 1 or body is Area3D)

@@ -289,7 +289,6 @@ func build_interior_finishes(scene: Node3D, art: Node3D, layout: Dictionary) -> 
 
 func build_stair_finishes(scene: Node3D, art: Node3D, step_count: int) -> void:
 	var palette := Gardner.new()
-	var walnut := palette.material_for_role("walnut_wood")
 	var stone := palette.material_for_role("architectural_stone")
 	var trim := SurfaceTool.new()
 	trim.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -300,11 +299,6 @@ func build_stair_finishes(scene: Node3D, art: Node3D, step_count: int) -> void:
 			var ramp_name := "LowerRamp" if flight == 0 else "UpperRamp"
 			var ramp := stair.get_node(ramp_name) as Node3D
 			var ramp_size: Vector3 = ramp.get_node("Collision").shape.size
-			var rail := stair.get_node("SlopeRail%d" % flight) as Node3D
-			var rail_size: Vector3 = rail.get_node("Collision").shape.size
-			var cap := box(art, "%sRailCap%d" % [stair_id,flight],
-				Vector3(rail_size.x,.065,rail_size.z),rail.position+rail.transform.basis.y*(rail_size.y/2-.031),walnut)
-			cap.rotation = rail.rotation
 			var steps := stair.get_node(ramp_name+"Steps") as MeshInstance3D
 			var bounds := steps.get_aabb()
 			var direction := 1.0 if ramp.rotation.z>0 else -1.0

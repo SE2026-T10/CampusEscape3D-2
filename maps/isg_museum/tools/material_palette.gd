@@ -26,8 +26,7 @@ static func apply_geometry(scene: Node3D) -> void:
 			_set_material(scene, stairs + "/" + part + "/Mesh", MARBLE)
 		for part in ["LowerRampSteps", "UpperRampSteps"]:
 			_apply_tree(scene.get_node(stairs+"/"+part), MARBLE)
-		for part in ["UpperLandingRail", "SlopeRail0", "SlopeRail1"]:
-			_set_material(scene, stairs + "/" + part + "/Mesh", STEEL)
+		_apply_tree(scene.get_node(stairs+"/UpperLandingRail"), WOOD)
 	for body in scene.get_node("Cover").get_children():
 		_apply_tree(body, WOOD if str(body.name).begins_with("Restoration") else MARBLE)
 	for child in scene.get_node("Courtyard").get_children():

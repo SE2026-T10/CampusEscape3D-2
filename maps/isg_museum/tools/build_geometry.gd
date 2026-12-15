@@ -111,10 +111,10 @@ func ramp(parent: Node, node_name: String, start: Vector3, end: Vector3) -> void
 	if absf(angle) > PI/2:
 		angle -= signf(angle)*PI
 	var normal := Vector3(-sin(angle), cos(angle), 0)
-	var body := box(parent, node_name, Vector3(delta.length(), 0.16, 2.2),
+	var body := box(parent, node_name, Vector3(delta.length(), 0.16, 2.7),
 		(start+end)/2-normal*0.08, upper_mat, Vector3(0, 0, angle))
 	body.get_node("Mesh").hide()
-	build_stair_steps(parent, node_name+"Steps", start, end, 2.2, int(preload("res://maps/isg_museum/tools/environment_art_builder.gd").new().load_layout().visual_feedback.stair_steps))
+	build_stair_steps(parent, node_name+"Steps", start, end, 2.7, int(preload("res://maps/isg_museum/tools/environment_art_builder.gd").new().load_layout().visual_feedback.stair_steps))
 
 
 func build_stair_steps(parent: Node, id: String, start: Vector3, end: Vector3, width: float, count: int) -> void:
@@ -137,36 +137,36 @@ func build_stair_steps(parent: Node, id: String, start: Vector3, end: Vector3, w
 func stairs(node_name: String, mirror: bool) -> void:
 	var stair := group(node_name)
 	# A: lower east->west, midlanding, upper west->east. B mirrors in X.
-	var low_start := Vector3(7, 0, 28.25)
-	var low_end := Vector3(2, 2.25, 28.25)
-	var high_start := Vector3(2, 2.25, 25.75)
-	var high_end := Vector3(7, 4.5, 25.75)
+	var low_start := Vector3(7, 0, 28.5)
+	var low_end := Vector3(2, 2.25, 28.5)
+	var high_start := Vector3(2, 2.25, 25.5)
+	var high_end := Vector3(7, 4.5, 25.5)
 	if mirror:
-		low_start = Vector3(29, 0, 4.25)
-		low_end = Vector3(34, 2.25, 4.25)
-		high_start = Vector3(34, 2.25, 1.75)
-		high_end = Vector3(29, 4.5, 1.75)
+		low_start = Vector3(29, 0, 4.5)
+		low_end = Vector3(34, 2.25, 4.5)
+		high_start = Vector3(34, 2.25, 1.5)
+		high_end = Vector3(29, 4.5, 1.5)
 	ramp(stair, "LowerRamp", low_start, low_end)
 	ramp(stair, "UpperRamp", high_start, high_end)
 	if mirror:
-		slab(stair, "MidLanding", 34, 35.6, 0.65, 5.35, 2.25, upper_mat)
+		slab(stair, "MidLanding", 34, 35.85, 0.15, 5.85, 2.25, upper_mat)
 	else:
-		slab(stair, "MidLanding", 0.4, 2, 24.65, 29.35, 2.25, upper_mat)
+		slab(stair, "MidLanding", 0.15, 2, 24.15, 29.85, 2.25, upper_mat)
 	# Solid centre divider prevents cutting sideways between flights at different heights.
 	box(stair, "CentreDivider", Vector3(5, 5.7, 0.3),
 		Vector3(31.5, 2.85, 3) if mirror else Vector3(4.5, 2.85, 27), stone)
 	# Upper vestibule cannot drop into lower flight; upper flight remains open.
-	box(stair, "UpperLandingRail", Vector3(0.16, 1.2, 3),
-		Vector3(29, 5.1, 4.5) if mirror else Vector3(7, 5.1, 28.5), brass)
-	# Rails along the outer edges of both inclined flights.
+	var rail := Node3D.new()
+	attach(stair,rail,"UpperLandingRail")
+	rail.position = Vector3(29,4.5,4.5) if mirror else Vector3(7,4.5,28.5)
 	for i in 2:
-		var a := low_start if i == 0 else high_start
-		var b := low_end if i == 0 else high_end
-		var slope := atan2((b-a).y, (b-a).x)
-		if absf(slope) > PI/2:
-			slope -= signf(slope)*PI
-		var p := (a+b)/2 + Vector3(0, 0.7, 1.18 if i == 0 else -1.18)
-		box(stair, "SlopeRail%d" % i, Vector3((b-a).length(), 1.2, 0.12), p, brass, Vector3(0,0,slope))
+		box(rail,"Bar%d"%i,Vector3(.16,.14,2.7),Vector3(0,.07+i*1.06,0),brass)
+	for i in 11:
+		box(rail,"Post%d"%i,Vector3(.09,.92,.09),Vector3(0,.6,(i-5)*.25),brass)
+	var sign_at := Vector3(26.8,3.12,3) if mirror else Vector3(9.2,3.12,27)
+	staff_visual(stair,"Plaque",Vector3(.04,.36,1.14),sign_at,preload("res://maps/isg_museum/tools/courtyard_palette.gd").new().material_for_role("door_brass"))
+	label(stair,"StairSign","THANG B" if mirror else "THANG A",sign_at+Vector3(-.03 if mirror else .03,0,0),-PI/2 if mirror else PI/2)
+	stair.get_node("StairSign").pixel_size = .0026
 
 
 func front_yard() -> void:
@@ -395,6 +395,30 @@ func storage_interior() -> void:
 
 
 func _build() -> void:
+	if "--refresh-stairs" in OS.get_cmdline_user_args():
+		geometry.free()
+		geometry = (load(OUTPUT) as PackedScene).instantiate()
+		for id in ["StairA","StairB"]:
+			geometry.get_node(id).free()
+			stairs(id,id=="StairB")
+		var door := (load("res://maps/isg_museum/scenes/museum_door.tscn") as PackedScene).instantiate()
+		door.scene_file_path = ""
+		var panel := door.get_node("Panel/MeshInstance3D") as MeshInstance3D
+		panel.mesh = panel.mesh.duplicate()
+		panel.mesh.size.x = 2.0
+		for path in ["Panel/CollisionShape3D","CollisionShape3D"]:
+			var shape := door.get_node(path) as CollisionShape3D
+			shape.shape = shape.shape.duplicate()
+			shape.shape.size.x = 2.0
+		var builder := preload("res://maps/isg_museum/tools/environment_art_builder.gd").new()
+		builder.apply_to_door(door,builder.load_layout())
+		var packed := PackedScene.new()
+		if packed.pack(door)!=OK or ResourceSaver.save(packed,"res://maps/isg_museum/scenes/stair_b_door.tscn")!=OK:
+			quit(1)
+			return
+		door.free()
+		save_geometry()
+		return
 	if "--refresh-depot" in OS.get_cmdline_user_args():
 		geometry.free()
 		geometry = (load(OUTPUT) as PackedScene).instantiate()
@@ -551,6 +575,8 @@ func _build() -> void:
 
 
 func save_geometry() -> void:
+	for id in ["Signs/A0","Signs/B0"]:
+		if geometry.has_node(id): geometry.get_node(id).free()
 	Palette.apply_geometry(geometry)
 	var art := preload("res://maps/isg_museum/tools/environment_art_builder.gd").new()
 	art.apply_to_geometry(geometry, art.load_layout())

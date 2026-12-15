@@ -193,8 +193,13 @@ func _run() -> void:
 	for sample in [Vector3(4.5,8,28.25),Vector3(4.5,8,25.75),Vector3(31.5,8,4.25),Vector3(31.5,8,1.75)]:
 		hit = ray(sample, sample-Vector3(0,10,0))
 		check(not hit.is_empty() and hit.position.y < 4, "Open stair headroom above " + str(sample))
-	for edge in [[Vector3(18,5,8),Vector3(18,5,10)], [Vector3(18,5,22),Vector3(18,5,20)], [Vector3(11,5,15),Vector3(13,5,15)], [Vector3(25,5,15),Vector3(23,5,15)]]:
+	for edge in [[Vector3(18,5.58,8),Vector3(18,5.58,10)], [Vector3(18,5.58,22),Vector3(18,5.58,20)], [Vector3(11,5.58,15),Vector3(13,5.58,15)], [Vector3(25,5.58,15),Vector3(23,5.58,15)]]:
 		check(not ray(edge[0],edge[1]).is_empty(), "Upper courtyard collision railing " + str(edge[0]))
+	for id in ["StairA","StairB"]:
+		var door := level.get_node("NavigationRegion3D/Doors/"+id)
+		check(not door.is_open and not door.get_node("Passage").enabled,"Stair door starts closed "+id)
+		await use_door(door,Vector3(10.5,0,27) if id=="StairA" else Vector3(25.5,0,3))
+		check(door.is_open and door.get_node("Passage").enabled,"Stair door opens freely "+id)
 	var spawn := exterior_spawn
 	# This suite verifies traversal after access is earned; service/contract
 	# suites separately exercise refusal without V and the dialogue that grants it.
@@ -287,6 +292,7 @@ func _run() -> void:
 		for point in points:
 			local = local and (point.x < 9.5 and point.z > 23.5 if not mirror else point.x > 26.5 and point.z < 6.5)
 		var stair_name := "A" if not mirror else "B"
+		if not local: print("Actual route ",points)
 		check(local, "Stair " + stair_name + " navmesh connects both levels locally")
 		player.position = lower
 		player.velocity = Vector3.ZERO
