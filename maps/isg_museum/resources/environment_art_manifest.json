@@ -362,7 +362,7 @@
 		"corner_core_bottom": 3.55,
 		"corner_core_depth": 0.3,
 		"spandrel_top_y": [
-			4.5,
+			4.198,
 			9.12
 		]
 	},
@@ -640,18 +640,6 @@
 					"instances": 2,
 					"runtime_source": "res://maps/isg_museum/assets/models/storage/steel_frame_shelves_01/steel_frame_shelves_01_2k.gltf",
 					"triangles": 4348
-				}
-			}
-		},
-		"vegetation/potted_plant_01/potted_plant_01_2k.gltf": {
-			"instances": 2,
-			"selected_triangles_total": 21272,
-			"source_metadata": "res://maps/isg_museum/assets/models/vegetation/potted_plant_01/source.json",
-			"variants": {
-				"10636:derived/potted_plant_01.scn": {
-					"instances": 2,
-					"runtime_source": "res://maps/isg_museum/assets/models/derived/potted_plant_01.scn",
-					"triangles": 10636
 				}
 			}
 		}

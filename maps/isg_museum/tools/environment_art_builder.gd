@@ -40,7 +40,7 @@ func load_layout() -> Dictionary:
 	for light in [data.lighting.ambient,data.lighting.sun,data.lighting.courtyard]:
 		assert(light.energy >= 0 and light.color.size() == 3)
 	assert(data.lighting.sun.rotation_degrees.size() == 3)
-	assert(data.post_b.spandrel_top_y == [4.5,9.12])
+	assert(data.post_b.spandrel_top_y == [4.198,9.12])
 	return data
 
 func vec(values: Array) -> Vector3:
@@ -601,6 +601,8 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 	var gothic := "architecture/gothic_architectural_structures/gothic_architectural_structures.glb"
 	var mouldings := SurfaceTool.new()
 	mouldings.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var column_collars := SurfaceTool.new()
+	column_collars.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var collar := CylinderMesh.new()
 	collar.top_radius = .205
 	collar.bottom_radius = .205
@@ -608,6 +610,8 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 	collar.radial_segments = 12
 	collar.rings = 0
 	var arch_trim_profiles := {}
+	var lower_profile: Dictionary = layout.visual_feedback.duplicate()
+	lower_profile.arch_rise = layout.visual_feedback.lower_arch_rise
 	var trim_config: Dictionary = layout.visual_feedback.duplicate()
 	trim_config.arch_thickness = .038
 	trim_config.arch_depth = .018
@@ -631,7 +635,7 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 					continue
 				occupied_columns[p] = true
 				for height in [.23,2.94]:
-					mouldings.append_from(collar,0,Transform3D(Basis.IDENTITY,p+Vector3.UP*height))
+					column_collars.append_from(collar,0,Transform3D(Basis.IDENTITY,p+Vector3.UP*height))
 				place(arcade,"Column%d" % arcade.get_child_count(),gothic,Vector3(.55,3.05,.55),p,
 					0,["Object_4"],stone)
 				var body := StaticBody3D.new()
@@ -654,25 +658,28 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 				add(body,foot,"Foot")
 			for pair in [[.0,2.5],[2.5,4.72],[4.72,7.28],[7.28,9.5],[9.5,12.0]]:
 				var width: float = pair[1]-pair[0]
-				var arch := build_pointed_arch(width,layout.visual_feedback)
+				var arch_config: Dictionary = lower_profile if base_y == 0 else layout.visual_feedback
+				var arch := build_pointed_arch(width,arch_config)
 				add(arcade,arch,"Arch%d" % arcade.get_child_count())
 				assign_owners(arch,art.owner)
 				arch.position = Vector3(12+(pair[0]+pair[1])/2,base_y+3.05,9 if side == 0 else 21)
 				if side >= 2:
 					arch.position = Vector3(12 if side == 2 else 24,base_y+3.05,9+(pair[0]+pair[1])/2)
 					arch.rotation.y = PI/2
-				if not arch_trim_profiles.has(width):
+				var trim_key := Vector2(width,arch_config.arch_rise)
+				if not arch_trim_profiles.has(trim_key):
+					trim_config.arch_rise = arch_config.arch_rise
 					var profile := build_pointed_arch(width,trim_config)
-					arch_trim_profiles[width] = profile.get_node("Ribbon").mesh
+					arch_trim_profiles[trim_key] = profile.get_node("Ribbon").mesh
 					profile.free()
 				var inward := 1 if side in [0,2] else -1
 				var trim_transform := arch.transform
 				trim_transform.origin += arch.basis*Vector3(0,.038,inward*(layout.visual_feedback.arch_depth/2+.008))
 				trim_transform.basis.x *= .96
-				mouldings.append_from(arch_trim_profiles[width],0,trim_transform)
+				mouldings.append_from(arch_trim_profiles[trim_key],0,trim_transform)
 				var top: float = layout.post_b.spandrel_top_y[0 if base_y==0 else 1]
-				var spandrel := build_arch_spandrel(width,arch_profile(width,layout.visual_feedback),top-arch.position.y,
-					layout.visual_feedback,arch.transform,side,pair[0]==0,pair[1]==12)
+				var spandrel := build_arch_spandrel(width,arch_profile(width,arch_config),top-arch.position.y,
+					arch_config,arch.transform,side,pair[0]==0,pair[1]==12)
 				add(arch,spandrel,"Spandrel")
 				assign_owners(arch,art.owner)
 	var trim_mesh := MeshInstance3D.new()
@@ -680,6 +687,11 @@ func build_courtyard(scene: Node3D, art: Node3D, config: Dictionary, layout: Dic
 	trim_mesh.material_override = Gardner.new().material_for_role("architectural_stone")
 	trim_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add(art,trim_mesh,"ArcadeMouldings")
+	var collar_mesh := MeshInstance3D.new()
+	collar_mesh.mesh = column_collars.commit()
+	collar_mesh.material_override = trim_mesh.material_override
+	collar_mesh.cast_shadow = trim_mesh.cast_shadow
+	add(art,collar_mesh,"ColumnCollars")
 	# A small stone junction caps each unchanged column and closes the outer miter.
 	for base_y in [0.0,4.5]:
 		for corner in [Vector3(12,0,9),Vector3(24,0,9),Vector3(12,0,21),Vector3(24,0,21)]:
@@ -880,7 +892,7 @@ func build_hedge_shell(parent: Node3D, at: Vector3, size: Vector3, id: String, c
 	visual.material_override = hedge_material
 	add(parent,visual,"HedgeLeaves_"+id)
 
-func build_lantern(parent: Node3D, id: String, at: Vector3, tint: Color, metal: Material) -> void:
+func build_lantern(parent: Node3D, id: String, at: Vector3, tint: Color, metal: Material, mount := Vector3.ZERO) -> void:
 	var fixture := group(parent,"Lantern_"+id)
 	fixture.position = at
 	var glass := colour(tint)
@@ -893,8 +905,16 @@ func build_lantern(parent: Node3D, id: String, at: Vector3, tint: Color, metal: 
 	for x in [-.11,.11]:
 		for z in [-.11,.11]:
 			box(fixture,"Bar%d" % fixture.get_child_count(),Vector3(.025,.36,.025),Vector3(x,0,z),metal)
-	var direction := -1.0 if at.x < 18 else 1.0
-	box(fixture,"Bracket",Vector3(.34,.045,.045),Vector3(direction*.18,.05,0),metal)
+	if mount == Vector3.ZERO:
+		mount = Vector3(-.35 if at.x < 18 else .35,0,0)
+	if mount.y < 0:
+		box(fixture,"Post",Vector3(.065,-mount.y,.065),mount*.5,metal)
+		box(fixture,"Foot",Vector3(.23,.05,.23),mount+Vector3.UP*.025,metal)
+	else:
+		var arm := mount.abs()+Vector3(.045,.045,.045)
+		box(fixture,"Bracket",arm,mount*.5+Vector3.UP*.05,metal)
+		var plate := Vector3(.06,.28,.17) if mount.x != 0 else Vector3(.17,.28,.06)
+		box(fixture,"Plate",plate,mount*.9+Vector3.UP*.05,metal)
 
 func build_roof(art: Node3D, config: Dictionary, metal: Material) -> void:
 	var roof := group(art,"Roof")
@@ -1073,13 +1093,16 @@ func apply_to_main(scene: Node3D, layout: Dictionary) -> void:
 	sunlight.shadow_enabled = layout.quality.shadows and lighting.sun.shadows
 	var accents: Dictionary = lighting.courtyard_accents
 	var lights := replace_owned_visual(scene, "CourtyardAccents")
-	for position in accents.positions:
+	var metal := colour(Color(.16,.19,.19), .55)
+	for index in accents.positions.size():
+		var position: Array = accents.positions[index]
 		var lamp := OmniLight3D.new()
 		lamp.position = vec(position)
 		lamp.light_color = Color(accents.color)
 		lamp.light_energy = accents.energy
 		lamp.omni_range = accents.range
-		add(lights, lamp, "Accent%d" % lights.get_child_count())
+		add(lights, lamp, "Accent%d" % index)
+		build_lantern(lights,"Accent%d" % index,lamp.position,lamp.light_color,metal,vec(accents.mounts[index]))
 
 	var interiors := replace_owned_visual(scene, "InteriorLighting")
 	for fixture in lighting.interiors + lighting.route_lights:
@@ -1094,6 +1117,36 @@ func apply_to_main(scene: Node3D, layout: Dictionary) -> void:
 		# Local pools keep the existing directional shadow budget.
 		spot.shadow_enabled = false
 		add(interiors,spot,fixture.id)
+		if fixture.has("mount"):
+			build_lantern(interiors,fixture.id,origin,spot.light_color,metal,vec(fixture.mount))
+	var warm_glass := colour(Color("#ffe0b7"))
+	warm_glass.emission_enabled = true
+	warm_glass.emission = warm_glass.albedo_color
+	for fixture in lighting.chandeliers:
+		build_chandelier(interiors,fixture,metal,warm_glass)
+
+func build_chandelier(parent: Node3D, config: Dictionary, metal: Material, glass: StandardMaterial3D) -> void:
+	var fixture := group(parent,"Chandelier_"+config.id)
+	fixture.position = vec(config.position)
+	box(fixture,"CeilingPlate",Vector3(.3,.06,.3),Vector3(0,.705,0),metal)
+	box(fixture,"Stem",Vector3(.055,.72,.055),Vector3(0,.36,0),metal)
+	box(fixture,"Hub",Vector3(.23,.14,.23),Vector3.ZERO,metal)
+	for index in 6:
+		var arm := group(fixture,"Arm%d" % index)
+		arm.rotation.y = index*TAU/6.0
+		box(arm,"Support",Vector3(.42,.04,.045),Vector3(.21,0,0),metal)
+		box(arm,"Socket",Vector3(.11,.05,.11),Vector3(.42,.045,0),metal)
+		box(arm,"Glass",Vector3(.095,.15,.095),Vector3(.42,.14,0),glass)
+	var light := SpotLight3D.new()
+	light.position.y = .12
+	light.rotation.x = -PI/2
+	light.light_color = glass.albedo_color
+	light.light_energy = config.energy
+	light.spot_range = config.range
+	light.spot_angle = 70.0
+	light.shadow_enabled = false
+	add(fixture,light,"Light")
+
 
 func apply_to_door(scene: Node3D, _layout: Dictionary) -> void:
 	var panel := scene.get_node("Panel") as Node3D

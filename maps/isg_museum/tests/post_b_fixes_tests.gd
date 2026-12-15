@@ -85,6 +85,33 @@ func run(host: Node) -> Array[String]:
 			var shell_box: AABB = Registry.relative_transform(geometry,shell)*shell.get_aabb()
 			source_bounds_kept = source_bounds_kept and not source.visible and source_box.position.distance_to(shell_box.position)<.001 and source_box.size.distance_to(shell_box.size)<.001
 	check(source_bounds_kept,"Primitive slab bounds, underside and side faces survive top-face partitioning")
+	var slab := geometry.get_node("Floors/UpperWestMiddle/Mesh") as MeshInstance3D
+	var slab_bounds: AABB = Registry.relative_transform(geometry,slab)*slab.get_aabb()
+	var clearance_valid := true
+	var arcade := geometry.get_node("EnvironmentArt/Arcade")
+	var visuals := arcade.find_children("*","MeshInstance3D",true,false)
+	visuals.append(geometry.get_node("EnvironmentArt/ArcadeMouldings"))
+	for visual: MeshInstance3D in visuals:
+		if visual.mesh == null or (visual.name != "Ribbon" and visual.name != "ArcadeMouldings"
+				and visual.get_meta("material_role","") != "courtyard_plaster"):
+			continue
+		var at: Transform3D = Registry.relative_transform(geometry,visual)
+		for surface in visual.mesh.get_surface_count():
+			for point: Vector3 in visual.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				var height := (at*point).y
+				clearance_valid = clearance_valid and (height < slab_bounds.position.y or height > 7.5)
+	for shape: CollisionShape3D in arcade.find_children("*","CollisionShape3D",true,false):
+		if not shape.get_parent().get_meta("arch_spandrel_collision",false):
+			continue
+		var at: Transform3D = Registry.relative_transform(geometry,shape)
+		if at.origin.y >= 4.5:
+			continue
+		if shape.shape is ConcavePolygonShape3D:
+			for point: Vector3 in shape.shape.get_faces():
+				clearance_valid = clearance_valid and (at*point).y < slab_bounds.position.y
+		elif shape.shape is BoxShape3D:
+			clearance_valid = clearance_valid and at.origin.y+shape.shape.size.y/2 < slab_bounds.position.y
+	check(clearance_valid,"Lower arch, moulding and masonry collision end below the upper slab")
 	var cores_valid := true
 	for core in geometry.get_node("EnvironmentArt/Arcade").find_children("MasonryCore","CollisionShape3D",true,false):
 		var at: Transform3D = Registry.relative_transform(geometry,core)
