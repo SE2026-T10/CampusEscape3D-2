@@ -28,9 +28,9 @@ func install(level: Node3D) -> void:
 		if id.begins_with("t") or id in ["a2", "b2", "c2"]:
 			at.basis = exhibit.basis
 		if id.begins_with("s"):
-			at = exhibit.transform * Transform3D(Basis(Vector3.RIGHT, -0.35), Vector3(0, -0.66, 1.44))
+			at = exhibit.transform * Transform3D(Basis(Vector3.UP, PI / 2) * Basis(Vector3.RIGHT, -0.35), Vector3(1.08, -0.67, 0))
 		elif id.begins_with("h"):
-			at = exhibit.transform * Transform3D(Basis(Vector3.RIGHT, -0.95), Vector3(0, -0.09, 0.65))
+			at = exhibit.transform * Transform3D(Basis(Vector3.RIGHT, -0.95), Vector3(1.12 if id == "h1" else -1.12, -0.09, 0.28))
 		_plaque(exhibit.get_parent(), at, Catalog.CATALOG[id].name)
 	for path in ["Rope/Label3D", "Key/Label3D", "T2Depot/Label3D"]:
 		var label := objects.get_node_or_null(path) as Label3D
@@ -64,15 +64,15 @@ func install(level: Node3D) -> void:
 	_gate(service.get_node("TicketGate_B"), 1, service_panel)
 
 func _plaque(parent: Node3D, pose: Transform3D, caption: String) -> void:
-	var plate := _box(parent, Vector3(0.50, 0.13, 0.014), Vector3.ZERO, Color("#b39462"))
+	var plate := _box(parent, Vector3(0.75, 0.20, 0.014), Vector3.ZERO, Color("#dfbd83"))
 	plate.transform = pose
 	var text := Label3D.new()
 	text.text = caption
-	text.font_size = 36
-	text.pixel_size = minf(0.0017, 0.024 / caption.length())
+	text.font_size = 48
+	text.pixel_size = minf(0.0020, 0.027 / caption.length())
 	text.outline_size = 0
 	text.modulate = Color("#302318")
-	text.shaded = true
+	text.shaded = false
 	text.position.z = 0.012
 	plate.add_child(text)
 

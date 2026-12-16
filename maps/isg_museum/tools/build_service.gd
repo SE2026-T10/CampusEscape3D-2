@@ -120,13 +120,13 @@ func _build() -> void:
 	npc.get_node("WatchNotice").visible = false
 	sign_label(npc,"Name","NHÂN VIÊN SOÁT VÉ",Vector3(0,.65,0),-PI/2,.0018)
 	var map := interactive(scene,"WallMap",Vector3(32,1.65,24.3),Vector3(2.2,1.4,.22),"res://maps/isg_museum/scripts/service_map.gd")
-	map.set("prompt","Xem bản đồ hai tầng")
+	map.set("prompt","Xem bản đồ")
 	visual(map,"Frame",Vector3(2.3,1.5,.12),Vector3.ZERO,wood)
 	visual(map,"Paper",Vector3(2.15,1.35,.04),Vector3(0,0,.09),paper)
 	for x in [-.52,.52]:
 		visual(map,"Floor%d"%map.get_child_count(),Vector3(.8,.85,.02),Vector3(x,0,.12),metal)
 		visual(map,"Courtyard%d"%map.get_child_count(),Vector3(.3,.35,.02),Vector3(x,0,.14),blue)
-	sign_label(map,"Caption","M · BẢN ĐỒ HAI TẦNG\nE: XEM / LƯU",Vector3(0,.5,.16),0,.0016)
+	sign_label(map,"Caption","BẢN ĐỒ",Vector3(0,.5,.16),0,.0016)
 	ticket_door("TicketGate_A",Vector3(9,4.5,27),1.6)
 	ticket_door("TicketGate_B",Vector3(27,4.5,3),2.0)
 	Palette.apply_service(scene)

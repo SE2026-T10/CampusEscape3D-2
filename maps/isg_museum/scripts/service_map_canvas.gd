@@ -19,7 +19,7 @@ func _draw() -> void:
 		[Rect2(9,24,18,6),"SẢNH CHÍNH" if floor_index == 0 else "PHÒNG ĐỆM NAM"],
 	]
 	if floor_index == 0:
-		rooms.append([Rect2(27,18,9,6),"KHO PHỤ · DÂY"])
+		rooms.append([Rect2(27,18,9,6),"KHO PHỤ"])
 		rooms.append([Rect2(27,24,9,6),"DỊCH VỤ"])
 	else:
 		rooms.append([Rect2(27,18,9,12),"TẬP KẾT T2"])
@@ -44,8 +44,7 @@ func _draw() -> void:
 		draw_line(courtyard.get_center()+Vector2(-6,0)*scale_factor,courtyard.get_center()+Vector2(-2.8,0)*scale_factor,Color(0.71,0.67,0.56),2*scale_factor)
 		draw_line(courtyard.get_center()+Vector2(6,0)*scale_factor,courtyard.get_center()+Vector2(2.8,0)*scale_factor,Color(0.71,0.67,0.56),2*scale_factor)
 	else:
-		draw_string(font,courtyard.get_center()+Vector2(-60,0),"THÔNG TẦNG",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color.WHITE)
-		draw_string(font,courtyard.get_center()+Vector2(-62,24),"Không có sàn",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color.WHITE)
+		draw_string(font,courtyard.get_center()+Vector2(-52,5),"THÔNG TẦNG",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color.WHITE)
 	# White door gaps match the current authored room entrances.
 	for data in [[Vector2(15,6),true],[Vector2(23,6),true],[Vector2(9,9),false],[Vector2(9,19),false],[Vector2(27,10),false],[Vector2(27,27),false],[Vector2(9,27),false],[Vector2(27,3),false],[Vector2(18,24),true]]:
 		var at: Vector2 = origin+data[0]*scale_factor
@@ -56,7 +55,7 @@ func _draw() -> void:
 		draw_line(at-Vector2(0,.7)*scale_factor,at+Vector2(0,.7)*scale_factor,Color(0.65,0.65,0.52),5)
 		draw_string(font,origin+Vector2(17,29)*scale_factor,"LỐI VÀO",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color(0.12,0.15,0.12))
 	else:
-		draw_string(font,origin+Vector2(34.2,27)*scale_factor,"E →",HORIZONTAL_ALIGNMENT_LEFT,-1,17,Color(0.1,0.45,0.22))
+		draw_string(font,origin+Vector2(34.2,27)*scale_factor,"↗",HORIZONTAL_ALIGNMENT_LEFT,-1,17,Color(0.1,0.45,0.22))
 		for pos in [Vector2(9,27),Vector2(27,3)]:
 			draw_circle(origin+pos*scale_factor,10,Color(0.15,0.5,0.65))
-			draw_string(font,origin+pos*scale_factor+Vector2(-5,5),"V",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color.WHITE)
+			draw_string(font,origin+pos*scale_factor+Vector2(-5,5),"▣",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color.WHITE)

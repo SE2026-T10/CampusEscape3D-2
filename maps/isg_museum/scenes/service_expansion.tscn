@@ -263,7 +263,7 @@ outline_size = 3
 [node name="WallMap" type="Area3D" parent="." unique_id=1259603181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 1.65, 24.3)
 script = ExtResource("8_0uc82")
-prompt = "Xem bản đồ hai tầng"
+prompt = "Xem bản đồ"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WallMap" unique_id=1351528318]
 shape = SubResource("BoxShape3D_t21q5")

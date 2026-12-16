@@ -8,6 +8,7 @@ var _close_left := 0.0
 
 var questions: Array[Dictionary] = []
 var saved_map := false
+var map_save_hint_pending := false
 var question_index := 0
 var wrong_count := 0
 var cooldown_left := 0.0
@@ -24,7 +25,6 @@ var question: Label
 var answers: GridContainer
 var map_canvas: Control
 var map_buttons: HBoxContainer
-var save_button: Button
 var close_button: Button
 
 
@@ -70,12 +70,8 @@ func _ready() -> void:
 	map_canvas.custom_minimum_size = Vector2(720,410)
 	map_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(map_canvas)
-	save_button = Button.new()
-	save_button.text = "Lưu bản đồ vào sổ (mở lại bằng M)"
-	save_button.pressed.connect(save_map)
-	column.add_child(save_button)
 	close_button = Button.new()
-	close_button.text = "Đóng (E / Esc) · Thế giới vẫn hoạt động"
+	close_button.text = "Đóng"
 	close_button.pressed.connect(close_panel)
 	column.add_child(close_button)
 	hide()
@@ -224,13 +220,13 @@ func open_ticket(by: Node3D) -> bool:
 	if not contract or not contract.has_ticket or not _open("ticket", null, by):
 		return false
 	var info: Dictionary = contract.contract_info
+	message.show()
 	title.text = "VÉ THÔNG HÀNH  ·  TẦNG 2"
 	message.text = "ĐÃ XÁC THỰC     ·     Có hiệu lực tại cửa thang A và B."
 	question.text = "Sự kiện    %s\nNgười đăng ký    %s\nSố vé    %s\nGiờ tham dự    %s" % [info.event, info.registrant, contract.ticket_number, info.appointment]
 	question.show()
 	map_buttons.hide()
 	map_canvas.hide()
-	save_button.hide()
 	_fit()
 	return true
 
@@ -239,11 +235,12 @@ func open_map(target: Node3D, by: Node3D) -> bool:
 	if not _open("map",target,by):
 		return false
 	title.text = "BẢN ĐỒ BẢO TÀNG"
-	message.text = "Tên phòng và lối đi · V: cửa vé · E: cửa sổ thoát · Không theo dõi bảo vệ"
 	question.hide()
 	map_buttons.show()
 	map_canvas.show()
-	save_button.show()
+	if target != null and not saved_map:
+		save_map()
+		map_save_hint_pending = true
 	show_floor(0)
 	_fit()
 	return true
@@ -251,19 +248,26 @@ func open_map(target: Node3D, by: Node3D) -> bool:
 
 func show_floor(index: int) -> void:
 	map_canvas.floor_index = index
+	message.text = "▣ Cửa vé     ↗ Lối thoát" if index == 1 else ""
+	message.visible = index == 1
 	for i in 2:
 		(map_buttons.get_child(i) as Button).disabled = i == index
 
 
 func save_map() -> void:
 	saved_map = true
-	save_button.text = "Đã lưu · Nhấn M khi chơi để mở lại"
 
 
 func close_panel() -> void:
 	if not visible:
 		return
 	hide()
+	if mode == "map" and map_save_hint_pending:
+		map_save_hint_pending = false
+		var level := get_tree().current_scene
+		var hud := level.get_node_or_null("ObjectiveHud") if level else null
+		if hud:
+			hud.show_message("Đã lưu bản đồ · M để xem", Color("#ffdc99"))
 	if dialogue.visible:
 		dialogue.finish()
 		if is_instance_valid(source):
@@ -321,7 +325,7 @@ func _fit() -> void:
 	var view := get_viewport().get_visible_rect().size
 	column.custom_minimum_size.x = minf(720 if mode == "map" else 650,view.x-72)
 	map_canvas.custom_minimum_size.x = column.custom_minimum_size.x
-	map_canvas.custom_minimum_size.y = minf(410,view.y-250)
+	map_canvas.custom_minimum_size.y = minf(410,view.y-200)
 	panel.size = panel.get_combined_minimum_size()
 	panel.position = (view-panel.size)/2
 
