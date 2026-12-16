@@ -34,7 +34,7 @@ func _initialize() -> void:
 	presentation.set("role","teammate")
 	add(scene,presentation,"Presentation")
 	var label := Label3D.new()
-	label.text = "N0 · ĐỒNG ĐỘI"
+	label.text = "ĐỒNG ĐỘI"
 	label.pixel_size = .002
 	label.font_size = 44
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

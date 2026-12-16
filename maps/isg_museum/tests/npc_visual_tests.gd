@@ -184,7 +184,8 @@ func run(host: Node) -> Array[String]:
 	for gate_name in ["TicketGate_A","TicketGate_B"]:
 		var gate = level.get_node("NavigationRegion3D/ServiceExpansion/"+gate_name)
 		player.position = gate.global_position+Vector3(-.6,0,0)
-		check(gate.interact(player) and gate.is_open,"Earned ticket opens "+gate_name)
+		var opened: bool = gate.interact(player) if gate.unlocked else gate.submit_code(contract.ticket_number, player)
+		check(opened and gate.is_open,"Earned ticket opens "+gate_name)
 	check(guard_material.albedo_color==guard_colour,"NPC recolouring leaves guard materials unchanged")
 	ui.talk_to_teammate(n0)
 	ui.queue_free()

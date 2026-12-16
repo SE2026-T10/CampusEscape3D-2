@@ -26,5 +26,5 @@ script = ExtResource("3_53k8r")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
 pixel_size = 0.002
 billboard = 1
-text = "N0 · ĐỒNG ĐỘI"
+text = "ĐỒNG ĐỘI"
 font_size = 44

@@ -27,8 +27,8 @@ func can_interact(by: Node) -> bool:
 
 func get_prompt(_by: Node) -> String:
 	if is_open:
-		return "Lấy " + exhibit_name + " · đối chiếu hợp đồng"
-	return "Giữ E mở ngăn " + exhibit_name + " · %d%%" % roundi(open_progress/open_duration*100)
+		return "Lấy vật phẩm"
+	return "Giữ để mở ngăn"
 
 
 func _on_interact(_by: Node) -> bool:
@@ -44,7 +44,6 @@ func _on_interact(_by: Node) -> bool:
 	enabled = false
 	collision_layer = 0
 	$Artifact.hide()
-	$Label3D.text = exhibit_name + "\nNgăn trống"
 	return true
 
 
@@ -69,11 +68,9 @@ func _physics_process(delta: float) -> void:
 	open_progress = minf(open_duration,open_progress+delta)
 	var percent := roundi(open_progress/open_duration*100)
 	if percent != _last_percent:
-		$Label3D.text = exhibit_name + "\nGiữ E mở chốt: %d%%" % percent
 		_last_percent = percent
 	if open_progress >= open_duration:
 		is_open = true
 		$Lid.position.z += 0.45
 		$Lid.position.y += 0.08
 		$Artifact.show()
-		$Label3D.text = exhibit_name + "\nĐã mở · thả E rồi nhấn lại để lấy"

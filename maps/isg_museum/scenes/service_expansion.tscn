@@ -256,7 +256,7 @@ outline_size = 3
 [node name="Name" type="Label3D" parent="Receptionist" unique_id=1652366013]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.65, 0)
 pixel_size = 0.0018
-text = "N1 · TIẾP ĐÓN"
+text = "NHÂN VIÊN SOÁT VÉ"
 font_size = 44
 outline_size = 3
 

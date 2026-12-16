@@ -184,7 +184,7 @@ func _run() -> void:
 	storage.interact(player)
 	for digit in storage.current_code():
 		storage.keypad._button(digit)
-	storage.keypad._button("Mở")
+	storage.keypad._button("✓")
 	check(storage.unlocked and storage.is_open and not player.keypad_active,
 		"Normal keypad unlocks storage and releases the input modal")
 	check(await walk(player, [Vector3(28.5,0,21),Vector3(33.9,0,20.6)]), "Player walks into storage normally")
@@ -208,7 +208,7 @@ func _run() -> void:
 	check(await walk(player, [Vector3(8,0,27),Vector3(7.4,0,28.25),
 		Vector3(1.2,2.25,28.25),Vector3(1.2,2.25,25.75),Vector3(7.5,4.5,25.75),Vector3(8,4.5,27)]),
 		"Player climbs both flights to floor two with original collision")
-	check(gate.interact(player) and await walk(player, [Vector3(10.5,4.5,27)]), "V opens the landing gate and player crosses")
+	check(gate.submit_code(contract.ticket_number, player) and await walk(player, [Vector3(10.5,4.5,27)]), "V opens the landing gate and player crosses")
 	var painting := level.get_node("Interactables/Painting_T1") as Interactable
 	await _pose(Vector3(1.7,4.5,11.5), painting)
 	check(painting.interact(player) and not painting.get_node("Canvas").visible \

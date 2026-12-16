@@ -1127,7 +1127,7 @@ script = ExtResource("6_p3sau")
 [node name="Teammate" type="Area3D" parent="NavigationRegion3D" unique_id=1139882849 instance=ExtResource("36_teammate")]
 transform = Transform3D(0.90044713, 0, -0.43496552, 0, 1, 0, 0.43496552, 0, 0.90044713, 20.5, 1, 31.5)
 script = ExtResource("8_e2m2s")
-prompt = "Nói chuyện với đồng đội"
+prompt = "Nói chuyện"
 
 [node name="Doors" type="Node3D" parent="NavigationRegion3D" unique_id=306904762]
 
@@ -1767,7 +1767,7 @@ mesh = SubResource("QuadMesh_08s7b")
 transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 34.95, 1.2, 10.2)
 script = ExtResource("15_pickup")
 objective_id = &"take_key"
-prompt = "Lấy chìa K — phòng B"
+prompt = "Lấy chìa khóa"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Interactables/Key" unique_id=1639693790]
 mesh = SubResource("Mesh_key")
@@ -1794,7 +1794,7 @@ font_size = 40
 transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 35.35, 1.4, 20.6)
 script = ExtResource("31_rope")
 objective_id = &"take_rope"
-prompt = "Lấy dây thoát"
+prompt = "Lấy dây"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Interactables/Rope" unique_id=698618585]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1.45, 0, 1, 1.0947196e-07, 0, 0, 0)
@@ -1846,7 +1846,7 @@ mesh = SubResource("ArrayMesh_mimb5")
 [node name="EscapeWindow" type="Area3D" parent="Interactables" unique_id=665906080]
 transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 35.65, 5.6, 27)
 script = ExtResource("16_exit")
-prompt = "Buộc dây và thoát"
+prompt = "Thoát hiểm"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Interactables/EscapeWindow" unique_id=996128874]
 mesh = SubResource("Mesh_exit")

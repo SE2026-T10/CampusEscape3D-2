@@ -226,7 +226,7 @@ func _run() -> void:
 		and painting.visual.is_visible_in_tree() and painting.collision_layer == 0 and not painting.enabled,
 		"Held T2 is visible under the camera and cannot intercept further E rays")
 	check(level.get_node("CarryHud/CarryStatus").visible \
-		and level.get_node("CarryHud/CarryStatus/Instructions").text.contains("Q:"),
+		and level.get_node("CarryHud/CarryStatus/Instructions").text.contains("Q ·"),
 		"Persistent carry HUD explains the drop control while T2 is held")
 	check(not painting.interact(player), "Repeated E cannot create a second held T2")
 	var slow: Vector3 = player.get_target_velocity(Vector2(0,-1),false)

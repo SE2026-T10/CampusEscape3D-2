@@ -8,7 +8,7 @@ const OBJECTIVES := [
 	{"id": &"take_key", "title": "Tìm chìa K cho phòng B",
 	 "hint": "E mở cửa phòng nhân viên tầng 1; chìa treo ngoài tủ D. Cúi sau bàn A, tránh chai/lon F.",
 	 "done": "Đã lấy chìa K — có thể mở cửa phòng B ở tầng 2", "requires": []},
-	{"id": &"take_t1", "title": "Lấy tác phẩm T1",
+	{"id": &"take_t1", "title": "Lấy vật phẩm",
 	 "hint": "Phòng A phía tây tầng 2. Quan sát G6 kiểm tra tranh trước khi lấy T1.",
 	 "done": "Đã lấy tác phẩm T1", "requires": []},
 	{"id": &"take_t2", "title": "Mang tranh lớn T2 tới điểm tập kết",
@@ -64,6 +64,7 @@ func _remove_runtime_guards_for_editing() -> int:
 
 
 func _ready() -> void:
+	preload("res://maps/isg_museum/scripts/museum_displays.gd").new().install(self)
 	$NavigationRegion3D/Doors/Storage.rejected.connect(_on_guard_notice)
 	$ObjectiveManager.level_completed.connect($StealthDirector.finish_level)
 	for guard_path in [^"Guard_G6", ^"Guard_G3"]:

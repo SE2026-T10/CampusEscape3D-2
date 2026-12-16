@@ -204,7 +204,11 @@ func _run() -> void:
 	# This suite verifies traversal after access is earned; service/contract
 	# suites separately exercise refusal without V and the dialogue that grants it.
 	get_first_node_in_group("museum_contract").accept_contract()
-	get_first_node_in_group("museum_contract").grant_ticket()
+	var contract := get_first_node_in_group("museum_contract")
+	contract.grant_ticket()
+	var first_gate := get_first_node_in_group("museum_ticket_doors")
+	player.global_position = first_gate.global_position + Vector3(-1.2, 0.0, 0.0)
+	first_gate.submit_code(contract.ticket_number, player)
 	for gate in get_nodes_in_group("museum_ticket_doors"):
 		var approach := Vector3(10.5,4.5,27) if gate.name == &"TicketGate_A" else Vector3(25.5,4.5,3)
 		await use_door(gate,approach)

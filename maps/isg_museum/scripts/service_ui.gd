@@ -115,7 +115,7 @@ func _open(next_mode: String, target: Node3D, by: Node3D) -> bool:
 	backdrop.visible = panel.visible
 	show()
 	if not panel.visible:
-		dialogue.begin(target, target.get_node("Name"), "NHÂN VIÊN TIẾP ĐÓN")
+		dialogue.begin(target, target.get_node("Name"), "NHÂN VIÊN SOÁT VÉ")
 		conversation_started.emit(target)
 	return true
 

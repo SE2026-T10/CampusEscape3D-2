@@ -4,8 +4,7 @@ func get_prompt(_by: Node) -> String:
 	var ui := get_tree().get_first_node_in_group("museum_service_ui")
 	if ui and ui.cooldown_left > 0:
 		return "Thử lại sau %d giây" % ceili(ui.cooldown_left)
-	var contract := get_tree().get_first_node_in_group("museum_contract")
-	return "Nói chuyện với nhân viên tiếp đón" if contract == null or not contract.has_ticket else "Hỏi lại nhân viên tiếp đón"
+	return "Nói chuyện"
 
 
 func can_interact(by: Node) -> bool:

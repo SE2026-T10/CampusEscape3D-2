@@ -24,7 +24,7 @@ func can_interact(by: Node) -> bool:
 
 
 func get_prompt(_by: Node) -> String:
-	return "Tắt niêm phong báo động phòng C" if alarm_enabled else "Niêm phong phòng C đã tắt"
+	return "Tắt báo động" if alarm_enabled else "Báo động đã tắt"
 
 
 func _on_interact(_by: Node) -> bool:

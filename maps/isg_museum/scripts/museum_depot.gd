@@ -10,8 +10,8 @@ func get_prompt(by: Node) -> String:
 	if painting.state == painting.State.DELIVERED:
 		return "T2 đã được tập kết an toàn"
 	if painting.is_carried_by(by):
-		return "Đặt T2 vào điểm tập kết"
-	return "Điểm tập kết — cần mang T2 tới đây"
+		return "Giao tranh"
+	return "Cần mang tranh"
 
 
 func can_interact(by: Node) -> bool:

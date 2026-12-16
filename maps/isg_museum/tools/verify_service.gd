@@ -146,7 +146,17 @@ func run():
 	player.position = Vector3(10.5,4.5,27)
 	check(not door_a.interact(player) and not door_a.is_open,"Ticket gate refuses entry without ticket")
 	contract.has_ticket = true
-	check(door_a.interact(player) and door_a.is_open and contract.ticket_scanned,"First ticket interaction scans and opens gate A")
+	player.global_position = door_a.global_position + Vector3(-1.0, 0.0, 0.0)
+	check(not door_a.interact(player) and not door_a.submit_code("0000", player), "A verified ticket still requires the correct PIN")
+	var reader_a := door_a.get_node("WallReader") as Node3D
+	player.camera.look_at(reader_a.global_position)
+	await frames(4)
+	check(player.get_node("Interactor").find_target() == reader_a, "Camera reaches wall reader before the wall collider")
+	check(reader_a.interact(player) and door_a.keypad.visible, "The wall reader opens the keypad")
+	for digit in contract.ticket_number:
+		door_a.keypad._button(digit)
+	door_a.keypad._button("✓")
+	check(door_a.is_open and contract.ticket_scanned and not door_a.keypad.visible, "Correct PIN opens gate A")
 	check(door_b.unlocked and door_b.interact(player) and door_b.is_open,"One scan grants rights at both upper landing gates")
 	check(door_b.get_node("Panel/CollisionShape3D").shape.size.x == 2.0,"Gate B covers full two-metre opening")
 	check(door_a.get_node("Panel").collision_layer == 0 and door_a.get_node("Passage").enabled,"Opening ticket gate clears collision and enables nav link")

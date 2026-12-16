@@ -118,7 +118,7 @@ func _build() -> void:
 	attach(npc,presentation,"Presentation")
 	sign_label(npc,"WatchNotice","Đang xác thực vé…",Vector3(0,.85,0),-PI/2,.0015)
 	npc.get_node("WatchNotice").visible = false
-	sign_label(npc,"Name","N1 · TIẾP ĐÓN",Vector3(0,.65,0),-PI/2,.0018)
+	sign_label(npc,"Name","NHÂN VIÊN SOÁT VÉ",Vector3(0,.65,0),-PI/2,.0018)
 	var map := interactive(scene,"WallMap",Vector3(32,1.65,24.3),Vector3(2.2,1.4,.22),"res://maps/isg_museum/scripts/service_map.gd")
 	map.set("prompt","Xem bản đồ hai tầng")
 	visual(map,"Frame",Vector3(2.3,1.5,.12),Vector3.ZERO,wood)

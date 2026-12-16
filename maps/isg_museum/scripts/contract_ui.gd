@@ -178,7 +178,7 @@ func talk_to_teammate(npc: Node3D) -> bool:
 	panel.hide()
 	_backdrop.hide()
 	_open()
-	dialogue.begin(npc, npc.get_node("Label"), "ĐỒNG ĐỘI  ·  N0")
+	dialogue.begin(npc, npc.get_node("Label"), "ĐỒNG ĐỘI")
 	if _contract().accepted:
 		dialogue.say("Nhớ xem lại kế hoạch trong hồ sơ. Cẩn thận đấy!", false, "[E] Kết thúc")
 	else:
