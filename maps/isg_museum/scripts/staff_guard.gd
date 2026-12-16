@@ -17,9 +17,6 @@ var sleep_count := 0
 var _rest_left := 0.0
 var _seat := Vector3.ZERO
 var _seat_yaw := 0.0
-var _cone: MeshInstance3D
-var _cone_clock := 0.0
-var _status: Label3D
 
 
 func _ready() -> void:
@@ -27,26 +24,8 @@ func _ready() -> void:
 	_seat.y = 0.0
 	_seat_yaw = rotation.y
 	super()
-	_status = Label3D.new()
-	_status.position = Vector3(0,1.85,0)
-	_status.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_status.font_size = 40
-	_status.pixel_size = 0.003
-	_status.outline_size = 8
-	add_child(_status)
-	_cone = MeshInstance3D.new()
-	_cone.top_level = true
-	_cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(1,0.75,0.15,0.16)
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_cone.material_override = mat
-	add_child(_cone)
 	vision.set_physics_process(false)
 	vision.reset()
-	_refresh_status()
 
 
 func _create_machine() -> void:
@@ -65,7 +44,6 @@ func is_seated() -> bool:
 
 func set_phase(value: StringName) -> void:
 	phase = value
-	_refresh_status()
 	phase_changed.emit(phase)
 
 
@@ -181,45 +159,3 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if phase == &"sleeping":
 		vision.reset()
-	_cone_clock -= delta
-	if _cone_clock <= 0.0:
-		_cone_clock = 0.12
-		_update_cone()
-
-
-func _refresh_status() -> void:
-	if not is_instance_valid(_status):
-		return
-	_status.text = {&"sleeping":"G3 · Zzz",&"observing":"G3 · ĐANG QUAN SÁT",
-		&"searching":"G3 · KIỂM TRA PHÒNG",&"returning":"G3 · VỀ GHẾ",
-		&"settling":"G3 · NGỒI XUỐNG",&"chasing":"G3 · TRUY ĐUỔI"}.get(phase,"G3")
-	_status.modulate = Color(0.7,0.85,1) if phase == &"sleeping" else Color(1,0.8,0.3)
-
-
-func _update_cone() -> void:
-	if not is_instance_valid(_cone):
-		return
-	_cone.visible = phase != &"sleeping"
-	if not _cone.visible:
-		return
-	var mesh := ImmediateMesh.new()
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	var edge: Array[Vector3] = []
-	var origin := global_position+Vector3(0,0.025,0)
-	_cone.material_override.albedo_color = Color(1,0.15,0.1,0.2) if phase == &"chasing" else Color(1,0.75,0.15,0.16)
-	for i in 25:
-		var angle := rotation.y-deg_to_rad(vision.fov_degrees/2)+deg_to_rad(vision.fov_degrees)*i/24
-		var direction := Vector3(-sin(angle),0,-cos(angle))
-		var end := vision.global_position+direction*minf(vision.detection_distance,8.0)
-		var hit := get_world_3d().direct_space_state.intersect_ray(
-			PhysicsRayQueryParameters3D.create(vision.global_position,end,1))
-		if not hit.is_empty():
-			end = hit.position
-		edge.append(Vector3(end.x,origin.y,end.z))
-	for i in 24:
-		mesh.surface_add_vertex(origin)
-		mesh.surface_add_vertex(edge[i])
-		mesh.surface_add_vertex(edge[i+1])
-	mesh.surface_end()
-	_cone.mesh = mesh
-	_cone.global_transform = Transform3D.IDENTITY

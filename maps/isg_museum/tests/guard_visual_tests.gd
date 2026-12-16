@@ -26,6 +26,9 @@ func run(host: Node) -> Array[String]:
 			node.velocity = Vector3.ZERO
 	level.get_node("StealthDirector").set_physics_process(false)
 	check(guards.size()==9,"Nine original guard actors contain skeletal visuals")
+	for actor in guards:
+		check(actor.has_node("GuardIndicator") and not actor.get_node("GuardId").visible,
+			"Guard has one gameplay indicator and no floating name: " + actor.name)
 	var first = guards[0].get_node("Presentation")
 	var second = guards[1].get_node("Presentation")
 	check(first.skeleton != second.skeleton,"Skeleton pose instances are independent")
@@ -146,6 +149,33 @@ func run(host: Node) -> Array[String]:
 	g3.velocity = Vector3(4.2,0,0)
 	seated._process(.016)
 	check(seated._transition.is_empty() and seated.current_animation in ["walk","run"],"Moving G3 interrupts one-shot immediately without locking AI")
+	var player := level.get_node("Player") as FirstPersonPlayer
+	var test_guard := guards[0] as Guard
+	var indicator := test_guard.get_node("GuardIndicator")
+	test_guard.set_physics_process(false)
+	test_guard.global_position = Vector3(-20.0, 0.1, 34.0)
+	test_guard.vision.position.y = 1.6
+	test_guard.vision.detection = 35.0
+	player.global_position = Vector3(-20.0, 0.1, 37.0)
+	player.set_physics_process(false)
+	player.camera.make_current()
+	await tree.physics_frame
+	player.camera.look_at(test_guard.vision.global_position)
+	test_guard.vision.set_physics_process(true)
+	indicator._physics_process(0.1)
+	check(indicator.marker.visible and indicator.fan.visible, "Visible guard displays the meter and fan")
+	var blocker := StaticBody3D.new()
+	var collider := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.0, 3.0, 0.25)
+	collider.shape = box
+	blocker.add_child(collider)
+	level.add_child(blocker)
+	blocker.global_position = Vector3(-20.0, 1.5, 35.5)
+	await tree.physics_frame
+	await tree.physics_frame
+	indicator._physics_process(0.1)
+	check(not indicator.marker.visible and not indicator.fan.visible, "A solid obstacle hides the marker and the entire fan")
 	for sound in level.find_children("*","AudioStreamPlayer3D",true,false): sound.stop()
 	level.free()
 	var editing: Node3D = load(BASE+"scenes/museum_editing.tscn").instantiate()

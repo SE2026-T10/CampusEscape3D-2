@@ -110,7 +110,7 @@ func walk(points: Array) -> bool:
 func _run() -> void:
 	await fresh()
 	check(guard.phase == &"sleeping" and guard.is_seated(),"G3 starts asleep and seated")
-	check(not guard.vision.is_physics_processing() and not guard._cone.visible,"Sleeping guard has no active sight or visible cone")
+	check(not guard.vision.is_physics_processing(),"Sleeping guard has no active sight")
 	await frames(20)
 	var seated_hips: Vector3 = guard.get_node("Presentation").bone_position("Hips")-guard.global_position
 	check(seated_hips.y > .4 and seated_hips.y < .75,"Skinned guard hips actually use the chair-height seated pose")
@@ -124,7 +124,7 @@ func _run() -> void:
 	player.position = Vector3(18,0.1,35)
 	await noise(NoiseEvent.Type.RUN,Vector3(33,0,12))
 	check(guard.phase == &"observing" and guard.is_seated() and guard.wake_count == 1,"Nearby loud noise wakes G3 without standing or instantly searching")
-	check(guard.vision.is_physics_processing() and guard._cone.visible,"Awake guard enables real vision and visible cone")
+	check(guard.vision.is_physics_processing(),"Awake guard enables real vision")
 	check(not guard.vision.has_last_known_position and guard.machine.current == GuardStateMachine.PATROL,"Noise does not invent a player sighting or immediate chase")
 	level.get_node("GameFlow").pause()
 	var held_timer: float = guard._rest_left
@@ -181,7 +181,7 @@ func _run() -> void:
 	await press_e()
 	check(not reader.panel.visible,"E closes document without immediately reopening it")
 	var note := level.get_node("NavigationRegion3D/Geometry/StaffInterior/CodeNote")
-	check(note.position.is_equal_approx(Vector3(32.2,1.112,11)) and note.scale.x < 0.3,"G is a small loose paper on desk instead of wall")
+	check(note.position.is_equal_approx(Vector3(32.2,1.112,11.04)) and note.scale.x < 0.3,"G is a small note pinned next to the desk lamp")
 	await aim(note,Vector3(30.6,0,11))
 	await press_e()
 	check(reader.panel.visible and reader.body.text.contains("DDMM"),"Code note explains day/month puzzle")

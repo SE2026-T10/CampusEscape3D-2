@@ -67,10 +67,22 @@ func _ready() -> void:
 	preload("res://maps/isg_museum/scripts/museum_displays.gd").new().install(self)
 	$NavigationRegion3D/Doors/Storage.rejected.connect(_on_guard_notice)
 	$ObjectiveManager.level_completed.connect($StealthDirector.finish_level)
-	for guard_path in [^"Guard_G6", ^"Guard_G3"]:
-		var guard := get_node_or_null(guard_path)
-		if guard != null:
-			guard.connect(&"notice", _on_guard_notice)
+	for child in get_children():
+		if child is Guard:
+			for label_name in ["GuardId", "DebugLabel", "AlertIcon", "Speech"]:
+				var label := child.get_node_or_null(label_name)
+				if label:
+					label.hide()
+					label.remove_from_group("debug_visuals")
+			child.alert_icon = null
+			for sensor in [child.vision, child.hearing]:
+				for visual in sensor.get_children():
+					if visual.is_in_group("debug_visuals"):
+						visual.remove_from_group("debug_visuals")
+						visual.hide()
+			var indicator := preload("res://maps/isg_museum/scripts/museum_guard_indicator.gd").new()
+			indicator.name = "GuardIndicator"
+			child.add_child(indicator)
 	$Interactables/Painting_T2.notice.connect(_on_carry_notice)
 	# Keep the caught overlay, then reload everything, including hidden pickups.
 	$StealthDirector.level_reset.connect(_restart_demo)

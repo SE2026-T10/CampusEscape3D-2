@@ -20,10 +20,8 @@ var discovery_reported := false
 var discovery_count := 0
 var inspection_visits := 0
 var inspection_phase: StringName = &"patrol"
-var _speech_left := 0.0
 
 @onready var painting: Area3D = get_node_or_null(painting_path)
-@onready var speech: Label3D = $Speech
 
 
 func _create_machine() -> void:
@@ -32,13 +30,6 @@ func _create_machine() -> void:
 		if to == GuardStateMachine.CHASE:
 			inspection_phase = &"chase"
 		ai_state_changed.emit(from, to, reason))
-
-
-func _physics_process(delta: float) -> void:
-	super(delta)
-	if _speech_left > 0.0:
-		_speech_left = maxf(0, _speech_left-delta)
-		speech.visible = _speech_left > 0.0
 
 
 func is_inspection_point(index: int) -> bool:
@@ -87,9 +78,6 @@ func report_missing() -> bool:
 	discovery_reported = true
 	discovery_count += 1
 	var message := "G6 đã phát hiện thiếu tác phẩm T1"
-	speech.text = "G6: Tranh T1 đâu rồi?\nKiểm tra phòng A!"
-	speech.show()
-	_speech_left = 6.0
 	notice.emit(message)
 	artwork_discovered.emit()
 	return true

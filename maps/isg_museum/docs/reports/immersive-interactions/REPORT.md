@@ -17,3 +17,15 @@ Service 44/44, hiện vật 32/32, kho phụ 34/34 và chế độ chỉnh map 7
 Bảng tên, bàn phím và phần trang trí cửa được tạo khi mở map để hai chế độ dùng cùng cấu hình. Ảnh ghi lại bản sau chỉnh sửa ở hai độ phân giải. Bộ chạy Web dùng lại HTML, JS và WASM Godot 4.7.2 từ lần xuất trước.
 
 Kiểm tra hoạt ảnh NPC sau khi cập nhật bài thử nhập số vé đạt 67/67. Edge đã tải cả [bản thường](images/web-normal.png) và [bản chỉnh map](images/web-editing.png) từ menu qua HTTP cục bộ.
+
+## Bảng tên, bản đồ và chỉ báo bảo vệ
+
+Bảng Điêu khắc nằm trên mặt bệ hướng về cửa vào. Bảng Lịch sử nằm trên khoảng trống hai bên hộp. Bản đồ tự lưu khi đọc trong phòng dịch vụ và mở lại bằng M.
+
+- [Điêu khắc](images/refinement-sculpture.png) và [Lịch sử](images/refinement-history.png)
+- [Phòng A](images/refinement-gallery-a.png) và [phòng C](images/refinement-gallery-c.png)
+- [Tầng 1](images/refinement-map-t1.png) và [tầng 2](images/refinement-map-t2.png)
+
+Chỉ báo dùng góc và khoảng cách của GuardVision. Hình quạt là phép chiếu xấp xỉ lên mặt sàn bằng mẫu raycast. Camera phải thấy lính để biểu tượng, thanh và hình quạt hiện ra. Godot 4.7.2 đã xuất gói Web vào khu vực làm việc cục bộ.
+
+Kiểm tra dịch vụ đạt 44/44 và kiểm tra hiện vật đạt 32/32. Kiểm tra chế độ chỉnh map đạt 77/77 và kiểm tra bảo vệ đạt 53/53, gồm ca vật cản che toàn bộ chỉ báo. Ảnh đợt này chụp trong Godot Compatibility ở 1280 × 720. Chưa có số đo thời gian khung hình cho kịch bản nhiều lính cùng hiện.

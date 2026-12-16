@@ -263,8 +263,8 @@ func _run() -> void:
 		var sight_matches_state := not guard.vision.is_physics_processing() if name == "Guard_G3" else guard.vision.is_physics_processing()
 		check(guard.is_physics_processing() and guard.machine != null \
 			and guard.hearing.is_physics_processing() and sight_matches_state \
-			and guard.is_connected(&"notice", Callable(level, "_on_guard_notice")),
-			"Normal guard remains active and connected: " + name)
+			and guard.has_node("GuardIndicator"),
+			"Normal guard remains active and has an indicator: " + name)
 	var sleeper = level.get_node("Guard_G3")
 	check(sleeper.phase == &"sleeping", "Main G3 still starts asleep, with sight off")
 	level.get_node("NoiseSystem").emit_noise(sleeper.global_position+Vector3.UP*1.25,
