@@ -156,36 +156,6 @@
 			"yaw": 90
 		},
 		{
-			"id": "cassette",
-			"source": "electronics/cassette_player/cassette_player_2k.gltf",
-			"position": [
-				32.2,
-				1.11,
-				13.5
-			],
-			"size": [
-				0.48,
-				0.27,
-				0.25
-			],
-			"yaw": -90
-		},
-		{
-			"id": "desk_photo",
-			"source": "frames/standing_picture_frame_01/standing_picture_frame_01_2k.gltf",
-			"position": [
-				32.1,
-				1.11,
-				11.1
-			],
-			"size": [
-				0.3,
-				0.3,
-				0.16
-			],
-			"yaw": 90
-		},
-		{
 			"id": "storage_shelf",
 			"source": "storage/steel_frame_shelves_01/steel_frame_shelves_01_2k.gltf",
 			"position": [

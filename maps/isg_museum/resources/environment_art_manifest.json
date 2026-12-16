@@ -434,18 +434,6 @@
 				}
 			}
 		},
-		"electronics/cassette_player/cassette_player_2k.gltf": {
-			"instances": 1,
-			"selected_triangles_total": 4830,
-			"source_metadata": "res://maps/isg_museum/assets/models/electronics/cassette_player/source.json",
-			"variants": {
-				"4830:electronics/cassette_player/cassette_player_2k.gltf": {
-					"instances": 1,
-					"runtime_source": "res://maps/isg_museum/assets/models/electronics/cassette_player/cassette_player_2k.gltf",
-					"triangles": 4830
-				}
-			}
-		},
 		"exhibits/modern_abstract_bust/modern-abstract-bust.glb": {
 			"instances": 1,
 			"selected_triangles_total": 13120,
@@ -515,18 +503,6 @@
 					"instances": 3,
 					"runtime_source": "res://maps/isg_museum/assets/models/frames/hanging_picture_frame_01/hanging_picture_frame_01_2k.gltf",
 					"triangles": 2582
-				}
-			}
-		},
-		"frames/standing_picture_frame_01/standing_picture_frame_01_2k.gltf": {
-			"instances": 1,
-			"selected_triangles_total": 1634,
-			"source_metadata": "res://maps/isg_museum/assets/models/frames/standing_picture_frame_01/source.json",
-			"variants": {
-				"1634:frames/standing_picture_frame_01/standing_picture_frame_01_2k.gltf": {
-					"instances": 1,
-					"runtime_source": "res://maps/isg_museum/assets/models/frames/standing_picture_frame_01/standing_picture_frame_01_2k.gltf",
-					"triangles": 1634
 				}
 			}
 		},
