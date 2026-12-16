@@ -41,7 +41,7 @@ func install(level: Node3D) -> void:
 	rope.hide()
 	_plaque(rope.get_parent(), rope.transform, "DÂY THOÁT HIỂM")
 	var staff := geometry.get_node("StaffInterior")
-	for path in ["EnvironmentArt/Interiors/cassette", "EnvironmentArt/Interiors/desk_photo", "StaffInterior/Radio", "StaffInterior/RadioAntenna", "StaffInterior/LampStem", "StaffInterior/LampShade", "StaffInterior/LampBase"]:
+	for path in ["StaffInterior/Radio", "StaffInterior/RadioAntenna", "StaffInterior/LampStem", "StaffInterior/LampShade", "StaffInterior/LampBase"]:
 		geometry.get_node(path).hide()
 	geometry.get_node("EnvironmentArt/Interiors/desk_lamp").position.z = 10.9
 	staff.get_node("DeskLight").position.z = 11.05
