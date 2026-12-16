@@ -2,7 +2,7 @@ extends Node3D
 
 const WORLD := 1
 const RAYS := 32
-const IDLE := Color("#eee8d7")
+const IDLE := Color("#4dff66")
 const YELLOW := Color("#ffcf49")
 const RED := Color("#ff5146")
 
@@ -10,6 +10,10 @@ var guard: Guard
 var fan := MeshInstance3D.new()
 var fan_mesh := ImmediateMesh.new()
 var marker := Label3D.new()
+var meter := MeshInstance3D.new()
+var meter_material := ShaderMaterial.new()
+var fill_material: StandardMaterial3D
+var edge_material := StandardMaterial3D.new()
 var elapsed := 0.0
 
 func _ready() -> void:
@@ -21,16 +25,24 @@ func _ready() -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	fan.material_override = material
+	fill_material = material
 	add_child(fan)
 	fan.global_transform = Transform3D.IDENTITY
 	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	marker.font_size = 40
-	marker.outline_size = 10
+	marker.font_size = 30
+	marker.outline_size = 5
 	marker.pixel_size = 0.0018
 	add_child(marker)
-	fan.hide()
-	marker.hide()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(104, 10)
+	meter.mesh = quad
+	meter_material.shader = preload("res://maps/isg_museum/scripts/guard_meter.gdshader")
+	meter.material_override = meter_material
+	meter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(meter)
+	edge_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	edge_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_hide_indicators()
 
 func _physics_process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
@@ -50,14 +62,10 @@ func _physics_process(delta: float) -> void:
 		or vision.awareness == GuardVision.Awareness.SUSPICIOUS or guard.get("phase") == &"observing"
 	var tint := RED if chasing else (YELLOW if suspicious else IDLE)
 	var ratio := 1.0 if chasing else clampf(vision.detection / GuardVision.DETECTION_MAX, 0.0, 1.0)
-	var count := ceili(ratio * 10)
-	var bar := "━".repeat(count) + "┄".repeat(10 - count) if count > 0 else ""
-	var icon := "!" if chasing else ("?" if suspicious else "")
-	marker.text = icon + "\n" + bar if not icon.is_empty() and not bar.is_empty() else icon + bar
-	marker.modulate = tint
-	marker.global_position = eyes + Vector3.UP * 0.58
-	marker.visible = not marker.text.is_empty() and _visible_sample(camera, space, marker.global_position)
-	fan.material_override.albedo_color = Color(tint, 0.13)
+	_update_marker(camera, space, eyes, ratio, tint, "!" if chasing else ("?" if suspicious else ""))
+	var opacity := 0.25 if chasing else (0.22 if suspicious else 0.20)
+	fill_material.albedo_color = Color(tint, opacity)
+	edge_material.albedo_color = Color(tint, opacity + 0.27)
 	elapsed -= delta
 	if elapsed <= 0.0 or not fan.visible:
 		elapsed = 0.1
@@ -65,9 +73,32 @@ func _physics_process(delta: float) -> void:
 		_update_fan(space, vision, height * 0.85)
 	fan.show()
 
+func _update_marker(camera: Camera3D, space: PhysicsDirectSpaceState3D, eyes: Vector3,
+		ratio: float, tint: Color, icon: String) -> void:
+	var anchor := eyes + Vector3.UP * 0.26
+	if (ratio <= 0.0 and icon.is_empty()) or not _visible_sample(camera, space, anchor):
+		meter.hide()
+		marker.hide()
+		return
+	var screen := camera.unproject_position(anchor)
+	var depth := -(camera.global_transform.affine_inverse() * anchor).z
+	var unit := anchor.distance_to(camera.project_position(screen + Vector2.RIGHT, depth))
+	var meter_at := camera.project_position(screen - Vector2(0, 12), depth)
+	var icon_at := camera.project_position(screen - Vector2(0, 31 if ratio > 0.0 else 14), depth)
+	meter.global_transform = Transform3D(camera.global_basis.scaled(Vector3.ONE * unit), meter_at)
+	meter_material.set_shader_parameter("fill", ratio)
+	meter_material.set_shader_parameter("tint", tint)
+	meter.visible = ratio > 0.0 and _visible_sample(camera, space, meter_at)
+	marker.text = icon
+	marker.modulate = tint
+	marker.pixel_size = unit
+	marker.global_position = icon_at
+	marker.visible = not icon.is_empty() and _visible_sample(camera, space, icon_at)
+
 func _hide_indicators() -> void:
 	fan.hide()
 	marker.hide()
+	meter.hide()
 
 func _visible_sample(camera: Camera3D, space: PhysicsDirectSpaceState3D, point: Vector3) -> bool:
 	return camera.is_position_in_frustum(point) and _ray(space, camera.global_position, point).is_empty()
@@ -121,3 +152,18 @@ func _update_fan(space: PhysicsDirectSpaceState3D, vision: GuardVision, target_h
 	for vertex in vertices:
 		fan_mesh.surface_add_vertex(vertex)
 	fan_mesh.surface_end()
+	fan_mesh.surface_set_material(0, fill_material)
+	var edges := PackedVector3Array()
+	for ray in RAYS:
+		var left := lanes[ray]
+		var right := lanes[ray + 1]
+		if left.size() >= 2 and right.size() >= 2:
+			var step := mini(left.size(), right.size()) - 1
+			edges.append(left[step] + Vector3.UP * 0.008)
+			edges.append(right[step] + Vector3.UP * 0.008)
+	if not edges.is_empty():
+		fan_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
+		for point in edges:
+			fan_mesh.surface_add_vertex(point)
+		fan_mesh.surface_end()
+		fan_mesh.surface_set_material(1, edge_material)

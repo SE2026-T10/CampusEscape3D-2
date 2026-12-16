@@ -163,7 +163,7 @@ func run(host: Node) -> Array[String]:
 	player.camera.look_at(test_guard.vision.global_position)
 	test_guard.vision.set_physics_process(true)
 	indicator._physics_process(0.1)
-	check(indicator.marker.visible and indicator.fan.visible, "Visible guard displays the meter and fan")
+	check(indicator.meter.visible and indicator.fan.visible, "Visible guard displays the meter and fan")
 	var blocker := StaticBody3D.new()
 	var collider := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -175,7 +175,7 @@ func run(host: Node) -> Array[String]:
 	await tree.physics_frame
 	await tree.physics_frame
 	indicator._physics_process(0.1)
-	check(not indicator.marker.visible and not indicator.fan.visible, "A solid obstacle hides the marker and the entire fan")
+	check(not indicator.marker.visible and not indicator.meter.visible and not indicator.fan.visible, "A solid obstacle hides the marker and the entire fan")
 	for sound in level.find_children("*","AudioStreamPlayer3D",true,false): sound.stop()
 	level.free()
 	var editing: Node3D = load(BASE+"scenes/museum_editing.tscn").instantiate()

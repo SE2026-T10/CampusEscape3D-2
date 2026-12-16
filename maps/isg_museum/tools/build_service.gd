@@ -123,10 +123,6 @@ func _build() -> void:
 	map.set("prompt","Xem bản đồ")
 	visual(map,"Frame",Vector3(2.3,1.5,.12),Vector3.ZERO,wood)
 	visual(map,"Paper",Vector3(2.15,1.35,.04),Vector3(0,0,.09),paper)
-	for x in [-.52,.52]:
-		visual(map,"Floor%d"%map.get_child_count(),Vector3(.8,.85,.02),Vector3(x,0,.12),metal)
-		visual(map,"Courtyard%d"%map.get_child_count(),Vector3(.3,.35,.02),Vector3(x,0,.14),blue)
-	sign_label(map,"Caption","BẢN ĐỒ",Vector3(0,.5,.16),0,.0016)
 	ticket_door("TicketGate_A",Vector3(9,4.5,27),1.6)
 	ticket_door("TicketGate_B",Vector3(27,4.5,3),2.0)
 	Palette.apply_service(scene)

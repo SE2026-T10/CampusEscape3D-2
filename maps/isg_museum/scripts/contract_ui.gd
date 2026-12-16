@@ -318,6 +318,9 @@ func _draw_plan() -> void:
 	for i in entries.size():
 		_label("0%d    %s" % [i+1, entries[i][0]], 16).add_theme_color_override("font_color", COPPER)
 		_label(entries[i][1], 18)
+	var service := get_tree().get_first_node_in_group("museum_service_ui")
+	if service and service.saved_map:
+		_label("[M] Mở bản đồ", 16).add_theme_color_override("font_color", COPPER)
 
 
 func _refresh_page() -> void:
@@ -448,6 +451,12 @@ func _input(event: InputEvent) -> void:
 				open_contract()
 		elif key == KEY_F or event.is_action_pressed("interact"):
 			close_sheet()
+		elif key == KEY_M and page == 1:
+			var service := get_tree().get_first_node_in_group("museum_service_ui")
+			if service and service.saved_map:
+				var player := get_tree().get_first_node_in_group("player") as Node3D
+				close_sheet()
+				service.open_map(null, player)
 		elif key == KEY_LEFT and page == 1:
 			show_page(0)
 		elif key == KEY_RIGHT and page == 0:

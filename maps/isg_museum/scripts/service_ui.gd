@@ -267,7 +267,7 @@ func close_panel() -> void:
 		var level := get_tree().current_scene
 		var hud := level.get_node_or_null("ObjectiveHud") if level else null
 		if hud:
-			hud.show_message("Đã lưu bản đồ · M để xem", Color("#ffdc99"))
+			hud.show_message("Đã lưu bản đồ · Nhấn [M] để mở lại", Color("#ffdc99"))
 	if dialogue.visible:
 		dialogue.finish()
 		if is_instance_valid(source):
