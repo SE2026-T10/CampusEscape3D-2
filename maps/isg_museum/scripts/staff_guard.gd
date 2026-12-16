@@ -3,17 +3,16 @@ extends Guard
 signal notice(message: String)
 signal phase_changed(phase: StringName)
 
+const SEATED_EYE_HEIGHT := 1.36
 const RestState = preload("res://maps/isg_museum/scripts/staff_rest_state.gd")
 const SearchState = preload("res://maps/isg_museum/scripts/staff_search_state.gd")
 
-@export var wake_loudness := 0.45
-@export var observe_duration := 6.0
 @export var room_search_duration := 24.0
 @export var settle_duration := 3.0
 
-var phase: StringName = &"sleeping"
-var wake_count := 0
-var sleep_count := 0
+var phase: StringName = &"seated_watch"
+var scan_yaw := 0.0
+var _scan_time := 1.25
 var _rest_left := 0.0
 var _seat := Vector3.ZERO
 var _seat_yaw := 0.0
@@ -24,12 +23,10 @@ func _ready() -> void:
 	_seat.y = 0.0
 	_seat_yaw = rotation.y
 	super()
-	vision.set_physics_process(false)
-	vision.reset()
 
 
 func _create_machine() -> void:
-	machine = GuardStateMachine.new(self,RestState.new(),SearchState.new())
+	machine = GuardStateMachine.new(self,RestState.new(),SearchState.new(), preload("res://maps/isg_museum/scripts/museum_courtyard_chase.gd").new())
 	machine.transitioned.connect(func(from: int,to: int,reason: String):
 		if to == GuardStateMachine.CHASE:
 			stand_up()
@@ -39,7 +36,7 @@ func _create_machine() -> void:
 
 
 func is_seated() -> bool:
-	return phase in [&"sleeping",&"observing",&"settling"]
+	return phase in [&"seated_watch",&"settling"]
 
 
 func set_phase(value: StringName) -> void:
@@ -47,51 +44,39 @@ func set_phase(value: StringName) -> void:
 	phase_changed.emit(phase)
 
 
-func go_to_sleep() -> void:
+func sit_and_watch() -> void:
 	stop_moving()
 	velocity = Vector3.ZERO
 	rotation.y = _seat_yaw
 	vision.reset()
-	vision.set_physics_process(false)
-	vision.position.y = 1.25
+	vision.set_physics_process(true)
+	vision.rotation.y = 0.0
+	face_yaw(_seat_yaw)
+	_scan_time = 1.25
+	scan_yaw = 0.0
+	vision.position.y = SEATED_EYE_HEIGHT
 	hearing.position.y = 1.25
 	_pending_noise = {}
 	hearing.reset()
-	sleep_count += 1
-	set_phase(&"sleeping")
+	set_phase(&"seated_watch")
 
 
 func stand_up() -> void:
 	vision.position.y = 1.6
+	vision.rotation.y = 0.0
+	scan_yaw = 0.0
 	hearing.position.y = 1.6
 	vision.set_physics_process(true)
 
 
-func hear_noise(at: Vector3, loudness := 1.0) -> void:
-	var flow := GameFlow.find(self)
-	if flow == null or flow.state != GameStateMachine.State.PLAYING:
-		return
-	if phase in [&"sleeping",&"observing",&"settling"]:
-		# WALK intensity never exceeds 0.4; only a loud heard event wakes G3.
-		if loudness < wake_loudness:
-			return
-		if phase == &"sleeping":
-			wake_count += 1
-			vision.reset()
-			vision.set_physics_process(true)
-			notice.emit("G3 bị đánh thức bởi tiếng động. Hãy tránh tầm nhìn!")
-		set_phase(&"observing")
-		_rest_left = observe_duration
-		var direction := at-global_position
-		face_yaw(atan2(-direction.x,-direction.z))
-		return
-	super(at,loudness)
-
-
-func build_perception() -> GuardPerception:
-	if phase == &"sleeping":
-		return GuardPerception.new()
-	return super()
+func _update_seated_scan(delta: float) -> void:
+	const ANGLES := [0.0, -50.0, 0.0, 50.0]
+	const STEP_SECONDS := 3.75
+	_scan_time = fmod(_scan_time + delta, STEP_SECONDS * ANGLES.size())
+	var step := int(_scan_time / STEP_SECONDS)
+	var weight := smoothstep(0.0, 1.25, fmod(_scan_time, STEP_SECONDS))
+	scan_yaw = deg_to_rad(lerpf(ANGLES[posmod(step - 1, ANGLES.size())], ANGLES[step], weight))
+	vision.rotation.y = scan_yaw
 
 
 func return_to_seat() -> void:
@@ -102,12 +87,14 @@ func return_to_seat() -> void:
 
 func update_rest(delta: float) -> void:
 	match phase:
-		&"sleeping":
+		&"seated_watch":
 			stop_moving()
-		&"observing",&"settling":
+			_update_seated_scan(delta)
+		&"settling":
 			_rest_left -= delta
-			if _rest_left <= 0.0 and not vision.can_see_target:
-				go_to_sleep()
+			if _rest_left <= 0.0:
+				_scan_time = 1.25
+				set_phase(&"seated_watch")
 		&"returning":
 			# A closed door must not leave G3 stranded outside forever after a chase.
 			var door := get_parent().get_node_or_null("NavigationRegion3D/Doors/Staff")
@@ -121,7 +108,8 @@ func update_rest(delta: float) -> void:
 					global_position = _seat
 					velocity = Vector3.ZERO
 					rotation.y = _seat_yaw
-					vision.position.y = 1.25
+					face_yaw(_seat_yaw)
+					vision.position.y = SEATED_EYE_HEIGHT
 					hearing.position.y = 1.25
 					_rest_left = settle_duration
 					set_phase(&"settling")
@@ -153,9 +141,3 @@ func room_point(at: Vector3) -> Vector3:
 		if candidate.distance_to(point) < best.distance_to(point):
 			best = candidate
 	return best
-
-
-func _physics_process(delta: float) -> void:
-	super(delta)
-	if phase == &"sleeping":
-		vision.reset()

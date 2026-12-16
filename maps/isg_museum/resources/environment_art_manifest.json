@@ -566,18 +566,6 @@
 				}
 			}
 		},
-		"furniture/wooden_display_shelves_01/wooden_display_shelves_01_2k.gltf": {
-			"instances": 1,
-			"selected_triangles_total": 3174,
-			"source_metadata": "res://maps/isg_museum/assets/models/furniture/wooden_display_shelves_01/source.json",
-			"variants": {
-				"3174:furniture/wooden_display_shelves_01/wooden_display_shelves_01_2k.gltf": {
-					"instances": 1,
-					"runtime_source": "res://maps/isg_museum/assets/models/furniture/wooden_display_shelves_01/wooden_display_shelves_01_2k.gltf",
-					"triangles": 3174
-				}
-			}
-		},
 		"lighting/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf": {
 			"instances": 1,
 			"selected_triangles_total": 24102,

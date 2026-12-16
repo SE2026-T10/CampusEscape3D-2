@@ -16,6 +16,10 @@ func _on_interact(_by: Node) -> bool:
 		return false
 	var objectives := ObjectiveManager.find(self)
 	objectives.record_escape_route(&"museum_rope", "Dây thoát bảo tàng")
+	var contract := get_tree().get_first_node_in_group("museum_contract")
+	var failure: String = contract.exit_failure()
+	if not failure.is_empty():
+		return GameFlow.find(self).fail(failure)
 	return objectives.complete(&"escape")
 
 

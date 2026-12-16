@@ -4,16 +4,16 @@ signal changed
 signal ended(summary: Dictionary)
 
 const CATALOG := {
-	"s1": {"objective":"take_s1","name":"Tượng chim đồng","room":"Điêu khắc · tầng 1","detail":"Chim có cánh xòe, kim loại màu đồng.","points":300,"icon":"bird"},
-	"s2": {"objective":"take_s2","name":"Tượng bán thân","room":"Điêu khắc · tầng 1","detail":"Tượng đầu người bằng đá sáng màu.","points":200,"icon":"bust"},
-	"h1": {"objective":"take_h1","name":"Huy chương bạc","room":"Lịch sử · tầng 1","detail":"Huy chương tròn màu bạc, dải ruy băng xanh.","points":250,"icon":"medal"},
-	"h2": {"objective":"take_h2","name":"Đồng hồ bỏ túi","room":"Lịch sử · tầng 1","detail":"Đồng hồ nhỏ màu vàng.","points":200,"icon":"watch"},
-	"t1": {"objective":"take_t1","name":"Tranh T1","room":"Phòng A · tầng 2","detail":"Tranh trên tường tây.","points":400,"icon":"painting"},
-	"a2": {"objective":"take_a2","name":"Phác thảo A2","room":"Phòng A · tầng 2","detail":"Tranh nhỏ phía nam T1.","points":180,"icon":"painting"},
-	"t2": {"objective":"take_t2","name":"Tranh lớn T2","room":"Phòng B · tầng 2","detail":"Tranh lớn trên tường đông.","points":600,"icon":"painting"},
-	"b2": {"objective":"take_b2","name":"Tranh cuộn B2","room":"Phòng B · tầng 2","detail":"Bản phác thảo dạng cuộn.","points":180,"icon":"scroll"},
-	"t3": {"objective":"take_t3","name":"Tranh T3","room":"Phòng C · tầng 2","detail":"Tranh trên tường bắc, có niêm phong báo động.","points":250,"icon":"painting"},
-	"c2": {"objective":"take_c2","name":"Tĩnh vật C2","room":"Phòng C · tầng 2","detail":"Tranh phụ có niêm phong báo động.","points":200,"icon":"painting"},
+	"s1": {"objective":"take_s1","name":"Tượng chim đồng","room":"Điêu khắc · tầng 1","detail":"Chim có cánh xòe, kim loại màu đồng.","icon":"bird"},
+	"s2": {"objective":"take_s2","name":"Tượng bán thân","room":"Điêu khắc · tầng 1","detail":"Tượng đầu người bằng đá sáng màu.","icon":"bust"},
+	"h1": {"objective":"take_h1","name":"Huy chương bạc","room":"Lịch sử · tầng 1","detail":"Huy chương tròn màu bạc, dải ruy băng xanh.","icon":"medal"},
+	"h2": {"objective":"take_h2","name":"Đồng hồ bỏ túi","room":"Lịch sử · tầng 1","detail":"Đồng hồ nhỏ màu vàng.","icon":"watch"},
+	"t1": {"objective":"take_t1","name":"Tranh T1","room":"Phòng A · tầng 2","detail":"Tranh trên tường tây.","icon":"painting"},
+	"a2": {"objective":"take_a2","name":"Phác thảo A2","room":"Phòng A · tầng 2","detail":"Tranh nhỏ phía nam T1.","icon":"painting"},
+	"t2": {"objective":"take_t2","name":"Tranh lớn T2","room":"Phòng B · tầng 2","detail":"Tranh lớn trên tường đông.","icon":"painting"},
+	"b2": {"objective":"take_b2","name":"Tranh cuộn B2","room":"Phòng B · tầng 2","detail":"Bản phác thảo dạng cuộn.","icon":"scroll"},
+	"t3": {"objective":"take_t3","name":"Tranh T3","room":"Phòng C · tầng 2","detail":"Tranh trên tường bắc, có niêm phong báo động.","icon":"painting"},
+	"c2": {"objective":"take_c2","name":"Tĩnh vật C2","room":"Phòng C · tầng 2","detail":"Tranh phụ có niêm phong báo động.","icon":"painting"},
 }
 
 var catalog: Dictionary = CATALOG.duplicate(true)
@@ -58,17 +58,45 @@ func _ready() -> void:
 func _connect() -> void:
 	ObjectiveManager.find(self).objective_completed.connect(_completed)
 	var flow := GameFlow.find(self)
-	flow.state_changed.connect(func(_from: int,to: int):
-		if to == GameStateMachine.State.WIN:
-			finish(true))
-	var director := StealthDirector.find(self)
-	director.player_caught.connect(_caught)
-	# Count confirmed encounters, never every frame of partial suspicion.
-	for guard in get_tree().get_nodes_in_group("guards"):
-		guard.ai_state_changed.connect(func(_old: int,to: int,_reason: String):
-			if to == GuardStateMachine.CHASE and not _finished:
-				detections += 1
-				changed.emit())
+	flow.state_changed.connect(_on_game_state)
+	StealthDirector.find(self).player_caught.connect(_caught)
+	for guard: Guard in get_tree().get_nodes_in_group("guards"):
+		guard.ai_state_changed.connect(_on_guard_state.bind(guard))
+
+
+func _on_guard_state(_from: int, to: int, _reason: String, actor: Guard) -> void:
+	if _finished or to != GuardStateMachine.CHASE:
+		return
+	# A second guard joining an ongoing pursuit is still the same encounter.
+	for other: Guard in get_tree().get_nodes_in_group("guards"):
+		if other != actor and other.machine and other.machine.current == GuardStateMachine.CHASE:
+			return
+	detections += 1
+	changed.emit()
+
+
+func _caught(_guard: Guard) -> void:
+	# The result stays on screen until the player restarts or leaves.
+	StealthDirector.find(self).set_physics_process(false)
+	_finish(false, "Bạn đã bị bảo vệ bắt.")
+
+
+func _on_game_state(_from: int, to: int) -> void:
+	if to == GameStateMachine.State.FAILED:
+		_finish(false, GameFlow.find(self).failure_reason)
+	elif to == GameStateMachine.State.WIN:
+		var reason := exit_failure()
+		_finish(reason.is_empty(), reason)
+
+
+func _finish(success: bool, reason: String) -> void:
+	if _finished:
+		return
+	_finished = true
+	last_report = report()
+	last_report.success = success
+	last_report.reason = reason
+	ended.emit(last_report)
 
 
 func accept_contract() -> void:
@@ -104,34 +132,25 @@ func collected_ids() -> Array[String]:
 	return found
 
 
-func report(escaped := true) -> Dictionary:
+func report() -> Dictionary:
 	var found := collected_ids()
-	var required: Array = selected_ids.duplicate() if accepted else []
-	var missing: Array = []
-	var extras: Array = []
-	var correct := 0
-	var score := 0
-	for id in required:
-		if id in found:
-			correct += 1
-			score += int(catalog[id].points)
-		else:
-			missing.append(id)
-	for id in found:
-		if id not in required:
-			extras.append(id)
-			score += 50
-	var rating := "unassigned" if not accepted else ("complete" if missing.is_empty() else ("partial" if correct > 0 else "empty"))
-	if not escaped:
-		rating = "caught"
-	var bonus := escaped and accepted and detections == 0
-	if bonus:
-		score += 200
-	var labels := {"complete":"Hoàn thành hợp đồng","partial":"Hoàn thành một phần","empty":"Rút lui tay trắng","unassigned":"Chưa nhận hợp đồng","caught":"Bị bắt"}
-	return {"rating":rating,"rating_text":labels[rating],"required":required,"collected":found,
-		"contract":contract_info.duplicate(true),
-		"missing":missing,"extras":extras,"score":score if escaped else 0,"alarms":alarms,
-		"detections":detections,"time":GameFlow.find(self).play_time,"bonus":bonus,"glass_broken":glass_broken}
+	var required: Array[String] = []
+	var missing: Array[String] = []
+	if accepted:
+		required.assign(selected_ids)
+		for id in required:
+			if id not in found:
+				missing.append(id)
+	return {"required": required, "collected": found, "missing": missing,
+		"alarms": alarms, "detections": detections, "time": GameFlow.find(self).play_time}
+
+
+func exit_failure() -> String:
+	if not accepted or selected_ids.is_empty():
+		return "Bạn chưa nhận nhiệm vụ."
+	if not report().missing.is_empty():
+		return "Chưa thu thập đủ hiện vật."
+	return ""
 
 
 func record_alarm(_source: String) -> void:
@@ -158,17 +177,3 @@ func _completed(id: StringName) -> void:
 		if alarm:
 			alarm.artwork_taken(id)
 	changed.emit()
-
-
-func _caught(_guard: Guard) -> void:
-	# Keep the attempt summary until the player chooses Restart.
-	StealthDirector.find(self).set_physics_process(false)
-	finish(false)
-
-
-func finish(escaped: bool) -> void:
-	if _finished:
-		return
-	last_report = report(escaped)
-	_finished = true
-	ended.emit(last_report)

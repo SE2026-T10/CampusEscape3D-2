@@ -108,7 +108,7 @@ func run(host: Node) -> Array[String]:
 	check(first.playback_changes==changes,"Repeated locomotion updates do not restart same clip")
 	check(actor.transform.is_equal_approx(original),"Presentation never moves world actor or adds double root motion")
 	check(first.choose_visual_state(GuardStateMachine.CHASE,0,&"")==&"look_around","Stopped chase observes instead of running in place")
-	check(first.choose_visual_state(GuardStateMachine.CHASE,4.2,&"sleeping")==&"run","Actual chase movement overrides seated phase")
+	check(first.choose_visual_state(GuardStateMachine.CHASE,4.2,&"seated_watch")==&"run","Actual chase movement overrides seated phase")
 	first._anim.play("walk")
 	await tree.process_frame
 	var paused_time: float = first._anim.current_animation_position
@@ -121,7 +121,7 @@ func run(host: Node) -> Array[String]:
 	var g3 = level.get_node("Guard_G3")
 	var seated = g3.get_node("Presentation")
 	g3.velocity = Vector3.ZERO
-	g3.go_to_sleep()
+	g3.sit_and_watch()
 	seated.reset_presentation()
 	seated._anim.advance(.3)
 	var hips: Vector3 = seated.bone_position("Hips")-g3.global_position
@@ -131,7 +131,7 @@ func run(host: Node) -> Array[String]:
 	check(hips.y>.4 and hips.y<.75 and foot.y>-.03 and foot.y<.22,"G3 hips rest at chair height and feet near floor")
 	var anchor: Transform3D = seated.visual.global_transform
 	g3.rotation.y += .6
-	g3.set_phase(&"observing")
+	g3.set_phase(&"seated_watch")
 	seated._process(0)
 	check(seated.visual.global_basis.is_equal_approx(anchor.basis),"Observing AI yaw does not rotate seated body away from chair")
 	var sounds: int = seated.footsteps_played
@@ -141,7 +141,7 @@ func run(host: Node) -> Array[String]:
 		g3.set_phase(&"settling")
 		seated._process(0)
 		seated._anim.advance(2.3)
-		g3.go_to_sleep()
+		g3.sit_and_watch()
 		seated._process(0)
 		seated._anim.advance(.3)
 	check(seated.visual.position==Vector3.ZERO,"Repeated sit/stand cycles never accumulate root offsets")

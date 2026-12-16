@@ -25,7 +25,7 @@ var inspection_phase: StringName = &"patrol"
 
 
 func _create_machine() -> void:
-	machine = GuardStateMachine.new(self, MuseumPatrol.new(), MuseumInvestigation.new())
+	machine = GuardStateMachine.new(self, MuseumPatrol.new(), MuseumInvestigation.new(), preload("res://maps/isg_museum/scripts/museum_courtyard_chase.gd").new())
 	machine.transitioned.connect(func(from: int, to: int, reason: String):
 		if to == GuardStateMachine.CHASE:
 			inspection_phase = &"chase"

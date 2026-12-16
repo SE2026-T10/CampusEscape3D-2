@@ -395,8 +395,8 @@ func _run() -> void:
 			break
 	for i in 9:
 		if i == 2:
-			check(guards[i].get("phase") == &"sleeping" and guards[i].position.distance_to(Vector3(34.1,0,12)) < 0.15
-				and arrivals[i].is_empty(),"G3 stays asleep at chair instead of walking patrol loops")
+			check(guards[i].get("phase") == &"seated_watch" and guards[i].position.distance_to(Vector3(34.1,0,12)) < 0.15
+				and arrivals[i].is_empty(),"G3 keeps watch at chair instead of walking patrol loops")
 			check(stayed_inside[i],"G3 stays in staff room")
 			continue
 		var count := guards[i].patrol_route.get_point_count()

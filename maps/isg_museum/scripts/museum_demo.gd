@@ -6,7 +6,7 @@ extends Node3D
 ## Map-only progress flags; escape is the sole mandatory objective.
 const OBJECTIVES := [
 	{"id": &"take_key", "title": "Tìm chìa K cho phòng B",
-	 "hint": "E mở cửa phòng nhân viên tầng 1; chìa treo ngoài tủ D. Cúi sau bàn A, tránh chai/lon F.",
+	 "hint": "E mở cửa phòng nhân viên tầng 1; chìa treo ngoài tủ D. Cúi sau bàn A và chờ bảo vệ nhìn sang hướng khác.",
 	 "done": "Đã lấy chìa K — có thể mở cửa phòng B ở tầng 2", "requires": []},
 	{"id": &"take_t1", "title": "Lấy vật phẩm",
 	 "hint": "Phòng A phía tây tầng 2. Quan sát G6 kiểm tra tranh trước khi lấy T1.",
@@ -26,9 +26,17 @@ const OBJECTIVES := [
 ]
 
 var _restarting := false
+var _navigation_world: World3D
 
 
 func _enter_tree() -> void:
+	_navigation_world = get_world_3d()
+	var users := int(_navigation_world.get_meta(&"isg_navigation_users", 0))
+	if users == 0:
+		_navigation_world.set_meta(&"isg_previous_cell_size",
+			NavigationServer3D.map_get_cell_size(_navigation_world.navigation_map))
+		NavigationServer3D.map_set_cell_size(_navigation_world.navigation_map, 0.1)
+	_navigation_world.set_meta(&"isg_navigation_users", users + 1)
 	# Parent enters first: remove actors synchronously before their AI, perception
 	# and noise listeners can enter/ready. This non-tool script leaves editor nodes.
 	if disable_guards_for_editing:
@@ -51,6 +59,18 @@ func _enter_tree() -> void:
 	definitions.append({"id":&"accept_contract","title":"Nhận hợp đồng từ N0","requires":[],"optional":true})
 	definitions.append({"id":&"get_ticket","title":"Nhận vé lên tầng 2","requires":[],"optional":true})
 	$ObjectiveManager.objectives.assign(definitions)
+
+
+func _exit_tree() -> void:
+	var users := int(_navigation_world.get_meta(&"isg_navigation_users"))
+	if users == 1:
+		NavigationServer3D.map_set_cell_size(_navigation_world.navigation_map,
+			float(_navigation_world.get_meta(&"isg_previous_cell_size")))
+		_navigation_world.remove_meta(&"isg_previous_cell_size")
+		_navigation_world.remove_meta(&"isg_navigation_users")
+	else:
+		_navigation_world.set_meta(&"isg_navigation_users", users - 1)
+	_navigation_world = null
 
 
 func _remove_runtime_guards_for_editing() -> int:

@@ -73,7 +73,6 @@ var _reply_left := 0.0
 var _scroll: ScrollContainer
 var restart_button: Button
 var _backdrop: ColorRect
-var _summary_text: RichTextLabel
 var _source: Node3D
 var _old_mouse := Input.MOUSE_MODE_CAPTURED
 var _is_result := false
@@ -331,43 +330,51 @@ func _refresh_page() -> void:
 func show_result(summary: Dictionary) -> void:
 	close_sheet()
 	_is_result = true
+	# This terminal card replaces the shared caught countdown and gameplay prompts.
+	for hud in ["StealthHud", "ObjectiveHud", "CarryHud"]:
+		get_parent().get_node(hud).hide()
 	panel.show()
 	_backdrop.show()
 	_clear()
-	_label("KẾT QUẢ · "+summary.rating_text.to_upper(),28)
-	_label("Điểm: %d · Thời gian: %02d:%02d\nBáo động: %d · Lần truy đuổi: %d"%[summary.score,int(summary.time)/60,int(summary.time)%60,summary.alarms,summary.detections],22)
-	_summary_text = RichTextLabel.new()
-	_summary_text.fit_content = true
-	_summary_text.scroll_active = false
-	_summary_text.add_theme_color_override("default_color",Color(.2,.15,.1))
-	_summary_text.add_theme_font_size_override("normal_font_size",20)
-	_summary_text.text = summary_text(summary)
-	content.add_child(_summary_text)
-	restart_button = _button("Chơi lại từ đầu",func(): GameFlow.find(self).restart())
-	_button("Về menu chính",func(): GameFlow.find(self).go_to_main_menu())
+	_scroll.scroll_vertical = 0
+	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	style.border_color = Color("#b68a50")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	var success: bool = summary.success
+	var accent := Color("#315f42") if success else Color("#862f36")
+	var symbol := _field(content, "✓" if success else "✕", 0, accent, 38)
+	symbol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var heading := _label("HOÀN THÀNH NHIỆM VỤ" if success else "NHIỆM VỤ THẤT BẠI", 26)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_color_override("font_color", accent)
+	if not success:
+		_label(summary.reason, 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rule()
+	var seconds := int(summary.time)
+	_stat_row("Thời gian hoàn thành" if success else "Thời gian thực hiện",
+		"%02d:%02d" % [seconds / 60, seconds % 60])
+	_stat_row("Bị phát hiện", "%d lần" % summary.detections)
+	restart_button = _button("Chơi lại", func(): GameFlow.find(self).restart())
+	var menu := _button("Về menu", func(): GameFlow.find(self).go_to_main_menu())
+	for button in [restart_button, menu]:
+		button.focus_mode = Control.FOCUS_ALL
+		var base := StyleBoxFlat.new()
+		base.set_corner_radius_all(5)
+		base.bg_color = accent if button == restart_button else Color("#574739")
+		button.add_theme_stylebox_override("normal", base)
+		var hover := base.duplicate() as StyleBoxFlat
+		hover.bg_color = base.bg_color.lightened(0.12)
+		button.add_theme_stylebox_override("hover", hover)
 	_open()
+	restart_button.grab_focus()
 
 
-func summary_text(summary: Dictionary) -> String:
-	var contract = _contract()
-	var text := "HIỆN VẬT ĐƯỢC YÊU CẦU\n"
-	for id in summary.required:
-		text += ("[Đã lấy] " if id in summary.collected else "[Còn thiếu] ")+contract.catalog[id].name+"\n"
-	if summary.required.is_empty():
-		text += "Chưa nhận hợp đồng từ N0.\n"
-	text += "\nTẤT CẢ ĐÃ THU THẬP\n"
-	for id in summary.collected:
-		text += contract.catalog[id].name+"\n"
-	if summary.collected.is_empty():
-		text += "Chưa có hiện vật.\n"
-	text += "\nNGOÀI HỢP ĐỒNG\n"
-	for id in summary.extras:
-		text += contract.catalog[id].name+" (+50)\n"
-	if summary.extras.is_empty():
-		text += "Không có.\n"
-	text += "\nThưởng không bị truy đuổi: "+("+200" if summary.bonus else "không đạt")
-	text += "\nT2 chỉ được tính khi đã giao lên gờ gỗ sát tường."
-	return text
+func _stat_row(caption: String, value: String) -> void:
+	var row := HBoxContainer.new()
+	content.add_child(row)
+	_field(row, caption, 0, INK, 18).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field(row, value, 0, INK, 20)
 
 
 func _open() -> void:
@@ -411,8 +418,12 @@ func _fit() -> void:
 	if not panel.visible:
 		return
 	var view := get_viewport().get_visible_rect().size
-	content.custom_minimum_size.x = minf(720, view.x - 100) - 52
-	panel.size = Vector2(minf(760, view.x - 80), minf(650 if _is_result else 570, view.y - 60))
+	if _is_result:
+		content.custom_minimum_size.x = 0
+		panel.size = Vector2(minf(510, view.x - 48), minf(content.get_combined_minimum_size().y + 128, view.y - 40))
+	else:
+		content.custom_minimum_size.x = minf(720, view.x - 100) - 52
+		panel.size = Vector2(minf(760, view.x - 80), minf(570, view.y - 60))
 	panel.position = (view - panel.size) / 2
 
 
@@ -440,26 +451,27 @@ func _input(event: InputEvent) -> void:
 		if key == KEY_F and open_contract():
 			get_viewport().set_input_as_handled()
 		return
-	if not _is_result:
-		if event.is_action_pressed("pause"):
+	if _is_result:
+		return
+	if event.is_action_pressed("pause"):
+		close_sheet()
+	elif dialogue.visible:
+		if event.is_action_pressed("interact"):
+			advance_dialogue()
+		elif key == KEY_F and _step == 2:
 			close_sheet()
-		elif dialogue.visible:
-			if event.is_action_pressed("interact"):
-				advance_dialogue()
-			elif key == KEY_F and _step == 2:
-				close_sheet()
-				open_contract()
-		elif key == KEY_F or event.is_action_pressed("interact"):
+			open_contract()
+	elif key == KEY_F or event.is_action_pressed("interact"):
+		close_sheet()
+	elif key == KEY_M and page == 1:
+		var service := get_tree().get_first_node_in_group("museum_service_ui")
+		if service and service.saved_map:
+			var player := get_tree().get_first_node_in_group("player") as Node3D
 			close_sheet()
-		elif key == KEY_M and page == 1:
-			var service := get_tree().get_first_node_in_group("museum_service_ui")
-			if service and service.saved_map:
-				var player := get_tree().get_first_node_in_group("player") as Node3D
-				close_sheet()
-				service.open_map(null, player)
-		elif key == KEY_LEFT and page == 1:
-			show_page(0)
-		elif key == KEY_RIGHT and page == 0:
-			show_page(1)
+			service.open_map(null, player)
+	elif key == KEY_LEFT and page == 1:
+		show_page(0)
+	elif key == KEY_RIGHT and page == 0:
+		show_page(1)
 	if event is InputEventKey or event is InputEventAction or event is InputEventMouseMotion:
 		get_viewport().set_input_as_handled()

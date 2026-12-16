@@ -41,6 +41,11 @@ func run(host: Node) -> Array[String]:
 		check(stair.get_node("UpperLandingRail").get_child_count()==13 and not stair.has_node("SlopeRail0") and not stair.has_node("SlopeRail1"),"Open landing guard and clear flights "+id)
 	check(geometry.get_node("EnvironmentArt/Balustrades").find_children("*","CollisionShape3D",true,false).size()==192,"Four sides with 38 spindles and ten bars each")
 	check(not geometry.has_node("Cover/RestorationWest") and not geometry.has_node("Cover/RestorationEast"),"No depot blockers remain")
+	# The historical scene includes two retired contact triggers and their shapes.
+	for bottle in ["NoisyBottle24", "NoisyBottle25"]:
+		var path := "StaffInterior/" + String(bottle)
+		check(baseline.has_node(path) and not geometry.has_node(path), "Retired staff prop absent: " + path)
+		baseline.get_node(path).free()
 	var old := collision_rows(baseline)
 	var current := collision_rows(geometry)
 	var preserved := true

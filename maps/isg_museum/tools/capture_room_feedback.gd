@@ -41,7 +41,7 @@ func run() -> void:
 	level.get_node("StaffReader").close_document()
 	var seated := level.get_node("Guard_G3")
 	seated.position.y = 0
-	seated.go_to_sleep()
+	seated.sit_and_watch()
 	seated.get_node("Presentation")._process(0)
 	player.position = Vector3(34.1,0,14.4)
 	player.camera.look_at(Vector3(33.9,.8,12))

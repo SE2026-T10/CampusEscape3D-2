@@ -224,21 +224,6 @@
 			]
 		},
 		{
-			"id": "history_shelves",
-			"source": "furniture/wooden_display_shelves_01/wooden_display_shelves_01_2k.gltf",
-			"position": [
-				4,
-				0,
-				0.7
-			],
-			"size": [
-				3,
-				2.4,
-				0.8
-			],
-			"yaw": 0
-		},
-		{
 			"id": "history_drawer_1",
 			"source": "furniture/vintage_wooden_drawer_01/vintage_wooden_drawer_01_2k.gltf",
 			"position": [

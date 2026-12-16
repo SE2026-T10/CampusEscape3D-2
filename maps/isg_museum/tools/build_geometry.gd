@@ -298,28 +298,6 @@ func staff_interior() -> void:
 	note.rotation.x = -PI/2
 	var note_mesh := note.get_node("Board").mesh as BoxMesh
 	note_mesh.size.z = 0.012
-	for pos in [Vector3(34.7,0,14.9),Vector3(34.8,0,15.4)]:
-		var prop := Area3D.new()
-		attach(room,prop,"NoisyBottle%d"%room.get_child_count())
-		prop.position = pos
-		prop.set_script(load("res://maps/isg_museum/scripts/staff_noise_prop.gd"))
-		var shape := CollisionShape3D.new()
-		var box_shape := BoxShape3D.new()
-		box_shape.size = Vector3(0.65,0.65,0.65)
-		shape.shape = box_shape
-		shape.position.y = 0.3
-		attach(prop,shape,"Trigger")
-		var bottle := MeshInstance3D.new()
-		var cylinder := CylinderMesh.new()
-		cylinder.top_radius = 0.065
-		cylinder.bottom_radius = 0.075
-		cylinder.height = 0.32
-		cylinder.material = green
-		bottle.mesh = cylinder
-		attach(prop,bottle,"Bottle")
-		bottle.position.y = 0.09
-		bottle.rotation.z = PI/2
-		staff_visual(prop,"Label",Vector3(0.13,0.15,0.17),Vector3(0,0.09,0),brass)
 
 
 func staff_visual(parent: Node,node_name: String,size: Vector3,at: Vector3,mat: Material) -> void:

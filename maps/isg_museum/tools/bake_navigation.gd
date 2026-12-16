@@ -20,6 +20,7 @@ func _bake() -> void:
 			level.remove_child(child)
 			child.free()
 	level.process_mode = Node.PROCESS_MODE_DISABLED
+	NavigationServer3D.map_set_cell_size(root.world_3d.navigation_map, 0.1)
 	root.add_child(level)
 	await process_frame
 	await physics_frame
@@ -31,6 +32,7 @@ func _bake() -> void:
 	region.navigation_mesh.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_MONOTONE
 	region.navigation_mesh.agent_height = 1.8
 	region.navigation_mesh.agent_radius = 0.4
+	region.navigation_mesh.cell_size = 0.1
 	region.navigation_mesh.agent_max_climb = 0.25
 	region.navigation_mesh.agent_max_slope = 40.0
 	region.bake_navigation_mesh(false)

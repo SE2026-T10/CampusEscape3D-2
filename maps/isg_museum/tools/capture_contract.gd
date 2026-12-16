@@ -57,8 +57,12 @@ func run() -> void:
 	manager.complete(&"take_s1")
 	manager.complete(&"take_rope")
 	manager.complete(&"take_b2")
-	manager.complete(&"escape")
-	await shot("result-partial")
+	var window := level.get_node("Interactables/EscapeWindow")
+	player.position = Vector3(34.1,4.5,27)
+	player.camera.look_at(window.global_position)
+	window.interact(player)
+	await shot("result-failed")
+	paused = false
 	for sound in level.find_children("*","AudioStreamPlayer3D",true,false):
 		sound.stop()
 		sound.stream = null

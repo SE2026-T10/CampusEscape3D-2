@@ -174,10 +174,7 @@ func _run() -> void:
 	check(calendar.interact(player) and get_first_node_in_group("staff_reader").panel.visible,
 		"Live calendar still opens")
 	get_first_node_in_group("staff_reader").close_document()
-	var bottle = staff.find_children("NoisyBottle*", "Area3D", false, false)[0]
-	await _pose(bottle.global_position)
-	await frames(8)
-	check(bottle.triggers > 0, "Real player overlap still bumps the bottle and emits noise")
+	check(staff.find_children("NoisyBottle*", "Area3D", false, false).is_empty(), "Staff room has no bottle triggers")
 	var display = level.get_node("NavigationRegion3D/ExhibitsExpansion/S1")
 	await _pose(Vector3(6.3,0,11.5), display)
 	var emitted_before := noise.emitted_count
@@ -246,7 +243,7 @@ func _run() -> void:
 	await frames(180)
 	check(_no_guards() and director.catches == 0 and director.status == StealthDirector.Status.NONE \
 		and contract.detections == 0 and GameFlow.find(level).state == GameStateMachine.State.PLAYING,
-		"Running, glass, T1, bottles and alarms never investigate, chase or catch in editing")
+		"Running, glass, T1 and alarms never investigate, chase or catch in editing")
 	await _pose(Vector3(34.3,4.5,27), level.get_node("Interactables/EscapeWindow"))
 	check(level.get_node("Interactables/EscapeWindow").interact(player) and contract_ui._is_result,
 		"Existing rope escape and result sheet work with an empty guard group")
@@ -270,19 +267,19 @@ func _run() -> void:
 		"Main scene retains guard hearing and navigation agents")
 	for name in ["Guard_G3", "Guard_G6"]:
 		var guard := level.get_node(name) as Guard
-		var sight_matches_state := not guard.vision.is_physics_processing() if name == "Guard_G3" else guard.vision.is_physics_processing()
+		var sight_matches_state := guard.vision.is_physics_processing()
 		check(guard.is_physics_processing() and guard.machine != null \
 			and guard.hearing.is_physics_processing() and sight_matches_state \
 			and guard.has_node("GuardIndicator"),
 			"Normal guard remains active and has an indicator: " + name)
-	var sleeper = level.get_node("Guard_G3")
-	check(sleeper.phase == &"sleeping", "Main G3 still starts asleep, with sight off")
-	level.get_node("NoiseSystem").emit_noise(sleeper.global_position+Vector3.UP*1.25,
+	var staff_guard = level.get_node("Guard_G3")
+	check(staff_guard.phase == &"seated_watch", "Main G3 starts seated with active sight")
+	level.get_node("NoiseSystem").emit_noise(staff_guard.global_position+Vector3.UP*1.25,
 		NoiseEvent.Type.INTERACTION, "environment", 1.0, 4.0, 1.0)
 	await frames(15)
 	check(_debug_lines_hidden(), "Gameplay hides patrol lines and noise rings during a noise event")
-	check(sleeper.wake_count == 1 and sleeper.phase == &"observing" and sleeper.vision.is_physics_processing(),
-		"Main G3 still wakes from real noise after visiting editing mode")
+	check(staff_guard.hearing.reported_count == 1 and staff_guard.phase == &"rising" and staff_guard.vision.is_physics_processing(),
+		"Main G3 investigates real noise after visiting editing mode")
 	check(not level.has_node("EditingNotice"), "Main gameplay has no editing overlay")
 	for sound in level.find_children("*", "AudioStreamPlayer3D", true, false):
 		sound.stop()

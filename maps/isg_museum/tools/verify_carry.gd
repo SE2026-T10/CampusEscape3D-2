@@ -416,7 +416,7 @@ func _run() -> void:
 	await frames(180)
 	var result_ui := get_first_node_in_group("museum_contract_ui")
 	check(current_scene.get_instance_id() == old_id and result_ui.visible and result_ui._is_result
-		and get_first_node_in_group("museum_contract").last_report.rating == "caught",
+		and get_first_node_in_group("museum_contract").last_report.reason == "Bạn đã bị bảo vệ bắt.",
 		"Caught T2 attempt remains on result screen beyond the former reset delay")
 	await restart_real_scene()
 	paused = false
