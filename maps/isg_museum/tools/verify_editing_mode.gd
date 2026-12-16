@@ -17,6 +17,15 @@ func _subtree_ids(node: Node, ids: Array[int]) -> void:
 		_subtree_ids(child, ids)
 
 
+func _debug_lines_hidden() -> bool:
+	for source in level.get_children():
+		if source is PatrolRoute or source is NoiseSystem:
+			for visual in source.get_children():
+				if visual is MeshInstance3D and visual.visible:
+					return false
+	return true
+
+
 func _no_guards() -> bool:
 	if not get_nodes_in_group("guards").is_empty() or not get_nodes_in_group("noise_listeners").is_empty():
 		return false
@@ -107,6 +116,7 @@ func _run() -> void:
 	check(guard_entries == 0 and guard_ids.all(func(id: int): return not is_instance_id_valid(id)),
 		"Guard bodies, perception and agents are freed before entering SceneTree")
 	check(_no_guards(), "Editing has no guard group, NPC collider, avoidance agent or noise listener")
+	check(_debug_lines_hidden(), "Editing hides patrol lines and noise rings")
 	for path in ["Player", "GameFlow", "StealthDirector", "NoiseSystem", "ObjectiveManager", "ObjectiveHud",
 		"NavigationRegion3D/Teammate", "NavigationRegion3D/ServiceExpansion/Receptionist", "EditingNotice"]:
 		check(level.has_node(path), "Editing retains " + path)
@@ -270,6 +280,7 @@ func _run() -> void:
 	level.get_node("NoiseSystem").emit_noise(sleeper.global_position+Vector3.UP*1.25,
 		NoiseEvent.Type.INTERACTION, "environment", 1.0, 4.0, 1.0)
 	await frames(15)
+	check(_debug_lines_hidden(), "Gameplay hides patrol lines and noise rings during a noise event")
 	check(sleeper.wake_count == 1 and sleeper.phase == &"observing" and sleeper.vision.is_physics_processing(),
 		"Main G3 still wakes from real noise after visiting editing mode")
 	check(not level.has_node("EditingNotice"), "Main gameplay has no editing overlay")

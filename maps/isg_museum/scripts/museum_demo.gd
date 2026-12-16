@@ -63,11 +63,20 @@ func _remove_runtime_guards_for_editing() -> int:
 	return removed
 
 
+func _hide_debug_visuals(source: Node) -> void:
+	for visual in source.get_children():
+		if visual.is_in_group("debug_visuals"):
+			visual.remove_from_group("debug_visuals")
+			visual.hide()
+
+
 func _ready() -> void:
 	preload("res://maps/isg_museum/scripts/museum_displays.gd").new().install(self)
 	$NavigationRegion3D/Doors/Storage.rejected.connect(_on_guard_notice)
 	$ObjectiveManager.level_completed.connect($StealthDirector.finish_level)
 	for child in get_children():
+		if child is PatrolRoute or child is NoiseSystem:
+			_hide_debug_visuals(child)
 		if child is Guard:
 			for label_name in ["GuardId", "DebugLabel", "AlertIcon", "Speech"]:
 				var label := child.get_node_or_null(label_name)
@@ -76,10 +85,7 @@ func _ready() -> void:
 					label.remove_from_group("debug_visuals")
 			child.alert_icon = null
 			for sensor in [child.vision, child.hearing]:
-				for visual in sensor.get_children():
-					if visual.is_in_group("debug_visuals"):
-						visual.remove_from_group("debug_visuals")
-						visual.hide()
+				_hide_debug_visuals(sensor)
 			var indicator := preload("res://maps/isg_museum/scripts/museum_guard_indicator.gd").new()
 			indicator.name = "GuardIndicator"
 			child.add_child(indicator)
