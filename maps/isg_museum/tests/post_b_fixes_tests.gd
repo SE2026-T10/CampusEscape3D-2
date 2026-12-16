@@ -20,6 +20,12 @@ func collision_rows(scene: Node3D) -> Dictionary:
 	var result := {}
 	for node in scene.find_children("*","Node3D",true,false):
 		if not node is CollisionShape3D and not node is CollisionObject3D: continue
+		var path := String(scene.get_path_to(node))
+		# Redesigned systems have their own dimensional and traversal checks.
+		if path.begins_with("Courtyard/Ground") or path.begins_with("EnvironmentArt/Balustrades/") or path.begins_with("Cover/Restoration"):
+			continue
+		if path.get_slice("/",0) in ["StairA","StairB"] and path.get_slice("/",1) in ["LowerRamp","UpperRamp","SlopeRail0","SlopeRail1","UpperLandingRail","MidLanding"]:
+			continue
 		var row := node.get_class()+str(Registry.relative_transform(scene,node))
 		if node is CollisionShape3D: row += Apply.resource_key(node.shape)+str(node.disabled)
 		if node is CollisionObject3D: row += str(node.collision_layer)+str(node.collision_mask)
@@ -30,11 +36,21 @@ func run(host: Node) -> Array[String]:
 	var tree := host.get_tree()
 	var geometry: Node3D = load(BASE+"scenes/museum_geometry.tscn").instantiate()
 	var baseline: Node3D = load(BASE+"docs/reports/post-b-fixes-v1/snapshots/before-source/museum_geometry.tscn").instantiate()
+	for id in ["StairA","StairB"]:
+		var stair := geometry.get_node(id)
+		check(stair.get_node("UpperLandingRail").get_child_count()==13 and not stair.has_node("SlopeRail0") and not stair.has_node("SlopeRail1"),"Open landing guard and clear flights "+id)
+	check(geometry.get_node("EnvironmentArt/Balustrades").find_children("*","CollisionShape3D",true,false).size()==192,"Four sides with 38 spindles and ten bars each")
+	check(not geometry.has_node("Cover/RestorationWest") and not geometry.has_node("Cover/RestorationEast"),"No depot blockers remain")
+	# The historical scene includes two retired contact triggers and their shapes.
+	for bottle in ["NoisyBottle24", "NoisyBottle25"]:
+		var path := "StaffInterior/" + String(bottle)
+		check(baseline.has_node(path) and not geometry.has_node(path), "Retired staff prop absent: " + path)
+		baseline.get_node(path).free()
 	var old := collision_rows(baseline)
 	var current := collision_rows(geometry)
 	var preserved := true
 	for path in old: preserved = preserved and current.get(path,"")==old[path]
-	check(preserved,"Every pre-fix body/shape keeps its exact path, transform, layer and shape")
+	check(preserved,"Every unchanged body/shape keeps its exact path, transform, layer and shape")
 	var extra := 0
 	var additions_valid := true
 	for path in current:
@@ -44,7 +60,7 @@ func run(host: Node) -> Array[String]:
 		var body := node if node is StaticBody3D else node.get_parent()
 		additions_valid = additions_valid and body is StaticBody3D and body.get_meta("arch_spandrel_collision",false)
 		additions_valid = additions_valid and String(path).begins_with("EnvironmentArt/Arcade/") and ("/Spandrel/World" in path or "/SpandrelCorner" in path)
-	check(additions_valid and extra==104,"Exactly 48 new masonry bodies and 56 shapes are permitted; no other collision additions")
+	check(additions_valid and extra==104,"Exactly 48 new masonry bodies and 56 shapes are permitted; outside the redesigned rails, stairs and depot")
 	check(Art.new().validate_arcade_joints(geometry.get_node("EnvironmentArt/Arcade")).is_empty(),"Original columns, spring points and arch joints remain aligned")
 	var role_count := 0
 	for node in geometry.get_node("EnvironmentArt/Arcade").get_children():
@@ -85,6 +101,33 @@ func run(host: Node) -> Array[String]:
 			var shell_box: AABB = Registry.relative_transform(geometry,shell)*shell.get_aabb()
 			source_bounds_kept = source_bounds_kept and not source.visible and source_box.position.distance_to(shell_box.position)<.001 and source_box.size.distance_to(shell_box.size)<.001
 	check(source_bounds_kept,"Primitive slab bounds, underside and side faces survive top-face partitioning")
+	var slab := geometry.get_node("Floors/UpperWestMiddle/Mesh") as MeshInstance3D
+	var slab_bounds: AABB = Registry.relative_transform(geometry,slab)*slab.get_aabb()
+	var clearance_valid := true
+	var arcade := geometry.get_node("EnvironmentArt/Arcade")
+	var visuals := arcade.find_children("*","MeshInstance3D",true,false)
+	visuals.append(geometry.get_node("EnvironmentArt/ArcadeMouldings"))
+	for visual: MeshInstance3D in visuals:
+		if visual.mesh == null or (visual.name != "Ribbon" and visual.name != "ArcadeMouldings"
+				and visual.get_meta("material_role","") != "courtyard_plaster"):
+			continue
+		var at: Transform3D = Registry.relative_transform(geometry,visual)
+		for surface in visual.mesh.get_surface_count():
+			for point: Vector3 in visual.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				var height := (at*point).y
+				clearance_valid = clearance_valid and (height < slab_bounds.position.y or height > 7.5)
+	for shape: CollisionShape3D in arcade.find_children("*","CollisionShape3D",true,false):
+		if not shape.get_parent().get_meta("arch_spandrel_collision",false):
+			continue
+		var at: Transform3D = Registry.relative_transform(geometry,shape)
+		if at.origin.y >= 4.5:
+			continue
+		if shape.shape is ConcavePolygonShape3D:
+			for point: Vector3 in shape.shape.get_faces():
+				clearance_valid = clearance_valid and (at*point).y < slab_bounds.position.y
+		elif shape.shape is BoxShape3D:
+			clearance_valid = clearance_valid and at.origin.y+shape.shape.size.y/2 < slab_bounds.position.y
+	check(clearance_valid,"Lower arch, moulding and masonry collision end below the upper slab")
 	var cores_valid := true
 	for core in geometry.get_node("EnvironmentArt/Arcade").find_children("MasonryCore","CollisionShape3D",true,false):
 		var at: Transform3D = Registry.relative_transform(geometry,core)

@@ -142,7 +142,7 @@ func _run() -> void:
 	check(level.get_node("Player").position.distance_to(Vector3(18,0.1,35)) < 0.12,
 		"Restart returns to exterior spawn and recloses main entrance")
 	manager = level.get_node("ObjectiveManager") as ObjectiveManager
-	check(level.get_node("ObjectiveHud").get_layout_controls().objectives.visible, "Objective HUD shows mission checklist")
+	check(not level.get_node("ObjectiveHud").get_layout_controls().objectives.visible, "Checklist stays in the dossier instead of covering gameplay")
 	var service: Interactable = level.get_node("NavigationRegion3D/Doors/Service")
 	var service_player := level.get_node("Player") as FirstPersonPlayer
 	await aim_at(service,Vector3(25.5,0,27))
@@ -250,7 +250,7 @@ func _run() -> void:
 	check(interactor.find_target() == gallery_door, "Camera selects closed gallery door before its solid panel")
 	await press_e()
 	check(not gallery_door.is_open and gallery_door.get_node("Panel").collision_layer == 1, "Without K, E leaves gallery door physically closed")
-	check(level.get_node("ObjectiveHud").get_layout_controls().message.text.contains("chìa K"), "Locked door explains missing key in HUD")
+	check(level.get_node("ObjectiveHud").get_layout_controls().message.text.contains("chìa khóa"), "Locked door explains missing key in HUD")
 	check(not level.get_node("Interactables/Painting_T2").interact(player), "T2 cannot be collected before K")
 	player.position = Vector3(32,4.5,19.5)
 	check(closed_wall.collision_layer == 1, "Former shortcut is now solid world collision")
@@ -285,7 +285,7 @@ func _run() -> void:
 		and not get_first_node_in_group("museum_contract").collected_ids().has("t2"),
 		"Rope permits retreat while carried T2 remains uncredited until depot delivery")
 	var depot := level.get_node("Interactables/T2Depot") as Interactable
-	await aim_at(depot, Vector3(32,4.5,27.5))
+	await aim_at(depot, Vector3(34.2,4.5,24))
 	player.camera.look_at(depot.global_position + Vector3(0,0.65,0))
 	await frames(3)
 	check(interactor.find_target() == depot, "Held T2 does not block camera interaction with depot")
@@ -306,6 +306,10 @@ func _run() -> void:
 	check(not exit.interact(player), "Live guard CHASE blocks exit before director aggregate updates")
 	guard.reset_to_start()
 	guard.set_physics_process(false)
+	var mission := get_first_node_in_group("museum_contract")
+	mission.accept_contract()
+	for id in mission.selected_ids:
+		manager.complete(StringName(mission.catalog[id].objective))
 	await aim_at(exit, Vector3(34.1, 4.5, 27))
 	await press_e()
 	var flow := level.get_node("GameFlow") as GameFlow
@@ -355,7 +359,7 @@ func _run() -> void:
 	await frames(180)
 	contract_ui = get_first_node_in_group("museum_contract_ui")
 	check(current_scene.get_instance_id() == previous_id and contract_ui.visible and contract_ui._is_result
-		and get_first_node_in_group("museum_contract").last_report.rating == "caught", "Caught report persists beyond the old automatic reset delay")
+		and get_first_node_in_group("museum_contract").last_report.reason == "Bạn đã bị bảo vệ bắt.", "Caught report persists beyond the old automatic reset delay")
 	await reload_from(contract_ui.restart_button)
 	check(level.get_node("Player").position.distance_to(Vector3(18, 0.1, 35)) < 0.12 and level.get_node("Guard_G1").position.distance_to(Vector3(7, 0.1, 15)) < 0.2, "Explicit restart restores exterior Player spawn and guard spawn")
 	paused = false

@@ -38,9 +38,9 @@ func can_interact(by: Node) -> bool:
 
 func get_prompt(by: Node) -> String:
 	if is_open:
-		return "Đóng " + door_name.to_lower()
+		return "Đóng cửa"
 	var reason := _blocked_reason(by)
-	return reason if not reason.is_empty() else "Mở " + door_name.to_lower()
+	return reason if not reason.is_empty() else "Mở cửa"
 
 
 func _on_interact(by: Node) -> bool:
@@ -84,14 +84,14 @@ func _blocked_reason(by: Node) -> String:
 	if mode == Mode.KEY:
 		var objectives := ObjectiveManager.find(self)
 		if objectives == null or not objectives.is_completed(key_objective_id):
-			return "Cần chìa K ở phòng nhân viên tầng 1"
+			return "Cần chìa khóa"
 	elif mode == Mode.LATCH:
 		var actor := by as Node3D
 		if actor == null:
-			return "Chốt chỉ mở từ bên trong phòng B"
+			return "Mở từ bên trong"
 		var offset := actor.global_position - global_position
 		offset.y = 0.0
 		var side := Vector3(open_from.x, 0.0, open_from.z).normalized()
 		if offset.dot(side) <= 0.1:
-			return "Chốt chỉ mở từ bên trong phòng B"
+			return "Mở từ bên trong"
 	return ""

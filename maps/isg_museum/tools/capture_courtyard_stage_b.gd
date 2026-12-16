@@ -151,8 +151,7 @@ func gameplay() -> void:
 	results.append({"interaction":"N0","ok":n0.interact(player)})
 	await frames(35)
 	var ui := get_first_node_in_group("museum_contract_ui")
-	if ui.accept_button: ui.accept_button.pressed.emit()
-	else: ui.close_sheet()
+	for step in 3: ui.advance_dialogue()
 	pose(Vector3(18,0,31.3),Vector3(18,1.4,30))
 	results.append({"interaction":"entrance","ok":map.get_node("NavigationRegion3D/Doors/Entrance").interact(player)})
 	results.append({"walk":"lobby","ok":await live_walk(Vector3(18,0,27.5),Vector3(14,2,24))})
@@ -162,15 +161,20 @@ func gameplay() -> void:
 	results.append({"interaction":"receptionist","ok":npc.interact(player)})
 	await frames(30)
 	var service := get_first_node_in_group("museum_service_ui")
-	for i in 3:
+	service.advance_dialogue()
+	service.advance_dialogue()
+	for i in 4:
 		service.answer(int(service.questions[service.question_index].correct))
 		await frames(20)
-	results.append({"interaction":"ticket_after_three_answers","ok":get_first_node_in_group("museum_contract").has_ticket})
+	results.append({"interaction":"ticket_after_four_answers","ok":get_first_node_in_group("museum_contract").has_ticket})
 	service.close_panel()
-	map.get_node("NavigationRegion3D/ServiceExpansion/TicketGate_A").interact(player)
 	pose(Vector3(8,0,28.25),Vector3(2,2,28.25))
 	for point in [Vector3(7.4,0,28.25),Vector3(1.2,2.25,28.25),Vector3(1.2,2.25,25.75),Vector3(7.5,4.5,25.75),Vector3(8,4.5,27),Vector3(11,4.5,27),Vector3(18,4.5,27)]:
 		results.append({"walk":"stair_A_and_south_buffer","target":str(point),"ok":await live_walk(point,point+Vector3(0,1.4,-1))})
+		if point == Vector3(8,4.5,27):
+			var gate := map.get_node("NavigationRegion3D/ServiceExpansion/TicketGate_A")
+			var contract := get_first_node_in_group("museum_contract")
+			results.append({"interaction":"ticket_keypad_A","ok":gate.submit_code(contract.ticket_number, player)})
 	pose(Vector3(25.5,4.5,3),Vector3(27,6,3))
 	map.get_node("NavigationRegion3D/ServiceExpansion/TicketGate_B").interact(player)
 	for point in [Vector3(28,4.5,3),Vector3(28,4.5,1.75),Vector3(34.8,2.25,1.75),Vector3(34.8,2.25,4.25),Vector3(28,0,4.25)]:

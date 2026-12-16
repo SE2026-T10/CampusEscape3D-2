@@ -90,6 +90,7 @@
 		},
 		"roles": {
 			"architectural_stone": {
+				"albedo_color": "#fff0dd",
 				"contrast": 0.13,
 				"derived_color": "res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/architectural_stone.png",
 				"material": "res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/architectural_stone.tres",
@@ -185,6 +186,7 @@
 				]
 			},
 			"courtyard_plaster": {
+				"albedo_color": "#ffe4d2",
 				"contrast": 0.1,
 				"derived_color": "res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/courtyard_plaster.png",
 				"material": "res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/courtyard_plaster.tres",
@@ -299,6 +301,25 @@
 					0.36
 				]
 			},
+			"railing_oak": {
+				"contrast": 0.48,
+				"derived_color": "res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/railing_oak.png",
+				"material": "res://maps/isg_museum/assets/materials/presets/gardner_palette_v1/railing_oak.tres",
+				"metallic": 0.0,
+				"mottle": 0.012,
+				"normal_strength": 0.16,
+				"roughness": 0.78,
+				"seed": 13610.0,
+				"source_color": "res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_Color.jpg",
+				"source_normal": "res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_NormalGL.jpg",
+				"source_roughness": "res://maps/isg_museum/assets/materials/textures/wood_051/Wood051_2K-JPG_Roughness.jpg",
+				"tile_m": 2.0,
+				"tint": [
+					0.788235,
+					0.603922,
+					0.407843
+				]
+			},
 			"sculpture_stone": {
 				"contrast": 0.08,
 				"derived_color": "res://maps/isg_museum/assets/materials/textures/derived/gardner_palette_v1/sculpture_stone.png",
@@ -350,17 +371,17 @@
 	},
 	"notes": [
 		"Ancestor transforms baked into VisualPivot; source files unchanged.",
-		"Gothic and balustrade stone overrides; Terpsichore lit stone adaptation CC BY-SA 4.0.",
+		"Gothic stone and honey oak balustrades; Terpsichore lit stone adaptation CC BY-SA 4.0.",
 		"Fountain basin extracted without upper tiers. No automatic trimesh colliders.",
 		"Trees use independently budgeted wood LODs and curved source leaf clusters; runtime never instances original tree LOD0.",
-		"Gardner role registry is baked offline: plaster, paving, ivory architecture, concrete-derived balustrade/garden wall and sculpture stone remain distinct.",
+		"Gardner role registry is baked offline: plaster, paving, ivory architecture, garden wall, sculpture stone and railing oak.",
 		"Hedge shell and folded source-UV leaves are visual-only; v1 world cover colliders remain unchanged."
 	],
 	"post_b_fixes": {
 		"corner_core_bottom": 3.55,
 		"corner_core_depth": 0.3,
 		"spandrel_top_y": [
-			4.5,
+			4.198,
 			9.12
 		]
 	},
@@ -389,18 +410,6 @@
 	},
 	"schema_version": 1,
 	"sources": {
-		"architecture/balustrade_balcony/balustrade_balcony.glb": {
-			"instances": 16,
-			"selected_triangles_total": 158400,
-			"source_metadata": "res://maps/isg_museum/assets/models/architecture/balustrade_balcony/source.json",
-			"variants": {
-				"9900:architecture/balustrade_balcony/balustrade_balcony.glb": {
-					"instances": 16,
-					"runtime_source": "res://maps/isg_museum/assets/models/architecture/balustrade_balcony/balustrade_balcony.glb",
-					"triangles": 9900
-				}
-			}
-		},
 		"architecture/gothic_architectural_structures/gothic_architectural_structures.glb": {
 			"instances": 40,
 			"selected_triangles_total": 92160,
@@ -534,12 +543,12 @@
 			}
 		},
 		"furniture/metal_office_desk/metal_office_desk_2k.gltf": {
-			"instances": 2,
-			"selected_triangles_total": 13796,
+			"instances": 1,
+			"selected_triangles_total": 6898,
 			"source_metadata": "res://maps/isg_museum/assets/models/furniture/metal_office_desk/source.json",
 			"variants": {
 				"6898:furniture/metal_office_desk/metal_office_desk_2k.gltf": {
-					"instances": 2,
+					"instances": 1,
 					"runtime_source": "res://maps/isg_museum/assets/models/furniture/metal_office_desk/metal_office_desk_2k.gltf",
 					"triangles": 6898
 				}
@@ -557,37 +566,25 @@
 				}
 			}
 		},
-		"furniture/wooden_display_shelves_01/wooden_display_shelves_01_2k.gltf": {
-			"instances": 1,
-			"selected_triangles_total": 3174,
-			"source_metadata": "res://maps/isg_museum/assets/models/furniture/wooden_display_shelves_01/source.json",
-			"variants": {
-				"3174:furniture/wooden_display_shelves_01/wooden_display_shelves_01_2k.gltf": {
-					"instances": 1,
-					"runtime_source": "res://maps/isg_museum/assets/models/furniture/wooden_display_shelves_01/wooden_display_shelves_01_2k.gltf",
-					"triangles": 3174
-				}
-			}
-		},
 		"lighting/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf": {
-			"instances": 2,
-			"selected_triangles_total": 48204,
+			"instances": 1,
+			"selected_triangles_total": 24102,
 			"source_metadata": "res://maps/isg_museum/assets/models/lighting/desk_lamp_arm_01/source.json",
 			"variants": {
 				"24102:lighting/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf": {
-					"instances": 2,
+					"instances": 1,
 					"runtime_source": "res://maps/isg_museum/assets/models/lighting/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf",
 					"triangles": 24102
 				}
 			}
 		},
 		"lighting/modern_ceiling_lamp_01/modern_ceiling_lamp_01_2k.gltf": {
-			"instances": 1,
-			"selected_triangles_total": 5602,
+			"instances": 3,
+			"selected_triangles_total": 16806,
 			"source_metadata": "res://maps/isg_museum/assets/models/lighting/modern_ceiling_lamp_01/source.json",
 			"variants": {
 				"5602:lighting/modern_ceiling_lamp_01/modern_ceiling_lamp_01_2k.gltf": {
-					"instances": 1,
+					"instances": 3,
 					"runtime_source": "res://maps/isg_museum/assets/models/lighting/modern_ceiling_lamp_01/modern_ceiling_lamp_01_2k.gltf",
 					"triangles": 5602
 				}
@@ -606,12 +603,12 @@
 			}
 		},
 		"storage/painted_wooden_cabinet/painted_wooden_cabinet_2k.gltf": {
-			"instances": 2,
-			"selected_triangles_total": 4454,
+			"instances": 1,
+			"selected_triangles_total": 2227,
 			"source_metadata": "res://maps/isg_museum/assets/models/storage/painted_wooden_cabinet/source.json",
 			"variants": {
 				"2227:storage/painted_wooden_cabinet/painted_wooden_cabinet_2k.gltf": {
-					"instances": 2,
+					"instances": 1,
 					"runtime_source": "res://maps/isg_museum/assets/models/storage/painted_wooden_cabinet/painted_wooden_cabinet_2k.gltf",
 					"triangles": 2227
 				}
@@ -630,60 +627,14 @@
 			}
 		},
 		"storage/steel_frame_shelves_01/steel_frame_shelves_01_2k.gltf": {
-			"instances": 2,
-			"selected_triangles_total": 8696,
+			"instances": 1,
+			"selected_triangles_total": 4348,
 			"source_metadata": "res://maps/isg_museum/assets/models/storage/steel_frame_shelves_01/source.json",
 			"variants": {
 				"4348:storage/steel_frame_shelves_01/steel_frame_shelves_01_2k.gltf": {
-					"instances": 2,
+					"instances": 1,
 					"runtime_source": "res://maps/isg_museum/assets/models/storage/steel_frame_shelves_01/steel_frame_shelves_01_2k.gltf",
 					"triangles": 4348
-				}
-			}
-		},
-		"vegetation/fern_02/fern_02_2k.gltf": {
-			"instances": 4,
-			"selected_triangles_total": 24928,
-			"source_metadata": "res://maps/isg_museum/assets/models/vegetation/fern_02/source.json",
-			"variants": {
-				"6232:vegetation/fern_02/fern_02_2k.gltf": {
-					"instances": 4,
-					"runtime_source": "res://maps/isg_museum/assets/models/vegetation/fern_02/fern_02_2k.gltf",
-					"triangles": 6232
-				}
-			}
-		},
-		"vegetation/potted_plant_01/potted_plant_01_2k.gltf": {
-			"instances": 3,
-			"selected_triangles_total": 31908,
-			"source_metadata": "res://maps/isg_museum/assets/models/vegetation/potted_plant_01/source.json",
-			"variants": {
-				"10636:derived/potted_plant_01.scn": {
-					"instances": 3,
-					"runtime_source": "res://maps/isg_museum/assets/models/derived/potted_plant_01.scn",
-					"triangles": 10636
-				}
-			}
-		},
-		"vegetation/tree_small_02/tree_small_02_2k.gltf": {
-			"instances": 6,
-			"selected_triangles_total": 114786,
-			"source_metadata": "res://maps/isg_museum/assets/models/vegetation/tree_small_02/source.json",
-			"variants": {
-				"11384:derived/tree_small_02_mid.scn": {
-					"instances": 2,
-					"runtime_source": "res://maps/isg_museum/assets/models/derived/tree_small_02_mid.scn",
-					"triangles": 11384
-				},
-				"3189:derived/tree_small_02_far.scn": {
-					"instances": 2,
-					"runtime_source": "res://maps/isg_museum/assets/models/derived/tree_small_02_far.scn",
-					"triangles": 3189
-				},
-				"42820:derived/tree_small_02_near.scn": {
-					"instances": 2,
-					"runtime_source": "res://maps/isg_museum/assets/models/derived/tree_small_02_near.scn",
-					"triangles": 42820
 				}
 			}
 		}

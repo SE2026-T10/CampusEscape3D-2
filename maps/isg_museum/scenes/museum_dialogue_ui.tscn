@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/isg_museum/scripts/museum_dialogue_ui.gd" id="dialogue"]
+
+[sub_resource type="StyleBoxFlat" id="ink"]
+bg_color = Color(0.054, 0.049, 0.045, 0.92)
+border_width_top = 2
+border_color = Color(0.73, 0.52, 0.28, 1)
+content_margin_left = 22.0
+content_margin_right = 22.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[node name="Dialogue" type="PanelContainer"]
+visible = false
+theme_override_styles/panel = SubResource("ink")
+script = ExtResource("dialogue")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+
+[node name="Speaker" type="Label" parent="Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.8, 0.51, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="Progress" type="Label" parent="Column/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.76, 0.63, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Line" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.956, 0.86, 1)
+theme_override_font_sizes/font_size = 21
+autowrap_mode = 3
+
+[node name="Answers" type="GridContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 5
+columns = 2
+
+[node name="Hint" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.79, 0.69, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 2
+autowrap_mode = 2

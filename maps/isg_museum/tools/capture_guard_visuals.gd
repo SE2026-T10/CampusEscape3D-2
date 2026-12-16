@@ -79,10 +79,10 @@ func movie() -> void:
 	camera.position = Vector3(34,1.45,14.3)
 	camera.look_at(Vector3(34.1,.85,12))
 	await frames(45)
-	await photo("g3-sleep")
+	await photo("g3-seated-watch")
 	g3.hear_noise(Vector3(31,0,12),1.0)
 	await frames(45)
-	await photo("g3-observing")
+	await photo("g3-rising")
 	var player := level.get_node("Player") as Node3D
 	# Brief actual sighting triggers the existing suspicious-sight search rule.
 	player.position = Vector3(33.8,0,13.6)
@@ -102,7 +102,7 @@ func movie() -> void:
 		camera.position = g3.position+Vector3(0,1.45,2.2)
 		camera.look_at(g3.position+Vector3(0,.85,0))
 		await frames(1)
-		if i > 120 and g3.phase==&"sleeping": break
+		if i > 120 and g3.phase==&"seated_watch": break
 	camera.position = Vector3(34,1.45,14.3)
 	camera.look_at(Vector3(34.1,.85,12))
 	await frames(15)

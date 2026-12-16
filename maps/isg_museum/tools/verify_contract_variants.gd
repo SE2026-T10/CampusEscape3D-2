@@ -18,54 +18,54 @@ func _run() -> void:
 		fixture_contract_index = variant
 		await fresh()
 		var expected: Dictionary = data.CONTRACTS[variant]
-		check(contract.contract_info == expected and contract.selected_ids == expected.targets,"Variant %d supplies its own targets, event, time and host"%(variant+1))
+		check(contract.contract_info == expected and contract.selected_ids == expected.targets,"Variant %d supplies its own targets, event, time and registrant"%(variant+1))
 		var expansion := level.get_node("NavigationRegion3D/ServiceExpansion")
-		var poster := expansion.get_node("EventPoster")
-		var plate := expansion.get_node("ReceptionNotice")
-		check(poster.get_content().contains(expected.event.to_upper()) and poster.get_node("Caption").text.contains(expected.event.to_upper()),"Poster matches event for variant %d"%(variant+1))
-		check(plate.get_content().contains(expected.host) and not plate.get_content().contains("Vé") and plate.position.y > 1.1 and plate.position.y < 1.5,"Small desk nameplate shows correct host and no ticket details")
-		await aim(plate,Vector3(30,0,26.35))
-		check(player.get_node("Interactor").find_target() == plate,"Desk nameplate can be read with actual camera E ray")
+		check(not expansion.has_node("EventPoster") and not expansion.has_node("ReceptionNotice") and expansion.has_node("WallMap"), "Removed clue props and retained wall map")
 		var teammate := level.get_node("NavigationRegion3D/Teammate")
 		check(teammate.position.x > 19.5 and teammate.position.z > 30 and teammate.position.z < 33,"N0 stands to right of entrance clear of main doorway")
 		await aim(teammate,Vector3(20.5,0,33))
 		await press_e()
 		var paper := get_first_node_in_group("museum_contract_ui")
-		check(paper.visible and paper.content.get_child(0).text.contains(expected.event.to_upper()),"Paper title matches selected contract")
 		await frames(8)
-		var main_fits: bool = root.get_visible_rect().encloses(paper.panel.get_global_rect())
-		check(main_fits and paper.accept_button.is_visible_in_tree() and paper.panel.get_global_rect().encloses(paper.accept_button.get_global_rect()),"Compact paper and accept action fit 1280x720")
+		check(paper.dialogue.visible and not paper.panel.visible, "NPC stays visible while talking")
+		await press_e()
+		await press_e()
+		await press_e()
+		var selected_before: Array = contract.selected_ids.duplicate()
+		var ticket: String = contract.ticket_number
+		check(ticket.length()==4 and int(ticket)>=1000 and int(ticket)<=9999, "Event ticket has four digits")
+		await press_key(KEY_F)
+		check(paper.visible and root.get_visible_rect().encloses(paper.panel.get_global_rect()), "Dossier fits viewport")
 		var text := ""
 		for node in paper.content.find_children("*","Label",true,false):
 			text += node.text
-		check(not text.contains("N0:") and not text.contains("S1 ·") and text.contains(expected.appointment),"Paper omits long dialogue and item IDs while keeping appointment")
-		paper.accept_button.pressed.emit()
-		var selected_before: Array = contract.selected_ids.duplicate()
-		await press_j()
-		check(contract.selected_ids == selected_before and contract.contract_info == expected,"Reopening contract in same attempt never rerolls")
-		await press_e()
+		check(text.contains(expected.appointment) and text.contains(expected.registrant) and text.contains(ticket) and text.contains(expected.event), "Dossier has all four ticket fields")
+		check(contract.selected_ids == selected_before and contract.contract_info == expected and ticket == contract.ticket_number,"Reopening contract never rerolls")
+		await press_key(KEY_F)
 		var ui := expansion.get_node("ServiceUi")
 		var npc := expansion.get_node("Receptionist")
 		await aim(npc,Vector3(31.1,0,27))
 		await press_e()
-		check(ui.visible and ui.mode == "quiz" and not contract.has_ticket,"Quiz starts without showing or granting ticket")
-		var fields := ["event","host","appointment"]
-		for q in 3:
-			var question: Dictionary = ui.questions[q]
-			check(question.answers.size() == 4 and question.answers[question.correct] == expected[fields[q]],"Question %d correct answer follows active contract"%(q+1))
-			answer_positions[question.correct] = true
-			ui.answers.get_child(question.correct).pressed.emit()
-		check(contract.has_ticket and ui.mode == "ticket" and ui.question.text.contains(expected.event)
-			and ui.question.text.contains(expected.host) and ui.question.text.contains(expected.appointment),"Third correct answer hands over readable ticket with matching details")
-		await frames(6)
-		check(root.get_visible_rect().encloses(ui.panel.get_global_rect()),"Ticket stays centred and inside screen")
 		await press_e()
-		var v := InputEventKey.new()
-		v.physical_keycode = KEY_V
-		v.pressed = true
-		Input.parse_input_event(v)
-		await frames(4)
-		check(ui.visible and ui.mode == "ticket" and ui.source == null,"V reopens saved ticket without returning to NPC")
+		await press_e()
+		check(ui.visible and ui.mode == "quiz" and not contract.has_ticket,"Conversation starts verification")
+		var values := [expected.event, expected.registrant, ticket, expected.appointment]
+		for q in 4:
+			var question: Dictionary = ui.questions[q]
+			var unique := {}
+			for choice in question.answers:
+				unique[choice] = true
+			check(question.answers.size() == 4 and unique.size() == 4 and question.answers[question.correct] == values[q],"Four unique answers tied to event field %d"%(q+1))
+			answer_positions[question.correct] = true
+			await press_key(KEY_1 + int(question.correct))
+		check(contract.has_ticket and ui.mode == "granted" and ui.dialogue.visible, "All four answers grant the pass")
+		await press_e()
+		await press_key(KEY_F)
+		check(paper.content.find_children("*","Label",true,false).any(func(node): return node.text.contains("ĐÃ XÁC THỰC")), "The dossier is stamped")
+		await press_key(KEY_F)
+		await press_key(KEY_V)
+		check(ui.visible and ui.mode == "ticket" and ui.source == null and ui.question.text.contains(ticket) and ui.question.text.contains(expected.registrant), "V reopens the matching saved pass")
+		check(root.get_visible_rect().encloses(ui.panel.get_global_rect()),"Ticket fits on screen")
 		ui.close_panel()
 		# End a real attempt; restart must use production random selection, not fixture.
 		level.get_node("StealthDirector")._catch(level.get_node("Guard_G1"))

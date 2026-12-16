@@ -26,8 +26,7 @@ static func apply_geometry(scene: Node3D) -> void:
 			_set_material(scene, stairs + "/" + part + "/Mesh", MARBLE)
 		for part in ["LowerRampSteps", "UpperRampSteps"]:
 			_apply_tree(scene.get_node(stairs+"/"+part), MARBLE)
-		for part in ["UpperLandingRail", "SlopeRail0", "SlopeRail1"]:
-			_set_material(scene, stairs + "/" + part + "/Mesh", STEEL)
+		_apply_tree(scene.get_node(stairs+"/UpperLandingRail"), WOOD)
 	for body in scene.get_node("Cover").get_children():
 		_apply_tree(body, WOOD if str(body.name).begins_with("Restoration") else MARBLE)
 	for child in scene.get_node("Courtyard").get_children():
@@ -61,7 +60,7 @@ static func apply_geometry(scene: Node3D) -> void:
 
 static func apply_service(scene: Node3D) -> void:
 	for path in ["ReceptionCounter/Visual", "CounterTop", "ChairBack",
-			"ReceptionNotice/Base", "WallMap/Frame"]:
+			"WallMap/Frame"]:
 		_set_material(scene, path, WOOD)
 	_set_material(scene, "ReceptionChair/Visual", PAINTED_STEEL)
 	for gate in ["TicketGate_A", "TicketGate_B"]:
@@ -148,9 +147,9 @@ static func _wall_finishes(scene: Node3D) -> void:
 
 
 static func _room_wall_faces(parent: Node3D, prefix: String, wall: AABB,
-		room: Rect2, mat: Material, offset := 0.002) -> void:
-	var bottom := maxf(4.5, wall.position.y)
-	var top := minf(9.0, wall.end.y)
+		room: Rect2, mat: Material, offset := 0.002, from_y := 4.5, to_y := 9.0) -> void:
+	var bottom := maxf(from_y, wall.position.y)
+	var top := minf(to_y, wall.end.y)
 	if top <= bottom:
 		return
 	var x0 := maxf(room.position.x, wall.position.x)

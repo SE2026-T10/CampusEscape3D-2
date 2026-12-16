@@ -28,7 +28,7 @@ func _ready() -> void:
 	var label := Label.new()
 	label.name = "Instructions"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.text = "ĐANG MANG T2 · Di chuyển chậm\nQ: đặt xuống · E: giao tại kho"
+	label.text = "Q · Đặt xuống\nE · Giao tại điểm tập kết"
 	label.add_theme_font_size_override("font_size", 17)
 	label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.6))
 	label.add_theme_color_override("font_outline_color", Color.BLACK)

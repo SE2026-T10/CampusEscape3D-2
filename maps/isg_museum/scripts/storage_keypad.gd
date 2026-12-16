@@ -19,25 +19,25 @@ func _ready() -> void:
 	panel = PanelContainer.new()
 	add_child(panel)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12,0.16,0.15)
+	style.bg_color = Color("#262c2f")
 	style.set_content_margin_all(24)
 	style.set_corner_radius_all(10)
 	panel.add_theme_stylebox_override("panel",style)
 	var column := VBoxContainer.new()
-	column.custom_minimum_size = Vector2(380,0)
+	column.custom_minimum_size = Vector2(260,0)
 	column.add_theme_constant_override("separation",12)
 	panel.add_child(column)
-	var title := Label.new()
-	title.text = "KHO PHỤ · KHÓA MÃ"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size",26)
-	column.add_child(title)
 	display = Label.new()
 	display.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	display.add_theme_font_size_override("font_size",36)
+	var lcd := StyleBoxFlat.new()
+	lcd.bg_color = Color("#102220")
+	lcd.set_content_margin_all(10)
+	display.add_theme_stylebox_override("normal", lcd)
+	display.add_theme_color_override("font_color", Color("#aff2c0"))
 	column.add_child(display)
 	message = Label.new()
-	message.text = "Nhập 4 số · Enter xác nhận"
+	message.text = ""
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message.add_theme_font_size_override("font_size",18)
 	column.add_child(message)
@@ -46,27 +46,29 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation",8)
 	grid.add_theme_constant_override("v_separation",8)
 	column.add_child(grid)
-	for caption in ["1","2","3","4","5","6","7","8","9","Xóa","0","Mở"]:
+	for caption in ["1","2","3","4","5","6","7","8","9","⌫","0","✓"]:
 		var button := Button.new()
 		button.text = caption
-		button.custom_minimum_size = Vector2(120,48)
+		button.custom_minimum_size = Vector2(82,44)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.focus_mode = Control.FOCUS_NONE
+		if caption in ["⌫", "✓"]:
+			var accent := StyleBoxFlat.new()
+			accent.bg_color = Color("#703d3c") if caption == "⌫" else Color("#315c45")
+			accent.set_corner_radius_all(4)
+			button.add_theme_stylebox_override("normal", accent)
 		button.pressed.connect(_button.bind(caption))
 		grid.add_child(button)
 	var close := Button.new()
-	close.text = "Cất bàn phím (E / Esc)"
+	close.text = "Esc · Đóng"
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(close_panel)
 	column.add_child(close)
-	var hint := Label.new()
-	hint.text = "Thế giới vẫn chạy khi nhập mã"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(hint)
 	hide()
 
 
 func open_for(target: Node3D, by: Node3D) -> void:
-	if visible:
+	if visible or by.get("modal_active") or by.get("keypad_active"):
 		return
 	door = target
 	actor = by
@@ -74,7 +76,7 @@ func open_for(target: Node3D, by: Node3D) -> void:
 	if flow and not flow.state_changed.is_connected(_on_flow_changed):
 		flow.state_changed.connect(_on_flow_changed)
 	digits = ""
-	message.text = "Nhập 4 số · Enter xác nhận"
+	message.text = ""
 	_old_mouse = Input.mouse_mode
 	actor.set("keypad_active",true)
 	actor.velocity.x = 0
@@ -126,9 +128,9 @@ func _fit() -> void:
 func _button(value: String) -> void:
 	if not visible:
 		return
-	if value == "Mở":
+	if value == "✓":
 		_confirm()
-	elif value == "Xóa":
+	elif value == "⌫":
 		digits = digits.left(maxi(0,digits.length()-1))
 	else:
 		if digits.length() < 4:
@@ -150,7 +152,7 @@ func _confirm() -> void:
 
 
 func _update_display() -> void:
-	display.text = digits + "_".repeat(4-digits.length())
+	display.text = digits if digits.length() == 4 else digits + "_".repeat(4 - digits.length())
 
 
 func _input(event: InputEvent) -> void:
@@ -170,7 +172,7 @@ func _input(event: InputEvent) -> void:
 			elif event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
 				_confirm()
 			elif event.keycode in [KEY_BACKSPACE,KEY_DELETE]:
-				_button("Xóa")
+				_button("⌫")
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
 		get_viewport().set_input_as_handled()

@@ -111,7 +111,7 @@ func _interact_with_npcs(level: Node, mode: String) -> void:
 	var contract_ui := get_first_node_in_group("museum_contract_ui")
 	_check(contract_ui.visible,"Contract UI is visible "+mode)
 	await _shot("04-n0-contract-"+mode)
-	contract_ui.accept_button.pressed.emit()
+	for step in 3: contract_ui.advance_dialogue()
 	for i in 3: await physics_frame
 	var npc := level.get_node("NavigationRegion3D/ServiceExpansion/Receptionist") as Node3D
 	player.position = Vector3(30.9,.05,27.5)
@@ -120,10 +120,12 @@ func _interact_with_npcs(level: Node, mode: String) -> void:
 	for i in 3: await physics_frame
 	_check(npc.interact(player),"Receptionist opens the quiz "+mode)
 	var service_ui := get_first_node_in_group("museum_service_ui")
+	service_ui.advance_dialogue()
+	service_ui.advance_dialogue()
 	_check(service_ui.visible and service_ui.mode=="quiz","Service quiz is visible "+mode)
 	await _shot("05-receptionist-quiz-"+mode)
-	for i in 3:
+	for i in 4:
 		service_ui.answer(int(service_ui.questions[service_ui.question_index].correct))
 		await process_frame
-	_check(SceneChecks.owned_system(level,&"museum_contract").has_ticket,"Three correct answers grant the museum ticket "+mode)
+	_check(SceneChecks.owned_system(level,&"museum_contract").has_ticket,"Four correct answers grant the museum ticket "+mode)
 	service_ui.close_panel()

@@ -14,15 +14,13 @@ var state := State.WALL
 var _carrier: FirstPersonPlayer
 
 @onready var visual: Node3D = $Visual
-@onready var label: Label3D = $Label3D
 
 
 func get_prompt(_by: Node) -> String:
 	var objectives := ObjectiveManager.find(self)
 	if objectives == null or not objectives.is_completed(&"take_key"):
-		return "Cần chìa K để lấy T2"
-	return "Nhấc T2 — mang tới điểm tập kết trong kho" if state == State.WALL \
-		else "Nhấc lại T2 — mang tới kho"
+		return "Cần chìa khóa"
+	return "Nhấc tranh"
 
 
 func can_interact(by: Node) -> bool:
@@ -39,7 +37,7 @@ func _on_interact(by: Node) -> bool:
 	state = State.CARRIED
 	enabled = false
 	collision_layer = 0
-	label.hide()
+
 	visual.reparent(_carrier.camera, false)
 	visual.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.6), Vector3(0, -0.37, -0.95))
 	notice.emit("Đang mang T2: đi chậm, không chạy nước rút. Q để đặt xuống; giao tại kho bằng E.")
@@ -64,8 +62,8 @@ func try_drop() -> bool:
 	state = State.DROPPED
 	enabled = true
 	collision_layer = Interactable.LAYER
-	label.text = "T2 · E: NHẤC LẠI"
-	label.show()
+
+
 	_carrier = null
 	player.end_carry(self)
 	notice.emit("Đã đặt T2 xuống. Có thể di chuyển bình thường; quay lại nhìn tranh và nhấn E để nhấc.")
@@ -95,8 +93,8 @@ func deliver(depot: Node3D) -> bool:
 	state = State.DELIVERED
 	enabled = false
 	collision_layer = 0
-	label.text = "T2 · ĐÃ TẬP KẾT"
-	label.hide() # The depot has its own completion sign; avoid overlapping labels.
+
+
 	_carrier = null
 	player.end_carry(self)
 	return true

@@ -252,7 +252,7 @@ func _drive() -> void:
 		["carry_corridor",Vector3(25.5,4.5,10)],["carry_southeast",Vector3(25.5,4.5,22.5)],
 		["carry_south",Vector3(18,4.5,22.5)],["carry_buffer",Vector3(18,4.5,27)],
 		["depot_approach",Vector3(25.5,4.5,27)],
-		["warehouse_entry",Vector3(28.5,4.5,27)],["depot",Vector3(32,4.5,27.5)],
+		["warehouse_entry",Vector3(28.5,4.5,27)],["depot",Vector3(34.2,4.5,24)],
 		["warehouse_exit",Vector3(25.5,4.5,27)],["return_buffer",Vector3(18,4.5,27)],
 		["return_south",Vector3(18,4.5,22.5)],["return_southeast",Vector3(25.5,4.5,22.5)],
 		["upper_north_ring",Vector3(25.5,4.5,7.5)],["gallery_c_approach",Vector3(23,4.5,7.5)],

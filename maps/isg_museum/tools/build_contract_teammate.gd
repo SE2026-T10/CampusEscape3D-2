@@ -19,7 +19,7 @@ func _initialize() -> void:
 	scene.position = Vector3(20.5,1,31.5)
 	scene.rotation.y = -0.45
 	scene.set_script(load("res://maps/isg_museum/scripts/contract_teammate.gd"))
-	scene.set("prompt","Nói chuyện với N0 · nhận hợp đồng")
+	scene.set("prompt","Nói chuyện với đồng đội")
 	var shape := CollisionShape3D.new()
 	var form := BoxShape3D.new()
 	form.size = Vector3(0.8,1.9,0.8)
@@ -34,7 +34,7 @@ func _initialize() -> void:
 	presentation.set("role","teammate")
 	add(scene,presentation,"Presentation")
 	var label := Label3D.new()
-	label.text = "N0 · ĐỒNG ĐỘI\nE: NHẬN HỢP ĐỒNG"
+	label.text = "ĐỒNG ĐỘI"
 	label.pixel_size = .002
 	label.font_size = 44
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

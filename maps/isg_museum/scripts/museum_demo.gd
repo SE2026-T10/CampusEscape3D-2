@@ -6,13 +6,13 @@ extends Node3D
 ## Map-only progress flags; escape is the sole mandatory objective.
 const OBJECTIVES := [
 	{"id": &"take_key", "title": "Tìm chìa K cho phòng B",
-	 "hint": "E mở cửa phòng nhân viên tầng 1; chìa treo ngoài tủ D. Cúi sau bàn A, tránh chai/lon F.",
+	 "hint": "E mở cửa phòng nhân viên tầng 1; chìa treo ngoài tủ D. Cúi sau bàn A và chờ bảo vệ nhìn sang hướng khác.",
 	 "done": "Đã lấy chìa K — có thể mở cửa phòng B ở tầng 2", "requires": []},
-	{"id": &"take_t1", "title": "Lấy tác phẩm T1",
+	{"id": &"take_t1", "title": "Lấy vật phẩm",
 	 "hint": "Phòng A phía tây tầng 2. Quan sát G6 kiểm tra tranh trước khi lấy T1.",
 	 "done": "Đã lấy tác phẩm T1", "requires": []},
 	{"id": &"take_t2", "title": "Mang tranh lớn T2 tới điểm tập kết",
-	 "hint": "E nhấc T2 trong phòng B; Q đặt xuống. Đi qua hành lang và phòng đệm phía nam, E vào kho để giao tranh tại thảm xanh.",
+	 "hint": "E nhấc T2 trong phòng B; Q đặt xuống. Đi qua hành lang và phòng đệm phía nam, nhấn E để dựng tranh trên gờ gỗ cạnh cửa sổ thoát.",
 	 "done": "T2 đã được vận chuyển tới điểm tập kết trong kho", "requires": [&"take_key"]},
 	{"id": &"take_t3", "title": "Lấy tác phẩm T3",
 	 "hint": "Phòng tranh C, phía bắc tầng 2.", "done": "Đã lấy tác phẩm T3", "requires": []},
@@ -20,15 +20,23 @@ const OBJECTIVES := [
 	 "hint": "Kho phụ phía đông tầng 1. Lịch C và giấy G trong phòng nhân viên gợi ý mã cửa; E lấy dây trên giá.",
 	 "done": "Đã lấy dây thoát", "requires": []},
 	{"id": &"escape", "title": "Buộc dây và thoát",
-	 "hint": "Cắt đuôi bảo vệ rồi dùng cửa sổ phía đông kho phục chế, tầng 2.",
+	 "hint": "Cắt đuôi bảo vệ rồi dùng cửa sổ phía đông khu tập kết T2, tầng 2.",
 	 "done": "Đã thoát khỏi bảo tàng!",
 	 "requires": []},
 ]
 
 var _restarting := false
+var _navigation_world: World3D
 
 
 func _enter_tree() -> void:
+	_navigation_world = get_world_3d()
+	var users := int(_navigation_world.get_meta(&"isg_navigation_users", 0))
+	if users == 0:
+		_navigation_world.set_meta(&"isg_previous_cell_size",
+			NavigationServer3D.map_get_cell_size(_navigation_world.navigation_map))
+		NavigationServer3D.map_set_cell_size(_navigation_world.navigation_map, 0.1)
+	_navigation_world.set_meta(&"isg_navigation_users", users + 1)
 	# Parent enters first: remove actors synchronously before their AI, perception
 	# and noise listeners can enter/ready. This non-tool script leaves editor nodes.
 	if disable_guards_for_editing:
@@ -53,6 +61,18 @@ func _enter_tree() -> void:
 	$ObjectiveManager.objectives.assign(definitions)
 
 
+func _exit_tree() -> void:
+	var users := int(_navigation_world.get_meta(&"isg_navigation_users"))
+	if users == 1:
+		NavigationServer3D.map_set_cell_size(_navigation_world.navigation_map,
+			float(_navigation_world.get_meta(&"isg_previous_cell_size")))
+		_navigation_world.remove_meta(&"isg_previous_cell_size")
+		_navigation_world.remove_meta(&"isg_navigation_users")
+	else:
+		_navigation_world.set_meta(&"isg_navigation_users", users - 1)
+	_navigation_world = null
+
+
 func _remove_runtime_guards_for_editing() -> int:
 	var removed := 0
 	for child in get_children():
@@ -63,13 +83,32 @@ func _remove_runtime_guards_for_editing() -> int:
 	return removed
 
 
+func _hide_debug_visuals(source: Node) -> void:
+	for visual in source.get_children():
+		if visual.is_in_group("debug_visuals"):
+			visual.remove_from_group("debug_visuals")
+			visual.hide()
+
+
 func _ready() -> void:
+	preload("res://maps/isg_museum/scripts/museum_displays.gd").new().install(self)
 	$NavigationRegion3D/Doors/Storage.rejected.connect(_on_guard_notice)
 	$ObjectiveManager.level_completed.connect($StealthDirector.finish_level)
-	for guard_path in [^"Guard_G6", ^"Guard_G3"]:
-		var guard := get_node_or_null(guard_path)
-		if guard != null:
-			guard.connect(&"notice", _on_guard_notice)
+	for child in get_children():
+		if child is PatrolRoute or child is NoiseSystem:
+			_hide_debug_visuals(child)
+		if child is Guard:
+			for label_name in ["GuardId", "DebugLabel", "AlertIcon", "Speech"]:
+				var label := child.get_node_or_null(label_name)
+				if label:
+					label.hide()
+					label.remove_from_group("debug_visuals")
+			child.alert_icon = null
+			for sensor in [child.vision, child.hearing]:
+				_hide_debug_visuals(sensor)
+			var indicator := preload("res://maps/isg_museum/scripts/museum_guard_indicator.gd").new()
+			indicator.name = "GuardIndicator"
+			child.add_child(indicator)
 	$Interactables/Painting_T2.notice.connect(_on_carry_notice)
 	# Keep the caught overlay, then reload everything, including hidden pickups.
 	$StealthDirector.level_reset.connect(_restart_demo)

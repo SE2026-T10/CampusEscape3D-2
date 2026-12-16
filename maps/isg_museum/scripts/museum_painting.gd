@@ -26,6 +26,5 @@ func _on_interact(_by: Node) -> bool:
 	# An invisible interaction Area must not block selecting objects behind it.
 	collision_layer = 0
 	$Canvas.hide()
-	$Label3D.text = "T1 · KHUNG TRỐNG"
 	artwork_taken.emit()
 	return true
