@@ -211,7 +211,8 @@ func _run() -> void:
 	first_gate.submit_code(contract.ticket_number, player)
 	for gate in get_nodes_in_group("museum_ticket_doors"):
 		var approach := Vector3(10.5,4.5,27) if gate.name == &"TicketGate_A" else Vector3(25.5,4.5,3)
-		await use_door(gate,approach)
+		if not gate.is_open:
+			await use_door(gate,approach)
 	for target in [Vector3(34,.1,10.2),Vector3(6.5,.1,12),Vector3(18,.1,3),Vector3(18,.1,18),Vector3(30,.1,21),Vector3(30,.1,27),Vector3(3,4.6,12),Vector3(18,4.6,2),Vector3(32,4.6,24),Vector3(34,4.6,27)]:
 		var door_id := ""
 		if target.is_equal_approx(Vector3(30,0.1,27)):
