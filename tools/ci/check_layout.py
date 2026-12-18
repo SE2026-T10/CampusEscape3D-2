@@ -20,6 +20,7 @@ parser.add_argument('--migration-manifest', type=Path,
 args = parser.parse_args()
 errors = []
 checked = 0
+import_uids = {}
 
 
 def check_target(source, target):
@@ -42,7 +43,14 @@ for folder in ['shared', 'features', 'maps', 'tests', 'tools']:
     for source in (ROOT / folder).rglob('*'):
         if not source.is_file() or ignored(source):
             continue
-        if source.suffix in {'.tscn', '.tres'}:
+        if source.suffix == '.import':
+            uid = re.search(r'^uid="(uid://[^"]+)"', source.read_text(encoding='utf-8'), re.M)
+            if uid:
+                path = source.relative_to(ROOT)
+                previous = import_uids.setdefault(uid[1], path)
+                if previous != path:
+                    errors.append(f'{path}: duplicate import UID {uid[1]} already used by {previous}')
+        elif source.suffix in {'.tscn', '.tres'}:
             text = source.read_text(encoding='utf-8')
             for target in re.findall(r'\[ext_resource[^\n]*?path="(res://[^"]+)"', text):
                 check_target(source, target)
