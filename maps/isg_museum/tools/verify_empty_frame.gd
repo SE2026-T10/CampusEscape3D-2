@@ -128,6 +128,9 @@ func start_at_inspection() -> void:
 
 func _run() -> void:
 	await fresh()
+	var label := painting.get_node("Label3D") as Label3D
+	check(label.billboard == BaseMaterial3D.BILLBOARD_DISABLED and label.position.z >= .025
+		and not label.no_depth_test, "T1 label stays in front of its wall and respects intervening geometry")
 	check(not painting.is_artwork_missing() and painting.get_node("Canvas").visible
 		and painting.get_node("Frame").visible, "T1 initially contains a canvas and persistent frame")
 	await pose(Vector3(2.25,4.5,12))
@@ -184,11 +187,9 @@ func _run() -> void:
 	check(inspector.machine.current == GuardStateMachine.INVESTIGATE
 		and not inspector.vision.has_last_known_position and is_zero_approx(inspector.vision.detection),
 		"Frame evidence starts investigation without inventing a player sighting or CHASE")
-	check(notices.any(func(text: String): return text.contains("G6") and text.contains("thiếu"))
-		and level.get_node("ObjectiveHud").get_layout_controls().message.text.contains("G6"),
-		"Discovery feedback names G6 and reaches the mission HUD")
-	check(inspector.get_node("Speech").visible and inspector.get_node("Speech").text.contains("T1"),
-		"G6 displays a readable spoken line about missing T1")
+	check(notices.any(func(text: String): return text.contains("G6") and text.contains("T1")),
+		"Discovery emits its gameplay signal")
+	check(not inspector.get_node("Speech").visible, "Discovery does not expose the guard through a speech label")
 	held_position = inspector.position
 	await frames(30)
 	check(phase() == &"checking" and inspector.position.distance_to(held_position) < 0.05,

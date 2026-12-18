@@ -207,7 +207,7 @@ func _run() -> void:
 	await press_e()
 	check(painting.state == WALL and not player.is_carrying() and not objectives.is_completed(&"take_t2"),
 		"Without K, E cannot take or complete transport of T2")
-	await aim_at(depot, Vector3(32,4.5,27.5))
+	await aim_at(depot, Vector3(34.2,4.5,24))
 	await press_e()
 	check(not objectives.is_completed(&"take_t2") and painting.state == WALL, "Empty-handed depot interaction cannot fabricate a delivery")
 	await take_key()
@@ -226,7 +226,7 @@ func _run() -> void:
 		and painting.visual.is_visible_in_tree() and painting.collision_layer == 0 and not painting.enabled,
 		"Held T2 is visible under the camera and cannot intercept further E rays")
 	check(level.get_node("CarryHud/CarryStatus").visible \
-		and level.get_node("CarryHud/CarryStatus/Instructions").text.contains("Q:"),
+		and level.get_node("CarryHud/CarryStatus/Instructions").text.contains("Q ·"),
 		"Persistent carry HUD explains the drop control while T2 is held")
 	check(not painting.interact(player), "Repeated E cannot create a second held T2")
 	var slow: Vector3 = player.get_target_velocity(Vector2(0,-1),false)
@@ -302,7 +302,7 @@ func _run() -> void:
 	check(player.position.z < 17.7 and absf(player.position.y-4.5) < 0.15 and player.is_carrying(),
 		"Carrying player is stopped by the new wall between B and restoration")
 	check(not depot.interact(player) and not objectives.is_completed(&"take_t2"), "Depot cannot accept T2 remotely from another room")
-	await aim_at(depot,Vector3(32,4.5,27.5))
+	await aim_at(depot,Vector3(34.2,4.5,24))
 	check(player.get_node("Interactor").find_target() == depot, "Depot remains selectable with T2 visible in front of the camera")
 	await frames(12)
 	check(painting.state == CARRIED and not objectives.is_completed(&"take_t2"), "Standing at depot still requires an explicit E delivery")
@@ -355,7 +355,7 @@ func _run() -> void:
 	check(gallery_door.is_open and not level.get_node("NavigationRegion3D/Doors").has_node("RestorationShortcut") \
 		and player.is_carrying(), "Gallery door can open with K while carrying, leaving the shortcut latched")
 	var long_route := [Vector3(25.5,4.5,10),Vector3(25.5,4.5,22.5),Vector3(18,4.5,22.5),
-		Vector3(18,4.5,27),Vector3(25.5,4.5,27),Vector3(28,4.5,27),Vector3(32,4.5,27.5)]
+		Vector3(18,4.5,27),Vector3(25.5,4.5,27),Vector3(28,4.5,27),Vector3(34.2,4.5,24)]
 	var followed_route := true
 	for destination in long_route:
 		if destination.is_equal_approx(Vector3(28,4.5,27)):
@@ -379,7 +379,7 @@ func _run() -> void:
 		await fresh()
 		await take_key()
 		await take_t2()
-		await aim_at(depot,Vector3(32,4.5,27.5))
+		await aim_at(depot,Vector3(34.2,4.5,24))
 		level.get_node("GameFlow").machine.request(blocked_state)
 		await press_q()
 		await press_e()
@@ -416,7 +416,7 @@ func _run() -> void:
 	await frames(180)
 	var result_ui := get_first_node_in_group("museum_contract_ui")
 	check(current_scene.get_instance_id() == old_id and result_ui.visible and result_ui._is_result
-		and get_first_node_in_group("museum_contract").last_report.rating == "caught",
+		and get_first_node_in_group("museum_contract").last_report.reason == "Bạn đã bị bảo vệ bắt.",
 		"Caught T2 attempt remains on result screen beyond the former reset delay")
 	await restart_real_scene()
 	paused = false

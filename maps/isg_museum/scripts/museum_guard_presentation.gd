@@ -30,8 +30,8 @@ func bind_actor(actor: Guard) -> void:
 func choose_visual_state(ai_state: int, speed: float, phase: StringName) -> StringName:
 	if speed >= STAND_SPEED:
 		return &"run" if ai_state == GuardStateMachine.CHASE or speed > 3.4 else &"walk"
-	if phase in [&"sleeping",&"observing",&"settling"]:
-		return &"sleep" if phase == &"sleeping" else &"sitting_idle"
+	if phase in [&"seated_watch",&"settling"]:
+		return &"sitting_idle"
 	if ai_state in [GuardStateMachine.INVESTIGATE,GuardStateMachine.CHASE]: return &"look_around"
 	if _guard.get("inspection_phase") == &"inspection": return &"look_around"
 	return &"idle"
@@ -48,13 +48,18 @@ func _process(delta: float) -> void:
 		_transition = &""
 	elif phase != _phase:
 		if phase == &"settling": play_transition(&"sit_down",true)
-		elif _phase in [&"sleeping",&"observing"] and phase == &"searching": play_transition(&"stand_up",true)
+		elif phase == &"rising": play_transition(&"stand_up",true)
 	_phase = phase
 	if not _transition.is_empty() and (not _anim.is_playing() or _anim.current_animation_position >= _anim.current_animation_length-.02):
 		_transition = &""
 	if _transition.is_empty(): _play_skeletal(wanted)
 	# AI may turn toward a sound; the seated body remains anchored to its chair.
 	visual.rotation.y = _seat_yaw-_guard.rotation.y if seated or not _transition.is_empty() else 0.0
+	if phase == &"seated_watch":
+		var neck := skeleton.find_bone("mixamorig_Neck")
+		var pose := skeleton.get_bone_global_pose_no_override(neck)
+		pose.basis = pose.basis.rotated(Vector3.UP, float(_guard.get("scan_yaw")))
+		skeleton.set_bone_global_pose_override(neck, pose, 1.0, false)
 	update_locomotion(speed,delta)
 	if seated:
 		_steps.stop()
@@ -95,7 +100,7 @@ func reset_presentation() -> void:
 	visual.position = Vector3.ZERO
 	visual.rotation = Vector3.ZERO
 	_anim.stop()
-	_play_skeletal(&"sleep" if _guard.get("phase") == &"sleeping" else &"idle")
+	_play_skeletal(choose_visual_state(GuardStateMachine.PATROL, 0.0, _guard.get("phase") if _guard.get("phase") != null else &""))
 	_anim.advance(0)
 
 ## Skeletal QA points include the model-facing pivot and actor transform.

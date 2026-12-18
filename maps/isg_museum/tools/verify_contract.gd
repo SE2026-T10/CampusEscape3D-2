@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Contract state and real exit/restart integration. Exhibit mechanics have their
-## own tests; completing objectives here isolates scoring from furniture layout.
+## own tests; completing objectives here isolates mission outcomes from furniture layout.
 const SCENE := "res://maps/isg_museum/scenes/museum.tscn"
 var level: Node3D
 var contract: Node
@@ -93,29 +93,29 @@ func aim(target: Node3D, feet: Vector3) -> void:
 	await frames(4)
 
 
-func press_j() -> void:
+func press_key(code: Key) -> void:
 	var press := InputEventKey.new()
-	press.physical_keycode = KEY_J
-	press.keycode = KEY_J
+	press.physical_keycode = code
+	press.keycode = code
 	press.pressed = true
 	Input.parse_input_event(press)
 	await process_frame
 	var release := InputEventKey.new()
-	release.physical_keycode = KEY_J
-	release.keycode = KEY_J
+	release.physical_keycode = code
+	release.keycode = code
 	Input.parse_input_event(release)
 	await process_frame
 	await frames(4)
 
 
-func escape() -> bool:
+func escape(expected := GameStateMachine.State.WIN) -> bool:
 	var exit := level.get_node("Interactables/EscapeWindow") as Interactable
 	await aim(exit,Vector3(34.1,4.5,27))
 	if player.get_node("Interactor").find_target() != exit:
 		check(false,"Exit remains selectable by camera ray")
 		return false
 	await press_e()
-	return level.get_node("GameFlow").state == GameStateMachine.State.WIN
+	return level.get_node("GameFlow").state == expected
 
 
 func restart_real() -> bool:
@@ -150,79 +150,117 @@ func _run() -> void:
 		"Escape objective is available independently of item checklist")
 	var exit := level.get_node("Interactables/EscapeWindow") as Interactable
 	check(not exit.interact(player),"Escape refuses a player without rope")
-	check(contract.report().rating == "unassigned","A run without talking to teammate is identified separately")
+	check(contract.exit_failure() == "Bạn chưa nhận nhiệm vụ.","A run without talking to teammate is identified separately")
 	check(not contract.scan_ticket() and not contract.ticket_scanned,"Ticket reader cannot grant access without a ticket")
 	contract.grant_ticket()
-	check(contract.has_ticket and contract.scan_ticket() and contract.ticket_scanned,
-		"Receiving and scanning one ticket unlocks shared upstairs access")
+	check(not contract.has_ticket, "Cannot issue a pass without an event ticket")
 	objectives.complete(&"take_h1")
 	check(not objectives.is_finished(),"Collecting an optional item before assignment keeps gameplay running")
 	var teammate := level.get_node("NavigationRegion3D/Teammate") as Node3D
+	var marker := teammate.get_node("MissionMarker") as Label3D
+	await aim(teammate,Vector3(18,0,35))
+	check(marker.visible, "Mission marker is visible from the spawn position")
 	await aim(teammate,Vector3(20.5,0,33))
 	check(player.get_node("Interactor").find_target() == teammate,"Teammate outside museum is selectable by camera ray")
 	await press_e()
 	var ui := get_first_node_in_group("museum_contract_ui")
-	check(ui.visible and not ui._is_result and player.modal_active and not paused,
-		"Camera E opens teammate contract paper while world continues")
-	check(ui.panel.get_global_rect().get_center().distance_to(root.get_visible_rect().get_center()) < 2
-		and root.get_visible_rect().encloses(ui.panel.get_global_rect()),"Contract paper stays within centre of viewport")
-	check(ui.content.get_children().any(func(node): return node is Label and node.text.contains("21:30")),
-		"Contract paper includes appointment evidence needed for service quiz")
-	ui.accept_button.pressed.emit()
-	await frames(3)
-	check(contract.accepted and not ui.visible and not player.modal_active,"Accept button assigns contract and restores player controls")
-	await press_j()
-	check(ui.visible and not ui._is_result,"J reopens accepted contract without visiting teammate again")
+	check(ui.visible and ui.dialogue.visible and not ui.panel.visible and player.modal_active and not paused,
+		"E starts the lower-third conversation without stopping the world")
+	await press_key(KEY_ESCAPE)
+	check(not contract.accepted and not ui.visible and not player.modal_active, "Esc cancels before accepting")
 	await press_e()
-	check(not ui.visible and not player.modal_active,"E puts contract paper away without changing game state")
+	await press_e()
+	check(not contract.accepted and not teammate.get_node("Label").visible and not marker.visible, "Wait for reply with NPC tag and mission marker hidden")
+	await press_e()
+	check(contract.accepted and ui.dialogue.line.text == "OK!", "The player's reply accepts the contract")
+	await frames(80)
+	check(not ui.visible and not player.modal_active and teammate.get_node("Label").visible, "Reply restores movement and name")
+	check(not marker.visible, "Accepted contract clears the mission marker")
+	await press_key(KEY_J)
+	check(not ui.visible, "J does not open the mission in ISG")
+	await press_key(KEY_F)
+	check(ui.visible and ui.panel.visible and not ui._is_result and ui.page == 0, "F opens the dossier")
+	check(root.get_visible_rect().encloses(ui.panel.get_global_rect()), "Dossier stays within viewport")
+	check(ui.content.find_children("*","Label",true,false).any(func(node): return node.text.contains("21:30")), "Dossier includes event time")
+	await press_key(KEY_RIGHT)
+	check(ui.page == 1, "Right opens hints")
+	await press_key(KEY_LEFT)
+	check(ui.page == 0, "Left returns to the checklist")
+	await press_key(KEY_F)
+	check(not ui.visible and not player.modal_active,"F returns to play")
+	contract.grant_ticket()
+	check(contract.has_ticket and contract.scan_ticket() and contract.ticket_scanned, "One verified ticket can be scanned")
 	var report: Dictionary = contract.report()
 	check(contract.accepted and report.required.size() >= 2 and report.required.size() <= 3,
 		"Teammate assigns one fixed contract with two to three targets")
 	check(report.required.has("s1") and report.required.has("h1") and report.required.has("t1"),
 		"First contract asks for bronze bird, silver medal and T1")
-	check(report.collected.has("h1") and not report.missing.has("h1") and report.rating == "partial",
+	check(report.collected.has("h1") and not report.missing.has("h1") and not contract.exit_failure().is_empty(),
 		"Correct item collected before assignment counts after accepting contract")
-	var before_extras_score: int = report.score
 	objectives.complete(&"take_b2")
 	objectives.complete(&"take_a2")
 	report = contract.report()
-	check(report.extras.has("b2") and report.extras.has("a2") and report.missing.has("s1") and report.missing.has("t1")
-		and report.rating == "partial","Extra artwork never substitutes for missing contract targets")
-	check(report.score >= before_extras_score,"Additional artwork does not deduct beginner score")
+	check(report.collected.has("b2") and report.collected.has("a2") and report.missing.has("s1") and report.missing.has("t1")
+		and not contract.exit_failure().is_empty(), "Extra artwork never substitutes for missing contract targets")
 	objectives.complete(&"take_s1")
 	objectives.complete(&"take_t1")
 	report = contract.report()
-	check(report.rating == "complete" and report.missing.is_empty(),"All requested IDs complete contract assessment")
+	check(contract.exit_failure().is_empty() and report.missing.is_empty(),"All requested IDs complete contract assessment")
 	check(not objectives.is_finished() and level.get_node("GameFlow").state == GameStateMachine.State.PLAYING,
 		"Completing every contract target still requires explicit escape")
 	contract.record_alarm("contract verification")
 	contract.record_alarm("contract verification second")
 	check(contract.report().alarms == 2,"Report counts distinct alarm events")
-	check(contract.report(false).rating == "caught","Caught assessment overrides completed collection")
-	# Actual exit with no contract items, after explicitly accepting the job.
+	check(not report.has("score") and not report.has("bonus") and not contract.catalog.s1.has("points"),
+		"No points or bonuses remain in the catalog or result")
+	await fresh()
+	objectives.complete(&"take_rope")
+	check(await escape(GameStateMachine.State.FAILED) and contract.last_report.reason == "Bạn chưa nhận nhiệm vụ.",
+		"Leaving without accepting a mission fails")
 	await fresh()
 	contract.accept_contract()
 	objectives.complete(&"take_rope")
-	check(not objectives.is_finished(),"Rope alone does not automatically end the attempt")
-	check(await escape() and contract.report().rating == "empty","Rope permits an actual empty-handed retreat")
+	check(await escape(GameStateMachine.State.FAILED) and not objectives.is_finished(),
+		"Rope permits retreat but cannot trigger victory without targets")
 	ui = get_first_node_in_group("museum_contract_ui")
-	check(ui.visible and ui._is_result and contract.last_report.rating == "empty",
-		"Retreat opens result sheet with frozen empty-handed assessment")
-	check(await restart_real() and not contract.accepted and not contract.has_ticket
+	check(ui.visible and ui._is_result and not contract.last_report.success and not level.get_node("GameMenus").failure_panel.visible,
+		"Incomplete exit displays only the museum failure card")
+	check(await restart_real() and not paused and not contract.accepted and not contract.has_ticket
 		and not contract.ticket_scanned and contract.report().collected.is_empty()
 		and not objectives.is_completed(&"take_rope"),"Real scene restart clears contract, ticket, loot and rope together")
-	# Actual partial exit.
-	contract.accept_contract()
-	objectives.complete(&"take_rope")
-	objectives.complete(StringName(contract.catalog[contract.selected_ids[0]].objective))
-	check(await escape() and contract.report().rating == "partial" and contract.report().missing.size() == 2,
-		"Actual exit with one requested item yields partial contract")
-	await fresh()
-	contract.accept_contract()
-	for id in [&"take_rope",&"take_s1",&"take_h1",&"take_t1"]:
-		objectives.complete(id)
-	check(await escape() and contract.report().rating == "complete",
-		"Actual exit with exactly the requested items completes contract without all artwork")
+	for variant in 4:
+		fixture_contract_index = variant
+		for extras in [false, true]:
+			await fresh()
+			contract.accept_contract()
+			objectives.complete(&"take_key")
+			objectives.complete(&"take_rope")
+			for id in contract.selected_ids:
+				objectives.complete(StringName(contract.catalog[id].objective))
+			if extras:
+				for id in contract.catalog:
+					if id not in contract.selected_ids:
+						objectives.complete(StringName(contract.catalog[id].objective))
+			check(await escape() and contract.last_report.success and contract.last_report.missing.is_empty()
+				and not level.get_node("GameMenus").win_panel.visible,
+				"Contract %d succeeds with all requested IDs, extras=%s" % [variant+1, extras])
+		await fresh()
+		contract.accept_contract()
+		objectives.complete(&"take_key")
+		objectives.complete(&"take_rope")
+		var omitted: String = contract.selected_ids[1]
+		var count := 5 + variant % 2
+		for id in contract.selected_ids:
+			if id != omitted:
+				objectives.complete(StringName(contract.catalog[id].objective))
+		for id in contract.catalog:
+			if id not in contract.selected_ids and contract.collected_ids().size() < count:
+				objectives.complete(StringName(contract.catalog[id].objective))
+		check(await escape(GameStateMachine.State.FAILED) and not contract.last_report.success
+			and contract.last_report.collected.size() == count and contract.last_report.missing == [omitted]
+			and contract.last_report.reason == "Chưa thu thập đủ hiện vật.",
+			"Contract %d fails with %d items and missing only %s" % [variant+1, count, omitted])
+	fixture_contract_index = 0
 	# Live guard facts must block exit even before director aggregation updates.
 	await fresh()
 	objectives.complete(&"take_rope")
@@ -230,17 +268,32 @@ func _run() -> void:
 	guard.vision.can_see_target = true
 	check(not exit_for_level().interact(player),"Live guard sight prevents rope exit")
 	guard.vision.can_see_target = false
+	guard.machine.request_transition(GuardStateMachine.INVESTIGATE, "suspicion", player.position)
+	check(contract.detections == 0, "Suspicion does not count as detection")
 	guard.machine.request_transition(GuardStateMachine.CHASE,"contract verification",player.position)
 	check(not exit_for_level().interact(player),"Live chase prevents rope exit")
 	await frames(8)
 	check(contract.report().detections == 1,"Detection statistic counts a chase encounter once rather than every frame")
+	var second: Guard = level.get_node("Guard_G2")
+	second.machine.request_transition(GuardStateMachine.CHASE, "joins", player.position)
+	check(contract.detections == 1, "Two overlapping pursuits count only once")
+	guard.machine.request_transition(GuardStateMachine.INVESTIGATE, "lost", player.position)
+	second.machine.request_transition(GuardStateMachine.INVESTIGATE, "lost", player.position)
+	guard.machine.request_transition(GuardStateMachine.CHASE, "new sighting", player.position)
+	check(contract.detections == 2, "New chase after all guards lose the player counts again")
 	guard.reset_to_start()
 	guard.set_physics_process(false)
+	var clock: float = GameFlow.find(level).play_time
 	level.get_node("GameFlow").pause()
+	await frames(8)
+	check(GameFlow.find(level).play_time == clock, "Paused time is excluded")
 	check(not exit_for_level().interact(player),"Paused game cannot execute an escape interaction")
 	level.get_node("GameFlow").resume()
 	# T2 stays uncredited while held or on the floor, then credits once at depot.
+	fixture_contract_index = 3
 	await fresh()
+	objectives.complete(&"take_c2")
+	objectives.complete(&"take_h2")
 	contract.accept_contract()
 	objectives.complete(&"take_key")
 	var painting = level.get_node("Interactables/Painting_T2")
@@ -257,29 +310,45 @@ func _run() -> void:
 	await aim(painting,Vector3(32,4.5,16))
 	await press_e()
 	var depot := level.get_node("Interactables/T2Depot") as Node3D
-	await aim(depot,Vector3(32,4.5,27.5))
+	await aim(depot,Vector3(34.2,4.5,24))
 	await press_e()
 	check(objectives.is_completed(&"take_t2") and contract.report().collected.has("t2")
-		and contract.report().extras.has("t2"),"Only E delivery at depot credits T2 as collected extra")
+		and contract.exit_failure().is_empty(),"Only E delivery at depot credits required T2")
 	# Real catch signal must snapshot and preserve the caught assessment.
 	var director := level.get_node("StealthDirector") as StealthDirector
 	director._catch(level.get_node("Guard_G1"))
 	await frames(5)
 	var caught_id := level.get_instance_id()
-	check(contract.report(false).rating == "caught" and level.get_node("GameFlow").state == GameStateMachine.State.CAUGHT,
+	check(not contract.last_report.success and contract.last_report.missing.is_empty() and level.get_node("GameFlow").state == GameStateMachine.State.CAUGHT,
 		"Guard catch enters caught state with a report for that attempt")
 	ui = get_first_node_in_group("museum_contract_ui")
-	check(ui.visible and ui._is_result and contract.last_report.rating == "caught",
+	check(ui.visible and ui._is_result and contract.last_report.reason == "Bạn đã bị bảo vệ bắt."
+		and not level.get_node("StealthHud").visible and ui.restart_button.has_focus(),
 		"Caught attempt opens result sheet instead of generic victory")
 	await frames(180)
 	check(is_instance_valid(level) and current_scene != null and current_scene.get_instance_id() == caught_id,
 		"Caught result persists beyond the former automatic reset delay")
 	check(await restart_real() and not contract.accepted and contract.report().collected.is_empty(),
 		"Restart after caught report restores fresh contract and collection")
+	objectives.complete(&"take_rope")
+	check(await escape(GameStateMachine.State.FAILED), "Second incomplete attempt ends in failure")
+	ui = get_first_node_in_group("museum_contract_ui")
+	ui._buttons.get_child(1).pressed.emit()
+	for tick in 120:
+		await process_frame
+		if current_scene and current_scene != level:
+			break
+	# Allow the menu's focus/scroll callbacks to settle before unloading the scene.
+	for tick in 5:
+		await process_frame
+	check(not paused and current_scene != null and current_scene.has_node("MapScroll")
+		and get_first_node_in_group("museum_contract") == null,
+		"Return to menu leaves the failed run and unpauses")
 	print("Museum contract verification: %d checks, %d failures"%[checks,failures])
-	silence()
+	var menu := current_scene
 	current_scene = null
-	level.free()
+	if is_instance_valid(menu):
+		menu.free()
 	await process_frame
 	quit(0 if failures == 0 else 1)
 

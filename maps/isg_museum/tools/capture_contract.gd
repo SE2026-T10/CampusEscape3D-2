@@ -26,17 +26,19 @@ func run() -> void:
 		if debug is Node3D:
 			debug.hide()
 	await process_frame
-	player.position = Vector3(16,0,35.3)
-	player.camera.look_at(Vector3(14.3,1.4,35.3))
-	level.get_node("ContractUI").open_contract(level.get_node("NavigationRegion3D/Teammate"))
-	await shot("contract-paper")
+	player.position = Vector3(20.5,0,33.3)
+	player.camera.look_at(level.get_node("NavigationRegion3D/Teammate").global_position)
 	level.get_node("MuseumContract").accept_contract()
+	level.get_node("ContractUI").open_contract()
+	await shot("contract-paper")
 	level.get_node("ContractUI").close_sheet()
 	var service = level.get_node("NavigationRegion3D/ServiceExpansion")
 	var ui = get_first_node_in_group("museum_service_ui")
 	player.position = Vector3(31,0,27)
 	player.camera.look_at(service.get_node("Receptionist").global_position)
 	ui.open_quiz(service.get_node("Receptionist"),player)
+	ui.advance_dialogue()
+	ui.advance_dialogue()
 	await shot("service-quiz")
 	ui.close_panel()
 	player.position = Vector3(32,0,25.8)
@@ -55,8 +57,12 @@ func run() -> void:
 	manager.complete(&"take_s1")
 	manager.complete(&"take_rope")
 	manager.complete(&"take_b2")
-	manager.complete(&"escape")
-	await shot("result-partial")
+	var window := level.get_node("Interactables/EscapeWindow")
+	player.position = Vector3(34.1,4.5,27)
+	player.camera.look_at(window.global_position)
+	window.interact(player)
+	await shot("result-failed")
+	paused = false
 	for sound in level.find_children("*","AudioStreamPlayer3D",true,false):
 		sound.stop()
 		sound.stream = null

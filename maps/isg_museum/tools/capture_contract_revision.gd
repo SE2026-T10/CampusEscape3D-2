@@ -4,7 +4,12 @@ func shot(name: String) -> void:
 	for i in 8:
 		await process_frame
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://maps/isg_museum/docs/guides/steps/step-18-%s.png"%name)
+	var directory := "res://.local/venetian-night-v2/dialogue/%d/" % root.size.x
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
+	var image := root.get_texture().get_image()
+	if image.save_png(directory + name + ".png") != OK:
+		push_error("Could not save " + name)
+		quit(1)
 	print("Captured ",name)
 
 func run() -> void:
@@ -12,7 +17,8 @@ func run() -> void:
 	level.get_node("MuseumContract").contract_index_override = 3 if "--contract-04" in OS.get_cmdline_user_args() else 0
 	root.add_child(level)
 	current_scene = level
-	await process_frame
+	# Let the window settle before opening a conversation that closes on focus loss.
+	for i in 32: await process_frame
 	var flow: GameFlow = level.get_node("GameFlow")
 	if flow.state == GameStateMachine.State.PAUSED:
 		flow.resume()
@@ -29,30 +35,56 @@ func run() -> void:
 	player.position = Vector3(18,0,35)
 	player.camera.look_at(Vector3(19.5,1.6,30))
 	await shot("entrance-n0")
-	player.position = Vector3(20.5,0,33)
-	player.camera.look_at(teammate.global_position)
-	level.get_node("ContractUI").open_contract(teammate)
-	await shot("contract-04" if "--contract-04" in OS.get_cmdline_user_args() else "contract-01")
-	if "--contract-04" in OS.get_cmdline_user_args():
-		current_scene = null
-		level.free()
-		await process_frame
-		quit()
-		return
-	level.get_node("MuseumContract").accept_contract()
-	level.get_node("ContractUI").close_sheet()
+	player.position = Vector3(20.5,0,33.55)
+	player.camera.look_at(teammate.global_position + Vector3.UP * .23)
+	var sheet := level.get_node("ContractUI")
+	teammate.interact(player)
+	await shot("n0")
+	sheet.advance_dialogue()
+	sheet.advance_dialogue()
+	await shot("reply")
+	sheet.close_sheet()
+	sheet.open_contract()
+	await shot("dossier")
+	sheet.show_page(1)
+	await shot("plan")
+	sheet.close_sheet()
 	var service := level.get_node("NavigationRegion3D/ServiceExpansion")
-	player.position = Vector3(30,0,26.35)
-	player.camera.look_at(service.get_node("ReceptionNotice").global_position)
-	await shot("desk-nameplate")
 	player.position = Vector3(31.1,0,27)
-	player.camera.look_at(service.get_node("Receptionist").global_position)
+	var npc := service.get_node("Receptionist")
+	player.camera.look_at(npc.global_position + Vector3.UP * .06)
 	var ui := service.get_node("ServiceUi")
-	ui.open_quiz(service.get_node("Receptionist"),player)
-	await shot("service-quiz")
+	npc.interact(player)
+	await shot("guest")
+	ui.advance_dialogue()
+	await shot("reception")
+	ui.advance_dialogue()
+	await shot("quiz")
+	if ui.questions.size() != 4:
+		push_error("Capture interrupted before quiz")
+		quit(1)
+		return
 	for i in 3:
+		ui.answer((ui.questions[0].correct + 1) % 4)
+	await shot("blocked")
+	ui.close_panel()
+	ui._process(30.0)
+	npc.interact(player)
+	ui.advance_dialogue()
+	ui.advance_dialogue()
+	for i in 4:
+		if i == 2:
+			await shot("number")
 		ui.answer(ui.questions[i].correct)
+	await shot("granted")
+	ui.close_panel()
+	level.get_node("ObjectiveManager").complete(&"take_h2")
+	sheet.open_contract()
+	await shot("stamp")
+	sheet.close_sheet()
+	ui.open_ticket(player)
 	await shot("ticket")
+	ui.close_panel()
 	for sound in level.find_children("*","AudioStreamPlayer3D",true,false):
 		sound.stop()
 		sound.stream = null

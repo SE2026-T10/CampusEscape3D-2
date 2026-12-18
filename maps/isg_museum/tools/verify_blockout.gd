@@ -193,15 +193,26 @@ func _run() -> void:
 	for sample in [Vector3(4.5,8,28.25),Vector3(4.5,8,25.75),Vector3(31.5,8,4.25),Vector3(31.5,8,1.75)]:
 		hit = ray(sample, sample-Vector3(0,10,0))
 		check(not hit.is_empty() and hit.position.y < 4, "Open stair headroom above " + str(sample))
-	for edge in [[Vector3(18,5,8),Vector3(18,5,10)], [Vector3(18,5,22),Vector3(18,5,20)], [Vector3(11,5,15),Vector3(13,5,15)], [Vector3(25,5,15),Vector3(23,5,15)]]:
+	for edge in [[Vector3(18,5.58,8),Vector3(18,5.58,10)], [Vector3(18,5.58,22),Vector3(18,5.58,20)], [Vector3(11,5.58,15),Vector3(13,5.58,15)], [Vector3(25,5.58,15),Vector3(23,5.58,15)]]:
 		check(not ray(edge[0],edge[1]).is_empty(), "Upper courtyard collision railing " + str(edge[0]))
+	for id in ["StairA","StairB"]:
+		var door := level.get_node("NavigationRegion3D/Doors/"+id)
+		check(not door.is_open and not door.get_node("Passage").enabled,"Stair door starts closed "+id)
+		await use_door(door,Vector3(10.5,0,27) if id=="StairA" else Vector3(25.5,0,3))
+		check(door.is_open and door.get_node("Passage").enabled,"Stair door opens freely "+id)
 	var spawn := exterior_spawn
 	# This suite verifies traversal after access is earned; service/contract
 	# suites separately exercise refusal without V and the dialogue that grants it.
-	get_first_node_in_group("museum_contract").grant_ticket()
+	get_first_node_in_group("museum_contract").accept_contract()
+	var contract := get_first_node_in_group("museum_contract")
+	contract.grant_ticket()
+	var first_gate := get_first_node_in_group("museum_ticket_doors")
+	player.global_position = first_gate.global_position + Vector3(-1.2, 0.0, 0.0)
+	first_gate.submit_code(contract.ticket_number, player)
 	for gate in get_nodes_in_group("museum_ticket_doors"):
 		var approach := Vector3(10.5,4.5,27) if gate.name == &"TicketGate_A" else Vector3(25.5,4.5,3)
-		await use_door(gate,approach)
+		if not gate.is_open:
+			await use_door(gate,approach)
 	for target in [Vector3(34,.1,10.2),Vector3(6.5,.1,12),Vector3(18,.1,3),Vector3(18,.1,18),Vector3(30,.1,21),Vector3(30,.1,27),Vector3(3,4.6,12),Vector3(18,4.6,2),Vector3(32,4.6,24),Vector3(34,4.6,27)]:
 		var door_id := ""
 		if target.is_equal_approx(Vector3(30,0.1,27)):
@@ -287,6 +298,7 @@ func _run() -> void:
 		for point in points:
 			local = local and (point.x < 9.5 and point.z > 23.5 if not mirror else point.x > 26.5 and point.z < 6.5)
 		var stair_name := "A" if not mirror else "B"
+		if not local: print("Actual route ",points)
 		check(local, "Stair " + stair_name + " navmesh connects both levels locally")
 		player.position = lower
 		player.velocity = Vector3.ZERO
@@ -383,8 +395,8 @@ func _run() -> void:
 			break
 	for i in 9:
 		if i == 2:
-			check(guards[i].get("phase") == &"sleeping" and guards[i].position.distance_to(Vector3(34.1,0,12)) < 0.15
-				and arrivals[i].is_empty(),"G3 stays asleep at chair instead of walking patrol loops")
+			check(guards[i].get("phase") == &"seated_watch" and guards[i].position.distance_to(Vector3(34.1,0,12)) < 0.15
+				and arrivals[i].is_empty(),"G3 keeps watch at chair instead of walking patrol loops")
 			check(stayed_inside[i],"G3 stays in staff room")
 			continue
 		var count := guards[i].patrol_route.get_point_count()

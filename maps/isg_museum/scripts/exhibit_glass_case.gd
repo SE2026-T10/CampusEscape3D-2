@@ -26,7 +26,7 @@ func can_interact(by: Node) -> bool:
 
 
 func get_prompt(_by: Node) -> String:
-	return ("Lấy " if broken else "Đập kính tủ ") + exhibit_name
+	return "Lấy vật phẩm" if broken else "Đập kính"
 
 
 func _on_interact(_by: Node) -> bool:
@@ -34,7 +34,6 @@ func _on_interact(_by: Node) -> bool:
 		broken = true
 		$Glass.hide()
 		$Shards.show()
-		$Label3D.text = exhibit_name + "\nKính đã vỡ · E lấy hiện vật"
 		var noise := NoiseSystem.find(self)
 		if noise:
 			noise.emit_noise(global_position,NoiseEvent.Type.INTERACTION,"environment",1.0,16.0,1.0,"Kính tủ trưng bày vỡ")
@@ -50,7 +49,6 @@ func _on_interact(_by: Node) -> bool:
 		return false
 	collected = true
 	$Artifact.hide()
-	$Label3D.text = exhibit_name + "\nTủ trống · kính đã vỡ"
 	enabled = false
 	collision_layer = 0
 	return true

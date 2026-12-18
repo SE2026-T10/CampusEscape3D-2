@@ -110,7 +110,6 @@ func _capture() -> void:
 			level.get_node("NavigationRegion3D/Geometry/StaffInterior/"+document).interact(level.get_node("Player"))
 		if staff_only and shot[0] == "staff-awake":
 			level.get_node("Guard_G3").hear_noise(Vector3(32,0,14),0.9)
-			level.get_node("Guard_G3")._update_cone()
 			level.get_node("Guard_G3/Presentation")._process(0.016)
 		if frame_only and shot[0] == "t1-empty":
 			if not level.get_node("Interactables/Painting_T1").interact(level.get_node("Player")):

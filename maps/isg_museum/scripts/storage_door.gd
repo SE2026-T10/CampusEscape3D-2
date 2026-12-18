@@ -20,8 +20,8 @@ func _ready() -> void:
 
 func get_prompt(_by: Node) -> String:
 	if not unlocked:
-		return "Nhập mã cửa kho phụ"
-	return "Đóng cửa kho phụ" if is_open else "Mở cửa kho phụ"
+		return "Nhập mã"
+	return "Đóng cửa" if is_open else "Mở cửa"
 
 
 func _on_interact(by: Node) -> bool:
