@@ -22,8 +22,11 @@ func run(host: Node) -> Array[String]:
 	await _check_safe()
 	await _check_alarm_before_theft()
 	await _check_caught()
+	await _check_vault_respawn()
 	for exit in EXITS:
 		await _check_exit(exit)
+		for vault in [0, 1]:
+			await _check_live_exit(exit, vault)
 	await _unload()
 	host.get_tree().paused = was_paused
 	return failures
@@ -46,8 +49,8 @@ func _unload() -> void:
 		await _frames(3)
 
 
-## A fresh level with the same draw every time, the player in the store and the walkers asleep.
-func _load(vault: int) -> void:
+## Keep the real walkers and menus for the capture and win-screen checks.
+func _load(vault: int, live := false) -> void:
 	await _unload()
 	_level = (load(LEVEL_SCENE) as PackedScene).instantiate()
 	_heist = _level.get_node("Gameplay/GroceryHeist")
@@ -55,15 +58,16 @@ func _load(vault: int) -> void:
 	_heist.forced_vault = vault
 	var menus := _level.get_node("GameMenus") as GameMenus
 	_expect(not menus.win_message.contains("library"), "The win screen shows another map's text.")
-	_level.remove_child(menus)
-	menus.free()
+	if not live:
+		_level.remove_child(menus)
+		menus.free()
 	_host.add_child(_level)
 	await _frames(5)
 	_host.get_tree().paused = false
 	_player = _level.get_node("Player")
 	_manager = _level.get_node("Gameplay/ObjectiveManager")
 	for walker in _level.get_node("Walkers").get_children():
-		if walker is Guard:
+		if walker is Guard and not live:
 			walker.process_mode = Node.PROCESS_MODE_DISABLED
 	_player.global_position = Vector3(3, 0.05, 8)
 	_manager.complete(GroceryHeist.ENTER)
@@ -186,6 +190,77 @@ func _check_exit(exit: String) -> void:
 	_expect((door.get_node("Sign") as Label3D).text == door.open_sign, "%s: the sign does not say the way is open." % exit)
 	await _walk_out(exit)
 	_expect(_manager.is_finished(), "%s: walking out with everything does not escape." % exit)
+
+
+func _open_safe() -> void:
+	_expect(_heist.vault_card.interact(_player), "Could not pick up the staff card.")
+	_expect(_heist.vault_note.interact(_player), "Could not read the safe code.")
+	_level.get_node("ObjectiveHud").close_journal()
+	_heist.vault_lock.set_entry(_heist.vault_code)
+	_heist.vault_lock.submit()
+	_expect(_heist.vault_lock.is_solved, "Safe did not open with the memo's code.")
+
+
+func _check_vault_respawn() -> void:
+	await _load(1, true)
+	var positions := _heist.loots.map(func(loot: Loot): return loot.global_position)
+	var draw := _heist.items.duplicate()
+	var code := _heist.vault_code
+	var shopper := _level.get_node("Walkers/ShopperAisle3") as Shopper
+	shopper.global_position += Vector3.RIGHT * 2.0
+	_heist.loots[0].interact(_player)
+	var lock := _heist.vault_lock
+	lock.set_entry("0001" if code != "0001" else "0002")
+	lock.submit()
+	_expect(not lock.is_solved and lock.attempts_left == lock.max_attempts - 1,
+		"Wrong safe code after theft must count as a failed attempt.")
+	_open_safe()
+	_expect(_heist.vault_loot.interact(_player), "The solved safe should release its item.")
+	var director := _level.get_node("StealthDirector") as StealthDirector
+	director.reset_delay = 0.1
+	director._catch(_level.get_node("Walkers/StockStaffA"))
+	_expect(director.status == StealthDirector.Status.CAUGHT, "Capture did not start.")
+	await _frames(15)
+	_expect(director.catches == 1 and not _heist.has_loot() and not _manager.is_completed(GroceryHeist.ENTER),
+		"Capture after opening the safe must reset the theft.")
+	_expect(not lock.is_solved and not _heist.vault_loot.available and not _heist.vault_card.taken,
+		"Capture did not relock the safe and return the card.")
+	_expect(_heist.items == draw and _heist.vault_code == code, "Capture changed the draw or code.")
+	for i in positions.size():
+		var loot := _heist.loots[i]
+		_expect(not loot.is_taken() and loot.global_position.is_equal_approx(positions[i]),
+			"Capture did not restore target %d." % i)
+	for customer: Shopper in _host.get_tree().get_nodes_in_group("shoppers"):
+		_expect(customer.global_position.distance_to(customer._start_transform.origin) < 0.5,
+			"%s did not return to the start after capture." % customer.name)
+
+
+func _check_live_exit(exit: String, vault: int) -> void:
+	await _load(vault, true)
+	var context := "%s (safe=%d)" % [exit, vault]
+	_expect(_level.get_node("FrontDoor").closed, context + ": front entrance is still open.")
+	for walker in _level.get_node("Walkers").get_children():
+		if walker is Guard:
+			_expect(walker.can_process(), context + ": a walker is disabled.")
+	if vault:
+		_open_safe()
+	for loot in _heist.loots:
+		_expect(loot.interact(_player), context + ": could not take " + loot.name)
+	await _frames(3)
+	_expect(GroceryHeist.is_watching(_player), context + ": store is not watching.")
+	var cameras := _level.get_node("Security/Cameras").get_children()
+	_expect(cameras.size() == 4, context + ": missing surveillance cameras.")
+	for camera: GroceryCamera in cameras:
+		_expect(camera.is_powered() and camera.is_physics_processing(), context + ": camera is off.")
+	await _walk_out(exit)
+	var menus := _level.get_node("GameMenus") as GameMenus
+	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Objectives 4/4 complete",
+		context + ": did not reach the 4/4 win screen.")
+	var lines := menus.win_panel.find_children("*", "Label", true, false).map(func(label): return label.text)
+	_expect("You slipped out of the store with all three items." in lines, context + ": wrong result message.")
+	for item in _heist.items:
+		_expect(menus.get_win_text().contains(item.name), context + ": missing " + item.name)
+	print("  [grocery] ", context, " · ", menus.get_objectives_text(), " · ", menus.win_panel.visible)
 
 
 func _walk_out(exit: String) -> void:
