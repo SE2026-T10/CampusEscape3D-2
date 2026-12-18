@@ -804,13 +804,22 @@ func build_railings(art: Node3D, stone: Material) -> void:
 	handrail.albedo_color = Color("#a57245") / Color("#c99a68")
 	var lathe := SurfaceTool.new()
 	lathe.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Exact axes keep vertex bytes stable across math libraries, including the UV seam.
+	const C := 0.8660254037844386 # cos(30 degrees)
+	const RING := [
+		Vector3(1,0,0), Vector3(C,0,.5), Vector3(.5,0,C),
+		Vector3(0,0,1), Vector3(-.5,0,C), Vector3(-C,0,.5),
+		Vector3(-1,0,0), Vector3(-C,0,-.5), Vector3(-.5,0,-C),
+		Vector3(0,0,-1), Vector3(.5,0,-C), Vector3(C,0,-.5),
+	]
 	var profile := [Vector2(.055,-.36),Vector2(.055,-.30),Vector2(.034,-.26),Vector2(.065,-.14),Vector2(.052,-.07),Vector2(.029,.16),Vector2(.045,.25),Vector2(.055,.30),Vector2(.055,.36)]
 	for j in range(profile.size()-1):
-		for k in 12:
+		for k in RING.size():
 			for idx in [0,1,2,2,1,3]:
 				var p: Vector2 = profile[j+(idx>>1)]
-				var u: float = (k+(idx&1))/12.0
-				var direction := Vector3(cos(TAU*u),0,sin(TAU*u))
+				var step: int = k + (idx & 1)
+				var u := float(step) / RING.size()
+				var direction: Vector3 = RING[step % RING.size()]
 				lathe.set_uv(Vector2(u,p.y+.36))
 				lathe.set_normal(direction)
 				lathe.add_vertex(direction*p.x+Vector3.UP*p.y)
