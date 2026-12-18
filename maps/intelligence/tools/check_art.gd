@@ -52,7 +52,18 @@ func _run() -> void:
 	_expect(not occluders.is_empty(), "Solid sector walls and roofs supply occluders")
 	_expect(occluders.all(_occluder_fits_solid_box), "Every occluder fits inside a static solid wall or roof")
 	_expect(sectors.get_node("perimeter").find_children("*", "OccluderInstance3D", true, false).is_empty(), "Perimeter fences stay transparent to rendering")
-	_expect(sectors.get_node("secure_vault/SideObservationGlass").find_children("*", "OccluderInstance3D", true, false).is_empty(), "Observation glass stays transparent to rendering")
+	# The B1 disguise layout closed both observation windows with solid walls.
+	var vault := sectors.get_node("secure_vault")
+	_expect(vault.find_children("SideObservationGlass*", "", true, false).is_empty(),
+		"Retired B1 glass does not overlap the new walls")
+	var vault_space := level.get_world_3d().direct_space_state
+	for x in [-10.2, -3.0]:
+		var ray := PhysicsRayQueryParameters3D.create(Vector3(x,-2.4,-43.2),Vector3(x,-2.4,-47),1)
+		var wall := vault_space.intersect_ray(ray)
+		_expect(not wall.is_empty() and vault.is_ancestor_of(wall.collider) and str(wall.collider.name).begins_with("Wall"),
+			"B1 wall blocks vision at former observation window x=%s" % x)
+	for pane in sectors.find_children("*Glass*", "Node3D", true, false):
+		_expect(pane.find_children("*", "OccluderInstance3D", true, false).is_empty(), "Glass stays transparent to rendering: "+str(pane.name))
 	_expect(sectors.get_node("command").has_node("CameraCeilingPlate") and sectors.get_node("records").has_node("CameraCeilingPlate"),"Both indoor cameras have ceiling support")
 	_expect(sectors.get_node("service_route").has_node("CameraMast") and sectors.get_node("service_route").has_node("CameraMastBase"),"Outdoor camera has a grounded mast and base")
 	_expect(not sectors.get_node("guard_post/PassDesk/Mesh").visible and not sectors.get_node("secure_vault/FileDesk/Mesh").visible,"Detailed desks are not hidden under solid placeholder cubes")
