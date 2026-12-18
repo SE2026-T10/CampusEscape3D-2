@@ -33,8 +33,10 @@ func _enter_tree() -> void:
 	_navigation_world = get_world_3d()
 	var users := int(_navigation_world.get_meta(&"isg_navigation_users", 0))
 	if users == 0:
-		_navigation_world.set_meta(&"isg_previous_cell_size",
-			NavigationServer3D.map_get_cell_size(_navigation_world.navigation_map))
+		# The previous scene may have queued a restore in this very frame.
+		if not _navigation_world.has_meta(&"isg_previous_cell_size"):
+			_navigation_world.set_meta(&"isg_previous_cell_size",
+				NavigationServer3D.map_get_cell_size(_navigation_world.navigation_map))
 		NavigationServer3D.map_set_cell_size(_navigation_world.navigation_map, 0.1)
 	_navigation_world.set_meta(&"isg_navigation_users", users + 1)
 	# Parent enters first: remove actors synchronously before their AI, perception
@@ -66,11 +68,17 @@ func _exit_tree() -> void:
 	if users == 1:
 		NavigationServer3D.map_set_cell_size(_navigation_world.navigation_map,
 			float(_navigation_world.get_meta(&"isg_previous_cell_size")))
-		_navigation_world.remove_meta(&"isg_previous_cell_size")
 		_navigation_world.remove_meta(&"isg_navigation_users")
+		# NavigationServer3D applies changes during its next sync, after scene exit.
+		get_tree().physics_frame.connect(_finish_navigation_restore.bind(_navigation_world), CONNECT_ONE_SHOT)
 	else:
 		_navigation_world.set_meta(&"isg_navigation_users", users - 1)
 	_navigation_world = null
+
+
+static func _finish_navigation_restore(world: World3D) -> void:
+	if not world.has_meta(&"isg_navigation_users") and world.has_meta(&"isg_previous_cell_size"):
+		world.remove_meta(&"isg_previous_cell_size")
 
 
 func _remove_runtime_guards_for_editing() -> int:
