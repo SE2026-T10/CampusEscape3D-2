@@ -6,7 +6,7 @@ var _actor: Guard
 func enter(actor, previous: int, _position: Vector3) -> void:
 	_actor = actor
 	if previous == GuardStateMachine.NONE:
-		actor.go_to_sleep()
+		actor.sit_and_watch()
 	else:
 		actor.forget_suspicion()
 		actor.return_to_seat()
@@ -16,8 +16,8 @@ func update(actor, _perception: GuardPerception, delta: float) -> void:
 	actor.update_rest(delta)
 
 
-func exit(actor, _next: int) -> void:
-	actor.stand_up()
+func exit(_actor_unused, _next: int) -> void:
+	pass
 
 
 func get_debug_text() -> String:

@@ -12,5 +12,6 @@ func _on_interact(_by: Node) -> bool:
 	enabled = false
 	collision_layer = 0
 	$Canvas.hide()
-	$Label3D.text = exhibit_name + "\nKHUNG TRỐNG"
+	if objective_id == &"take_c2":
+		$Frame.hide()
 	return true

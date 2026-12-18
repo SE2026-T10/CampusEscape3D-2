@@ -25,13 +25,14 @@ const ESCAPE := &"escape"
 ## How many items must be stolen.
 const COUNT := 3
 
-## id -> what the target is. Looks are built from boxes/cylinders by make_model().
+## What the targets can be. `model` (assets/items) rests on y = 0, at most 0.3 m wide and 0.4 m tall
+## to fit its place on the shelf; `colour` is its mark on the shopping list.
 const ITEMS := [
-	{"id": &"saffron", "name": "Premium saffron tin", "size": Vector3(0.12, 0.1, 0.12), "colour": Color(0.85, 0.45, 0.1), "shape": "cylinder"},
-	{"id": &"whisky", "name": "Aged whisky bottle", "size": Vector3(0.1, 0.34, 0.1), "colour": Color(0.55, 0.3, 0.1), "shape": "cylinder"},
-	{"id": &"cigars", "name": "Box of cigars", "size": Vector3(0.28, 0.08, 0.16), "colour": Color(0.35, 0.2, 0.12), "shape": "box"},
-	{"id": &"formula", "name": "Imported baby formula", "size": Vector3(0.16, 0.22, 0.16), "colour": Color(0.3, 0.55, 0.85), "shape": "cylinder"},
-	{"id": &"caviar", "name": "Jar of caviar", "size": Vector3(0.09, 0.07, 0.09), "colour": Color(0.1, 0.1, 0.14), "shape": "cylinder"},
+	{"id": &"saffron", "name": "Premium saffron tin", "colour": Color(0.9, 0.42, 0.08), "model": preload("res://maps/grocery/assets/items/saffron.tscn")},
+	{"id": &"whisky", "name": "Aged whisky bottle", "colour": Color(0.6, 0.3, 0.08), "model": preload("res://maps/grocery/assets/items/whisky.tscn")},
+	{"id": &"cigars", "name": "Box of cigars", "colour": Color(0.42, 0.2, 0.1), "model": preload("res://maps/grocery/assets/items/cigars.tscn")},
+	{"id": &"formula", "name": "Imported baby formula", "colour": Color(0.25, 0.55, 0.92), "model": preload("res://maps/grocery/assets/items/formula.tscn")},
+	{"id": &"caviar", "name": "Jar of caviar", "colour": Color(0.09, 0.09, 0.14), "model": preload("res://maps/grocery/assets/items/caviar.tscn")},
 ]
 
 ## 0 draws randomly; any other value gives the same draw every time.
@@ -87,7 +88,7 @@ func _ready() -> void:
 			vault_name = entry.name
 			loots[i].global_position = (vault_spots[0] as Node3D).global_position
 		elif pick.spots[i] >= 0:
-			loots[i].global_position = positions[pick.spots[i]]
+			loots[i].place_at(spots[pick.spots[i]] as Node3D)
 		loots[i].set_item(entry)
 		loots[i].taken.connect(_on_loot_taken)
 	_setup_vault(pick, card_spots, note_spots)
@@ -118,6 +119,28 @@ func _setup_vault(pick: Dictionary, card_spots: Array, note_spots: Array) -> voi
 	if vault_lock and vault_mode and vault_loot:
 		vault_lock.code = vault_code
 		vault_lock.reveal_paths = [vault_lock.get_path_to(vault_loot)]
+	if vault_mode:
+		_mark_vault()
+
+
+## Blue markers on the staff card and the code until the player has them, then on the safe until it
+## is open. (The card's parent node hides its marker once taken.)
+func _mark_vault() -> void:
+	if vault_card:
+		vault_card.add_child(GroceryMarker.new("Staff card", GroceryMarker.BLUE, Vector3(0, 0.3, 0), _is_stealing))
+	if vault_note:
+		vault_note.add_child(GroceryMarker.new("Safe code", GroceryMarker.BLUE, Vector3(0, 0.45, 0),
+			func() -> bool: return _is_stealing() and not get_safe_steps()[1][1]))
+	if vault_lock:
+		vault_lock.add_child(GroceryMarker.new("Manager's safe", GroceryMarker.BLUE, Vector3(0, 0.6, 0.1),
+			func() -> bool:
+				var steps := get_safe_steps()
+				return _is_stealing() and steps[0][1] and steps[1][1] and not steps[2][1]))
+
+
+func _is_stealing() -> bool:
+	var manager := ObjectiveManager.find(self)
+	return manager != null and manager.get_state(STEAL) == ObjectiveManager.State.ACTIVE
 
 
 static func find(node: Node) -> GroceryHeist:
@@ -130,18 +153,18 @@ static func find(node: Node) -> GroceryHeist:
 ## `spots` are `count` different (and, when possible, `min_gap` metres apart) spot indices, the last
 ## being -1 when `vault` is true (that one lies in the safe); `code` is the safe's four digits and
 ## `card` / `note` the indices of their spots. Pure, so tests can check it without a scene.
-## `forced_vault`: -1 draws it with `vault_chance`, 0 / 1 fixes it.
-static func choose(seed_value: int, item_count: int, spot_positions: Array, count := COUNT,
-		forced_items: Array = [], forced_spots: Array = [], min_gap := 0.0,
-		forced_vault := -1, vault_chance := 0.5, card_spot_count := 0, note_spot_count := 0) -> Dictionary:
+## `fixed_vault`: -1 draws it with `vault_odds`, 0 / 1 fixes it.
+static func choose(draw_seed: int, item_count: int, spot_positions: Array, count := COUNT,
+		fixed_items: Array = [], fixed_spots: Array = [], min_gap := 0.0,
+		fixed_vault := -1, vault_odds := 0.5, card_spot_count := 0, note_spot_count := 0) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
-	if seed_value == 0:
+	if draw_seed == 0:
 		rng.randomize()
 	else:
-		rng.seed = seed_value
-	var vault := rng.randf() < vault_chance
-	if forced_vault >= 0:
-		vault = forced_vault == 1
+		rng.seed = draw_seed
+	var vault := rng.randf() < vault_odds
+	if fixed_vault >= 0:
+		vault = fixed_vault == 1
 	var item_pool: Array[int] = []
 	for i in item_count:
 		item_pool.append(i)
@@ -149,8 +172,8 @@ static func choose(seed_value: int, item_count: int, spot_positions: Array, coun
 	var picked_spots: Array[int] = []
 	for k in count:
 		var item := -1
-		if k < forced_items.size() and forced_items[k] >= 0:
-			item = mini(forced_items[k], item_count - 1)
+		if k < fixed_items.size() and fixed_items[k] >= 0:
+			item = mini(fixed_items[k], item_count - 1)
 			item_pool.erase(item)
 		elif not item_pool.is_empty():
 			item = item_pool.pop_at(rng.randi_range(0, item_pool.size() - 1))
@@ -160,8 +183,8 @@ static func choose(seed_value: int, item_count: int, spot_positions: Array, coun
 		var spot := -1
 		var in_safe := vault and k == count - 1
 		if not spot_positions.is_empty() and not in_safe:
-			if k < forced_spots.size() and forced_spots[k] >= 0:
-				spot = mini(forced_spots[k], spot_positions.size() - 1)
+			if k < fixed_spots.size() and fixed_spots[k] >= 0:
+				spot = mini(fixed_spots[k], spot_positions.size() - 1)
 			else:
 				spot = _draw_spot(rng, spot_positions, picked_spots, min_gap)
 		picked_spots.append(spot)
@@ -197,12 +220,12 @@ static func build_objectives(item_names: Array, vault_name := "") -> Array[Dicti
 	var list := ", ".join(PackedStringArray(item_names))
 	var extra := ""
 	if vault_name != "":
-		extra = " The %s is in the manager's office safe: find the staff card and the code." % vault_name.to_lower()
+		extra = " The %s is in the manager's safe: get the staff card and the code (blue \"!\") first." % vault_name.to_lower()
 	return [
 		{"id": ENTER, "title": "Walk into the store",
 			"hint": "Go through the front doors like any other customer.", "done": "You're inside"},
 		{"id": STEAL, "title": "Steal %d items: %s" % [item_names.size(), list],
-			"hint": "Find them all (a gold beam marks each). Staff and cameras only start watching once you take the first item." + extra,
+			"hint": "They stand on the shelves, each marked with a gold \"!\"." + extra,
 			"done": "All %d items taken" % item_names.size()},
 		{"id": REACH_EXIT, "title": "Get to an exit",
 			"hint": "The back door (east wall) or the stock-room door (north wall). Staff will come if a customer sees you.", "done": "Exit reached"},
@@ -250,6 +273,34 @@ func _on_respawned(_checkpoint: Checkpoint) -> void:
 		loot.set_taken(done)
 
 
+## The targets for the mission panel: [{name, colour, taken, safe}].
+func get_targets() -> Array:
+	var targets := []
+	for i in items.size():
+		targets.append({"name": items[i].name, "colour": items[i].colour, "taken": loots[i].is_taken(), "safe": loots[i] == vault_loot})
+	return targets
+
+
+## What the mission panel says about who is watching.
+func get_watch_text() -> String:
+	if not has_loot():
+		return "Nobody suspects you yet"
+	var power := PowerNetwork.find(self)
+	if power and not power.is_powered(&"surveillance"):
+		return "Staff are watching (cameras off)"
+	return "Staff and cameras are watching"
+
+
+## The safe's steps for the mission panel: [[label, done]]; empty in a round without it.
+func get_safe_steps() -> Array:
+	if not vault_mode:
+		return []
+	var inventory := PlayerInventory.find(self)
+	var open := vault_lock != null and vault_lock.is_solved
+	return [["Card", open or (inventory != null and inventory.has(ItemCatalog.STAFF_CARD))],
+		["Code", open or (inventory != null and inventory.has_document(&"safe_code"))], ["Open", open]]
+
+
 # --- MapHudProvider ----------------------------------------------------------------------------
 
 func get_status_lines() -> Array[String]:
@@ -278,30 +329,3 @@ func get_result_lines() -> Array[String]:
 			names.append(entry.name)
 		lines.append("Stolen: %s" % ", ".join(PackedStringArray(names)))
 	return lines
-
-
-# --- Models ------------------------------------------------------------------------------------
-
-## A small model of an ITEMS entry, resting on y = 0 and centred on x/z, in a node named "Model".
-static func make_model(entry: Dictionary) -> Node3D:
-	var model := Node3D.new()
-	model.name = "Model"
-	var size: Vector3 = entry.size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = entry.colour
-	material.roughness = 0.5
-	var mi := MeshInstance3D.new()
-	if entry.shape == "cylinder":
-		var cylinder := CylinderMesh.new()
-		cylinder.top_radius = size.x / 2.0
-		cylinder.bottom_radius = size.x / 2.0
-		cylinder.height = size.y
-		mi.mesh = cylinder
-	else:
-		var box := BoxMesh.new()
-		box.size = size
-		mi.mesh = box
-	mi.material_override = material
-	mi.position = Vector3(0, size.y / 2.0, 0)
-	model.add_child(mi)
-	return model

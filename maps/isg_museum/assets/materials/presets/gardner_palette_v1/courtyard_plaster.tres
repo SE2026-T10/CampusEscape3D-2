@@ -6,6 +6,7 @@
 
 [resource]
 resource_name = "Gardner preview: courtyard_plaster"
+albedo_color = Color(1.0, 0.8941176, 0.8235294, 1)
 albedo_texture = ExtResource("color")
 normal_enabled = true
 normal_texture = ExtResource("normal")

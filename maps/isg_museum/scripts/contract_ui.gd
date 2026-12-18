@@ -3,10 +3,16 @@ extends CanvasLayer
 signal conversation_started(source: Node3D)
 signal conversation_ended(source: Node3D)
 
+const INK := Color("#39291d")
+const MOSS := Color("#52643c")
+const COPPER := Color("#86512d")
+const Dialogue := preload("res://maps/isg_museum/scenes/museum_dialogue_ui.tscn")
+
 class ArtifactIcon extends Control:
 	var kind := "painting"
 	func _draw() -> void:
 		draw_style_box(_paper(),Rect2(Vector2.ZERO,size))
+		draw_set_transform(Vector2(0,4), 0, Vector2.ONE * 0.53)
 		var ink := Color(.38,.24,.12)
 		var silver := Color(.62,.7,.76)
 		match kind:
@@ -59,10 +65,14 @@ var panel: PanelContainer
 var result_panel: PanelContainer
 var content: VBoxContainer
 var _buttons: HBoxContainer
-var accept_button: Button
+var dialogue
+var page := 0
+var _actor: Node3D
+var _step := 0
+var _reply_left := 0.0
+var _scroll: ScrollContainer
 var restart_button: Button
 var _backdrop: ColorRect
-var _summary_text: RichTextLabel
 var _source: Node3D
 var _old_mouse := Input.MOUSE_MODE_CAPTURED
 var _is_result := false
@@ -89,6 +99,7 @@ func _ready() -> void:
 	outer.add_theme_constant_override("separation",12)
 	panel.add_child(outer)
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	outer.add_child(scroll)
@@ -99,12 +110,15 @@ func _ready() -> void:
 	_buttons = HBoxContainer.new()
 	_buttons.add_theme_constant_override("separation",12)
 	outer.add_child(_buttons)
+	dialogue = Dialogue.instantiate()
+	add_child(dialogue)
 	hide()
 	_connect.call_deferred()
 
 
 func _connect() -> void:
 	_contract().ended.connect(show_result)
+	_contract().changed.connect(_refresh_page, CONNECT_DEFERRED)
 	GameFlow.find(self).state_changed.connect(func(_from: int,to: int):
 		if to != GameStateMachine.State.PLAYING and not _is_result:
 			close_sheet())
@@ -118,7 +132,8 @@ func _clear() -> void:
 	for child in content.get_children():
 		child.free()
 	for child in _buttons.get_children():
-		child.free()
+		_buttons.remove_child(child)
+		child.queue_free()
 
 
 func _label(text: String, font_size := 20) -> Label:
@@ -142,150 +157,321 @@ func _button(text: String,action: Callable) -> Button:
 	return button
 
 
-func open_contract(source: Node3D = null) -> bool:
+func _can_open() -> bool:
 	var player := get_tree().get_first_node_in_group("player")
 	var flow := GameFlow.find(self)
-	if flow.state != GameStateMachine.State.PLAYING or flow.is_leaving() or player.keypad_active or player.modal_active:
+	if visible or not player or not flow or flow.state != GameStateMachine.State.PLAYING or flow.is_leaving():
+		return false
+	if player.keypad_active or player.modal_active:
 		return false
 	var reader := get_tree().get_first_node_in_group("staff_reader")
-	if reader:
-		reader.close_document()
+	return not reader or not reader.panel.visible
+
+
+func talk_to_teammate(npc: Node3D) -> bool:
+	if not _can_open():
+		return false
+	_source = npc
+	_step = 0
 	_is_result = false
-	_clear()
-	var contract = _contract()
-	_label("HỢP ĐỒNG %02d • %s"%[contract.contract_info.number,contract.contract_info.event.to_upper()],26)
-	var found: Array = contract.collected_ids()
-	for id in contract.selected_ids:
-		var info: Dictionary = contract.catalog[id]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation",14)
-		content.add_child(row)
-		var icon := ArtifactIcon.new()
-		icon.kind = info.icon
-		icon.custom_minimum_size = Vector2(90,76)
-		row.add_child(icon)
-		var text := Label.new()
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		text.text = "%s • %d điểm%s\n%s\n%s"%[info.name,info.points," • ĐÃ LẤY" if id in found else "",info.room,info.detail]
-		text.add_theme_color_override("font_color",Color(.2,.15,.1))
-		text.add_theme_font_size_override("font_size",18)
-		row.add_child(text)
-	_label("Yêu cầu phụ: không bị truy đuổi (+200 điểm).\nĐồ ngoài hợp đồng: +50 điểm/món.",18)
-	_label("GIẤY HẸN • %s • Giờ hẹn: %s"%[contract.contract_info.event,contract.contract_info.appointment],18)
-	_label("Dây: kho phụ tầng 1 • J: giấy hẹn • M: bản đồ đã lưu • V: vé đã nhận\nĐồ ngoài hợp đồng không thay thế mục tiêu. T2 chỉ tính sau khi giao.",14)
-	if not contract.accepted:
-		accept_button = _button("Nhận hợp đồng và giấy hẹn",func():
-			contract.accept_contract()
-			close_sheet())
-	_button("Cất giấy (E / Esc / J)",close_sheet)
+	panel.hide()
+	_backdrop.hide()
 	_open()
-	_set_conversation_source(source)
+	dialogue.begin(npc, npc.get_node("Label"), "ĐỒNG ĐỘI")
+	if _contract().accepted:
+		dialogue.say("Nhớ xem lại kế hoạch trong hồ sơ. Cẩn thận đấy!", false, "[E] Kết thúc")
+	else:
+		dialogue.say("Cuối cùng mày cũng đến. Đây là vé tham dự sự kiện, danh sách những món đồ cần lấy và bản kế hoạch.")
+	conversation_started.emit(npc)
 	return true
+
+
+func advance_dialogue() -> void:
+	if not dialogue.visible:
+		return
+	if _contract().accepted:
+		close_sheet()
+		return
+	_step += 1
+	if _step == 1:
+		dialogue.say("Nhớ kỹ thông tin trên vé. Bọn tiếp đón sẽ hỏi đấy.", false, "[E] Nhận nhiệm vụ     [Esc] Rời đi")
+	else:
+		dialogue.say("OK!", true, "[E] Kết thúc     [F] Xem hồ sơ")
+		_contract().accept_contract()
+		_reply_left = 1.2
+
+
+func open_contract() -> bool:
+	if not _contract().accepted or not _can_open():
+		return false
+	_is_result = false
+	_backdrop.show()
+	panel.show()
+	_open()
+	show_page(0)
+	return true
+
+
+func _rule() -> void:
+	var rule := ColorRect.new()
+	rule.color = Color("#b99b6a")
+	rule.custom_minimum_size.y = 1
+	content.add_child(rule)
+
+
+func _field(parent: Container, text: String, width: float, ink: Color, font_size := 17) -> Label:
+	var item := Label.new()
+	item.text = text
+	item.custom_minimum_size.x = width
+	item.add_theme_font_size_override("font_size", font_size)
+	item.add_theme_color_override("font_color", ink)
+	parent.add_child(item)
+	return item
+
+
+func show_page(index: int) -> void:
+	if not visible or _is_result or dialogue.visible:
+		return
+	page = clampi(index, 0, 1)
+	_clear()
+	_scroll.scroll_vertical = 0
+	var title := HBoxContainer.new()
+	content.add_child(title)
+	var heading := _field(title, "HỒ SƠ NHIỆM VỤ" if page == 0 else "KẾ HOẠCH HÀNH ĐỘNG", 0, INK, 24)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field(title, "0%d  /  02" % (page + 1), 0, COPPER)
+	_rule()
+	if page == 0:
+		_draw_dossier()
+		_button("Cất hồ sơ  [F]", close_sheet)
+		_button("Trang sau  [→]", show_page.bind(1))
+	else:
+		_draw_plan()
+		_button("[←]  Trang trước", show_page.bind(0))
+		_button("Cất hồ sơ  [F]", close_sheet)
+	_fit()
+
+
+func _draw_dossier() -> void:
+	var contract = _contract()
+	var info: Dictionary = contract.contract_info
+	var found: Array = contract.collected_ids()
+	var count := 0
+	for id in contract.selected_ids:
+		if id in found:
+			count += 1
+	_label("DANH SÁCH HIỆN VẬT     %d / %d" % [count, contract.selected_ids.size()], 17)
+	for id in contract.selected_ids:
+		var item: Dictionary = contract.catalog[id]
+		var done: bool = id in found
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		content.add_child(row)
+		var mark := _field(row, "✓" if done else "□", 26, MOSS if done else COPPER, 24)
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var icon := ArtifactIcon.new()
+		icon.kind = item.icon
+		icon.custom_minimum_size = Vector2(48, 48)
+		row.add_child(icon)
+		var ink := MOSS if done else INK
+		var name_label := _field(row, item.name, 0, ink, 18)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_field(row, item.room, 0, ink)
+	_rule()
+	var ticket := HBoxContainer.new()
+	content.add_child(ticket)
+	var heading := _field(ticket, "VÉ THAM DỰ SỰ KIỆN", 0, COPPER, 18)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field(ticket, "Số vé   " + contract.ticket_number, 0, INK, 20)
+	var details := GridContainer.new()
+	details.columns = 2
+	details.add_theme_constant_override("v_separation", 6)
+	content.add_child(details)
+	for field in [["Sự kiện", info.event], ["Người đăng ký", info.registrant], ["Giờ tham dự", info.appointment]]:
+		_field(details, field[0], 205, COPPER)
+		_field(details, field[1], 0, INK, 18)
+	_field(details, "Vé thông hành tầng 2", 205, COPPER)
+	if contract.has_ticket:
+		var stamp := _field(details, "  ĐÃ XÁC THỰC  ", 0, MOSS)
+		var border := StyleBoxFlat.new()
+		border.draw_center = false
+		border.set_border_width_all(2)
+		border.border_color = MOSS
+		border.set_corner_radius_all(3)
+		stamp.add_theme_stylebox_override("normal", border)
+		stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	else:
+		_field(details, "Chưa xác thực", 0, COPPER)
+
+
+func _draw_plan() -> void:
+	var rope := ObjectiveManager.find(self).is_completed(&"take_rope")
+	var entries := [
+		["TIẾP CẬN", "Qua cửa chính, rẽ phải tới phòng dịch vụ. Xác thực vé để lên tầng 2."],
+		["CHUẨN BỊ RÚT LUI", "Đã lấy dây thoát. Tìm cửa sổ tại phòng tập kết tầng 2." if rope else "Có một cuộn dây trong kho phụ tầng 1. Cần có dây để rời bảo tàng."],
+		["TIN CHƯA XÁC THỰC", "Nghe nói chìa khóa phòng B và manh mối về mật mã kho phụ đều nằm trong phòng nhân viên."],
+		["LƯU Ý", "Hạn chế gây chú ý. Một số hiện vật có thể được bảo vệ bằng báo động."],
+	]
+	if "t2" in _contract().selected_ids:
+		entries[3][1] += " Tranh lớn T2 chỉ được tính sau khi đưa tới điểm tập kết."
+	for i in entries.size():
+		_label("0%d    %s" % [i+1, entries[i][0]], 16).add_theme_color_override("font_color", COPPER)
+		_label(entries[i][1], 18)
+	var service := get_tree().get_first_node_in_group("museum_service_ui")
+	if service and service.saved_map:
+		_label("[M] Mở bản đồ", 16).add_theme_color_override("font_color", COPPER)
+
+
+func _refresh_page() -> void:
+	if visible and not _is_result and not dialogue.visible:
+		show_page(page)
 
 
 func show_result(summary: Dictionary) -> void:
 	close_sheet()
 	_is_result = true
+	# This terminal card replaces the shared caught countdown and gameplay prompts.
+	for hud in ["StealthHud", "ObjectiveHud", "CarryHud"]:
+		get_parent().get_node(hud).hide()
+	panel.show()
+	_backdrop.show()
 	_clear()
-	_label("KẾT QUẢ · "+summary.rating_text.to_upper(),28)
-	_label("Điểm: %d · Thời gian: %02d:%02d\nBáo động: %d · Lần truy đuổi: %d"%[summary.score,int(summary.time)/60,int(summary.time)%60,summary.alarms,summary.detections],22)
-	_summary_text = RichTextLabel.new()
-	_summary_text.fit_content = true
-	_summary_text.scroll_active = false
-	_summary_text.add_theme_color_override("default_color",Color(.2,.15,.1))
-	_summary_text.add_theme_font_size_override("normal_font_size",20)
-	_summary_text.text = summary_text(summary)
-	content.add_child(_summary_text)
-	restart_button = _button("Chơi lại từ đầu",func(): GameFlow.find(self).restart())
-	_button("Về menu chính",func(): GameFlow.find(self).go_to_main_menu())
+	_scroll.scroll_vertical = 0
+	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	style.border_color = Color("#b68a50")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	var success: bool = summary.success
+	var accent := Color("#315f42") if success else Color("#862f36")
+	var symbol := _field(content, "✓" if success else "✕", 0, accent, 38)
+	symbol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var heading := _label("HOÀN THÀNH NHIỆM VỤ" if success else "NHIỆM VỤ THẤT BẠI", 26)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_color_override("font_color", accent)
+	if not success:
+		_label(summary.reason, 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rule()
+	var seconds := int(summary.time)
+	_stat_row("Thời gian hoàn thành" if success else "Thời gian thực hiện",
+		"%02d:%02d" % [seconds / 60, seconds % 60])
+	_stat_row("Bị phát hiện", "%d lần" % summary.detections)
+	restart_button = _button("Chơi lại", func(): GameFlow.find(self).restart())
+	var menu := _button("Về menu", func(): GameFlow.find(self).go_to_main_menu())
+	for button in [restart_button, menu]:
+		button.focus_mode = Control.FOCUS_ALL
+		var base := StyleBoxFlat.new()
+		base.set_corner_radius_all(5)
+		base.bg_color = accent if button == restart_button else Color("#574739")
+		button.add_theme_stylebox_override("normal", base)
+		var hover := base.duplicate() as StyleBoxFlat
+		hover.bg_color = base.bg_color.lightened(0.12)
+		button.add_theme_stylebox_override("hover", hover)
 	_open()
+	restart_button.grab_focus()
 
 
-func summary_text(summary: Dictionary) -> String:
-	var contract = _contract()
-	var text := "HIỆN VẬT ĐƯỢC YÊU CẦU\n"
-	for id in summary.required:
-		text += ("[Đã lấy] " if id in summary.collected else "[Còn thiếu] ")+contract.catalog[id].name+"\n"
-	if summary.required.is_empty():
-		text += "Chưa nhận hợp đồng từ N0.\n"
-	text += "\nTẤT CẢ ĐÃ THU THẬP\n"
-	for id in summary.collected:
-		text += contract.catalog[id].name+"\n"
-	if summary.collected.is_empty():
-		text += "Chưa có hiện vật.\n"
-	text += "\nNGOÀI HỢP ĐỒNG\n"
-	for id in summary.extras:
-		text += contract.catalog[id].name+" (+50)\n"
-	if summary.extras.is_empty():
-		text += "Không có.\n"
-	text += "\nThưởng không bị truy đuổi: "+("+200" if summary.bonus else "không đạt")
-	text += "\nT2 chỉ được tính khi đã giao tới thảm tập kết."
-	return text
+func _stat_row(caption: String, value: String) -> void:
+	var row := HBoxContainer.new()
+	content.add_child(row)
+	_field(row, caption, 0, INK, 18).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field(row, value, 0, INK, 20)
 
 
 func _open() -> void:
 	_old_mouse = Input.mouse_mode
-	get_tree().get_first_node_in_group("player").modal_active = true
+	_actor = get_tree().get_first_node_in_group("player")
+	_actor.modal_active = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	show()
 	_fit()
 
 
 func close_sheet() -> void:
-	_set_conversation_source(null)
 	if not visible:
 		return
 	hide()
+	if dialogue.visible:
+		dialogue.finish()
+		if is_instance_valid(_source):
+			conversation_ended.emit(_source)
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		player.modal_active = false
 	var flow := GameFlow.find(self)
 	if flow and flow.state == GameStateMachine.State.PLAYING and not flow.is_leaving():
 		Input.mouse_mode = _old_mouse
+		if _step == 2 and _contract().accepted:
+			get_parent().get_node("ObjectiveHud").notify_assignment()
 	_source = null
+	_step = 0
+	_reply_left = 0
 
-func _set_conversation_source(value: Node3D) -> void:
-	if is_instance_valid(_source) and _source==value: return
-	if is_instance_valid(_source):
-		if _source.has_method("set_conversation_active"): _source.set_conversation_active(false)
-		conversation_ended.emit(_source)
-	_source = value
-	if is_instance_valid(_source):
-		if _source.has_method("set_conversation_active"): _source.set_conversation_active(true)
-		conversation_started.emit(_source)
 
 func _exit_tree() -> void:
-	_set_conversation_source(null)
+	if is_instance_valid(dialogue):
+		dialogue.finish()
+	if visible and is_instance_valid(_actor):
+		_actor.modal_active = false
 
 
 func _fit() -> void:
+	if not panel.visible:
+		return
 	var view := get_viewport().get_visible_rect().size
-	content.custom_minimum_size.x = minf(720,view.x-100)-52
-	panel.size = Vector2(minf(760,view.x-80),minf(650 if _is_result else 610,view.y-60))
-	panel.position = (view-panel.size)/2
+	if _is_result:
+		content.custom_minimum_size.x = 0
+		panel.size = Vector2(minf(510, view.x - 48), minf(content.get_combined_minimum_size().y + 128, view.y - 40))
+	else:
+		content.custom_minimum_size.x = minf(720, view.x - 100) - 52
+		panel.size = Vector2(minf(760, view.x - 80), minf(570, view.y - 60))
+	panel.position = (view - panel.size) / 2
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not visible:
 		return
-	_fit()
 	if _is_result:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif _source != null and (not is_instance_valid(_source) or _source.global_position.distance_to(get_tree().get_first_node_in_group("player").global_position) > 3.5):
-		close_sheet()
+	if dialogue.visible:
+		if not is_instance_valid(_source) or not is_instance_valid(_actor) or _source.global_position.distance_to(_actor.global_position) > 3.5:
+			close_sheet()
+		elif _reply_left > 0:
+			_reply_left -= delta
+			if _reply_left <= 0:
+				close_sheet()
+	else:
+		_fit()
 
 
 func _input(event: InputEvent) -> void:
-	var is_j: bool = event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_J or event.keycode == KEY_J)
+	var key := KEY_NONE
+	if event is InputEventKey and event.pressed and not event.echo:
+		key = event.physical_keycode if event.physical_keycode else event.keycode
 	if not visible:
-		if is_j and _contract().accepted:
-			open_contract()
+		if key == KEY_F and open_contract():
 			get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseMotion:
-		get_viewport().set_input_as_handled()
-	elif event is InputEventKey or event is InputEventAction:
-		if not _is_result and (is_j or event.is_action_pressed("interact") or event.is_action_pressed("pause")):
+	if _is_result:
+		return
+	if event.is_action_pressed("pause"):
+		close_sheet()
+	elif dialogue.visible:
+		if event.is_action_pressed("interact"):
+			advance_dialogue()
+		elif key == KEY_F and _step == 2:
 			close_sheet()
+			open_contract()
+	elif key == KEY_F or event.is_action_pressed("interact"):
+		close_sheet()
+	elif key == KEY_M and page == 1:
+		var service := get_tree().get_first_node_in_group("museum_service_ui")
+		if service and service.saved_map:
+			var player := get_tree().get_first_node_in_group("player") as Node3D
+			close_sheet()
+			service.open_map(null, player)
+	elif key == KEY_LEFT and page == 1:
+		show_page(0)
+	elif key == KEY_RIGHT and page == 0:
+		show_page(1)
+	if event is InputEventKey or event is InputEventAction or event is InputEventMouseMotion:
 		get_viewport().set_input_as_handled()

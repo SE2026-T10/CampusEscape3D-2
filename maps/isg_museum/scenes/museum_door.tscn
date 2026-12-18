@@ -162,14 +162,14 @@ metadata/material_role = "door_wood"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Panel" unique_id=1398969751]
 shape = SubResource("Shape_panel")
 
-[node name="EnvironmentArt" type="Node3D" parent="Panel" unique_id=584013568]
+[node name="EnvironmentArt" type="Node3D" parent="Panel" unique_id=857635195]
 metadata/environment_art = true
 metadata/preserve_source_material = true
 
-[node name="Inset0" type="Node3D" parent="Panel/EnvironmentArt" unique_id=650352487]
+[node name="Inset0" type="Node3D" parent="Panel/EnvironmentArt" unique_id=957387352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.616, -0.145)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Inset0" unique_id=2060728432]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Inset0" unique_id=1189806183]
 visible = false
 material_override = ExtResource("2_vvdcq")
 mesh = SubResource("BoxMesh_vvdcq")
@@ -177,10 +177,10 @@ metadata/material_role = "door_wood"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Stile1" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1168050759]
+[node name="Stile1" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1156323591]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57600003, -0.616, -0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile1" unique_id=841691409]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile1" unique_id=470677478]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_ydpvb")
@@ -188,10 +188,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Stile2" type="Node3D" parent="Panel/EnvironmentArt" unique_id=93372278]
+[node name="Stile2" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1900344256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57600003, -0.616, -0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile2" unique_id=1902501325]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile2" unique_id=1682322272]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_dshmu")
@@ -199,10 +199,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Rail3" type="Node3D" parent="Panel/EnvironmentArt" unique_id=924329687]
+[node name="Rail3" type="Node3D" parent="Panel/EnvironmentArt" unique_id=804428806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.064, -0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail3" unique_id=2128431448]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail3" unique_id=1057924965]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_2px1n")
@@ -210,10 +210,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Rail4" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1624363901]
+[node name="Rail4" type="Node3D" parent="Panel/EnvironmentArt" unique_id=877924267]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16800001, -0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail4" unique_id=1631466897]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail4" unique_id=221075825]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_x6xbe")
@@ -221,10 +221,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Inset5" type="Node3D" parent="Panel/EnvironmentArt" unique_id=204007133]
+[node name="Inset5" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1243203524]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.616, 0.145)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Inset5" unique_id=264215903]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Inset5" unique_id=1139855660]
 visible = false
 material_override = ExtResource("2_vvdcq")
 mesh = SubResource("BoxMesh_yqfkk")
@@ -232,10 +232,10 @@ metadata/material_role = "door_wood"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Stile6" type="Node3D" parent="Panel/EnvironmentArt" unique_id=877358915]
+[node name="Stile6" type="Node3D" parent="Panel/EnvironmentArt" unique_id=967089020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57600003, -0.616, 0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile6" unique_id=319234046]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile6" unique_id=1168211300]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_qtyus")
@@ -243,10 +243,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Stile7" type="Node3D" parent="Panel/EnvironmentArt" unique_id=347359810]
+[node name="Stile7" type="Node3D" parent="Panel/EnvironmentArt" unique_id=354574753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57600003, -0.616, 0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile7" unique_id=416455570]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile7" unique_id=1336271216]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_dpm0t")
@@ -254,10 +254,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Rail8" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1280669682]
+[node name="Rail8" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1228867104]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.064, 0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail8" unique_id=826223488]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail8" unique_id=812950115]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_keihl")
@@ -265,10 +265,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Rail9" type="Node3D" parent="Panel/EnvironmentArt" unique_id=261803834]
+[node name="Rail9" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1497663639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16800001, 0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail9" unique_id=1750542614]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail9" unique_id=1057877233]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_qr0v4")
@@ -276,10 +276,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Inset10" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1652502195]
+[node name="Inset10" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1194666805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.616, -0.145)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Inset10" unique_id=1653468418]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Inset10" unique_id=707451421]
 visible = false
 material_override = ExtResource("2_vvdcq")
 mesh = SubResource("BoxMesh_m3j4e")
@@ -287,10 +287,10 @@ metadata/material_role = "door_wood"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Stile11" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1783508509]
+[node name="Stile11" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1731927001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57600003, 0.616, -0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile11" unique_id=113509803]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile11" unique_id=1754059011]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_0fkhj")
@@ -298,10 +298,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Stile12" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1706265992]
+[node name="Stile12" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1352170545]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57600003, 0.616, -0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile12" unique_id=361559900]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile12" unique_id=1250015407]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_g01x1")
@@ -309,10 +309,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Rail13" type="Node3D" parent="Panel/EnvironmentArt" unique_id=424927014]
+[node name="Rail13" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1158827077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16800001, -0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail13" unique_id=1409050257]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail13" unique_id=613515193]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_qf7br")
@@ -320,10 +320,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Rail14" type="Node3D" parent="Panel/EnvironmentArt" unique_id=286400710]
+[node name="Rail14" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1308023088]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.064, -0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail14" unique_id=673292834]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail14" unique_id=1972916233]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_k3t5w")
@@ -331,10 +331,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Inset15" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1993631827]
+[node name="Inset15" type="Node3D" parent="Panel/EnvironmentArt" unique_id=417829447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.616, 0.145)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Inset15" unique_id=218319565]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Inset15" unique_id=1115735623]
 visible = false
 material_override = ExtResource("2_vvdcq")
 mesh = SubResource("BoxMesh_mhc3v")
@@ -342,10 +342,10 @@ metadata/material_role = "door_wood"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Stile16" type="Node3D" parent="Panel/EnvironmentArt" unique_id=396256618]
+[node name="Stile16" type="Node3D" parent="Panel/EnvironmentArt" unique_id=2103462504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57600003, 0.616, 0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile16" unique_id=1416235838]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile16" unique_id=844063963]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_ddw5c")
@@ -353,10 +353,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Stile17" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1512467563]
+[node name="Stile17" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1807407927]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57600003, 0.616, 0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile17" unique_id=1430333887]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Stile17" unique_id=1676457314]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_wwhlh")
@@ -364,10 +364,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Rail18" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1626674855]
+[node name="Rail18" type="Node3D" parent="Panel/EnvironmentArt" unique_id=76341097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16800001, 0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail18" unique_id=745373576]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail18" unique_id=20236944]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_7enec")
@@ -375,10 +375,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Rail19" type="Node3D" parent="Panel/EnvironmentArt" unique_id=623922976]
+[node name="Rail19" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1005178721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.064, 0.15799999)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail19" unique_id=1506859199]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Rail19" unique_id=2079920703]
 visible = false
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("BoxMesh_t045k")
@@ -386,10 +386,10 @@ metadata/material_role = "door_trim"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Escutcheon20" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1762539564]
+[node name="Escutcheon20" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1763365090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.512, -0.06, -0.148)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Escutcheon20" unique_id=1365589124]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Escutcheon20" unique_id=835371474]
 visible = false
 material_override = ExtResource("4_ydpvb")
 mesh = SubResource("BoxMesh_63ccb")
@@ -397,7 +397,7 @@ metadata/material_role = "door_brass"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="HandleStem21" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=2141992845]
+[node name="HandleStem21" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=1066790007]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.512, -0.02, -0.188)
 visible = false
 material_override = ExtResource("4_ydpvb")
@@ -406,7 +406,7 @@ metadata/material_role = "door_brass"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="HandleLever22" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=602419526]
+[node name="HandleLever22" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=548170889]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.44700003, -0.02, -0.224)
 visible = false
 material_override = ExtResource("4_ydpvb")
@@ -415,10 +415,10 @@ metadata/material_role = "door_brass"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Escutcheon23" type="Node3D" parent="Panel/EnvironmentArt" unique_id=2140635561]
+[node name="Escutcheon23" type="Node3D" parent="Panel/EnvironmentArt" unique_id=1368943791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.512, -0.06, 0.148)
 
-[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Escutcheon23" unique_id=1301244867]
+[node name="Mesh" type="MeshInstance3D" parent="Panel/EnvironmentArt/Escutcheon23" unique_id=328712692]
 visible = false
 material_override = ExtResource("4_ydpvb")
 mesh = SubResource("BoxMesh_mulws")
@@ -426,7 +426,7 @@ metadata/material_role = "door_brass"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="HandleStem24" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=1370199970]
+[node name="HandleStem24" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=1300813287]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.512, -0.02, 0.188)
 visible = false
 material_override = ExtResource("4_ydpvb")
@@ -435,7 +435,7 @@ metadata/material_role = "door_brass"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="HandleLever25" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=1028044949]
+[node name="HandleLever25" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=674472032]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.44700003, -0.02, 0.224)
 visible = false
 material_override = ExtResource("4_ydpvb")
@@ -444,19 +444,19 @@ metadata/material_role = "door_brass"
 metadata/door_detail = true
 metadata/art_hidden = true
 
-[node name="Batch26" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=1703204990]
+[node name="Batch26" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=243479197]
 material_override = ExtResource("2_vvdcq")
 mesh = SubResource("ArrayMesh_u1ktu")
 metadata/art_batch = true
 metadata/material_role = "door_wood"
 
-[node name="Batch27" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=1931934690]
+[node name="Batch27" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=1798943110]
 material_override = ExtResource("3_vvdcq")
 mesh = SubResource("ArrayMesh_t4oou")
 metadata/art_batch = true
 metadata/material_role = "door_trim"
 
-[node name="Batch28" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=575298836]
+[node name="Batch28" type="MeshInstance3D" parent="Panel/EnvironmentArt" unique_id=945742777]
 material_override = ExtResource("4_ydpvb")
 mesh = SubResource("ArrayMesh_bwuqg")
 metadata/art_batch = true

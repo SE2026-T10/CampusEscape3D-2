@@ -56,8 +56,9 @@ func _run() -> void:
 	var door = level.get_node("NavigationRegion3D/Doors/Storage")
 	var ui = door.keypad
 	var rope = level.get_node("Interactables/Rope")
-	var manager: ObjectiveManager = level.get_node("ObjectiveManager")
-	var flow: GameFlow = level.get_node("GameFlow")
+	# Avoid retaining these script types after the real scene restart.
+	var manager := level.get_node("ObjectiveManager")
+	var flow := level.get_node("GameFlow")
 	check(not door.unlocked and not door.is_open and not ui.visible,"Storage starts locked with keypad hidden")
 	check(rope.position.y < 2 and rope.position.x > 35,"Only rope pickup has moved to ground-floor east rack")
 	check(not rope.interact(player) and not manager.is_completed(&"take_rope"),"Locked storage does not allow collecting rope")
@@ -86,9 +87,9 @@ func _run() -> void:
 	check(Vector2(player.position.x-at.x,player.position.z-at.z).length() < .02,"Movement input does not walk player away while entering code")
 	check(level.get_node("NoiseSystem").now > time_before+.5,"World simulation continues during keypad use")
 	ui._button("1")
-	ui._button("Mở")
+	ui._button("✓")
 	check(not door.unlocked and door.wrong_attempts == 0,"Incomplete code cannot unlock or consume a failed attempt")
-	ui._button("Xóa")
+	ui._button("⌫")
 	var watcher: Guard = level.get_node("Guard_G4")
 	watcher.position = Vector3(25.5,0,22.5)
 	watcher.hearing.set_physics_process(true)

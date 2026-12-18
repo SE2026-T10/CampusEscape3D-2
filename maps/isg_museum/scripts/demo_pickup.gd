@@ -3,6 +3,10 @@ extends Interactable
 @export var objective_id: StringName = &"take_t1"
 
 
+func get_prompt(by: Node) -> String:
+	return "Lấy vật phẩm" if String(objective_id) in ["take_t1", "take_t3", "take_a2", "take_b2", "take_c2"] else super(by)
+
+
 func can_interact(by: Node) -> bool:
 	var objectives := ObjectiveManager.find(self)
 	var flow := GameFlow.find(self)

@@ -17,6 +17,15 @@ func _subtree_ids(node: Node, ids: Array[int]) -> void:
 		_subtree_ids(child, ids)
 
 
+func _debug_lines_hidden() -> bool:
+	for source in level.get_children():
+		if source is PatrolRoute or source is NoiseSystem:
+			for visual in source.get_children():
+				if visual is MeshInstance3D and visual.visible:
+					return false
+	return true
+
+
 func _no_guards() -> bool:
 	if not get_nodes_in_group("guards").is_empty() or not get_nodes_in_group("noise_listeners").is_empty():
 		return false
@@ -107,6 +116,7 @@ func _run() -> void:
 	check(guard_entries == 0 and guard_ids.all(func(id: int): return not is_instance_id_valid(id)),
 		"Guard bodies, perception and agents are freed before entering SceneTree")
 	check(_no_guards(), "Editing has no guard group, NPC collider, avoidance agent or noise listener")
+	check(_debug_lines_hidden(), "Editing hides patrol lines and noise rings")
 	for path in ["Player", "GameFlow", "StealthDirector", "NoiseSystem", "ObjectiveManager", "ObjectiveHud",
 		"NavigationRegion3D/Teammate", "NavigationRegion3D/ServiceExpansion/Receptionist", "EditingNotice"]:
 		check(level.has_node(path), "Editing retains " + path)
@@ -135,18 +145,20 @@ func _run() -> void:
 	check(not level.get_node("Interactables/EscapeWindow").interact(player), "Escape still requires rope")
 	var teammate := level.get_node("NavigationRegion3D/Teammate") as Interactable
 	await _pose(Vector3(20.5,0,33.3), teammate)
-	check(teammate.interact(player), "N0 opens the normal contract sheet")
+	check(teammate.interact(player), "N0 starts a dialogue")
 	var contract_ui = get_first_node_in_group("museum_contract_ui")
 	check(contract_ui.visible and not contract.accepted, "Opening N0 does not silently accept the contract")
-	contract_ui.accept_button.pressed.emit()
+	for step in 3: contract_ui.advance_dialogue()
 	contract_ui.close_sheet()
-	check(contract.accepted, "Normal N0 acceptance button works without guards")
+	check(contract.accepted, "Normal N0 dialogue works without guards")
 	var receptionist := service.get_node("Receptionist") as Interactable
 	await _pose(Vector3(31.1,0,27), receptionist)
 	check(player.get_node("Interactor").find_target() == receptionist and receptionist.interact(player),
 		"Receptionist remains selectable by the real camera")
 	var service_ui = service.get_node("ServiceUi")
-	for question in 3:
+	service_ui.advance_dialogue()
+	service_ui.advance_dialogue()
+	for question in 4:
 		service_ui.answers.get_child(service_ui.questions[question].correct).pressed.emit()
 	check(contract.has_ticket, "Answering the normal service quiz grants V")
 	service_ui.close_panel()
@@ -162,10 +174,7 @@ func _run() -> void:
 	check(calendar.interact(player) and get_first_node_in_group("staff_reader").panel.visible,
 		"Live calendar still opens")
 	get_first_node_in_group("staff_reader").close_document()
-	var bottle = staff.find_children("NoisyBottle*", "Area3D", false, false)[0]
-	await _pose(bottle.global_position)
-	await frames(8)
-	check(bottle.triggers > 0, "Real player overlap still bumps the bottle and emits noise")
+	check(staff.find_children("NoisyBottle*", "Area3D", false, false).is_empty(), "Staff room has no bottle triggers")
 	var display = level.get_node("NavigationRegion3D/ExhibitsExpansion/S1")
 	await _pose(Vector3(6.3,0,11.5), display)
 	var emitted_before := noise.emitted_count
@@ -182,7 +191,7 @@ func _run() -> void:
 	storage.interact(player)
 	for digit in storage.current_code():
 		storage.keypad._button(digit)
-	storage.keypad._button("Mở")
+	storage.keypad._button("✓")
 	check(storage.unlocked and storage.is_open and not player.keypad_active,
 		"Normal keypad unlocks storage and releases the input modal")
 	check(await walk(player, [Vector3(28.5,0,21),Vector3(33.9,0,20.6)]), "Player walks into storage normally")
@@ -198,10 +207,15 @@ func _run() -> void:
 	check(await walk(player, [Vector3(18,0,28.5)]), "Real player runs through the main entrance")
 	Input.action_release("sprint")
 	check(noise.emitted_count > emitted_before, "Running still emits normal footsteps")
-	check(await walk(player, [Vector3(10.5,0,27),Vector3(8,0,27),Vector3(7.4,0,28.25),
+	check(await walk(player, [Vector3(10.5,0,27)]), "Reach the lobby side of stair A")
+	var stair := doors.get_node("StairA") as Interactable
+	player.camera.look_at(stair.global_position + Vector3.UP * 1.2)
+	await frames(4)
+	check(player.get_node("Interactor").find_target() == stair and stair.interact(player), "Open the ground-floor stair A door before climbing")
+	check(await walk(player, [Vector3(8,0,27),Vector3(7.4,0,28.25),
 		Vector3(1.2,2.25,28.25),Vector3(1.2,2.25,25.75),Vector3(7.5,4.5,25.75),Vector3(8,4.5,27)]),
 		"Player climbs both flights to floor two with original collision")
-	check(gate.interact(player) and await walk(player, [Vector3(10.5,4.5,27)]), "V opens the landing gate and player crosses")
+	check(gate.submit_code(contract.ticket_number, player) and await walk(player, [Vector3(10.5,4.5,27)]), "V opens the landing gate and player crosses")
 	var painting := level.get_node("Interactables/Painting_T1") as Interactable
 	await _pose(Vector3(1.7,4.5,11.5), painting)
 	check(painting.interact(player) and not painting.get_node("Canvas").visible \
@@ -220,7 +234,7 @@ func _run() -> void:
 		"T2 uses the original carry controller and visual reparenting")
 	check(await walk(player, [Vector3(34.3,4.5,8.5),Vector3(28.7,4.5,8.5),Vector3(28.7,4.5,10),
 		Vector3(25.5,4.5,10),Vector3(25.5,4.5,22.5),Vector3(18,4.5,22.5),Vector3(18,4.5,27),
-		Vector3(25.5,4.5,27),Vector3(28.5,4.5,27),Vector3(32,4.5,27.5)]),
+		Vector3(25.5,4.5,27),Vector3(28.5,4.5,27),Vector3(34.2,4.5,24)]),
 		"Player carries T2 along the original corridor and warehouse route")
 	var depot := level.get_node("Interactables/T2Depot") as Interactable
 	player.camera.look_at(depot.get_node("DepositPose").global_position)
@@ -229,7 +243,7 @@ func _run() -> void:
 	await frames(180)
 	check(_no_guards() and director.catches == 0 and director.status == StealthDirector.Status.NONE \
 		and contract.detections == 0 and GameFlow.find(level).state == GameStateMachine.State.PLAYING,
-		"Running, glass, T1, bottles and alarms never investigate, chase or catch in editing")
+		"Running, glass, T1 and alarms never investigate, chase or catch in editing")
 	await _pose(Vector3(34.3,4.5,27), level.get_node("Interactables/EscapeWindow"))
 	check(level.get_node("Interactables/EscapeWindow").interact(player) and contract_ui._is_result,
 		"Existing rope escape and result sheet work with an empty guard group")
@@ -253,18 +267,19 @@ func _run() -> void:
 		"Main scene retains guard hearing and navigation agents")
 	for name in ["Guard_G3", "Guard_G6"]:
 		var guard := level.get_node(name) as Guard
-		var sight_matches_state := not guard.vision.is_physics_processing() if name == "Guard_G3" else guard.vision.is_physics_processing()
+		var sight_matches_state := guard.vision.is_physics_processing()
 		check(guard.is_physics_processing() and guard.machine != null \
 			and guard.hearing.is_physics_processing() and sight_matches_state \
-			and guard.is_connected(&"notice", Callable(level, "_on_guard_notice")),
-			"Normal guard remains active and connected: " + name)
-	var sleeper = level.get_node("Guard_G3")
-	check(sleeper.phase == &"sleeping", "Main G3 still starts asleep, with sight off")
-	level.get_node("NoiseSystem").emit_noise(sleeper.global_position+Vector3.UP*1.25,
+			and guard.has_node("GuardIndicator"),
+			"Normal guard remains active and has an indicator: " + name)
+	var staff_guard = level.get_node("Guard_G3")
+	check(staff_guard.phase == &"seated_watch", "Main G3 starts seated with active sight")
+	level.get_node("NoiseSystem").emit_noise(staff_guard.global_position+Vector3.UP*1.25,
 		NoiseEvent.Type.INTERACTION, "environment", 1.0, 4.0, 1.0)
 	await frames(15)
-	check(sleeper.wake_count == 1 and sleeper.phase == &"observing" and sleeper.vision.is_physics_processing(),
-		"Main G3 still wakes from real noise after visiting editing mode")
+	check(_debug_lines_hidden(), "Gameplay hides patrol lines and noise rings during a noise event")
+	check(staff_guard.hearing.reported_count == 1 and staff_guard.phase == &"rising" and staff_guard.vision.is_physics_processing(),
+		"Main G3 investigates real noise after visiting editing mode")
 	check(not level.has_node("EditingNotice"), "Main gameplay has no editing overlay")
 	for sound in level.find_children("*", "AudioStreamPlayer3D", true, false):
 		sound.stop()

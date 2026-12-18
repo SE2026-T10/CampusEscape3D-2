@@ -3,6 +3,8 @@ extends Control
 @export var objective_manager_path: NodePath
 @export var player_path: NodePath
 @export var waypoint_path: NodePath
+@export var objective_id: StringName = ObjectiveManager.REACH_RESTRICTED
+@export var target_label := "RESTRICTED ARCHIVE"
 
 @onready var _objectives: ObjectiveManager = get_node(objective_manager_path)
 @onready var _player: FirstPersonPlayer = get_node(player_path)
@@ -37,7 +39,7 @@ func _on_objective_changed(_id: StringName, _state: ObjectiveManager.State) -> v
 
 
 func _refresh_visibility() -> void:
-	visible = _objectives.current() == ObjectiveManager.REACH_RESTRICTED
+	visible = _objectives.current() == objective_id
 
 
 func _build_indicator() -> void:
@@ -76,7 +78,7 @@ func _build_indicator() -> void:
 
 	var title := Label.new()
 	title.name = "Title"
-	title.text = "RESTRICTED ARCHIVE"
+	title.text = target_label
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 14)

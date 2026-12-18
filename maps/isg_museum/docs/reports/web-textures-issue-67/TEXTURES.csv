@@ -1,0 +1,14 @@
+source,width_limit,web_before_bytes,web_after_bytes,runtime_parent_before_or_after
+maps/isg_museum/assets/models/lighting/desk_lamp_arm_01/textures/desk_lamp_arm_01_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/museum_geometry.tscn
+maps/isg_museum/assets/models/furniture/dining_chair_02/textures/dining_chair_02_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/museum_geometry.tscn
+maps/isg_museum/assets/models/frames/fancy_picture_frame_01/textures/fancy_picture_frame_01_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/painting_demo.tscn
+maps/isg_museum/assets/models/frames/hanging_picture_frame_01/textures/hanging_picture_frame_01_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/exhibits_expansion.tscn
+maps/isg_museum/assets/models/furniture/metal_office_desk/textures/metal_office_desk_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/museum_geometry.tscn
+maps/isg_museum/assets/models/lighting/modern_ceiling_lamp_01/textures/modern_ceiling_lamp_01_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/service_expansion.tscn
+maps/isg_museum/assets/models/vegetation/potted_plant_01/textures/potted_plant_01_leaves_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/museum_geometry.tscn
+maps/isg_museum/assets/models/vegetation/potted_plant_01/textures/potted_plant_01_pot_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/museum_geometry.tscn
+maps/isg_museum/assets/models/frames/standing_picture_frame_01/textures/standing_picture_frame_01_artwork_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/museum_geometry.tscn
+maps/isg_museum/assets/models/frames/standing_picture_frame_01/textures/standing_picture_frame_01_artwork_rough_2k.jpg,excluded,2796268,0,res://maps/isg_museum/scenes/museum_geometry.tscn
+maps/isg_museum/assets/models/frames/standing_picture_frame_01/textures/standing_picture_frame_01_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/museum_geometry.tscn
+maps/isg_museum/assets/models/furniture/vintage_wooden_drawer_01/textures/vintage_wooden_drawer_01_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/museum_geometry.tscn
+maps/isg_museum/assets/models/furniture/wooden_display_shelves_01/textures/wooden_display_shelves_01_nor_gl_2k.jpg,1024,5592484,1398180,res://maps/isg_museum/scenes/museum_geometry.tscn

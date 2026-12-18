@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://maps/grocery/assets/shaders/tiles.gdshader" id="1_j6d2s"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_j6d2s")
+shader_parameter/colour_a = Color(0.93, 0.94, 0.92, 1)
+shader_parameter/colour_b = Color(0.9, 0.92, 0.9, 1)
+shader_parameter/grout = Color(0.68, 0.7, 0.7, 1)
+shader_parameter/tile = Vector2(0.4, 0.2)
+shader_parameter/brick = 1.0
+shader_parameter/joint = null
+shader_parameter/shine = null

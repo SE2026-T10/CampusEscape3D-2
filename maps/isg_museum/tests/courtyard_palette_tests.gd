@@ -133,21 +133,27 @@ func production_run(host: Node) -> void:
 			var mesh := body.get_node_or_null("Mesh") as MeshInstance3D
 			if mesh: primitive_ok = primitive_ok and mesh.mesh is BoxMesh
 	check(primitive_ok,"Original BoxMesh bounds and original outside-scope surface materials are retained")
-	var sage := false
-	var burgundy := false
-	for paint in geometry.get_node("WallFinishes").get_children():
-		sage = sage or paint.material_override.resource_path.ends_with("plaster_sage.tres")
-		burgundy = burgundy or paint.material_override.resource_path.ends_with("plaster_burgundy.tres")
-	check(sage and burgundy,"Gallery A/C room-facing finishes retain their distinct palettes")
+	var rooms := geometry.get_node("EnvironmentArt/InteriorFinishes")
+	var palettes_ok := true
+	var floor_texture: Texture2D
+	var floor_colours := {}
+	var wall_colours := {"GalleryA": "#475843", "GalleryB": "#293e51", "GalleryC": "#713638"}
+	for id in wall_colours:
+		var room := rooms.get_node(id)
+		var walls := room.get_node("Walls")
+		palettes_ok = palettes_ok and walls.get_child_count()>0
+		for paint in walls.get_children():
+			palettes_ok = palettes_ok and paint.material_override.albedo_color.is_equal_approx(Color(wall_colours[id]))
+		var parquet: StandardMaterial3D = room.get_node("Parquet").material_override
+		if floor_texture == null: floor_texture = parquet.albedo_texture
+		palettes_ok = palettes_ok and floor_texture!=null and parquet.albedo_texture==floor_texture
+		floor_colours[parquet.albedo_color] = true
+	check(palettes_ok and floor_colours.size()==3,"Gallery walls and parquet distinguish all three rooms with a shared floor texture")
 	check(geometry.get_node("FloorFinishes/RestorationConcrete").material_override.resource_path.ends_with("concrete.tres"),"Restoration concrete finish remains unchanged")
-	var rail_roles := {}
-	var batches_valid := true
-	for batch in geometry.get_node("EnvironmentArt/Balustrades").get_children():
-		if not batch is MeshInstance3D or not batch.get_meta("art_batch",false): continue
-		var role: String = batch.get_meta("material_role","")
-		rail_roles[role] = true
-		batches_valid = batches_valid and role==String(batch.material_override.get_meta("material_role",""))
-	check(batches_valid and rail_roles.has("balustrade_stone") and rail_roles.has("balustrade_cap"),"Batches preserve separate balustrade/cap materials after save/reload")
+	var rails := geometry.get_node("EnvironmentArt/Balustrades")
+	for side in 4:
+		var section := rails.get_node("Side%d"%side)
+		check(section.find_children("Bar*","StaticBody3D",false).size()==5 and section.find_children("Spindle*","StaticBody3D",false).size()==38,"Five bays of turned wood on side %d"%side)
 	var protected := {}
 	for mesh: MeshInstance3D in geometry.find_children("*","MeshInstance3D",true,false):
 		if mesh.has_meta("material_role") or String(geometry.get_path_to(mesh)).begins_with("GardnerPalette/"): continue
@@ -189,6 +195,23 @@ func production_run(host: Node) -> void:
 	host.add_child(editing)
 	for i in 10: await host.get_tree().physics_frame
 	check(editing.disable_guards_for_editing and not editing.has_node("Guard_G3"),"Editing F6 retains the saved palette and removes guards")
+	var art_root := editing.get_node("NavigationRegion3D/Geometry/EnvironmentArt")
+	var rows := []
+	for section in ["Arcade","Balustrades"]:
+		for item in art_root.get_node(section).get_children():
+			if item.get("shared_mesh") != null:
+				rows.append([section+"/"+str(item.name),item.placements.size()])
+	check(rows.size()>=2,"Both courtyard systems share repeated mesh data")
+	for row in rows:
+		var batch := art_root.get_node(row[0]) as MeshInstance3D
+		var shared: Mesh = batch.get("shared_mesh")
+		check(batch.mesh != null and shared != null and batch.get("placements").size() == row[1]
+			and batch.mesh.surface_get_array_index_len(0) == shared.surface_get_array_index_len(0) * row[1],
+			"Saved courtyard placements reconstruct the complete static batch: " + row[0])
+		for property in batch.get_property_list():
+			if property.name == &"mesh":
+				check(not (property.usage & PROPERTY_USAGE_STORAGE),
+					"Editor saves exclude the generated courtyard mesh: " + row[0])
 	check(editing.get_node("NavigationRegion3D/Teammate").has_node("Visual") and editing.get_node("NavigationRegion3D/ServiceExpansion/Receptionist").has_node("Visual"),"Both skeletal NPCs are retained in editing mode")
 	var player := editing.get_node("Player") as FirstPersonPlayer
 	player.position = Vector3(18,.05,7.5)

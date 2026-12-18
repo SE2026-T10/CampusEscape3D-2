@@ -92,7 +92,7 @@ func run():
 		if sample[0] == "B2":
 			check(manager.is_completed(sample[2]) and not item.visible,"Rolled B2 is an ordinary small pickup")
 		else:
-			check(manager.is_completed(sample[2]) and item.is_missing and not item.get_node("Canvas").visible and item.get_node("Frame").visible,"Extra painting leaves frame: "+sample[0])
+			check(manager.is_completed(sample[2]) and item.is_missing and not item.get_node("Canvas").visible and item.get_node("Frame").visible == (sample[0] == "A2"),"Frame matches gallery pickup rule: "+sample[0])
 	var alarm = exhibits.get_node("GalleryAlarmSwitch")
 	check(alarm.alarm_count == 1,"Root forwards protected C2 pickup to enabled C alarm")
 	alarm.artwork_taken(&"take_c2")

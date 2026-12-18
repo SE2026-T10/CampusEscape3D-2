@@ -2,6 +2,8 @@ extends RefCounted
 
 ## Offline role registry. Primitive authoring meshes remain intact in production.
 const CONFIG := "res://maps/isg_museum/resources/courtyard_palette.json"
+# Shadowless wall spots should only reach the corridor side of the gallery walls.
+const UPPER_CORRIDOR_MASK := 1 << 1
 var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CONFIG))
 var materials := {}
 var bindings: Array[Dictionary] = []
@@ -101,6 +103,8 @@ func assign_architecture_roles(geometry: Node3D) -> void:
 	if art==null: return
 	for section in ["Arcade","Balustrades"]:
 		for mesh: MeshInstance3D in art.get_node(section).find_children("*","MeshInstance3D",true,false):
+			if mesh.get_meta("art_batch", false):
+				mesh.layers |= UPPER_CORRIDOR_MASK
 			if mesh.get_meta("arch_spandrel",false) or mesh.get_meta("material_role","")=="courtyard_plaster":
 				set_role(mesh,"courtyard_plaster")
 				continue
@@ -310,6 +314,8 @@ func _finish_mesh(parent: Node3D, id: String, mesh: ArrayMesh, roles: Array) -> 
 	var visual := MeshInstance3D.new()
 	visual.name = id
 	visual.mesh = mesh
+	if id in ["Floor2", "Walls"]:
+		visual.layers |= UPPER_CORRIDOR_MASK
 	for i in roles.size(): mesh.surface_set_material(i,material_for_role(roles[i]))
 	visual.set_meta("material_roles",roles)
 	parent.add_child(visual)

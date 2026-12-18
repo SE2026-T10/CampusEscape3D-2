@@ -11,9 +11,9 @@ signal taken(loot: Loot)
 @export var objective_id: StringName = GroceryHeist.STEAL
 @export var waiting_prompt := "Shelf item (not yet)"
 @export var spin_speed := 45.0
-@export var marker_offset := Vector3(0, 0.95, 0)
+@export var marker_offset := Vector3(0, 0.5, 0.1)
 ## The beam over the item (metres tall): rises above the shelves so it is seen down the aisles.
-@export var beam_height := 3.2
+@export var beam_height := 4.2
 
 var item: Dictionary = {}
 ## False while it is locked away (the safe's item until the code is right; the safe's keypad
@@ -21,6 +21,7 @@ var item: Dictionary = {}
 var available := true
 var _taken := false
 var _model: Node3D
+var _marker: GroceryMarker
 
 
 func _ready() -> void:
@@ -37,23 +38,21 @@ func _ready() -> void:
 	_connect_manager.call_deferred()
 
 
-## A big "!" that shows through shelves, a thin golden beam and a glowing ring on the shelf,
+## A "!" with the item's name that shows through shelves (GroceryMarker, once the player is in the
+## store), a golden beam and a glowing ring on the shelf,
 ## all hidden with the item once it is taken (they are its children).
 func _add_highlight() -> void:
-	var marker := PickupMarker.new(marker_offset, 0.009)
-	marker.no_depth_test = true
-	marker.render_priority = 10
-	marker.outline_render_priority = 9
-	add_child(marker)
+	_marker = GroceryMarker.new("", GroceryMarker.GOLD, marker_offset, _is_wanted)
+	add_child(_marker)
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glow.albedo_color = Color(1.0, 0.82, 0.1, 0.35)
+	glow.albedo_color = Color(1.0, 0.82, 0.1, 0.45)
 	var beam := MeshInstance3D.new()
 	beam.name = "Beam"
 	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 0.03
-	cylinder.bottom_radius = 0.06
+	cylinder.top_radius = 0.04
+	cylinder.bottom_radius = 0.07
 	cylinder.height = beam_height
 	cylinder.radial_segments = 8
 	beam.mesh = cylinder
@@ -64,8 +63,8 @@ func _add_highlight() -> void:
 	var ring := MeshInstance3D.new()
 	ring.name = "Ring"
 	var torus := TorusMesh.new()
-	torus.inner_radius = 0.22
-	torus.outer_radius = 0.3
+	torus.inner_radius = 0.16
+	torus.outer_radius = 0.2
 	ring.mesh = torus
 	ring.material_override = glow
 	ring.position = Vector3(0, 0.02, 0)
@@ -73,14 +72,30 @@ func _add_highlight() -> void:
 	add_child(ring)
 
 
+## Puts the item on a "loot_spots" marker, inside a piece of furniture whose open side is the
+## marker's +z (meta "open" = "front": a shelf) or its top ("top": a chest, a crate). Furniture is
+## solid to the interaction ray, so the shape reaches out through that side.
+func place_at(spot: Node3D) -> void:
+	global_transform = spot.global_transform
+	var shape := _find_shape()
+	if shape == null:
+		return
+	var from_top: bool = spot.get_meta("open", "front") == "top"
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 0.6, 0.5) if from_top else Vector3(0.5, 0.5, 0.62)
+	shape.shape = box
+	shape.position = Vector3(0, 0.2, 0) if from_top else Vector3(0, 0.2, 0.12)
+
+
 ## Builds the model for `entry` (a GroceryHeist.ITEMS dictionary) and the prompt.
 func set_item(entry: Dictionary) -> void:
 	item = entry
 	if _model:
 		_model.queue_free()
-	_model = GroceryHeist.make_model(entry)
+	_model = (entry.model as PackedScene).instantiate() as Node3D
 	add_child(_model)
 	prompt = "Take the %s" % String(entry.name).to_lower()
+	_marker.title = entry.name
 	_update()
 
 
@@ -96,9 +111,14 @@ func _process(delta: float) -> void:
 		_model.rotate_y(deg_to_rad(spin_speed) * delta)
 
 
-func can_interact(by: Node) -> bool:
+## True while the player is after it: the STEAL objective is the current one.
+func _is_wanted() -> bool:
 	var manager := ObjectiveManager.find(self)
-	return super(by) and available and not _taken and manager != null and manager.get_state(objective_id) == ObjectiveManager.State.ACTIVE
+	return manager != null and manager.get_state(objective_id) == ObjectiveManager.State.ACTIVE
+
+
+func can_interact(by: Node) -> bool:
+	return super(by) and available and not _taken and _is_wanted()
 
 
 func get_prompt(by: Node) -> String:

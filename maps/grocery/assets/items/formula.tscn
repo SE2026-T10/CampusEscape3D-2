@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://maps/grocery/assets/materials/item_outline.tres" id="1_juod0"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_54nst"]
+albedo_color = Color(0.25, 0.55, 0.92, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2p6py"]
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.243
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qhn35"]
+top_radius = 0.114
+bottom_radius = 0.114
+height = 0.271
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ip0iu"]
+albedo_color = Color(0.97, 0.94, 0.84, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sb1mn"]
+top_radius = 0.103
+bottom_radius = 0.103
+height = 0.027
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_deohm"]
+top_radius = 0.117
+bottom_radius = 0.117
+height = 0.055
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n2i8y"]
+albedo_color = Color(0.97, 0.94, 0.84, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ulcop"]
+top_radius = 0.101
+bottom_radius = 0.101
+height = 0.0972
+radial_segments = 20
+rings = 1
+
+[node name="Model" type="Node3D" unique_id=1308201461]
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=1223958149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1215, 0)
+material_override = SubResource("StandardMaterial3D_54nst")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_2p6py")
+
+[node name="BodyOutline" type="MeshInstance3D" parent="." unique_id=1384326872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1215, 0)
+material_override = ExtResource("1_juod0")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_qhn35")
+
+[node name="Lid" type="MeshInstance3D" parent="." unique_id=1619895873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2565, 0)
+material_override = SubResource("StandardMaterial3D_ip0iu")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_sb1mn")
+
+[node name="LidOutline" type="MeshInstance3D" parent="." unique_id=1638460251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2565, 0)
+material_override = ExtResource("1_juod0")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_deohm")
+
+[node name="Label" type="MeshInstance3D" parent="." unique_id=543014602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1134, 0)
+material_override = SubResource("StandardMaterial3D_n2i8y")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_ulcop")

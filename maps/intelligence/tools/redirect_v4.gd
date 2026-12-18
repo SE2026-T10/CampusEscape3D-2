@@ -28,7 +28,8 @@ func _check_redirect(elapsed: float,prepared: bool) -> void:
 	mission.set_physics_process(false)
 	PlayerInventory.find(level).add(ItemCatalog.STAFF_CARD)
 	var objectives := ObjectiveManager.find(level)
-	for id in [K17MissionController.ENTER,K17MissionController.PASS,K17MissionController.CODE,K17MissionController.ARCHIVE,K17MissionController.VAULT,K17MissionController.FILE]:
+	level.get_node("Disguise").set_uniform(true)
+	for id in [K17MissionController.ENTER,K17MissionController.UNIFORM,K17MissionController.PASS,K17MissionController.CODE,K17MissionController.ARCHIVE,K17MissionController.VAULT,K17MissionController.FILE]:
 		objectives.complete(id)
 	mission.backdoor_prepared=prepared
 	if prepared: objectives.complete(K17MissionController.PREPARED)
@@ -54,6 +55,18 @@ func _check_redirect(elapsed: float,prepared: bool) -> void:
 	var scenario := "T+%d prepared=%s" % [elapsed,str(prepared)]
 	if mission.route_state(0)!=yard_state or not service.is_closed or hold!=(0.0 if prepared else 8.0) or not sign_matches or not cameras_on or count!=10:
 		failures.append("Unexpected fork, gate or security state at "+scenario)
+
+	# The required uniform slows detection. Start both variants under the same
+	# real pursuit, before starting the staged T+70/T+90 clock and sprint.
+	var pursuer := level.get_node("Guards/Guard3") as Guard
+	pursuer.global_position = pursuer.patrol_route.get_point_position(2)
+	pursuer.stop_moving()
+	pursuer.rotation.y = PI
+	pursuer.face_yaw(PI)
+	await _frames(3)
+	pursuer.machine.request_transition(GuardStateMachine.CHASE, "redirect fixture", player.global_position)
+	if not pursuer.vision.can_see_target or pursuer.machine.current != GuardStateMachine.CHASE:
+		failures.append("Guard3 must see the player and start in pursuit at "+scenario)
 
 	var interactor := player.get_node("Interactor") as PlayerInteractor
 	var director := StealthDirector.find(level)

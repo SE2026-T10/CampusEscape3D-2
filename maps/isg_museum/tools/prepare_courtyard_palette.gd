@@ -91,6 +91,9 @@ func generate(role: String, entry: Dictionary, size: int) -> void:
 	for pair in [["color",entry.derived_color],["normal",entry.source_normal],["roughness",entry.source_roughness]]:
 		text += "[ext_resource type=\"Texture2D\" path=\"%s\" id=\"%s\"]\n"%[pair[1],pair[0]]
 	text += "\n[resource]\nresource_name = \"Gardner preview: %s\"\n"%role
+	if entry.has("albedo_color"):
+		var tint := Color(entry.albedo_color)
+		text += "albedo_color = Color(%.7f, %.7f, %.7f, 1)\n" % [tint.r, tint.g, tint.b]
 	text += "albedo_texture = ExtResource(\"color\")\nnormal_enabled = true\nnormal_texture = ExtResource(\"normal\")\n"
 	text += "normal_scale = %s\nroughness = %s\nmetallic = %s\nmetallic_specular = 0.25\n"%[entry.normal_strength,entry.roughness,entry.metallic]
 	text += "roughness_texture = ExtResource(\"roughness\")\nroughness_texture_channel = 0\n"

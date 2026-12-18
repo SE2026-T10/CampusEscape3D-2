@@ -6,6 +6,7 @@
 
 [resource]
 resource_name = "Gardner preview: architectural_stone"
+albedo_color = Color(1.0, 0.9411765, 0.8666667, 1)
 albedo_texture = ExtResource("color")
 normal_enabled = true
 normal_texture = ExtResource("normal")

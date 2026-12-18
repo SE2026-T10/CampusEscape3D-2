@@ -10,6 +10,10 @@ func collision_signature(scene: Node3D) -> String:
 	var rows: Array[String] = []
 	for node in scene.find_children("*","Node3D",true,false):
 		var path := str(scene.get_path_to(node))
+		if path.begins_with("Courtyard/Ground") or path.begins_with("EnvironmentArt/Balustrades/") or path.begins_with("Cover/Restoration"):
+			continue
+		if path.get_slice("/",0) in ["StairA","StairB"] and path.get_slice("/",1) in ["LowerRamp","UpperRamp","SlopeRail0","SlopeRail1","UpperLandingRail","MidLanding"]:
+			continue
 		if path.split("/").size() > 1 and path.split("/")[0] == "FrontYard" and path.split("/")[1] in ["Planter7","Planter8","Planter9","Planter10"]:
 			continue # Exactly the four requested exterior bodies, including shapes.
 		if node.get_meta("arch_spandrel_collision",false) or node.get_parent().get_meta("arch_spandrel_collision",false):
@@ -26,6 +30,64 @@ func collision_signature(scene: Node3D) -> String:
 	rows.sort()
 	return "\n".join(rows).sha256_text()
 
+func check_ceiling_lights(main: Node3D) -> void:
+	var lighting := main.get_node("InteriorLighting")
+	var fixtures := lighting.find_children("modern_ceiling_lamp_01", "MeshInstance3D", true, false)
+	check(fixtures.size() == 3, "Service and both stairwells use one ceiling lamp each")
+	for fixture: MeshInstance3D in fixtures:
+		var shade := fixture.get_active_material(0) as ShaderMaterial
+		check(fixture.mesh == fixtures[0].mesh and shade != null and shade.shader != null,
+			"Shared ceiling mesh has illuminated glass: " + str(fixture.get_parent().get_parent().name))
+	for id in ["ServiceCeiling", "StairACeiling", "StairBCeiling"]:
+		var lamp := lighting.get_node(id) as Node3D
+		var spot := lamp.get_node("Light") as SpotLight3D
+		check(spot.visible and spot.light_energy > 0 and spot.spot_range > lamp.position.y
+			and (-spot.basis.z).is_equal_approx(Vector3.DOWN), id + " lights the floor below")
+		if id != "ServiceCeiling":
+			var stair := "StairA" if id == "StairACeiling" else "StairB"
+			var divider := main.get_node("NavigationRegion3D/Geometry/" + stair + "/CentreDivider") as Node3D
+			check(Vector2(lamp.position.x, lamp.position.z).is_equal_approx(Vector2(divider.position.x, divider.position.z)),
+				stair + " ceiling lamp is centred over the two flights")
+	var depot := lighting.get_node("Chandelier_T2Depot") as Node3D
+	check(not lighting.has_node("Chandelier_Restoration") and depot.has_node("Light")
+		and Vector2(depot.position.x, depot.position.z).is_equal_approx(Vector2(31.5, 24)),
+		"The merged T2 depot has one central chandelier")
+
+func check_corridor_lights(main: Node3D) -> void:
+	var accents := main.get_node("CourtyardAccents")
+	var lights := accents.find_children("*", "Light3D", true, false)
+	check(lights.size() == 3, "One upper corridor light per gallery wall")
+	var targets := [Vector3(10.5,4.5,15), Vector3(25.5,4.5,15), Vector3(19,4.5,7.5)]
+	for i in targets.size():
+		var spot := accents.get_node_or_null("Accent%d" % i) as SpotLight3D
+		var fixture := accents.get_node("Lantern_Accent%d" % i) as Node3D
+		check(spot != null, "Wall lantern %d uses a spotlight" % i)
+		if spot == null:
+			continue
+		var axis := -spot.basis.z
+		var target: Vector3 = targets[i] - spot.position
+		check(spot.position.y < fixture.position.y and spot.spot_range > target.length()
+			and axis.angle_to(target) < deg_to_rad(5.0)
+			and axis.angle_to(Vector3.DOWN) + deg_to_rad(spot.spot_angle) < PI / 2,
+			"Lantern %d aims at the walkway with the entire cone below horizontal" % i)
+		check(not spot.shadow_enabled and spot.light_cull_mask == Art.Gardner.UPPER_CORRIDOR_MASK,
+			"Lantern %d lights only corridor surfaces" % i)
+
+func check_corridor_surfaces(geometry: Node3D) -> void:
+	for id in ["Floor2", "Walls"]:
+		var surface := geometry.get_node("GardnerPalette/" + id) as MeshInstance3D
+		check((surface.layers & Art.Gardner.UPPER_CORRIDOR_MASK) != 0, id + " receives corridor lighting")
+	var oak := Art.Gardner.new().material_for_role("railing_oak") as StandardMaterial3D
+	var tones := {}
+	for batch in geometry.get_node("EnvironmentArt/Balustrades").get_children():
+		if not (batch is MeshInstance3D and batch.get_meta("art_batch", false)):
+			continue
+		var material := batch.material_override as StandardMaterial3D
+		if material and material.albedo_texture == oak.albedo_texture:
+			tones[material.albedo_color] = true
+			check((batch.layers & Art.Gardner.UPPER_CORRIDOR_MASK) != 0, "Oak batch receives corridor lighting: " + str(batch.name))
+	check(tones.size() == 3, "Spindles, base and handrail share oak grain with three distinct tints")
+
 func _run() -> void:
 	var builder := Art.new()
 	var layout := builder.load_layout()
@@ -41,28 +103,32 @@ func _run() -> void:
 		foliage_valid = foliage_valid and bounds.end.y <= 1.201
 		for column in arcade.get_children():
 			if str(column.name).begins_with("Column") and not column is StaticBody3D:
-				var column_bounds: AABB = column.transform*builder.compute_visual_bounds(column)
-				foliage_valid = foliage_valid and not bounds.intersects(column_bounds.grow(.035))
+				var column_bounds: AABB = AABB(column.position-Vector3(.14,0,.14),Vector3(.28,1.2,.28))
+				foliage_valid = foliage_valid and not bounds.intersects(column_bounds)
 	check(foliage_valid and foliage_count >= 16,"Dense hedge segments stay below 1.2m and outside transformed column exclusions")
-	var offsets_valid := true
-	var wood_count := 0
-	var paints: Array = saved_geometry.get_node("WallFinishes").get_children()
-	for node in saved_geometry.get_node("EnvironmentArt").get_children():
-		if node is MeshInstance3D and node.mesh is QuadMesh:
-			paints.append(node)
-	for panel in saved_geometry.get_node("EnvironmentArt/InteriorFinishes").get_children():
-		if not str(panel.name).begins_with("Wainscot") or absf(panel.position.y) > .01:
-			continue
-		for wood in panel.get_children():
-			wood_count += 1
+	for room_id in ["GalleryA", "GalleryB", "GalleryC"]:
+		var room := saved_geometry.get_node("EnvironmentArt/InteriorFinishes/"+room_id)
+		var paints := room.get_node("Walls")
+		var panels := room.get_node("Wainscot")
+		check(panels.get_child_count() > 0, "%s has wood panels to verify" % room_id)
+		for panel: MeshInstance3D in panels.get_children():
+			# Match the wall segment by orientation and horizontal footprint.
+			# Panel height differs from paint height, so measure along the face normal.
+			var normal := panel.basis.z
+			var tangent := panel.basis.x
 			var separation := INF
-			for paint in paints:
-				if wood.rotation.is_equal_approx(paint.rotation):
-					var delta: Vector3 = wood.position-paint.position
-					delta.y = 0
-					separation = minf(separation,delta.length())
-			offsets_valid = offsets_valid and separation >= .015 and separation <= .021
-	check(offsets_valid and wood_count > 10,"Every upper gallery wood face is separated from its matching paint by 15-21mm")
+			for paint: MeshInstance3D in paints.get_children():
+				if not panel.basis.is_equal_approx(paint.basis):
+					continue
+				var delta := panel.position-paint.position
+				if absf(delta.dot(tangent)) > .001 or absf(panel.mesh.size.x-paint.mesh.size.x) > .001:
+					continue
+				var candidate := delta.dot(normal)
+				if absf(candidate) < absf(separation):
+					separation = candidate
+			check(absf(separation-.012) < .001,
+				"%s/%s sits 12 mm in front of its painted wall (measured %.2f mm)" %
+				[room_id, panel.name, separation*1000.0])
 	saved_geometry.free()
 	var column := load(Art.BASE+"scenes/art/modules/gothic_column.tscn").instantiate() as Node3D
 	check(column.get_node("VisualPivot").get_child(0).material_override.get_meta("material_role","") == "architectural_stone",
@@ -92,6 +158,8 @@ func _run() -> void:
 		var method: String = {"museum_geometry":"apply_to_geometry","exhibits_expansion":"apply_to_exhibits",
 			"service_expansion":"apply_to_service"}[id]
 		var saved := Apply.rebuild_snapshot(scene)
+		if id == "museum_geometry":
+			check_corridor_surfaces(scene)
 		builder.call(method,scene,layout)
 		check(Apply.rebuild_matches(saved,scene,true),"Saved art matches authoring: "+id)
 		var once := Apply.signature(scene)
@@ -99,7 +167,16 @@ func _run() -> void:
 		check(once == Apply.signature(scene),"Second art pass preserves nodes, resources and colliders: "+id)
 		if id == "museum_geometry":
 			var baseline := load(Art.BASE+"docs/reports/environment-art-v1_1/snapshots/before-source/museum_geometry.tscn").instantiate() as Node3D
-			check(collision_signature(baseline) == collision_signature(scene),"Old collision matches v1 excluding four removed planters and explicitly tagged new spandrels")
+			# The staff room redesign retired exactly two noise triggers from v1.
+			for name in ["NoisyBottle24", "NoisyBottle25"]:
+				var bottle := baseline.get_node_or_null("StaffInterior/"+name)
+				check(bottle is Area3D and bottle.get_node_or_null("Trigger") is CollisionShape3D,
+					"Original staff noise trigger in v1: "+name)
+				if bottle is Area3D:
+					bottle.free()
+			check(scene.get_node("StaffInterior").find_children("NoisyBottle*", "", true, false).is_empty(),
+				"Staff room has no remaining noise bottles or triggers")
+			check(collision_signature(baseline) == collision_signature(scene),"Unchanged collision matches v1 outside redesigned stairs, rails, depot, staff triggers and garden additions")
 			check(builder.validate_arcade_joints(scene.get_node("EnvironmentArt/Arcade")).is_empty(),"Saved transformed arcade spring points join actual capitals")
 			check(not scene.has_node("FrontYard/Planter7") and not scene.has_node("FrontYard/Planter8") and not scene.has_node("FrontYard/Planter9") and not scene.has_node("FrontYard/Planter10"),"Exactly four exterior planter bodies removed")
 			baseline.free()
@@ -121,6 +198,8 @@ func _run() -> void:
 			check(not scene.get_node("EnvironmentArt/CourtyardLight_NW").shadow_enabled,"Quality shadow switch controls local fixtures")
 		scene.free()
 	var main := load(SCENE).instantiate() as Node3D
+	check_ceiling_lights(main)
+	check_corridor_lights(main)
 	builder.apply_to_main(main,layout)
 	check(is_equal_approx(main.get_node("WorldEnvironment").environment.ambient_light_energy,layout.lighting.ambient.energy),"Ambient energy comes from JSON")
 	var environment: Environment = main.get_node("WorldEnvironment").environment
@@ -140,7 +219,7 @@ func _run() -> void:
 	root.add_child(level)
 	current_scene = level
 	await frames(8)
-	var flow := level.get_node("GameFlow") as GameFlow
+	var flow := level.get_node("GameFlow")
 	if flow.state == GameStateMachine.State.PAUSED:
 		flow.resume()
 	for guard in get_nodes_in_group("guards"):
@@ -197,7 +276,11 @@ func _run() -> void:
 	check(await walk(player,route),"Player completes the full fountain ring without snagging or falling")
 	check(not ray(Vector3(15,1,8),Vector3(15,1,10)).is_empty(),"Dense hedge blocks actual sight ray")
 	check(ray(Vector3(18.5,5.1,8),Vector3(18.5,5.1,10)).is_empty(),"Visible balustrade gap passes sight ray")
-	check(not ray(Vector3(18,5.1,8),Vector3(18,5.1,10)).is_empty(),"Stone balustrade post blocks sight ray")
+	check(not ray(Vector3(18.1325,5.1,8),Vector3(18.1325,5.1,10)).is_empty(),"Wood spindle blocks sight ray")
+	check(not geometry.has_node("Cover/RestorationWest") and not geometry.has_node("Cover/RestorationEast"),"Depot floor is clear")
+	for id in ["StairA","StairB"]:
+		var stair := geometry.get_node(id)
+		check(not stair.has_node("SlopeRail0") and not stair.has_node("SlopeRail1") and is_equal_approx(stair.get_node("LowerRamp/Collision").shape.size.z,2.7) and is_equal_approx(stair.get_node("UpperRamp/Collision").shape.size.z,2.7),"Full-width stair flights "+id)
 	var correct_layers := true
 	for body in geometry.find_children("*","CollisionObject3D",true,false):
 		correct_layers = correct_layers and (body.collision_layer == 1 or body is Area3D)

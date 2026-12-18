@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/museum/assets/models/exhibits/small_museum_display_case/small_museum_display_case.glb" id="1_case"]
+
+[sub_resource type="BoxShape3D" id="Real_case_collision"]
+size = Vector3(2.8, 1.2, 1.8)
+
+[node name="ReusedMuseumDisplayCase" type="StaticBody3D" groups=["museum_hiding_cover"]]
+collision_layer = 1
+
+[node name="ImportedModel" parent="." instance=ExtResource("1_case")]
+position = Vector3(0, 0.15, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="CaseCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.62, 0)
+shape = SubResource("Real_case_collision")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+affect_navigation_mesh = true
+carve_navigation_mesh = true
+avoidance_enabled = false
+radius = 1.5
+height = 2.2
+vertices = PackedVector3Array(-1.8, 0, -1.8, 1.8, 0, -1.8, 1.8, 0, 1.8, -1.8, 0, 1.8)
+
+[node name="ExhibitLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.7, 0)
+light_color = Color(1, 0.78, 0.46, 1)
+light_energy = 0.8
+omni_range = 3.0

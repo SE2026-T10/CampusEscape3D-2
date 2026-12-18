@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/museum/assets/models/characters/security_guard/derived/guard_rig.tscn" id="1_rig"]
+[ext_resource type="AnimationLibrary" path="res://maps/museum/assets/animations/security_guard/guard_animations.res" id="2_anim"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNode_idle"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNode_blend"]
+nodes/Clip/node = SubResource("AnimationNode_idle")
+nodes/Clip/position = Vector2(0, 0)
+node_connections = [&"output", 0, &"Clip"]
+
+[node name="MuseumGuardVisual" type="Node3D"]
+
+[node name="VisualPivot" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="GuardRig" parent="VisualPivot" instance=ExtResource("1_rig")]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = ExtResource("2_anim")
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+active = false
+tree_root = SubResource("AnimationNode_blend")
+anim_player = NodePath("../AnimationPlayer")

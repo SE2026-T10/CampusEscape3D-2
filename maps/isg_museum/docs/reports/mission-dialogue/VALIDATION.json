@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-15",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "branch": "codex/isg-museum-experiments",
+  "status": "passed_with_caveats",
+  "native": {
+    "checks_passed": {
+      "contract": 49,
+      "contract_variants": 75,
+      "service": 41,
+      "npc_visuals": 67,
+      "editing_mode": 77,
+      "blockout": 118
+    },
+    "failures": 0,
+    "contract_draws": [
+      2485,
+      2519,
+      2464,
+      2532
+    ],
+    "art_check_scenes": 9,
+    "integration_exit_code": 0,
+    "captures": [
+      "1280x720",
+      "1920x1080"
+    ]
+  },
+  "web": {
+    "pck_bytes": 180989524,
+    "export_mode": "pack_with_existing_4.7.2_runtime",
+    "pack_check_scenes": 9,
+    "menu_loaded": [
+      "res://maps/isg_museum/scenes/museum.tscn",
+      "res://maps/isg_museum/scenes/museum_editing.tscn"
+    ],
+    "fixture": {
+      "checks_passed": {
+        "service": 41,
+        "editing_mode": 77,
+        "contract_variants": 75
+      },
+      "failures": 0,
+      "render_loop": false,
+      "production_entries_unchanged": 1212
+    },
+    "caveats": [
+      "pointer_lock_in_headless_edge",
+      "allocator_and_resources_at_fixture_exit"
+    ]
+  },
+  "static_scan": {
+    "files": 1211,
+    "errors": [
+      {
+        "file": "maps/museum/scenes/museum_heist.tscn",
+        "id": "BoxMesh_wall_2",
+        "lines": [
+          64,
+          103
+        ]
+      }
+    ]
+  }
+}
