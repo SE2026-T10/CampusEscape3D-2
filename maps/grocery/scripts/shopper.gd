@@ -108,17 +108,17 @@ func _witness(delta: float) -> void:
 		report(player.global_position)
 
 
-## Calls the staff to `position` now (also used directly by tests).
-func report(position: Vector3) -> void:
+## Calls the staff to `at` now (also used directly by tests).
+func report(at: Vector3) -> void:
 	witness_time = 0.0
 	_cooldown_left = report_cooldown
 	_alert_left = alert_display_time
 	report_count += 1
 	for node in get_tree().get_nodes_in_group("grocery_staff"):
 		var staff := node as GroceryStaff
-		if staff and staff.global_position.distance_to(position) <= report_radius:
-			staff.alert(position)
-	reported.emit(position)
+		if staff and staff.global_position.distance_to(at) <= report_radius:
+			staff.alert(at)
+	reported.emit(at)
 
 
 func is_alerting() -> bool:
