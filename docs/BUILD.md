@@ -12,7 +12,7 @@ The current directory layout is documented in [Working on a map](architecture/MA
 | Godot download | `Godot_v4.7.2-stable_linux.x86_64.zip` from `github.com/godotengine/godot-builds` releases, checked against the release's `SHA512-SUMS.txt` | `tools/ci/setup_godot.sh` |
 | Export templates | `Godot_v4.7.2-stable_export_templates.tpz` from the same release, same checksum check; the requested Windows x64 or single-threaded Web templates are kept | `tools/ci/setup_godot.sh` |
 | Export preset | "Windows Desktop": x86_64, release, `.pck` next to the `.exe`; root/map tests and tools, map docs, templates and CI logs excluded | `export_presets.cfg` |
-| Game version | `application/config/version` (now `1.2.0`), with the preset's file and product versions at `1.2.0.0` | `project.godot`, `export_presets.cfg`; checked by `tools/ci/validate.sh` |
+| Game version | `application/config/version` (now `2.0.0`), with the preset's file and product versions at `2.0.0.0` | `project.godot`, `export_presets.cfg`; checked by `tools/ci/validate.sh` |
 | CI runner | `ubuntu-24.04` | workflow |
 
 No secrets are needed or stored. The release step uses the workflow's own short-lived `GITHUB_TOKEN`.
@@ -24,7 +24,10 @@ No secrets are needed or stored. The release step uses the workflow's own short-
 | `tools/ci/setup_godot.sh` | downloads Godot and the export templates, verifies their SHA-512 checksums, installs the templates; prints the Godot path | a download fails or a checksum doesn't match |
 | `tools/ci/validate.sh` | checks the exact Godot version, imports the project, compiles every script, validates map paths and the HUD integration contract, then checks version numbers | wrong Godot; import/compile/path/contract errors; versions don't match |
 | `tools/ci/run_tests.sh` | runs the full test suite (`tests/test_scene.tscn`), the game-flow run (`tools/qa_flow.gd`) and the map-selection run (`tools/map_flow.gd`), both with real scene changes, headless; then the Expanded Library drift check (`maps/library/tools/rebuild_level.py --check`: the saved level scene and navmesh must equal a rebuild from source) | the suite doesn't exit 0 or print "All tests passed"; any script error; a flow run doesn't pass; any error or warning in the map-selection run; the saved level differs from its rebuild |
-| `tools/ci/export_windows.sh` | exports the Windows x64 release build and zips it as `dist/CampusEscape3D-<version>-windows-x64.zip` | export fails or logs an error; no `.exe` or `.pck`; the `.exe` isn't a Windows program; something either map needs is missing from the pack (the menu and `LevelCatalog`, both level shared/scenes and both navmeshes, the player and guard, the Expanded Library's props and its door, decoration and book scripts); tests or tools ended up in it |
+| `tools/ci/export_windows.sh` | builds the Windows x64 ZIP containing the executable, game pack and `README.txt` | export fails, executable or resources are missing, or the pack check fails |
+| `tools/ci/export_web.sh` | exports the single-threaded Web build to `build/web/` and checks the pack | export or pack validation fails |
+
+Both exporters run [check_pack.gd](../tools/ci/check_pack.gd) in an empty directory. It loads the menu, all six maps and both guard-free variants from the exported pack and checks for development files.
 
 Logs go to `ci-logs/`, and the build goes to `build/` and `dist/`. Git ignores all three folders.
 
@@ -33,7 +36,7 @@ Logs go to `ci-logs/`, and the build goes to `build/` and `dist/`. Git ignores a
 ```
 export GODOT="$(bash tools/ci/setup_godot.sh | tail -n 1)"   # or point GODOT at your own Godot 4.7.2
 bash tools/ci/validate.sh
-bash tools/ci/run_tests.sh       # about 12 minutes (both maps)
+bash tools/ci/run_tests.sh
 bash tools/ci/export_windows.sh
 ```
 
@@ -47,13 +50,12 @@ bash tools/ci/export_windows.sh
 
 | Event | What runs |
 |---|---|
-| push or pull request to `Development`, `main` or `twp`, or **Run workflow** by hand | **Validate and test** → **Export Windows x64** (uploads the build as an artifact) |
-| push of a tag `vX.Y.Z` | the same, then **GitHub Release**: creates the release for the tag with the zipped build and `docs/release-notes/vX.Y.Z.md` |
+| PR into `main` | **Validate and test**, then **Export Windows x64** and **Export Web**. Neither build is published to players. |
+| Push or manual run on `main` | Same checks as the PR. **Deploy Web to GitHub Pages** depends on the Web export and can finish before Windows. |
+| Push or PR to `Development` or `twp`, or manual run on another branch | **Validate and test**, then **Export Windows x64**. |
+| Push of a version tag `vX.Y.Z` | **Validate and test**, **Export Windows x64**, then **GitHub Release** with the Windows ZIP and `docs/release-notes/vX.Y.Z.md`. Pages stays on the build from `main`. |
 
-**Failure rules:**
-- Each job stops at its first failing step.
-- The export job runs only if validation and tests passed.
-- The release job runs only if the export passed.
+Both export jobs require passing validation and tests. Check the two exports and the Pages deployment on the same `main` commit before tagging.
 
 **Downloading a build:** open the workflow run on GitHub → **Artifacts** → `CampusEscape3D-<version>-windows-x64`. It is kept for 30 days. Test and export logs are attached as `test-logs` and `export-logs`.
 
@@ -69,19 +71,21 @@ In GitHub, a maintainer or admin sets **Settings → Pages → Build and deploym
 
 ## Release process
 
-1. **Start from a green `Development`:** the latest workflow run on the commit you want to release has passed.
-2. **Bump the version** (for example 1.1.0):
-   - `project.godot`: `config/version="1.1.0"`;
-   - `export_presets.cfg`: `application/file_version="1.1.0.0"` and `application/product_version="1.1.0.0"`.
-3. **Write the release notes:** `docs/release-notes/v1.1.0.md`.
-4. **Commit and push** to `Development`, then wait for the workflow to pass.
-5. **Tag that commit and push the tag:**
+For **v2.0.0**, release testing is automated only. Headless tests and pack checks do not confirm graphics, audio or controls on a Windows desktop or in a browser.
+
+1. Create a release branch from the approved `origin/main` commit. Check that the tag and release do not already exist.
+2. Set `config/version="2.0.0"` in `project.godot`. Set both `application/file_version` and `application/product_version` to `2.0.0.0` in `export_presets.cfg`.
+3. Add [the release notes](release-notes/v2.0.0.md) and the Pages link. Open a pull request into `main`. Wait for review and passing Windows and Web checks before merging.
+4. Record the full commit SHA after merge. Wait for all required jobs on that exact `main` commit, including the Pages deployment. Match the deployment URL to the link in the notes. If the branch advances, review the additional changes before selecting a new commit.
+5. Set `RELEASE_SHA` to the full SHA from step 4. Push only the annotated release tag.
+
+   ```sh
+   git tag -a v2.0.0 "${RELEASE_SHA:?Set RELEASE_SHA to the verified main commit}" -m "Campus Escape 3D v2.0.0"
+   git push origin refs/tags/v2.0.0
    ```
-   git tag -a v1.1.0 -m "Campus Escape 3D 1.1.0"
-   git push origin v1.1.0
-   ```
-6. **Let the tag build finish.** It checks that the tag matches the project version, runs everything again, and publishes the release with the Windows zip.
-7. **Check the release:** download the zip from the release page and run the manual part of `docs/qa/REGRESSION_CHECKLIST.md` on Windows.
+
+6. Wait for the tag workflow. It verifies the version, reruns tests, exports Windows and publishes the release automatically. Check the tag target, release notes and Pages link.
+7. Inspect `CampusEscape3D-2.0.0-windows-x64.zip`. It must contain `CampusEscape3D.exe`, `CampusEscape3D.pck` and `README.txt` in the same directory. Match the version and commit in `README.txt` to the tag. Record the PR, CI runs, release and Pages URLs.
 
 The release is reproducible from the tag:
 - the same Godot build and templates (checked by checksum);
@@ -89,10 +93,15 @@ The release is reproducible from the tag:
 
 The `.exe` and `.pck` aren't byte-for-byte identical between builds, because the pack records file times. The game they contain is the same.
 
-**Undoing a bad tag:**
-1. Delete the release on GitHub.
-2. Delete the tag: `git push origin :refs/tags/vX.Y.Z` and `git tag -d vX.Y.Z`.
-3. Fix the problem and tag again.
+### Recovery
+
+If a required job fails before tagging, stop and inspect the logs. Retry transient failures on the same commit. Send fixes through review and CI again. After pushing a tag, check for a partially created release before retrying. Keep published tags fixed and use a new patch version for corrections.
+
+A rollback on Pages requires a reviewed change on `main` and a successful deployment. Publishing a Windows patch alone does not change Pages.
+
+## Historical release instructions
+
+The following sections describe earlier releases and their original branch conventions.
 
 ## Release 1.1.0: both maps
 
