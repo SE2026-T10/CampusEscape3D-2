@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://maps/grocery/assets/materials/item_outline.tres" id="1_1wwec"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0nwy2"]
+albedo_color = Color(0.42, 0.2, 0.1, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_td4cl"]
+size = Vector3(0.3, 0.0744, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_125lm"]
+size = Vector3(0.328, 0.102400005, 0.228)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j53ly"]
+albedo_color = Color(0.4896, 0.296, 0.208, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_prqee"]
+size = Vector3(0.309, 0.0456, 0.208)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e4s75"]
+size = Vector3(0.33699998, 0.0736, 0.236)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fh5kx"]
+albedo_color = Color(0.95, 0.75, 0.2, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_i8lno"]
+size = Vector3(0.12, 0.036, 0.214)
+
+[node name="Model" type="Node3D" unique_id=1300307142]
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=403473811]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0372, 0)
+material_override = SubResource("StandardMaterial3D_0nwy2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_td4cl")
+
+[node name="BodyOutline" type="MeshInstance3D" parent="." unique_id=2054832232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0372, 0)
+material_override = ExtResource("1_1wwec")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_125lm")
+
+[node name="Lid" type="MeshInstance3D" parent="." unique_id=756018632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0972, 0)
+material_override = SubResource("StandardMaterial3D_j53ly")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_prqee")
+
+[node name="LidOutline" type="MeshInstance3D" parent="." unique_id=1788851727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0972, 0)
+material_override = ExtResource("1_1wwec")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_e4s75")
+
+[node name="Seal" type="MeshInstance3D" parent="." unique_id=1361637952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.068399996, 0)
+material_override = SubResource("StandardMaterial3D_fh5kx")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_i8lno")

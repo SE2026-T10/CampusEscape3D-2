@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://maps/grocery/assets/materials/item_outline.tres" id="1_18vqt"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6swlw"]
+albedo_color = Color(0.6, 0.3, 0.08, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_anllk"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.2356
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ocgcn"]
+top_radius = 0.084
+bottom_radius = 0.084
+height = 0.2636
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tsmgx"]
+albedo_color = Color(0.6, 0.3, 0.08, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_t4ikg"]
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.114
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mtseq"]
+top_radius = 0.042
+bottom_radius = 0.042
+height = 0.142
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sanfe"]
+albedo_color = Color(0.95, 0.75, 0.2, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2uyuf"]
+top_radius = 0.0322
+bottom_radius = 0.0322
+height = 0.0304
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wgifr"]
+top_radius = 0.0462
+bottom_radius = 0.0462
+height = 0.0584
+radial_segments = 20
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_srjlx"]
+albedo_color = Color(0.97, 0.94, 0.84, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pmsu3"]
+top_radius = 0.0714
+bottom_radius = 0.0714
+height = 0.0988
+radial_segments = 20
+rings = 1
+
+[node name="Model" type="Node3D" unique_id=775483101]
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=232420486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1178, 0)
+material_override = SubResource("StandardMaterial3D_6swlw")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_anllk")
+
+[node name="BodyOutline" type="MeshInstance3D" parent="." unique_id=622923966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1178, 0)
+material_override = ExtResource("1_18vqt")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_ocgcn")
+
+[node name="Neck" type="MeshInstance3D" parent="." unique_id=1862273204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2926, 0)
+material_override = SubResource("StandardMaterial3D_tsmgx")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_t4ikg")
+
+[node name="NeckOutline" type="MeshInstance3D" parent="." unique_id=852732958]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2926, 0)
+material_override = ExtResource("1_18vqt")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mtseq")
+
+[node name="Cap" type="MeshInstance3D" parent="." unique_id=1456459535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3648, 0)
+material_override = SubResource("StandardMaterial3D_sanfe")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_2uyuf")
+
+[node name="CapOutline" type="MeshInstance3D" parent="." unique_id=547669982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3648, 0)
+material_override = ExtResource("1_18vqt")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_wgifr")
+
+[node name="Label" type="MeshInstance3D" parent="." unique_id=456557888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1102, 0)
+material_override = SubResource("StandardMaterial3D_srjlx")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pmsu3")

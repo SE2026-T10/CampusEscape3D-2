@@ -9,6 +9,8 @@
 
 Museum Heist hiện dùng prop low-poly ghép từ nhiều mesh thay cho khối màu đơn: tủ kính, bust/pedestal, tranh, quầy, bench, kệ hồ sơ, bàn an ninh, tủ gỗ, cột và dây phân cách. Scene `museum_wings.tscn` mở rộng không gian thành một sảnh nối các gallery Historical/Ancient, restricted corridor/archive và security area. Cửa vào có khung đá, cánh gỗ mahogany, nẹp đồng và tay nắm; phía trên cửa là bảng chào mừng 3D bằng gỗ tối, viền đồng và chữ serif màu champagne. Player bắt đầu ở bậc ngoài cửa đóng, nhìn thẳng về cửa và bảng. Map vẫn là graybox gameplay, chưa có camera, vault, puzzle, artifact mục tiêu hay nhiều exit riêng.
 
+Hai nhóm artwork được bố trí thành diptych tại Historical Gallery và triptych tại Ancient Gallery, với tâm khung cao 1.9 m và hướng về phía lối xem trong sảnh. Tượng Terpsichore của Canova được tái sử dụng từ ISG Museum, kèm nhãn triển lãm; tủ kính Ancient Gallery trưng bày thêm pocket watch Poly Haven. Các artwork và đồng hồ chỉ để trình bày, không thêm collider, tương tác hoặc thay đổi navmesh.
+
 ### Welcome sign
 
 The non-colliding plaque above the exterior lintel faces the initial player spawn and displays:
@@ -21,7 +23,7 @@ Its title is larger than the subtitle; mahogany, bronze trim, serif lettering an
 
 ## Cốt truyện
 
-Người chơi xuất hiện ở bậc ngoài bảo tàng sau giờ đóng cửa, trong trạng thái chuẩn bị. Họ có thể di chuyển quanh khu vực ngoài, nhìn cửa và nhấn **E** để mở cửa vào. Sau khi cửa mở hoàn tất, mission mới bắt đầu: đi vào sảnh, tới vùng hạn chế, lấy thẻ nhân viên, tới khu vực cửa ra rồi dùng phím **E** để thoát. Thắng chỉ khi hoàn thành chuỗi nhiệm vụ và tương tác với cửa thoát; cửa vào và `ExitDoor` có trách nhiệm tách biệt.
+Người chơi xuất hiện ở bậc ngoài bảo tàng sau giờ đóng cửa, trong trạng thái chuẩn bị. Họ có thể di chuyển quanh khu vực ngoài, nhìn cửa và nhấn **E** để mở cửa vào. Sau khi cửa mở hoàn tất, mission mới bắt đầu: đi vào sảnh, tới vùng hạn chế, lấy thẻ nhân viên, tới vùng cửa thoát để kích hoạt Objective 5, rồi quay lại lối vào chính (`StartingDoor`), bước ra **phía ngoài** bảo tàng và nhấn **E** tại `StartingDoor` để thoát. Đi vào vùng thoát chỉ hoàn tất Objective 4; đứng ở trong cửa chính hoặc đứng ngoài mà không nhấn E đều không thắng. `StartingDoor` và `ExitDoor` là hai cơ chế riêng.
 
 Map hiện không có artifact mục tiêu, vault, clue, câu đố hay nhánh nhiệm vụ bảo tàng. Các nội dung này là hướng phát triển, không phải phần chơi hiện có.
 
@@ -62,10 +64,10 @@ Map dùng chuỗi tuyến tính gồm năm mục tiêu bắt buộc. ObjectiveMa
 1. Vào bảo tàng.
 2. Tới vùng hạn chế.
 3. Lấy thẻ nhân viên.
-4. Tới lối ra chính.
-5. Thoát qua cửa chính.
+4. Tới vùng lối ra chính (ExitTrigger, bên trong).
+5. Thoát qua cửa chính (`StartingDoor`) bằng cách bước ra ngoài và nhấn E tại `StartingDoor`.
 
-Không có mục tiêu tùy chọn. Thẻ chỉ có thể nhặt khi mục tiêu lấy thẻ đang hoạt động. Cửa thoát chỉ thắng khi mục tiêu thoát đã hoạt động và mục tiêu thẻ đã hoàn thành. Cửa nhân viên từ chối người chơi chưa lấy thẻ; prompt dùng chung của cửa nêu lý do cần thẻ. Thẻ là mục tiêu/pickup trong `AccessCard`; map hiện không bật inventory cho player.
+Không có mục tiêu tùy chọn. Thẻ chỉ có thể nhặt khi mục tiêu lấy thẻ đang hoạt động. `ExitTrigger` ở phía trong chỉ hoàn tất Objective 4 và không gọi thắng. `ExitDoor` trong `museum_heist.tscn` đặt `objective_id = &""` để giữ hành vi cửa khóa riêng và không hiện `[E] Escape` hay kích hoạt thắng tại khu vực Objective 4. Khi Objective 5 (`escape`) ACTIVE, `StartingDoor` chỉ hiện `[E] Escape` và cho phép hoàn tất mission / vào `WIN` khi người chơi đứng ở phía ngoài bảo tàng (`is_player_outside()`) và nhấn E qua `PlayerInteractor`; đứng bên trong hoặc trước Objective 5 sẽ không hiện prompt thoát. Wayfinding Objective 5 (`MainExitIndicator`) đọc trực tiếp global position của `StartingDoor` (`(-20, 0.225, 0)`), không dùng `ExitDoor` làm điểm đích. Cửa nhân viên từ chối người chơi chưa lấy thẻ; prompt dùng chung của cửa nêu lý do cần thẻ. Thẻ là mục tiêu/pickup trong `AccessCard`; map hiện không bật inventory cho player.
 
 Trong lúc `reach_restricted` active, `RestrictedAreaIndicator` bên trong `ObjectiveHud` hiển thị hướng tương đối theo camera và khoảng cách tới `RestrictedArchiveWaypoint`. Widget ẩn trước objective này và sau khi vào vùng hạn chế; nó chỉ hỗ trợ wayfinding, không thay đổi objective progression.
 
@@ -75,7 +77,7 @@ Nếu guard bắt người chơi, flow dùng chung chuyển sang `CAUGHT`, đón
 
 Khi flow trở lại `PREPARATION`, `MissionStartController` reset attempt một cách idempotent: lưu/áp dụng lại spawn Transform ban đầu, xóa crouch/hiding và reference trong hiding spot, trả access card về pickup transform, xóa noise event, deactivate toàn bộ objective, đóng/khóa StaffDoor và khôi phục ExitDoor. StartingDoor hủy Tween còn chạy (nếu có), phục hồi local transform đóng cùng collision panel, mở lại interaction và xóa cờ mở. Mission HUD cùng stealth HUD ẩn; guards, StealthDirector và NoiseSystem không process. Player vẫn có thể đi lại bình thường trong sân ngoài cửa.
 
-Người chơi phải nhìn cửa và nhấn E lại. Door Tween vẫn là điểm duy nhất gọi `GameFlow.start_mission()`; chỉ khi hoàn tất thì controller tạo lại objective đầu tiên, bật guards/stealth/noise và hiện HUD. `ExitDoor` tiếp tục chịu trách nhiệm hoàn tất mission; logic này không bị gộp vào StartingDoor. Các map khác giữ caught-respawn mặc định về PLAYING. Museum hiện không đặt checkpoint trong map; reset của Museum luôn trả attempt về trạng thái đầu tiên.
+Người chơi phải nhìn cửa và nhấn E lại. Door Tween vẫn là điểm duy nhất gọi `GameFlow.start_mission()`; chỉ khi hoàn tất thì controller tạo lại objective đầu tiên, bật guards/stealth/noise và hiện HUD. `StartingDoor` chỉ kích hoạt escape victory khi Objective 5 (`escape`) đang ACTIVE và người chơi đứng ngoài cửa chính; `ExitDoor` giữ nguyên logic riêng và không bị gộp vào `StartingDoor`. Các map khác giữ caught-respawn mặc định về PLAYING. Museum hiện không đặt checkpoint trong map; reset của Museum luôn trả attempt về trạng thái đầu tiên.
 
 ## NPC và AI
 
@@ -99,11 +101,12 @@ Trong preparation, `Guards` và `StealthDirector` bị vô hiệu hóa nên guar
 |---|---|
 | Connected Museum wings | Có; `MuseumWings` mở rộng interior lên 60 × 44 m, với Historical/Ancient Gallery, Restricted Corridor/Archive và Security Area; divider có collision thật và openings kiểm tra bằng navigation |
 | Restricted-area wayfinding | Có; `RestrictedAreaIndicator` hiển thị mũi tên và khoảng cách chỉ khi mục tiêu `reach_restricted` active |
+| Main-exit wayfinding | Có; `MainExitIndicator` hiển thị mũi tên/khoảng cách tới `StartingDoor` `(-20, 0.225, 0)` chỉ khi `escape` (Objective 5) active |
 | Hiding locations | Có; chín E-key spots tổng cộng, năm spots mới có exhibit/cabinet collider làm cover |
 | Thẻ nhân viên | Có; nhặt bằng E khi mục tiêu thẻ đang hoạt động, hoàn tất mục tiêu đó |
 | Cửa nhân viên | Có; `AccessDoor`, cần hoàn thành mục tiêu lấy thẻ; mở bằng E |
-| Cửa thoát chính | Có; `ExitDoor`, cần tới đúng bước cuối của chuỗi mục tiêu và dùng E |
-| StartingDoor | Có; khung/cánh có collision, prompt qua PlayerInteractor, Tween mở; chỉ bắt đầu mission khi Tween kết thúc |
+| Cửa thoát (ExitDoor) | Có; `ExitDoor` giữ nguyên độc lập tại `(-15, 1.4, 14.5)` |
+| StartingDoor | Có; khung/cánh có collision, prompt qua PlayerInteractor, Tween mở ở PREPARATION (chỉ bắt đầu mission khi Tween kết thúc), và hoàn tất escape Objective 5 khi nhấn E từ phía ngoài bảo tàng |
 | Preparation | Có; GameFlow ở `PREPARATION`, cho phép player di chuyển nhưng chỉ cửa vào tương tác được; guard/Detection/objectives/mission HUD chưa hoạt động |
 | Guard tuần tra, thị giác, thính giác | Dùng hệ thống dùng chung |
 | Museum props | Có; các scene riêng cho tủ kính, bust, pedestal, hai tranh, quầy lễ tân, bench, planter, bàn an ninh, kệ hồ sơ, cột và barrier |

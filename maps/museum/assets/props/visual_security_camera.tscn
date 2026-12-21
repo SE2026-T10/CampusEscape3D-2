@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Camera_body"]
+albedo_color = Color(0.72, 0.76, 0.78, 1)
+metallic = 0.35
+roughness = 0.42
+
+[sub_resource type="BoxMesh" id="Camera_mount"]
+material = SubResource("Camera_body")
+size = Vector3(0.12, 0.12, 0.4)
+
+[sub_resource type="BoxMesh" id="Camera_housing"]
+material = SubResource("Camera_body")
+size = Vector3(0.32, 0.26, 0.52)
+
+[sub_resource type="CylinderMesh" id="Camera_lens"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.04
+
+[sub_resource type="StandardMaterial3D" id="Camera_lens_material"]
+albedo_color = Color(0.05, 0.1, 0.14, 1)
+metallic = 0.7
+roughness = 0.18
+
+[node name="VisualSecurityCamera" type="Node3D"]
+
+[node name="Mount" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.18)
+mesh = SubResource("Camera_mount")
+
+[node name="Head" type="Node3D" parent="."]
+position = Vector3(0, 0, -0.18)
+
+[node name="Housing" type="MeshInstance3D" parent="Head"]
+mesh = SubResource("Camera_housing")
+
+[node name="Lens" type="MeshInstance3D" parent="Head"]
+position = Vector3(0, 0, -0.28)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Camera_lens")
+material_override = SubResource("Camera_lens_material")

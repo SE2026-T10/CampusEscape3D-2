@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_fixture.gd" id="1_ddooy"]
+
+[node name="Gondola" type="Node3D" unique_id=1195236190]
+script = ExtResource("1_ddooy")
+clear = PackedVector3Array()

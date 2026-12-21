@@ -167,7 +167,16 @@ func _run() -> void:
 		check(once == Apply.signature(scene),"Second art pass preserves nodes, resources and colliders: "+id)
 		if id == "museum_geometry":
 			var baseline := load(Art.BASE+"docs/reports/environment-art-v1_1/snapshots/before-source/museum_geometry.tscn").instantiate() as Node3D
-			check(collision_signature(baseline) == collision_signature(scene),"Unchanged collision matches v1 outside redesigned stairs, rails, depot and garden additions")
+			# The staff room redesign retired exactly two noise triggers from v1.
+			for name in ["NoisyBottle24", "NoisyBottle25"]:
+				var bottle := baseline.get_node_or_null("StaffInterior/"+name)
+				check(bottle is Area3D and bottle.get_node_or_null("Trigger") is CollisionShape3D,
+					"Original staff noise trigger in v1: "+name)
+				if bottle is Area3D:
+					bottle.free()
+			check(scene.get_node("StaffInterior").find_children("NoisyBottle*", "", true, false).is_empty(),
+				"Staff room has no remaining noise bottles or triggers")
+			check(collision_signature(baseline) == collision_signature(scene),"Unchanged collision matches v1 outside redesigned stairs, rails, depot, staff triggers and garden additions")
 			check(builder.validate_arcade_joints(scene.get_node("EnvironmentArt/Arcade")).is_empty(),"Saved transformed arcade spring points join actual capitals")
 			check(not scene.has_node("FrontYard/Planter7") and not scene.has_node("FrontYard/Planter8") and not scene.has_node("FrontYard/Planter9") and not scene.has_node("FrontYard/Planter10"),"Exactly four exterior planter bodies removed")
 			baseline.free()
@@ -210,7 +219,7 @@ func _run() -> void:
 	root.add_child(level)
 	current_scene = level
 	await frames(8)
-	var flow := level.get_node("GameFlow") as GameFlow
+	var flow := level.get_node("GameFlow")
 	if flow.state == GameStateMachine.State.PAUSED:
 		flow.resume()
 	for guard in get_nodes_in_group("guards"):

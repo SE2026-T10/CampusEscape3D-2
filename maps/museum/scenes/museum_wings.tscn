@@ -7,6 +7,11 @@
 [ext_resource type="PackedScene" path="res://maps/museum/scenes/props/decorative_column.tscn" id="5_column"]
 [ext_resource type="PackedScene" path="res://maps/museum/scenes/props/museum_storage_cabinet.tscn" id="6_cabinet"]
 [ext_resource type="Script" path="res://shared/scripts/stealth/hiding_spot.gd" id="7_hiding_spot"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/props/painting.tscn" id="8_painting"]
+[ext_resource type="PackedScene" path="res://maps/museum/scenes/props/painting_landscape.tscn" id="9_landscape"]
+[ext_resource type="PackedScene" path="res://maps/museum/assets/props/turner_venice_painting.tscn" id="10_turner"]
+[ext_resource type="PackedScene" path="res://maps/museum/assets/props/classical_lyran_sculpture.tscn" id="11_lyran"]
+[ext_resource type="PackedScene" path="res://maps/isg_museum/assets/models/exhibits/pocket_watch/pocket_watch_2k.gltf" id="12_watch"]
 
 [sub_resource type="BoxMesh" id="Mesh_north_gallery_floor"]
 size = Vector3(60, 0.02, 7)
@@ -231,11 +236,48 @@ position = Vector3(0, 0.225, -18.5)
 position = Vector3(6, 0.225, 18.5)
 rotation_degrees = Vector3(0, 90, 0)
 
+[node name="AncientPocketWatch" parent="AncientDisplayCase" instance=ExtResource("12_watch")]
+position = Vector3(-0.62, 0.78, 0)
+scale = Vector3(3.2, 3.2, 3.2)
+
 [node name="AncientBust" parent="." instance=ExtResource("3_bust")]
 position = Vector3(16, 0.225, 18.5)
 
 [node name="AncientColumn" parent="." instance=ExtResource("5_column")]
 position = Vector3(-8, 0.225, 18.5)
+
+[node name="HistoricalDiptychLeft" parent="." instance=ExtResource("10_turner")]
+position = Vector3(-1.5, 1.9, -14.68)
+
+[node name="HistoricalDiptychRight" parent="." instance=ExtResource("9_landscape")]
+position = Vector3(1.5, 1.9, -14.68)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="AncientGalleryArtworkLeft" parent="." instance=ExtResource("8_painting")]
+position = Vector3(-7, 1.9, 14.68)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="AncientGalleryArtworkRight" parent="." instance=ExtResource("9_landscape")]
+position = Vector3(-2.5, 1.9, 14.68)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="AncientGalleryArtworkFeature" parent="." instance=ExtResource("8_painting")]
+position = Vector3(12, 1.9, 14.68)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="CanovaSculpture" parent="." instance=ExtResource("11_lyran")]
+position = Vector3(26, 0.3, 19.2)
+
+[node name="CanovaSculptureLight" type="SpotLight3D" parent="."]
+position = Vector3(26, 3.85, 19.2)
+rotation_degrees = Vector3(-90, 0, 0)
+light_color = Color(1, 0.83, 0.61, 1)
+light_energy = 1.35
+spot_range = 6.5
+spot_angle = 34.0
 
 [node name="ArchiveCabinet" parent="." instance=ExtResource("6_cabinet")]
 position = Vector3(36, 0.225, -10.5)

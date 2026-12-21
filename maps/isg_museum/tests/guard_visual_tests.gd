@@ -11,6 +11,8 @@ func check(ok: bool, message: String) -> void:
 
 func run(host: Node) -> Array[String]:
 	var tree := host.get_tree()
+	var map := host.get_viewport().world_3d.navigation_map
+	var original_cell_size := NavigationServer3D.map_get_cell_size(map)
 	var level: Node3D = load(BASE+"scenes/museum.tscn").instantiate()
 	host.add_child(level)
 	for i in 15: await tree.physics_frame
@@ -187,6 +189,11 @@ func run(host: Node) -> Array[String]:
 		orphan_guard = orphan_guard or not (path.begins_with("NavigationRegion3D/Teammate/Visual/") or path.begins_with("NavigationRegion3D/ServiceExpansion/Receptionist/Visual/"))
 	check(not orphan_guard and editing.get_tree().get_nodes_in_group("guards").is_empty(),"Editing mode removes guard actors/skins while preserving civilian NPCs")
 	editing.free()
+	for i in 2: await tree.physics_frame
+	check(is_equal_approx(NavigationServer3D.map_get_cell_size(map), original_cell_size),
+		"Switching directly to editing mode restores the original navigation cell size on exit")
+	check(not host.get_viewport().world_3d.has_meta(&"isg_previous_cell_size"),
+		"ISG releases its navigation snapshot after the last scene exits")
 	print("Guard visual verification: %d checks, %d failures"%[checks,failures.size()])
 	return failures
 

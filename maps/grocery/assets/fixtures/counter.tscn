@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_fixture.gd" id="1_jdbqq"]
+
+[node name="Counter" type="Node3D" unique_id=1331020652]
+script = ExtResource("1_jdbqq")
+kind = &"counter"
+size = Vector3(9, 1.1, 1.2)
+theme = &"meat"
+clear = PackedVector3Array()

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_fixture.gd" id="1_ixbmo"]
+
+[node name="ButcherWall" type="Node3D" unique_id=1001211101]
+script = ExtResource("1_ixbmo")
+kind = &"butcher_wall"
+size = Vector3(24, 5, 1)
+title = "MEAT & SEAFOOD"
+clear = PackedVector3Array()

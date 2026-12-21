@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/museum/assets/models/lighting/ceiling_lamp/modern_ceiling_lamp_01_2k.gltf" id="1_lamp"]
+
+[node name="MuseumCeilingLamp" type="Node3D"]
+
+[node name="ImportedLamp" parent="." instance=ExtResource("1_lamp")]
+
+[node name="OmniLight3D" type="OmniLight3D" parent="."]
+position = Vector3(0, -0.35, 0)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 1.4
+omni_range = 6.0

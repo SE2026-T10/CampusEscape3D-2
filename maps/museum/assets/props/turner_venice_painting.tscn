@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://maps/museum/assets/textures/artworks/turner_venice/turner_venice_original.jpg" id="1_art"]
+
+[sub_resource type="StandardMaterial3D" id="Turner_canvas"]
+albedo_texture = ExtResource("1_art")
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Turner_gold"]
+albedo_color = Color(0.69, 0.48, 0.18, 1)
+metallic = 0.58
+roughness = 0.34
+
+[sub_resource type="BoxMesh" id="Turner_canvas_mesh"]
+material = SubResource("Turner_canvas")
+size = Vector3(1.75, 1.18, 0.05)
+
+[sub_resource type="BoxMesh" id="Turner_frame_horizontal"]
+material = SubResource("Turner_gold")
+size = Vector3(1.98, 0.11, 0.12)
+
+[sub_resource type="BoxMesh" id="Turner_frame_vertical"]
+material = SubResource("Turner_gold")
+size = Vector3(0.11, 1.38, 0.12)
+
+[node name="TurnerVenicePainting" type="Node3D"]
+
+[node name="Canvas" type="MeshInstance3D" parent="."]
+mesh = SubResource("Turner_canvas_mesh")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.93, 0, 0)
+mesh = SubResource("Turner_frame_vertical")
+
+[node name="FrameRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.93, 0, 0)
+mesh = SubResource("Turner_frame_vertical")
+
+[node name="FrameTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("Turner_frame_horizontal")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.65, 0)
+mesh = SubResource("Turner_frame_horizontal")
