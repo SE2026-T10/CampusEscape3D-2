@@ -25,9 +25,9 @@ func _ready() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var box := MenuStyle.centred_panel(self)
-	box.add_child(MenuStyle.title("SETTINGS", 40, MenuStyle.ACCENT))
+	box.add_child(MenuStyle.title(tr("SETTINGS"), 40, MenuStyle.ACCENT))
 	GameSettings.load_settings()
-	box.add_child(_row_label("Interface size"))
+	box.add_child(_row_label(tr("Interface size")))
 	scale_button = OptionButton.new()
 	scale_button.custom_minimum_size = Vector2(280, 40)
 	scale_button.add_theme_font_size_override("font_size", 20)
@@ -53,7 +53,7 @@ func _ready() -> void:
 		GameSettings.set_captions(get_tree(), on)
 		_update_captions_label())
 	box.add_child(captions_button)
-	back_button = MenuStyle.button("Back")
+	back_button = MenuStyle.button(tr("Back"))
 	back_button.pressed.connect(close)
 	box.add_child(back_button)
 	_update_volume_label()
@@ -91,12 +91,12 @@ func _on_volume(value: float) -> void:
 
 
 func _update_volume_label() -> void:
-	volume_label.text = "Master volume: %d %%" % int(volume_slider.value) if volume_slider.value > 0.0 else "Master volume: muted"
+	volume_label.text = tr("Master volume: %d %%") % int(volume_slider.value) if volume_slider.value > 0.0 else tr("Master volume: muted")
 
 
-## The switch says its state: "Sound captions: On" / "Off".
+## The switch says its state: "Sound captions: On" / tr("Off").
 func _update_captions_label() -> void:
-	captions_button.text = "Sound captions: %s" % ("On" if captions_button.button_pressed else "Off")
+	captions_button.text = tr("Sound captions: %s") % (tr("On") if captions_button.button_pressed else tr("Off"))
 
 
 func _row_label(text: String) -> Label:

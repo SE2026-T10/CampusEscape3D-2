@@ -191,6 +191,10 @@ static func mouse_mode_for(game_state: GameStateMachine.State) -> Input.MouseMod
 
 func _apply_mouse(mode: Input.MouseMode) -> void:
 	applied_mouse_mode = mode
+	# Browsers require a click in the active canvas. FirstPersonPlayer handles
+	# that click; requesting a lock while loading a scene can reject the promise.
+	if OS.has_feature("web") and mode == Input.MOUSE_MODE_CAPTURED:
+		return
 	Input.mouse_mode = mode
 
 

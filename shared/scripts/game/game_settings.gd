@@ -59,6 +59,12 @@ static func save() -> bool:
 ## Loads (once) and applies the settings to the running game.
 static func apply(tree: SceneTree) -> void:
 	load_settings()
+	# The Web template has no OS font to supply directional arrows, the
+	# keypad symbols and the checkboxes used by several missions.
+	const SYMBOLS := preload("res://shared/assets/fonts/CampusUISymbols.ttf")
+	var font := ThemeDB.fallback_font
+	if not font.fallbacks.has(SYMBOLS):
+		font.fallbacks = font.fallbacks + [SYMBOLS]
 	if tree and tree.root:
 		tree.root.content_scale_factor = hud_scale
 	var master := AudioServer.get_bus_index(&"Master")

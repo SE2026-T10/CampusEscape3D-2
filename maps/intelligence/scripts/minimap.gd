@@ -81,13 +81,13 @@ func update_marker() -> void:
 	marker.rotation=marker_heading
 	marker.show()
 	_stair=layout.stairs.any(func(area: Rect2): return area.has_point(Vector2(marker_local.x,marker_local.z)))
-	_header.text="K17 / "+("B1" if floor_id==1 else "TRỆT")+"         BẮC ↑"
+	_header.text="K17 / "+("B1" if floor_id==1 else "TRỆT")+"         Hướng Bắc"
 	var exfil := _mission!=null and _mission.has_file
 	var route_marks := Vector2i(_mission.route_state(0),_mission.route_state(1)) if exfil else Vector2i(-1,-1)
 	if route_marks!=_route_marks:
 		_route_marks=route_marks
 		queue_redraw()
-	_footer.text="A Sân   ·   B Bảo trì   ·   M ẩn" if exfil else ("Cầu thang TRỆT ↔ B1" if _stair else "▲ Bạn   ·   M: ẩn bản đồ")
+	_footer.text="A Sân   ·   B Bảo trì   ·   M ẩn" if exfil else ("Cầu thang nối trệt và B1" if _stair else "Vị trí của bạn   ·   M: ẩn bản đồ")
 	if floor_id==0 and route_marks.x in [K17MissionController.RouteState.OPEN,K17MissionController.RouteState.WARNING]:
 		_footer.text="A Vòng sân  ·  B Bảo trì  ·  M ẩn"
 	if not layout.bounds_for(floor_id).has_point(Vector2(marker_local.x,marker_local.z)):

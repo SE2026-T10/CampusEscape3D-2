@@ -17,14 +17,6 @@ func _ready() -> void:
 	for label in win_panel.find_children("*", "Label", true, false):
 		label.add_theme_constant_override("outline_size", 0)
 	(play_again_button.get_parent() as VBoxContainer).add_theme_constant_override("separation", 7)
-	play_again_button.text = "Chơi lại"
-	win_menu_button.text = "Về menu"
-	resume_button.text = "Tiếp tục"
-	restart_button.text = "Chơi lại từ đầu"
-	pause_menu_button.text = "Về menu"
-	settings_button.text = "Cài đặt"
-	for label in pause_panel.find_children("*", "Label", true, false):
-		if label.text == "PAUSED": label.text = "TẠM DỪNG"
 	if DisplayServer.get_name() != "headless":
 		_setup_result_view()
 		_warm_result_text.call_deferred()
@@ -137,7 +129,12 @@ func prepare_workshop_summary() -> void:
 	_win_stats.get_combined_minimum_size()
 
 func get_controls_text() -> String:
-	return "WASD di chuyển · Shift chạy · C/Ctrl cúi · E/giữ E tương tác\nM bản đồ · J nhật ký\n1–3 chọn đồ · F ném chai · Esc/P tạm dừng"
+	var controls := CONTROLS + "\nGiữ E Thao tác · M Bản đồ · J Nhật ký · 1–3 Chọn đồ · F Ném chai"
+	var cameras := get_tree().get_first_node_in_group("k17_b1_surveillance")
+	if cameras and cameras.hacked and not cameras.revoked:
+		controls += "\nV Đổi hoặc ẩn camera B1"
+	return controls
+
 
 func get_win_text() -> String:
 	var m := MapHudProvider.find_for(self) as K17MissionController
@@ -147,6 +144,3 @@ func get_win_text() -> String:
 	var text := "Thời gian %s · Bị bắt %d lần" % [format_time(m.extraction_play_time), catches]
 	for line in m.get_result_lines(): text += "\n" + line
 	return text
-
-func get_objectives_text() -> String:
-	return super().replace("Mission objectives", "Mục tiêu chính").replace("complete · optional", "hoàn tất · tùy chọn").replace("Optional:", "Đã làm thêm:").replace("Escape route:", "Đường rút:")

@@ -5,14 +5,12 @@ extends Control
 ## game's main scene. The mouse cursor is visible here; the level captures it
 ## when play starts.
 ##
-## One button per map, in catalog order. The first (the Library Tutorial) has
-## keyboard focus, so Enter starts the tutorial exactly as the old single
-## "Start game" button did; Up / Down move between the buttons.
+## Keep the catalog stable for save data and test fixtures. The menu groups its entries by use.
 
 ## The tutorial: what start_game() loads (kept for existing callers and tests).
 const LEVEL_SCENE := "res://maps/tutorial/scenes/library_graybox.tscn"
 
-## The tutorial's button (the first map). Kept under its old name.
+## The tutorial's button. Kept under its old name.
 var start_button: Button
 ## The Expanded Library's button.
 var expanded_button: Button
@@ -22,7 +20,7 @@ var settings_button: Button
 var settings_panel: SettingsPanel
 ## Map id → its button, for every map in the catalog.
 var level_buttons := {}
-## Optional map test variants, kept next to their normal map buttons.
+## Optional map test variants, available in development builds.
 var test_buttons := {}
 ## How the level is loaded and how the game quits. Tests replace these.
 var change_scene: Callable
@@ -58,43 +56,53 @@ func _ready() -> void:
 	centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	centre.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(MenuStyle.title("CAMPUS ESCAPE 3D", 54, MenuStyle.ACCENT))
-	box.add_child(MenuStyle.label("Choose an independent mission. Stay unseen, finish your objective, and escape.", 18))
+	box.add_child(MenuStyle.label("Chọn một nhiệm vụ. Tránh bị phát hiện, hoàn thành mục tiêu và tìm đường thoát.", 18))
 	box.add_child(HSeparator.new())
-	box.add_child(MenuStyle.title("CHOOSE A MAP", 16, MenuStyle.ACCENT))
+	box.add_child(MenuStyle.title("CHƠI NGAY", 16, MenuStyle.ACCENT))
 	for level in LevelCatalog.LEVELS:
-		var button := MenuStyle.button(level.title)
-		var id: StringName = level.id
-		button.pressed.connect(func(): start_level(id))
-		box.add_child(button)
-		var description := MenuStyle.label(level.description, 14)
-		description.modulate = Color(1, 1, 1, 0.7)
-		box.add_child(description)
-		level_buttons[id] = button
-		if level.get("test_scene", "") != "":
-			var test_button := MenuStyle.button(level.test_title)
-			test_button.pressed.connect(func(): start_test_level(id))
-			box.add_child(test_button)
-			var test_description := MenuStyle.label(level.test_description, 14)
-			test_description.modulate = Color(1, 1, 1, 0.7)
-			box.add_child(test_description)
-			test_buttons[id] = test_button
+		if level.id != LevelCatalog.TUTORIAL:
+			_add_level(box, level, false)
+	box.add_child(HSeparator.new())
+	_add_level(box, LevelCatalog.get_level(LevelCatalog.TUTORIAL), false)
+	if OS.is_debug_build():
+		box.add_child(MenuStyle.title("THỬ NGHIỆM", 16, MenuStyle.ACCENT))
+		for level in LevelCatalog.LEVELS:
+			if level.has("test_scene"):
+				_add_level(box, level, true)
 	start_button = level_buttons[LevelCatalog.TUTORIAL]
 	expanded_button = level_buttons[LevelCatalog.EXPANDED]
 	box.add_child(HSeparator.new())
-	settings_button = MenuStyle.button("Settings")
+	settings_button = MenuStyle.button(tr("Settings"))
 	settings_button.pressed.connect(open_settings)
 	box.add_child(settings_button)
-	quit_button = MenuStyle.button("Quit")
+	quit_button = MenuStyle.button(tr("Quit"))
 	quit_button.pressed.connect(quit)
 	box.add_child(quit_button)
 	var controls := MenuStyle.label(
-		"WASD move  ·  Shift sprint  ·  C / Ctrl crouch  ·  E use  ·  Esc pause\nStay out of the guards' sight. Crouch to stay quiet. Use cover.", 15)
+		"WASD Di chuyển · Shift Chạy · C/Ctrl Cúi · E Tương tác · Esc/P Tạm dừng\nGiữ Tab khi chơi để xem các phím của màn hiện tại.", 15)
 	controls.modulate = Color(1, 1, 1, 0.75)
 	box.add_child(controls)
 	settings_panel = SettingsPanel.new()
 	add_child(settings_panel)
 	settings_panel.closed.connect(func(): settings_button.grab_focus())
-	start_button.grab_focus()
+	expanded_button.grab_focus()
+
+
+func _add_level(box: VBoxContainer, level: Dictionary, test: bool) -> void:
+	var id: StringName = level.id
+	var button := MenuStyle.button(level.test_title if test else level.title)
+	if test:
+		test_buttons[id] = button
+		button.pressed.connect(func(): start_test_level(id))
+	else:
+		if id == LevelCatalog.TUTORIAL:
+			button.text = "Hướng dẫn chơi"
+		level_buttons[id] = button
+		button.pressed.connect(func(): start_level(id))
+	box.add_child(button)
+	var description := MenuStyle.label(level.test_description if test else level.description, 14)
+	description.modulate = Color(1, 1, 1, 0.7)
+	box.add_child(description)
 
 
 func _reveal_focused_button() -> void:
@@ -126,7 +134,7 @@ func start_level(id: StringName) -> bool:
 
 ## Test mode is encoded by its scene, so Restart never loses the selection.
 func start_test_level(id: StringName) -> bool:
-	return _start_scene(LevelCatalog.test_scene_of(id))
+	return OS.is_debug_build() and _start_scene(LevelCatalog.test_scene_of(id))
 
 
 func _start_scene(path: String) -> bool:

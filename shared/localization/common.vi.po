@@ -1,0 +1,1444 @@
+msgid ""
+msgstr ""
+"Language: vi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "CHOOSE A MAP"
+msgstr "CHỌN MÀN CHƠI"
+
+msgid "Settings"
+msgstr "Cài đặt"
+
+msgid "Quit"
+msgstr "Thoát"
+
+msgid "Back"
+msgstr "Quay lại"
+
+msgid "Master volume"
+msgstr "Âm lượng tổng"
+
+msgid "HUD scale"
+msgstr "Kích thước giao diện"
+
+msgid "Sound captions"
+msgstr "Phụ đề âm thanh"
+
+msgid "Resume"
+msgstr "Tiếp tục"
+
+msgid "Restart level"
+msgstr "Chơi lại từ đầu"
+
+msgid "Main menu"
+msgstr "Về menu"
+
+msgid "Play again"
+msgstr "Chơi lại"
+
+msgid "Time played %s"
+msgstr "Thời gian chơi %s"
+
+msgid "PAUSED"
+msgstr "TẠM DỪNG"
+
+msgid "ESCAPED"
+msgstr "HOÀN THÀNH NHIỆM VỤ"
+
+msgid "CAUGHT\nBack to %s…"
+msgstr "BẠN ĐÃ BỊ BẮT\nQuay lại %s…"
+
+msgid "the entrance"
+msgstr "lối vào"
+
+msgid "Hallway West"
+msgstr "Hành lang phía tây"
+
+msgid "Staff Nook"
+msgstr "Góc trực"
+
+msgid "Study Rooms"
+msgstr "Phòng học"
+
+msgid "Staff Offices"
+msgstr "Văn phòng nhân viên"
+
+msgid "Storage"
+msgstr "Kho"
+
+msgid "Maintenance Bay"
+msgstr "Khu bảo trì"
+
+msgid "Enter the library"
+msgstr "Vào thư viện"
+
+msgid "Go through the doors into the main room."
+msgstr "Đi qua cửa vào phòng chính."
+
+msgid "You're inside the library"
+msgstr "Đã vào thư viện"
+
+msgid "Reach the Restricted Stacks"
+msgstr "Đến khu kệ hạn chế"
+
+msgid "North-west of the main room, through Hallway West."
+msgstr "Qua Hành lang phía tây, đến phía tây bắc phòng chính."
+
+msgid "Restricted Stacks reached"
+msgstr "Đã đến khu kệ hạn chế"
+
+msgid "Take the access card"
+msgstr "Lấy thẻ ra vào"
+
+msgid "It's on the archive desk at the back of the stacks."
+msgstr "Thẻ nằm trên bàn lưu trữ ở cuối khu kệ."
+
+msgid "Access card taken"
+msgstr "Đã lấy thẻ ra vào"
+
+msgid "Reach the exit"
+msgstr "Đến lối thoát"
+
+msgid "North-east: through the back corridor or Hallway East."
+msgstr "Đi về phía đông bắc qua hành lang sau hoặc hành lang phía đông."
+
+msgid "Exit reached"
+msgstr "Đã đến lối thoát"
+
+msgid "Escape through the exit door"
+msgstr "Thoát qua cửa ra"
+
+msgid "Use the door with the access card."
+msgstr "Dùng thẻ ra vào để mở cửa."
+
+msgid "Escaped"
+msgstr "Đã thoát"
+
+msgid "Enter the museum"
+msgstr "Vào bảo tàng"
+
+msgid "Move into the lobby."
+msgstr "Đi vào sảnh."
+
+msgid "Museum lobby reached"
+msgstr "Đã đến sảnh bảo tàng"
+
+msgid "Reach the restricted area"
+msgstr "Đến khu vực hạn chế"
+
+msgid "Cross the exhibition floor to the marked area."
+msgstr "Băng qua khu trưng bày đến vị trí được đánh dấu."
+
+msgid "Restricted area reached"
+msgstr "Đã đến khu vực hạn chế"
+
+msgid "Take the staff access card"
+msgstr "Lấy thẻ nhân viên"
+
+msgid "The card is in the restricted area."
+msgstr "Thẻ nằm trong khu vực hạn chế."
+
+msgid "Staff access card taken"
+msgstr "Đã lấy thẻ nhân viên"
+
+msgid "Reach the main exit"
+msgstr "Đến lối thoát chính"
+
+msgid "Return to the south-west exit area."
+msgstr "Quay về khu cửa ra phía tây nam."
+
+msgid "Main exit reached"
+msgstr "Đã đến lối thoát chính"
+
+msgid "Escape through the main entrance"
+msgstr "Thoát qua cửa chính"
+
+msgid "Exit through the main entrance and press E outside."
+msgstr "Ra ngoài qua cửa chính rồi nhấn E."
+
+msgid "Escaped from the museum"
+msgstr "Đã thoát khỏi bảo tàng"
+
+msgid "Go in through the main entrance."
+msgstr "Đi vào bằng cửa chính."
+
+msgid "Inside. The main doors locked behind you (night lockdown)"
+msgstr "Đã vào trong. Cửa chính đã khóa theo chế độ ban đêm."
+
+msgid "Take a staff access card"
+msgstr "Lấy thẻ nhân viên"
+
+msgid "Staff offices, upper floor: up the main stair (or the stacks stair), through the staff wing."
+msgstr "Lên tầng trên bằng cầu thang chính hoặc cầu thang khu kệ, rồi đi qua khu nhân viên."
+
+msgid "Staff access card taken: staff doors open while you carry it"
+msgstr "Đã lấy thẻ. Bạn có thể mở cửa nhân viên khi mang thẻ."
+
+msgid "Find the tool kit"
+msgstr "Tìm bộ dụng cụ"
+
+msgid "Somewhere in the basement maintenance areas. The west service door in the main stacks leads down."
+msgstr "Tìm trong khu bảo trì tầng hầm. Cửa dịch vụ phía tây khu kệ chính dẫn xuống đó."
+
+msgid "Tool kit found"
+msgstr "Đã tìm thấy bộ dụng cụ"
+
+msgid "Open the archive power panel"
+msgstr "Mở tủ điện kho lưu trữ"
+
+msgid "In the electrical room (east annex). Its cover is screwed shut."
+msgstr "Tủ nằm trong phòng điện khu phía đông. Nắp tủ được bắt vít."
+
+msgid "Panel cover off: the breakers are exposed"
+msgstr "Đã tháo nắp tủ điện. Có thể thao tác với cầu dao."
+
+msgid "Restore power to the vault"
+msgstr "Khôi phục nguồn điện cho kho"
+
+msgid "Set the breakers, then engage MAIN. Facilities pinned up a wiring chart somewhere in the service wing."
+msgstr "Chỉnh cầu dao rồi bật MAIN. Sơ đồ dây điện được ghim đâu đó trong khu dịch vụ."
+
+msgid "The archive vault has power"
+msgstr "Kho lưu trữ đã có điện"
+
+msgid "Open the archive vault"
+msgstr "Mở kho lưu trữ"
+
+msgid "The vault keypad is in the archive (through the Archive Front Gate, upper floor). The head archivist left a reminder of the code."
+msgstr "Bàn phím nằm trong khu lưu trữ, sau cổng trước trên tầng trên. Trưởng bộ phận lưu trữ đã để lại giấy nhắc mã."
+
+msgid "Vault open"
+msgstr "Đã mở kho"
+
+msgid "Retrieve the rare manuscript"
+msgstr "Lấy bản thảo quý"
+
+msgid "On the pedestal inside the vault."
+msgstr "Bản thảo nằm trên bệ trong kho."
+
+msgid "Manuscript retrieved. Now get out: the main entrance, the loading dock or a hidden way"
+msgstr "Đã lấy bản thảo. Hãy thoát qua cửa chính, khu bốc dỡ hoặc lối bí mật."
+
+msgid "Escape with the manuscript"
+msgstr "Mang bản thảo ra ngoài"
+
+msgid "Three ways out, each needing something different: the main entrance (locked down; security has a master badge), the loading dock (its shutter needs power) or a hidden maintenance passage in the basement."
+msgstr "Có ba lối thoát. Cửa chính đang khóa và bảo vệ có thẻ tổng. Cửa cuốn khu bốc dỡ cần điện. Lối bảo trì bí mật nằm ở tầng hầm."
+
+msgid "Unlock the archive back gate (shortcut)"
+msgstr "Mở cổng sau khu lưu trữ để đi tắt"
+
+msgid "East side of the archive hall. It only opens from inside the archive."
+msgstr "Cổng nằm phía đông hành lang lưu trữ và chỉ mở được từ bên trong."
+
+msgid "Back gate open: the staff stair leads down to the loading dock"
+msgstr "Đã mở cổng sau. Cầu thang nhân viên dẫn xuống khu bốc dỡ."
+
+msgid "Drain the storm culvert"
+msgstr "Xả nước trong cống thoát mưa"
+
+msgid "Pump room, basement. The pump room log explains the valves."
+msgstr "Đến phòng bơm ở tầng hầm. Nhật ký phòng bơm hướng dẫn cách chỉnh van."
+
+msgid "Culvert drained: the storm drain is a way out"
+msgstr "Đã xả nước. Có thể thoát qua cống."
+
+msgid "Open the security locker"
+msgstr "Mở tủ bảo vệ"
+
+msgid "Office 1, upper floor. The night rota mentions the combination."
+msgstr "Tủ ở Văn phòng 1 trên tầng trên. Lịch trực đêm có nhắc đến mã."
+
+msgid "Security locker open"
+msgstr "Đã mở tủ bảo vệ"
+
+msgid "Complete the reserve shelf"
+msgstr "Xếp đủ sách lên kệ đặt trước"
+
+msgid "Study 4, ground floor. The reserve slip lists the three missing books; they are out on the return trolleys."
+msgstr "Đến Phòng học 4 ở tầng trệt. Phiếu đặt trước liệt kê ba cuốn còn thiếu. Hãy tìm chúng trên các xe trả sách."
+
+msgid "Reserve shelf complete: the cabinet below it is open"
+msgstr "Đã xếp đủ sách. Tủ bên dưới kệ đã mở."
+
+msgid "Walk into the store"
+msgstr "Vào siêu thị"
+
+msgid "Go through the front doors like any other customer."
+msgstr "Đi qua cửa chính như khách mua hàng bình thường."
+
+msgid "You're inside"
+msgstr "Đã vào trong"
+
+msgid "Get to an exit"
+msgstr "Đến một lối thoát"
+
+msgid "The back door (east wall) or the stock-room door (north wall). Staff will come if a customer sees you."
+msgstr "Đi qua cửa sau ở tường phía đông hoặc cửa kho ở tường phía bắc. Nhân viên sẽ đến nếu khách nhìn thấy bạn."
+
+msgid "Slip out"
+msgstr "Lẻn ra ngoài"
+
+msgid "Walk out through the open exit."
+msgstr "Đi ra qua lối thoát đang mở."
+
+msgid "Escaped with the goods"
+msgstr "Đã thoát cùng hàng hóa"
+
+msgid "New optional objective: %s"
+msgstr "Mục tiêu phụ mới · %s"
+
+msgid "(optional) "
+msgstr "(phụ) "
+
+msgid "Master volume: %d %%"
+msgstr "Âm lượng tổng · %d %%"
+
+msgid "Master volume: muted"
+msgstr "Âm lượng tổng · Đã tắt"
+
+msgid "Sound captions: %s"
+msgstr "Phụ đề âm thanh · %s"
+
+msgid "On"
+msgstr "Bật"
+
+msgid "Off"
+msgstr "Tắt"
+
+msgid "SETTINGS"
+msgstr "CÀI ĐẶT"
+
+msgid "Interface size"
+msgstr "Kích thước giao diện"
+
+msgid "Mission objectives %d/%d complete · optional %d/%d"
+msgstr "Mục tiêu chính %d/%d · Tùy chọn %d/%d"
+
+msgid "Optional: %s"
+msgstr "Đã làm thêm · %s"
+
+msgid "Escape route: %s"
+msgstr "Đường thoát · %s"
+
+msgid "Objectives %d/%d complete"
+msgstr "Hoàn thành %d/%d mục tiêu"
+
+msgid "Main entrance"
+msgstr "Cửa chính"
+
+msgid "Loading dock"
+msgstr "Bến hàng"
+
+msgid "Hidden maintenance passage"
+msgstr "Lối bảo trì bí mật"
+
+msgid "Storm drain"
+msgstr "Cống thoát nước"
+
+msgid "You got out with the rare manuscript."
+msgstr "Bạn đã mang bản thảo quý ra khỏi thư viện."
+
+msgid "You slipped out of the store with all three items."
+msgstr "Bạn đã rời siêu thị với đủ ba món hàng."
+
+msgid "SAFE"
+msgstr "AN TOÀN"
+
+msgid "HIDDEN"
+msgstr "ĐANG NẤP"
+
+msgid "SUSPICIOUS — guard is investigating"
+msgstr "NGHI NGỜ · Bảo vệ đang kiểm tra"
+
+msgid "DETECTED — being seen"
+msgstr "BỊ PHÁT HIỆN"
+
+msgid "DETECTED — break line of sight!"
+msgstr "ĐANG BỊ TRUY ĐUỔI · Tìm chỗ nấp!"
+
+msgid "ALARM — guards are on their way"
+msgstr "BÁO ĐỘNG · Bảo vệ đang đến"
+
+msgid "SILENT"
+msgstr "IM LẶNG"
+
+msgid "QUIET"
+msgstr "NHỎ"
+
+msgid "NORMAL"
+msgstr "VỪA"
+
+msgid "LOUD"
+msgstr "LỚN"
+
+msgid "Footsteps"
+msgstr "Tiếng bước chân"
+
+msgid "Guard shouts: you've been spotted!"
+msgstr "Bảo vệ hô lớn! Bạn đã bị phát hiện!"
+
+msgid "A guard notices you"
+msgstr "Bảo vệ đã chú ý đến bạn"
+
+msgid "ALARM ringing"
+msgstr "Chuông báo động"
+
+msgid "Breaker clunk"
+msgstr "Tiếng cầu dao"
+
+msgid "Glass smashes"
+msgstr "Tiếng kính vỡ"
+
+msgid "Heavy thud"
+msgstr "Tiếng va đập mạnh"
+
+msgid "Something crashes"
+msgstr "Tiếng đổ vỡ"
+
+msgid "Shutter rattles up"
+msgstr "Tiếng cửa cuốn mở"
+
+msgid "Badge reader beeps"
+msgstr "Tiếng máy quét thẻ"
+
+msgid "Door bolts bang open"
+msgstr "Tiếng chốt cửa bật mở"
+
+msgid "Pump stalls with a bang"
+msgstr "Máy bơm kêu lớn rồi dừng"
+
+msgid "Keypad buzzes"
+msgstr "Bàn phím kêu bíp"
+
+msgid "You're out of breath"
+msgstr "Bạn đã hết sức"
+
+msgid "Tool kit"
+msgstr "Bộ dụng cụ"
+
+msgid "Staff access card"
+msgstr "Thẻ nhân viên"
+
+msgid "Security master badge"
+msgstr "Thẻ tổng"
+
+msgid "Reserve book 523.8"
+msgstr "Sách 523.8"
+
+msgid "Reserve book 823.8"
+msgstr "Sách 823.8"
+
+msgid "Reserve book 942.1"
+msgstr "Sách 942.1"
+
+msgid "Dock release key"
+msgstr "Chìa cửa cuốn"
+
+msgid "Glass bottle"
+msgstr "Chai thủy tinh"
+
+msgid "Heavy hardback"
+msgstr "Sách bìa cứng"
+
+msgid "Locked. Use the back door or the stock room."
+msgstr "Cửa đã khóa. Hãy đi cửa sau hoặc cửa kho."
+
+msgid "Front doors locked! Use the back door or the stock room."
+msgstr "Cửa chính đã khóa! Hãy đi cửa sau hoặc cửa kho."
+
+msgid "Premium saffron tin"
+msgstr "Hộp nhụy hoa nghệ tây"
+
+msgid "Aged whisky bottle"
+msgstr "Chai whisky lâu năm"
+
+msgid "Box of cigars"
+msgstr "Hộp xì gà"
+
+msgid "Imported baby formula"
+msgstr "Sữa bột nhập khẩu"
+
+msgid "Jar of caviar"
+msgstr "Hũ trứng cá muối"
+
+msgid "Staff card"
+msgstr "Thẻ nhân viên"
+
+msgid "Safe code"
+msgstr "Mã két"
+
+msgid "Manager's safe"
+msgstr "Két của quản lý"
+
+msgid "Manager's memo"
+msgstr "Ghi chú của quản lý"
+
+msgid "Nobody suspects you yet"
+msgstr "Chưa ai nghi ngờ bạn"
+
+msgid "Staff are watching (cameras off)"
+msgstr "Nhân viên để ý bạn · Camera tắt"
+
+msgid "Staff and cameras are watching"
+msgstr "Nhân viên và camera đang theo dõi"
+
+msgid "Card"
+msgstr "Thẻ"
+
+msgid "Code"
+msgstr "Mã"
+
+msgid "Open"
+msgstr "Mở"
+
+msgid "Silent"
+msgstr "Im lặng"
+
+msgid "Quiet"
+msgstr "Nhỏ"
+
+msgid "Audible"
+msgstr "Vừa"
+
+msgid "Loud!"
+msgstr "Lớn!"
+
+msgid "Open Door"
+msgstr "Mở cửa"
+
+msgid "Hide"
+msgstr "Ẩn nấp"
+
+msgid "Exit Hiding"
+msgstr "Rời chỗ nấp"
+
+msgid "Take the museum access card"
+msgstr "Lấy thẻ bảo tàng"
+
+msgid "Take the Terpsichore statue"
+msgstr "Lấy tượng Terpsichore"
+
+msgid "Staff Only / Archive is locked"
+msgstr "Khu lưu trữ đã khóa"
+
+msgid "RESTRICTED ARCHIVE"
+msgstr "KHO LƯU TRỮ"
+
+msgid "WELCOME TO THE MUSEUM MAP"
+msgstr "CHÀO MỪNG ĐẾN BẢO TÀNG"
+
+msgid "Good luck with completing the task."
+msgstr "Chúc bạn hoàn thành nhiệm vụ!"
+
+msgid "TERPSICHORE STATUE\nPRESS E TO TAKE"
+msgstr "TƯỢNG TERPSICHORE\nNHẤN E ĐỂ LẤY"
+
+msgid "Escape"
+msgstr "Thoát ra"
+
+msgid "Access card (not yet)"
+msgstr "Chưa thể lấy thẻ"
+
+msgid "Exit locked (access card needed)"
+msgstr "Cần thẻ để mở cửa thoát"
+
+msgid "The exit is locked. You need the access card."
+msgstr "Cửa thoát đã khóa. Bạn cần thẻ ra vào."
+
+msgid "Staff access card (not yet)"
+msgstr "Chưa thể lấy thẻ nhân viên"
+
+msgid "Take the rare manuscript"
+msgstr "Lấy bản thảo quý"
+
+msgid "Work the hidden latch (maintenance panel)"
+msgstr "Mở chốt ẩn ở tấm ốp"
+
+msgid "Night security rota"
+msgstr "Lịch trực đêm"
+
+msgid "Patrol notes"
+msgstr "Ghi chú tuần tra"
+
+msgid "Wiring chart"
+msgstr "Sơ đồ điện"
+
+msgid "Electrical room notice"
+msgstr "Thông báo phòng điện"
+
+msgid "Pump room log"
+msgstr "Nhật ký phòng bơm"
+
+msgid "Culvert access plan"
+msgstr "Sơ đồ lối vào cống"
+
+msgid "Cornerstone"
+msgstr "Đá khắc năm thành lập"
+
+msgid "Archivist's memo"
+msgstr "Ghi chú của thủ thư"
+
+msgid "Facilities memo"
+msgstr "Ghi chú bảo trì"
+
+msgid "Reserve slip"
+msgstr "Phiếu đặt trước"
+
+msgid "Night log, pump room.\nThe culvert floods every storm, and the storm drain grate jams shut until it is pumped dry.\nTo drain it: free the crank first (it seizes; use the tool kit), open the two outer valves, keep the middle valve SHUT, then pull START. Any other setting stalls the pump with a bang you can hear upstairs.\n— Facilities, night shift"
+msgstr "Nhật ký ca đêm · Phòng bơm\nMưa lớn làm ngập cống và kẹt song chắn. Phải bơm cạn nước trước.\nDùng bộ dụng cụ gỡ tay quay, mở hai van ngoài, đóng van giữa rồi kéo cần khởi động. Nếu chỉnh sai, máy bơm sẽ kêu lớn đến mức tầng trên cũng nghe thấy.\n— Tổ bảo trì ca đêm"
+
+msgid "NOTICE TO STAFF\nThe archive sub-panel is behind the screwed-on cover (the tool kit is in the maintenance bay downstairs).\nThe wiring chart is pinned up in Book Processing. A wrong breaker setting trips the main, loudly.\n— Library facilities"
+msgstr "THÔNG BÁO CHO NHÂN VIÊN\nBảng điện kho lưu trữ ở sau nắp bắt vít. Bộ dụng cụ nằm trong khu bảo trì dưới tầng hầm.\nSơ đồ điện được ghim ở phòng xử lý sách. Chỉnh sai sẽ khiến cầu dao tổng nhảy rất lớn.\n— Tổ bảo trì thư viện"
+
+msgid "WIRING CHART · ARCHIVE SUB-PANEL (electrical room)\nA3 VAULT LOCK feeds the vault keypad. It only holds while A4 SECURITY GRID is live (the lock reports to security).\nA1 ARCHIVE LIGHTS shares A3's feed: with A1 off, the vault lock browns out.\nA2 SUMP PUMP: never energise A2 from this panel while the basement is wet. It trips the main.\nSet the breakers first, then engage MAIN.\n— Facilities"
+msgstr "SƠ ĐỒ ĐIỆN · KHO LƯU TRỮ\nA3 cấp điện cho bàn phím khóa kho. Khóa chỉ hoạt động khi lưới an ninh A4 có điện.\nĐèn kho A1 dùng chung nguồn với A3. Tắt A1 sẽ làm khóa sụt áp.\nKhông cấp điện cho bơm A2 từ bảng này khi tầng hầm còn ướt vì sẽ làm nhảy cầu dao tổng.\nChỉnh các cầu dao nhánh trước, sau đó bật cầu dao tổng."
+
+msgid "MEMO · Head archivist\nAfter the audit, security reset the vault keypad. The new code is the year this library was founded, with its digits in reverse order.\nThe year is on the cornerstone in the lobby if you forget it. Do not write the code itself down anywhere!\n— M. Ortega"
+msgstr "GHI CHÚ CỦA TRƯỞNG KHO\nSau đợt kiểm kê, bảo vệ đã đổi mã khóa kho. Mã mới là năm thành lập thư viện, viết theo thứ tự ngược lại.\nNếu quên, xem phiến đá ghi năm thành lập ở sảnh. Đừng ghi mã ra giấy!\n— M. Ortega"
+
+msgid "A stone set into the lobby wall: Campus Library, founded 1962."
+msgstr "Phiến đá trên tường sảnh ghi Thư viện Campus, thành lập năm 1962."
+
+msgid "NIGHT SECURITY ROTA\nOkoro: 21:00\nLindqvist: 03:00\nBrand: 06:00\nSecurity locker (Office 1): the combination is the last digit of each start hour, in rota order."
+msgstr "LỊCH TRỰC ĐÊM\nOkoro: 21:00\nLindqvist: 03:00\nBrand: 06:00\nTủ bảo vệ ở Văn phòng 1. Ghép chữ số cuối của giờ bắt đầu mỗi ca theo thứ tự trên để lấy mã."
+
+msgid "PATROL NOTES (security locker)\nEvery guard keeps to a fixed loop and stops briefly at its corners: wait for the pause, then move.\nOne guard walks the whole basement tunnel. An alarm draws whoever hears it to the spot. Be somewhere else by then.\nThe master badge in this locker overrides the night lockdown at the main entrance reader. The override takes a few seconds and the lobby camera watches the reader.\n— Night shift"
+msgstr "GHI CHÚ TUẦN TRA\nBảo vệ đi theo vòng cố định và dừng ở các góc. Hãy chờ họ dừng rồi di chuyển.\nMột người đi dọc đường hầm. Ai nghe báo động cũng sẽ đến kiểm tra nên hãy rời đi ngay.\nThẻ tổng trong tủ này có thể mở khóa ban đêm ở máy quét sảnh chính. Quá trình này mất vài giây và camera đang hướng vào máy quét.\n— Ca đêm"
+
+msgid "RESERVE COLLECTION · STUDY 4\nNot back on the reserve shelf (east wall):\n  523.8 STA  Stars and How to Find Them\n  823.8 DIC  Selected Novels, vol. 2\n  942.1 LON  A History of the City\nStaff: they are out on the return trolleys. Each goes back in its own gap; the gaps are marked with their call numbers. The reserve cabinet opens when the shelf is complete."
+msgstr "SÁCH ĐẶT TRƯỚC · PHÒNG HỌC 4\nKệ ở tường phía đông còn thiếu\n  523.8 STA  Stars and How to Find Them\n  823.8 DIC  Selected Novels, vol. 2\n  942.1 LON  A History of the City\nSách ở các xe trả sách. Hãy đặt từng cuốn vào đúng ô có mã tương ứng. Đủ bộ thì tủ bên dưới sẽ mở."
+
+msgid "MEMO · Facilities\nThe spare manual release key for the loading dock shutter is now kept in the reserve cabinet in Study 4 (ground floor), so it can't walk off again. With it the shutter can be cranked up by hand, power or no power.\nThe cabinet only opens once the reserve shelf above it is complete, and three reserve books are still out on the return trolleys."
+msgstr "GHI CHÚ BẢO TRÌ\nChìa dự phòng mở cửa cuốn bến hàng nằm ở tủ sách đặt trước trong Phòng học 4 tầng trệt. Dùng chìa để quay cửa bằng tay ngay cả khi mất điện.\nTủ chỉ mở khi kệ bên trên đủ sách. Còn ba cuốn trên xe trả sách."
+
+msgid "FACILITIES · CULVERT ACCESS\nAfter the 2019 flood the culvert access opposite the pump room door was boarded over with a false wall panel. Its latch still works: press the panel's right-hand edge.\nBeyond it the storm drain runs out under the grounds, but the grate at its end jams while the culvert is flooded. Pump it dry first.\n— Facilities"
+msgstr "LỐI VÀO CỐNG\nSau trận lụt năm 2019, lối vào đối diện phòng bơm đã bị che bằng tấm ốp giả. Chốt vẫn hoạt động. Hãy nhấn vào mép phải của tấm ốp.\nPhía sau là cống thoát nước dẫn ra ngoài. Khi cống ngập, song chắn cuối đường sẽ bị kẹt. Bơm cạn nước trước.\n— Tổ bảo trì"
+
+msgid "Master badge"
+msgstr "Thẻ tổng"
+
+msgid "Dock power"
+msgstr "Điện bến hàng"
+
+msgid "Dock shutter control"
+msgstr "Điều khiển cửa cuốn"
+
+msgid "Shutter release"
+msgstr "Chốt cửa cuốn"
+
+msgid "Electrical room"
+msgstr "Phòng điện"
+
+msgid "Locked down at night. Security can override it at the lobby badge reader with the master badge; the override takes a few seconds."
+msgstr "Cửa khóa ban đêm. Dùng thẻ tổng tại máy quét ở sảnh và chờ vài giây."
+
+msgid "Kept in the Office 1 security locker."
+msgstr "Nằm trong tủ bảo vệ ở Văn phòng 1."
+
+msgid "Its shutter needs power."
+msgstr "Cửa cuốn cần điện."
+
+msgid "The shutter runs on the SERVICE EXIT circuit (electrical room)."
+msgstr "Cửa cuốn dùng mạch lối dịch vụ ở phòng điện."
+
+msgid "The control box beside the dock door opens the shutter."
+msgstr "Mở cửa cuốn bằng hộp điều khiển cạnh cửa bến hàng."
+
+msgid "The shutter release beside the dock door is jammed: it needs the tool kit."
+msgstr "Chốt cạnh cửa bến hàng bị kẹt. Cần bộ dụng cụ để gỡ."
+
+msgid "Switches for SURVEILLANCE and SERVICE EXIT; the ARCHIVE breakers are behind the panel cover."
+msgstr "Có công tắc giám sát và lối dịch vụ. Cầu dao kho lưu trữ nằm sau nắp bảng điện."
+
+msgid "manuscript"
+msgstr "bản thảo"
+
+msgid "master badge"
+msgstr "thẻ tổng"
+
+msgid "master badge (Office 1 locker)"
+msgstr "thẻ tổng (tủ ở Văn phòng 1)"
+
+msgid "override at the lobby reader"
+msgstr "quét thẻ ở sảnh"
+
+msgid "SERVICE EXIT power"
+msgstr "điện lối dịch vụ"
+
+msgid "shutter power"
+msgstr "điện cửa cuốn"
+
+msgid "SERVICE EXIT power or the dock release key"
+msgstr "điện lối dịch vụ hoặc chìa cửa cuốn"
+
+msgid "shutter power or the dock release key"
+msgstr "điện hoặc chìa cửa cuốn"
+
+msgid "free the release (tool kit)"
+msgstr "gỡ chốt bằng bộ dụng cụ"
+
+msgid "OPEN on the shutter control"
+msgstr "nhấn nút mở cửa cuốn"
+
+msgid "open the false panel (tunnel)"
+msgstr "mở tấm ốp trong hầm"
+
+msgid "drain the culvert (pump room)"
+msgstr "xả cống ở phòng bơm"
+
+msgid "Archive"
+msgstr "Kho lưu trữ"
+
+msgid "Cameras"
+msgstr "Camera"
+
+msgid "Service exit"
+msgstr "Lối dịch vụ"
+
+msgid "ON"
+msgstr "BẬT"
+
+msgid "OFF"
+msgstr "TẮT"
+
+msgid "SHUT"
+msgstr "ĐÓNG"
+
+msgid "OPEN"
+msgstr "MỞ"
+
+msgid "LOCKDOWN"
+msgstr "ĐÃ KHÓA"
+
+msgid "CHECKPOINT"
+msgstr "ĐIỂM LƯU"
+
+msgid "NO POWER"
+msgstr "MẤT ĐIỆN"
+
+msgid "POWER"
+msgstr "NGUỒN"
+
+msgid "LOCKED · ACCESS CARD"
+msgstr "KHÓA · CẦN THẺ"
+
+msgid "EXIT · TAKE ALL 3 ITEMS FIRST"
+msgstr "LỐI RA · CẦN ĐỦ 3 MÓN"
+
+msgid "DOCK · OPEN"
+msgstr "BẾN HÀNG · ĐÃ MỞ"
+
+msgid "MAIN ENTRANCE · OPEN"
+msgstr "CỬA CHÍNH · ĐÃ MỞ"
+
+msgid "MAIN ENTRANCE · NIGHT LOCKDOWN"
+msgstr "CỬA CHÍNH · KHÓA BAN ĐÊM"
+
+msgid "STORM DRAIN · GRATE JAMMED"
+msgstr "CỐNG · KẸT SONG CHẮN"
+
+msgid "SEALED · STAFF EXIT"
+msgstr "KHÓA · LỐI NHÂN VIÊN"
+
+msgid "SHUTTER · NO POWER"
+msgstr "CỬA CUỐN · MẤT ĐIỆN"
+
+msgid "EXIT"
+msgstr "LỐI RA"
+
+msgid "EXIT ←"
+msgstr "LỐI RA ←"
+
+msgid "EXIT →"
+msgstr "LỐI RA →"
+
+msgid "MAIN LIBRARY"
+msgstr "THƯ VIỆN"
+
+msgid "MAIN LIBRARY ROOM"
+msgstr "PHÒNG CHÍNH"
+
+msgid "ENTRANCE"
+msgstr "LỐI VÀO"
+
+msgid "HALLWAY WEST"
+msgstr "HÀNH LANG TÂY"
+
+msgid "HALLWAY EAST"
+msgstr "HÀNH LANG ĐÔNG"
+
+msgid "RESTRICTED STACKS"
+msgstr "KHU KỆ HẠN CHẾ"
+
+msgid "STAFF NOOK"
+msgstr "GÓC TRỰC"
+
+msgid "BACK CORRIDOR"
+msgstr "HÀNH LANG SAU"
+
+msgid "HALLWAY WEST · STACKS"
+msgstr "HÀNH LANG TÂY · KỆ SÁCH"
+
+msgid "RESTRICTED · STAFF ONLY"
+msgstr "CHỈ DÀNH CHO NHÂN VIÊN"
+
+msgid "ACCESS CARD"
+msgstr "THẺ RA VÀO"
+
+msgid "STAFF ROOM"
+msgstr "PHÒNG NHÂN VIÊN"
+
+msgid "RARE MANUSCRIPT"
+msgstr "BẢN THẢO QUÝ"
+
+msgid "ARCHIVE"
+msgstr "KHO LƯU TRỮ"
+
+msgid "OFFICE 1"
+msgstr "VĂN PHÒNG 1"
+
+msgid "OFFICE 2"
+msgstr "VĂN PHÒNG 2"
+
+msgid "OFFICE 3"
+msgstr "VĂN PHÒNG 3"
+
+msgid "A1 ARCHIVE LIGHTS"
+msgstr "A1 ĐÈN KHO"
+
+msgid "A2 SUMP PUMP"
+msgstr "A2 BƠM NƯỚC"
+
+msgid "A3 VAULT LOCK"
+msgstr "A3 KHÓA KHO"
+
+msgid "A4 SECURITY GRID"
+msgstr "A4 AN NINH"
+
+msgid "MAIN SWITCH"
+msgstr "CẦU DAO TỔNG"
+
+msgid "MAIN"
+msgstr "TỔNG"
+
+msgid "ENTER"
+msgstr "NHẬP"
+
+msgid "SURVEILLANCE"
+msgstr "GIÁM SÁT"
+
+msgid "SERVICE EXIT"
+msgstr "LỐI DỊCH VỤ"
+
+msgid "PUMP START"
+msgstr "CHẠY BƠM"
+
+msgid "RUN"
+msgstr "CHẠY"
+
+msgid "STALL"
+msgstr "KẸT"
+
+msgid "SHUTTER"
+msgstr "CỬA CUỐN"
+
+msgid "VALVE 1"
+msgstr "VAN 1"
+
+msgid "VALVE 2"
+msgstr "VAN 2"
+
+msgid "VALVE 3"
+msgstr "VAN 3"
+
+msgid "CAMERAS"
+msgstr "CAMERA"
+
+msgid "Front doors"
+msgstr "Cửa chính"
+
+msgid "Front doors · locked for the night"
+msgstr "Cửa chính · Khóa ban đêm"
+
+msgid "The front doors are locked for the night."
+msgstr "Cửa chính đã khóa ban đêm."
+
+msgid "Gallery doors"
+msgstr "Cửa phòng tranh"
+
+msgid "Lobby Staff Door"
+msgstr "Cửa nhân viên ở sảnh"
+
+msgid "Staff Door"
+msgstr "Cửa nhân viên"
+
+msgid "Archive Front Gate"
+msgstr "Cổng trước kho lưu trữ"
+
+msgid "Archive Back Gate"
+msgstr "Cổng sau kho lưu trữ"
+
+msgid "Electrical Room Door"
+msgstr "Cửa phòng điện"
+
+msgid "Maintenance Panel"
+msgstr "Tấm ốp bảo trì"
+
+msgid "Manager's office"
+msgstr "Phòng quản lý"
+
+msgid "Museum exit"
+msgstr "Cửa thoát bảo tàng"
+
+msgid "museum staff door"
+msgstr "Cửa nhân viên bảo tàng"
+
+msgid "Service Shortcut"
+msgstr "Lối tắt dịch vụ"
+
+msgid "Vault Door"
+msgstr "Cửa kho bảo mật"
+
+msgid "Back door"
+msgstr "Cửa sau"
+
+msgid "Stock-room door"
+msgstr "Cửa kho"
+
+msgid "stock-room door"
+msgstr "cửa kho"
+
+msgid "Badge reader"
+msgstr "Máy quét thẻ"
+
+msgid "Badge reader · lockdown lifted"
+msgstr "Máy quét thẻ · Đã mở khóa"
+
+msgid "Badge reader · security master badge needed"
+msgstr "Máy quét thẻ · Cần thẻ tổng"
+
+msgid "BADGE READER · NIGHT LOCKDOWN"
+msgstr "MÁY QUÉT THẺ · KHÓA BAN ĐÊM"
+
+msgid "Safe"
+msgstr "Két sắt"
+
+msgid "Vault keypad"
+msgstr "Bàn phím kho"
+
+msgid "Security locker"
+msgstr "Tủ bảo vệ"
+
+msgid "Dock shutter release"
+msgstr "Chốt cửa cuốn"
+
+msgid "Electrical panel cover"
+msgstr "Nắp bảng điện"
+
+msgid "Pump crank"
+msgstr "Tay quay máy bơm"
+
+msgid "Electrical room shelf"
+msgstr "Kệ phòng điện"
+
+msgid "Maintenance shelf"
+msgstr "Kệ bảo trì"
+
+msgid "Study 4 shelf"
+msgstr "Kệ phòng học 4"
+
+msgid "Storage shelf"
+msgstr "Kệ cất đồ"
+
+msgid "CAMERAS power"
+msgstr "Nguồn camera"
+
+msgid "SURVEILLANCE power"
+msgstr "Nguồn giám sát"
+
+msgid "Staff Only"
+msgstr "Khu nhân viên"
+
+msgid "museum access card"
+msgstr "thẻ bảo tàng"
+
+msgid "staff access card"
+msgstr "thẻ nhân viên"
+
+msgid "hidden latch"
+msgstr "chốt ẩn"
+
+msgid "vault code"
+msgstr "mã kho"
+
+msgid "tool kit"
+msgstr "bộ dụng cụ"
+
+msgid "security master badge"
+msgstr "thẻ tổng"
+
+msgid "no power"
+msgstr "mất điện"
+
+msgid "power on"
+msgstr "đã có điện"
+
+msgid "behind the panel cover"
+msgstr "sau nắp bảng điện"
+
+msgid "unlocked"
+msgstr "đã mở khóa"
+
+msgid "culvert drained"
+msgstr "đã xả cống"
+
+msgid "the crank is seized"
+msgstr "tay quay bị kẹt"
+
+msgid "free the jammed release"
+msgstr "gỡ chốt bị kẹt"
+
+msgid "free the seized crank"
+msgstr "gỡ tay quay"
+
+msgid "unscrew the cover"
+msgstr "tháo vít nắp bảng"
+
+msgid "engage the main switch"
+msgstr "bật cầu dao tổng"
+
+msgid "enter the code"
+msgstr "xác nhận mã"
+
+msgid "pull the start lever"
+msgstr "kéo cần khởi động"
+
+msgid "open the loading dock shutter"
+msgstr "mở cửa cuốn bến hàng"
+
+msgid "Dial 1"
+msgstr "Số 1"
+
+msgid "Dial 2"
+msgstr "Số 2"
+
+msgid "Dial 3"
+msgstr "Số 3"
+
+msgid "Dial 4"
+msgstr "Số 4"
+
+msgid "Rare manuscript (not yet)"
+msgstr "Chưa thể lấy bản thảo"
+
+msgid "Shelf item (not yet)"
+msgstr "Chưa thể lấy món hàng"
+
+msgid "Loading dock exit (shutter down)"
+msgstr "Lối bến hàng · Cửa cuốn đang đóng"
+
+msgid "Main entrance (night lockdown)"
+msgstr "Cửa chính · Khóa ban đêm"
+
+msgid "Storm drain (blocked)"
+msgstr "Cống thoát nước · Bị chặn"
+
+msgid "Hands full. Throw a bottle or a book (F) to free a slot."
+msgstr "Túi đầy. Nhấn F để ném chai hoặc sách."
+
+msgid "You aren't carrying anything."
+msgstr "Bạn chưa mang gì."
+
+msgid "Nowhere to throw it there. Aim at the floor further away."
+msgstr "Không thể ném ở đó. Hãy nhắm xuống sàn xa hơn."
+
+msgid "The exit is locked."
+msgstr "Cửa thoát đã khóa."
+
+msgid "The exit has no power."
+msgstr "Cửa thoát mất điện."
+
+msgid "This way out is still blocked."
+msgstr "Lối này vẫn bị chặn."
+
+msgid "This way out won't open yet."
+msgstr "Chưa thể mở lối này."
+
+msgid "You can't leave without the rare manuscript."
+msgstr "Cần lấy bản thảo quý trước khi rời đi."
+
+msgid "The main entrance is under the night lockdown. Override it at the badge reader (security master badge)."
+msgstr "Cửa chính khóa ban đêm. Dùng thẻ tổng tại máy quét."
+
+msgid "The dock shutter is down. Free its release (tool kit), then press OPEN on the shutter control."
+msgstr "Dùng bộ dụng cụ gỡ chốt rồi nhấn nút mở cửa cuốn."
+
+msgid "The grate is jammed shut while the culvert is flooded."
+msgstr "Cống còn ngập nước nên song chắn bị kẹt."
+
+msgid "The dock shutter has no power: switch SERVICE EXIT on in the electrical room."
+msgstr "Bật điện lối dịch vụ trong phòng điện để mở cửa cuốn."
+
+msgid "Power restored: the archive vault has power."
+msgstr "Đã cấp điện cho kho lưu trữ."
+
+msgid "The main breaker tripped: that circuit setting is wrong. The breakers dropped back to OFF."
+msgstr "Sai mạch. Cầu dao tổng đã nhảy, các nhánh đều tắt."
+
+msgid "The pump drains the culvert. The storm drain grate is clear."
+msgstr "Đã bơm cạn cống. Song chắn đã mở."
+
+msgid "The pump stalls with a loud bang: wrong valve setting."
+msgstr "Chỉnh sai van! Máy bơm kêu lớn rồi dừng."
+
+msgid "The lockdown is already lifted: the main entrance is open."
+msgstr "Đã mở khóa. Cửa chính đang mở."
+
+msgid "Override interrupted: you left the reader. Start again."
+msgstr "Bạn đã rời máy quét. Hãy quét lại."
+
+msgid "Lockdown lifted: the main entrance is open."
+msgstr "Đã mở khóa cửa chính."
+
+msgid "The shutter is already open."
+msgstr "Cửa cuốn đã mở."
+
+msgid "Dock shutter: no power. SERVICE EXIT is off (electrical room)."
+msgstr "Cửa cuốn mất điện. Bật mạch lối dịch vụ trong phòng điện."
+
+msgid "Dock shutter: the release beside the door is jammed. Free it with the tool kit."
+msgstr "Chốt cửa cuốn bị kẹt. Dùng bộ dụng cụ để gỡ."
+
+msgid "You crank the shutter up by hand with the dock release key: the loading dock is clear."
+msgstr "Đã dùng chìa mở cửa cuốn bằng tay. Bến hàng đã thông."
+
+msgid "Shutter open: the loading dock is clear."
+msgstr "Cửa cuốn đã mở. Có thể thoát qua bến hàng."
+
+msgid "Service ON: dock powered. Security rebooted: cameras ON, switch locked 30 s."
+msgstr "Bến hàng có điện. Camera bật lại. Công tắc bị khóa 30 giây."
+
+msgid "Service power ON: the loading dock shutter has power."
+msgstr "Đã cấp điện cho cửa cuốn bến hàng."
+
+msgid "Service power OFF: the loading dock shutter is dead."
+msgstr "Đã ngắt điện cửa cuốn bến hàng."
+
+msgid "Surveillance power OFF: the cameras go dark. The guards are not affected."
+msgstr "Đã tắt camera. Bảo vệ vẫn tuần tra."
+
+msgid "Surveillance power ON: the cameras are watching again."
+msgstr "Camera đã hoạt động trở lại."
+
+msgid "Cameras off: the lenses went dark."
+msgstr "Đã tắt camera."
+
+msgid "Cameras back on."
+msgstr "Đã bật lại camera."
+
+msgid "BREAKER PANEL\nPOWER ON"
+msgstr "BẢNG ĐIỆN\nĐÃ CÓ ĐIỆN"
+
+msgid "BREAKER PANEL\nCOVER SCREWED SHUT"
+msgstr "BẢNG ĐIỆN\nNẮP BẮT VÍT"
+
+msgid "BREAKER PANEL\nSET BREAKERS · ENGAGE MAIN"
+msgstr "BẢNG ĐIỆN\nCHỈNH NHÁNH RỒI BẬT TỔNG"
+
+msgid "PUMP RUNNING\nCULVERT DRAINED"
+msgstr "BƠM ĐANG CHẠY\nĐÃ XẢ CỐNG"
+
+msgid "PUMP OFF\nCRANK SEIZED"
+msgstr "BƠM TẮT\nKẸT TAY QUAY"
+
+msgid "PUMP STALLED\nCHECK VALVES"
+msgstr "BƠM DỪNG\nKIỂM TRA VAN"
+
+msgid "PUMP READY\nSET VALVES · START"
+msgstr "BƠM SẴN SÀNG\nCHỈNH VAN RỒI KHỞI ĐỘNG"
+
+msgid "SHUTTER · OPEN"
+msgstr "CỬA CUỐN · ĐÃ MỞ"
+
+msgid "SHUTTER · NO POWER\nMANUAL KEY READY"
+msgstr "CỬA CUỐN · MẤT ĐIỆN\nCÓ CHÌA DỰ PHÒNG"
+
+msgid "SHUTTER · RELEASE JAMMED"
+msgstr "CỬA CUỐN · KẸT CHỐT"
+
+msgid "SHUTTER · READY"
+msgstr "CỬA CUỐN · SẴN SÀNG"
+
+msgid "All 3 items taken"
+msgstr "Đã lấy đủ 3 món hàng"
+
+msgid "Take the %s"
+msgstr "Lấy %s"
+
+msgid "Open the %s"
+msgstr "Mở %s"
+
+msgid "Close the %s"
+msgstr "Đóng %s"
+
+msgid "Swap the %s for the %s"
+msgstr "Đổi %s lấy %s"
+
+msgid "Swapped the %s for the %s"
+msgstr "Đã đổi %s lấy %s"
+
+msgid "Leave the %s here (%s/%s stored)"
+msgstr "Cất %s tại đây (%s/%s)"
+
+msgid "%s · %s/%s stored · you carry nothing"
+msgstr "%s · Đã cất %s/%s · Túi trống"
+
+msgid "%s · full"
+msgstr "%s · Đã đầy"
+
+msgid "%s is full."
+msgstr "%s đã đầy."
+
+msgid "%s left on the %s"
+msgstr "Đã đặt %s lên %s"
+
+msgid "%s taken"
+msgstr "Đã lấy %s"
+
+msgid "%s opened"
+msgstr "Đã mở %s"
+
+msgid "%s (can't carry it)"
+msgstr "Không thể mang %s"
+
+msgid "%s · hands full (%s/%s)"
+msgstr "%s · Túi đầy (%s/%s)"
+
+msgid "Hands full (%s/%s). Leave something at a storage shelf, or throw a distraction."
+msgstr "Túi đầy (%s/%s). Cất đồ lên kệ hoặc ném vật gây tiếng động."
+
+msgid "Nothing in slot %s."
+msgstr "Ô %s đang trống."
+
+msgid "%s: look at a marked mechanism and press E to use it."
+msgstr "%s · Nhìn vào thiết bị có đánh dấu và nhấn E."
+
+msgid "%s: walk up to a staff door and press E."
+msgstr "%s · Đến cửa nhân viên và nhấn E."
+
+msgid "Read the %s again (in your journal)"
+msgstr "Đọc lại %s trong nhật ký"
+
+msgid "Read the %s"
+msgstr "Đọc %s"
+
+msgid "Examine the %s again (in your journal)"
+msgstr "Xem lại %s trong nhật ký"
+
+msgid "Examine the %s"
+msgstr "Xem %s"
+
+msgid "Added to your journal: %s  [J]"
+msgstr "Đã lưu vào nhật ký · %s [J]"
+
+msgid "Checkpoint reached: %s"
+msgstr "Đã lưu tại %s"
+
+msgid "%s · locked (%s needed)"
+msgstr "%s · Cần %s"
+
+msgid "%s · locked from this side"
+msgstr "%s · Khóa từ phía bên kia"
+
+msgid "%s is locked. You need the %s."
+msgstr "%s đã khóa. Cần %s."
+
+msgid "%s only opens from the other side."
+msgstr "%s chỉ mở được từ phía bên kia."
+
+msgid "%s: walk out to escape"
+msgstr "%s · Đi qua để thoát"
+
+msgid "%s: take all the items first"
+msgstr "%s · Lấy đủ đồ trước"
+
+msgid "%s: open · walk through to escape"
+msgstr "%s · Đã mở, đi qua để thoát"
+
+msgid "%s: open (the rare manuscript first)"
+msgstr "%s · Phải lấy bản thảo trước"
+
+msgid "%s is open: walk through to escape."
+msgstr "%s đã mở. Đi qua để thoát."
+
+msgid "The %s won't open yet. Look around it for a way."
+msgstr "%s chưa mở được. Hãy tìm cách mở ở gần đó."
+
+msgid "The exit won't open yet: %s first."
+msgstr "Chưa thể thoát. Hãy hoàn thành bước %s trước."
+
+msgid "%s: %s needed."
+msgstr "%s · Cần %s."
+
+msgid "%s: you need the %s."
+msgstr "%s · Cần %s."
+
+msgid "%s: it needs the %s."
+msgstr "%s · Cần %s."
+
+msgid "%s · overriding… stay here (%s s)"
+msgstr "%s · Đang mở khóa, đứng yên %s giây"
+
+msgid "%s: override the lockdown (%s s)"
+msgstr "%s · Mở khóa (%s giây)"
+
+msgid "Lockdown override started: stay at the reader for %s s."
+msgstr "Đang mở khóa. Đứng cạnh máy quét %s giây."
+
+msgid "%s has no power."
+msgstr "%s mất điện."
+
+msgid "%s is locked out. Try again in %s s."
+msgstr "%s tạm khóa. Thử lại sau %s giây."
+
+msgid "%s: code accepted."
+msgstr "%s · Mã chính xác."
+
+msgid "%s: code rejected. %s try left."
+msgstr "%s · Sai mã, còn %s lượt."
+
+msgid "%s: code rejected. %s tries left."
+msgstr "%s · Sai mã, còn %s lượt."
+
+msgid "%s: code rejected. Locked out for %s s."
+msgstr "%s · Sai mã. Khóa %s giây."
+
+msgid "%s: the security system is rebooting. Try again in %s s."
+msgstr "%s · Đang khởi động lại. Thử sau %s giây."
+
+msgid "%s · security system rebooting (%s s)"
+msgstr "%s · Đang khởi động lại (%s giây)"
+
+msgid "%s · locked out (%s s)"
+msgstr "%s · Tạm khóa (%s giây)"
+
+msgid "Reserve shelf, %s · empty"
+msgstr "Kệ đặt trước · Ô %s trống"
+
+msgid "Reserve shelf, %s: shelve a reserve book"
+msgstr "Kệ đặt trước · Đặt sách vào ô %s"
+
+msgid "Reserve shelf, %s: a reserve book goes here."
+msgstr "Kệ đặt trước · Cần sách mã %s."
+
+msgid "That call number doesn't belong under %s."
+msgstr "Mã sách không khớp ô %s."
+
+msgid "%s shelved (%s of %s)."
+msgstr "Đã xếp %s (%s/%s)."
+
+msgid "%s shelved. The reserve shelf is complete: the cabinet below it unlocks."
+msgstr "Đã xếp %s. Đủ sách, tủ bên dưới đã mở."
+
+msgid "Camera (%s) spotted you"
+msgstr "Camera (%s) đã phát hiện bạn"
+
+msgid "%s: %s → %s"
+msgstr "%s · %s → %s"
+
+msgid "%s: %s"
+msgstr "%s · %s"
+
+msgid "%s · %s"
+msgstr "%s · %s"
+
+msgid "Đối chiếu bảng ca trực tại checkpoint với chỉ dẫn trong nhật ký. E đổi chữ số và xác nhận."
+msgstr "Đối chiếu bảng ca trực ở điểm lưu với nhật ký. Nhấn E để đổi chữ số và xác nhận."
+
+msgid "Running footsteps"
+msgstr "Tiếng bước chân chạy"
+
+msgid "Guard radio crackles"
+msgstr "Tiếng bộ đàm rè"
+
+msgid "A guard heard something"
+msgstr "Bảo vệ nghe thấy tiếng động"
+
+msgid "The guards lose your trail"
+msgstr "Bảo vệ đã mất dấu bạn"
+
+msgid "MAIN ENTRANCE"
+msgstr "CỬA CHÍNH"
+
+msgid "Museum access card (not yet)"
+msgstr "Thẻ bảo tàng (chưa thể lấy)"
+
+msgid "The museum exit is locked. You need the access card."
+msgstr "Cửa ra bảo tàng bị khóa. Bạn cần thẻ ra vào."
+
+msgid "Exit (take the items first)"
+msgstr "Lối ra (cần lấy đủ hàng)"
+
+msgid "You haven't taken everything yet."
+msgstr "Bạn chưa lấy đủ hàng."
+
+msgid "Looks like this book belongs somewhere."
+msgstr "Có vẻ cuốn sách này có chỗ riêng trên kệ."
+
+msgid "Leave an item"
+msgstr "Để lại một món đồ"
+
+msgid "EXIT · UNLOCKED"
+msgstr "LỐI RA · ĐÃ MỞ KHÓA"
+
+msgid "CHECKPOINT · ACTIVE"
+msgstr "ĐIỂM LƯU · ĐÃ KÍCH HOẠT"
+
+msgid "LOADING DOCK"
+msgstr "BẾN HÀNG"
+
+msgid "LOBBY"
+msgstr "SẢNH"
+
+msgid "READING HALL"
+msgstr "SẢNH ĐỌC"
+
+msgid "STAFF CARD"
+msgstr "THẺ NHÂN VIÊN"
+
+msgid "STAFF OFFICES"
+msgstr "PHÒNG NHÂN VIÊN"
+
+msgid "STAFF ONLY"
+msgstr "CHỈ DÀNH CHO NHÂN VIÊN"
+
+msgid "VAULT"
+msgstr "KHO LƯU TRỮ"
+
+msgid "hide"
+msgstr "Ẩn nấp"
+
+msgid "READING AREA"
+msgstr "KHU ĐỌC SÁCH"
+
+msgid "READING ROOM"
+msgstr "PHÒNG ĐỌC"
+
+msgid "STACKS"
+msgstr "KHU KỆ SÁCH"
+
+msgid "STUDY"
+msgstr "PHÒNG HỌC"
+
+msgid "MANAGER'S OFFICE"
+msgstr "PHÒNG QUẢN LÝ"
+
+msgid "CUSTOMER SERVICE"
+msgstr "QUẦY DỊCH VỤ"
+
+msgid "Terpsichore statue"
+msgstr "Tượng Terpsichore"
+
+msgid "Guard"
+msgstr "Bảo vệ"

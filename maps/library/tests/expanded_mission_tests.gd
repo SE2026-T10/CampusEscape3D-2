@@ -479,7 +479,7 @@ func _check_repeated_captures() -> void:
 			"Capture %d: the mission state should equal the checkpoint's snapshot." % (i + 1))
 		await _check_restored("capture %d" % (i + 1))
 	_expect(_director.catches == rounds and _checkpoints.activations == activations, "Captures counted, no extra checkpoint activations.")
-	_expect(_hud.get_header_text() == "MISSION 6/8" and _hud.get_current_text() == _objectives.get_title(ITEM), "HUD back at the manuscript after the captures (%s)." % _hud.get_header_text())
+	_expect(_hud.get_header_text() == "NHIỆM VỤ 6/8" and _hud.get_current_text() == tr(_objectives.get_title(ITEM)), "HUD back at the manuscript after the captures (%s)." % _hud.get_header_text())
 	# No checkpoint during a chase.
 	_spawn_guard(Vector3(-3, 0, -10), 0.0)
 	await _frames(3)
@@ -529,7 +529,7 @@ func _check_fresh_load_is_clean() -> void:
 		"A fresh load starts at O1 with both items in place.")
 	_expect(not (_g2.is_open or _g3.is_open or _g4.is_open or _sc1.is_open), "A fresh load has every access door closed.")
 	_expect(_checkpoints.active == null and _checkpoints.activations == 0 and _director.catches == 0, "A fresh load has no checkpoint and no captures.")
-	_expect(_hud.get_header_text() == "MISSION 0/8", "A fresh load's HUD starts at 0 of 8.")
+	_expect(_hud.get_header_text() == "NHIỆM VỤ 0/8", "A fresh load's HUD starts at 0 of 8.")
 	_check_consistency("fresh load")
 	print("  [expanded-mission] fresh load after progress: O1, items in place, doors closed, no checkpoint")
 
@@ -553,7 +553,7 @@ func _check_consistency(label: String) -> void:
 	_expect(not _objectives.is_completed(SHORTCUT) or _g3.is_open, "%s: the shortcut objective is done but the back gate is closed." % label)
 	_expect(not (_g3.is_open and _objectives.get_state(SHORTCUT) == ACTIVE), "%s: the back gate is open but its objective is still ACTIVE." % label)
 	_expect(_exit.is_unlocked() == (_objectives.current() == ESCAPE), "%s: the exit must be unlocked exactly when escape is current." % label)
-	_expect(_hud.get_current_text() == _objectives.get_title(_objectives.current()), "%s: HUD shows '%s'." % [label, _hud.get_current_text()])
+	_expect(_hud.get_current_text() == tr(_objectives.get_title(_objectives.current())), "%s: HUD shows '%s'." % [label, _hud.get_current_text()])
 	var lines := _hud.get_lines()
 	var ids := _hud.get_listed_ids()
 	for i in ids.size():

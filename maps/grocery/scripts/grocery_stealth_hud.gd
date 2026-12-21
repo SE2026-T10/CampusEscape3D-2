@@ -59,10 +59,10 @@ func _draw_card() -> void:
 	_card.draw_rect(Rect2(Vector2.ZERO, CARD), GroceryListPanel.PAPER)
 	_card.draw_rect(Rect2(0, 0, 46, CARD.y), GroceryListPanel.GREEN)
 	_figure(Vector2(23, 60), crouched)
-	_card.draw_string(font, Vector2(0, 82), "CROUCH" if crouched else "STAND", HORIZONTAL_ALIGNMENT_CENTER, 46, 10, Color.WHITE)
+	_card.draw_string(font, Vector2(0, 82), "CÚI" if crouched else "ĐỨNG", HORIZONTAL_ALIGNMENT_CENTER, 46, 10, Color.WHITE)
 	# Noise.
-	_card.draw_string(font, Vector2(56, 19), "NOISE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, GroceryListPanel.SOFT)
-	_card.draw_string(font, Vector2(56, 20), level[1], HORIZONTAL_ALIGNMENT_RIGHT, CARD.x - 66, 14, level[2])
+	_card.draw_string(font, Vector2(56, 19), "TIẾNG ĐỘNG", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, GroceryListPanel.SOFT)
+	_card.draw_string(font, Vector2(56, 20), tr(level[1]), HORIZONTAL_ALIGNMENT_RIGHT, CARD.x - 66, 14, level[2])
 	var room := CARD.x - 66.0
 	var step := room / BARS
 	var time := Time.get_ticks_msec() / 1000.0
@@ -81,11 +81,11 @@ func _draw_card() -> void:
 	if stamina == null:
 		return
 	var low := not stamina.can_start_sprint()
-	var text := "STAMINA"
+	var text := "THỂ LỰC"
 	if stamina.is_exhausted():
-		text = "OUT OF BREATH · release Shift"
+		text = "HẾT SỨC · Thả Shift"
 	elif low:
-		text = "CATCH YOUR BREATH"
+		text = "ĐANG HỒI SỨC"
 	_card.draw_string(font, Vector2(56, 73), text, HORIZONTAL_ALIGNMENT_LEFT, room, 9 if stamina.is_exhausted() else 11, GroceryListPanel.RED if low else GroceryListPanel.SOFT)
 	var bar := Rect2(56, 79, room, 7)
 	_card.draw_rect(bar, Color(GroceryListPanel.INK, 0.14))

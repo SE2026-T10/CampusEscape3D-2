@@ -68,8 +68,8 @@ func _process(delta: float) -> void:
 	var looked_at := (-camera.global_basis.z).dot(camera.global_position.direction_to(global_position)) > LOOKED_AT
 	var text := "%d m" % roundi(distance)
 	if distance < NEAR:
-		text = title
+		text = tr(title)
 	elif distance < NAMED_WITHIN or looked_at:
-		text = "%s\n%s" % [title, text]
+		text = "%s\n%s" % [tr(title), text]
 	if _name.text != text:
 		_name.text = text

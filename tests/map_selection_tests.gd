@@ -90,21 +90,21 @@ func _check_menu() -> void:
 		var menu := await _open_menu()
 		var requests: Array = menu.get_meta("requests")
 		_expect(menu.level_buttons.size() == LevelCatalog.LEVELS.size(), "The menu needs one button per map.")
-		_expect(menu.start_button == menu.level_buttons[LevelCatalog.TUTORIAL] and menu.start_button.text == "Library Tutorial",
+		_expect(menu.start_button == menu.level_buttons[LevelCatalog.TUTORIAL] and menu.start_button.text == "Hướng dẫn chơi",
 			"start_button must be the Library Tutorial button.")
 		_expect(menu.expanded_button == menu.level_buttons[LevelCatalog.EXPANDED] and menu.expanded_button.text == "Expanded Library",
 			"expanded_button must be the Expanded Library button.")
-		_expect(menu.start_button.has_focus(), "The Library Tutorial button should have keyboard focus.")
+		_expect(menu.expanded_button.has_focus(), "The Expanded Library button should have keyboard focus.")
 		_expect(menu.level_buttons[LevelCatalog.MUSEUM].text=="ISG Museum — Phi vụ bảo tàng"
-			and menu.test_buttons[LevelCatalog.MUSEUM].text=="ISG Museum — Chỉnh map không bảo vệ",
+			and menu.test_buttons[LevelCatalog.MUSEUM].text=="ISG Museum — Chỉnh sửa không bảo vệ",
 			"Both museum titles must match the catalog's playable modes.")
 		_expect(menu.level_buttons[LevelCatalog.MUSEUM_HEIST].text == "Museum Heist",
 			"Museum Heist must have a playable button in the main menu.")
 		# Derive keyboard navigation from the catalog, including newly added maps.
 		var ordered: Array[Button] = []
 		for entry in LevelCatalog.LEVELS:
-			ordered.append(menu.level_buttons[entry.id])
-			if menu.test_buttons.has(entry.id): ordered.append(menu.test_buttons[entry.id])
+			if entry.id != LevelCatalog.TUTORIAL:
+				ordered.append(menu.level_buttons[entry.id])
 			var normal_button: Button = menu.level_buttons[entry.id]
 			var description := normal_button.get_parent().get_child(normal_button.get_index()+1) as Label
 			_expect(description!=null and description.text==entry.description,"Map description must match the catalog: "+String(entry.id))
@@ -112,6 +112,11 @@ func _check_menu() -> void:
 				var test_button: Button = menu.test_buttons[entry.id]
 				var test_description := test_button.get_parent().get_child(test_button.get_index()+1) as Label
 				_expect(test_description!=null and test_description.text==entry.test_description,"Test description must match the catalog: "+String(entry.id))
+		_expect(ordered.size() == 5 and ordered.front() == menu.expanded_button, "Five missions, starting with Expanded Library.")
+		ordered.append(menu.start_button)
+		for entry in LevelCatalog.LEVELS:
+			if menu.test_buttons.has(entry.id):
+				ordered.append(menu.test_buttons[entry.id])
 		ordered.append(menu.settings_button)
 		ordered.append(menu.quit_button)
 		for i in range(ordered.size() - 1):
@@ -144,7 +149,7 @@ func _check_menu() -> void:
 	menu.quit_button.pressed.emit()
 	_expect(menu.get_meta("quits")[0] == 1, "Quit should quit the game.")
 	await _close(menu)
-	print("  [maps] menu: %d map buttons in catalog order, Library Tutorial focused, Up/Down reach every button, each button loads its map once, Quit quits" % LevelCatalog.LEVELS.size())
+	print("  [maps] menu: %d map buttons in catalog order, Expanded Library focused, Up/Down reach every button, each button loads its map once, Quit quits" % LevelCatalog.LEVELS.size())
 
 
 func _check_scaled_menu() -> void:

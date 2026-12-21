@@ -207,18 +207,18 @@ func get_status_bbcode(accent: Color, done: Color, todo: Color, plain := Color.W
 	var text := ""
 	var known := get_known_routes()
 	if not known.is_empty():
-		text += "[color=#%s]WAYS OUT[/color]\n" % accent.to_html(false)
+		text += "[color=#%s]LỐI THOÁT[/color]\n" % accent.to_html(false)
 		for route in known:
 			var parts: Array[String] = []
 			for requirement in route.requirements:
 				parts.append("[color=#%s]%s %s[/color]" % [(done if requirement.met else todo).to_html(false),
-					"[x]" if requirement.met else "[ ]", requirement.text])
-			text += "[color=#%s]%s%s[/color]: %s\n" % [done.to_html(false) if route.open else plain.to_html(false), route.name,
-				" (open)" if route.open else "", " · ".join(parts)]
+					"[x]" if requirement.met else "[ ]", tr(requirement.text)])
+			text += "[color=#%s]%s%s[/color]: %s\n" % [done.to_html(false) if route.open else plain.to_html(false), tr(route.name),
+				" (đã mở)" if route.open else "", " · ".join(parts)]
 	var power := get_known_power()
 	if not power.is_empty():
-		text += "[color=#%s]POWER[/color] %s\n" % [accent.to_html(false), " · ".join(power.map(func(p):
-			return "[color=#%s]%s %s[/color]" % [done.to_html(false) if p[1] else warn.to_html(false), p[0], "ON" if p[1] else "OFF"]))]
+		text += "[color=#%s]ĐIỆN[/color] %s\n" % [accent.to_html(false), " · ".join(power.map(func(p):
+			return "[color=#%s]%s %s[/color]" % [done.to_html(false) if p[1] else warn.to_html(false), tr(p[0]), tr("ON") if p[1] else tr("OFF")]))]
 	return text
 
 

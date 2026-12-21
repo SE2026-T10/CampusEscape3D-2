@@ -2,17 +2,21 @@ class_name GameMenus
 extends CanvasLayer
 
 ## The in-level menus, shown according to GameFlow's state:
-##   - PAUSED: "PAUSED" with Resume / Restart level / Main menu, and the controls
-##   - WIN: "ESCAPED" with the time and catches, Play again / Main menu
+##   - PAUSED: pause panel with Resume / Restart level / Main menu, and the controls
+##   - WIN: result panel with the time and catches, Play again / Main menu
 ##   - FAILED: a reason and Retry checkpoint / Restart / Main menu
 ## Runs while the tree is paused (PROCESS_MODE_ALWAYS). Keyboard works too:
 ## the first button has focus, and Enter or Space presses it.
 ## Panels fade in; the win title pops in. Buttons click and tick on hover
 ## (MenuStyle); pause, resume and victory sounds come from AudioDirector.
 
+var controls_preview: Label
+var controls_held := false
+var _capture_hint: Label
+var _hidden_hud: Array[CanvasLayer] = []
 var pause_panel: Control
-## The line under "ESCAPED" on the win screen (the Expanded Library sets its own).
-@export var win_message := "You got out of the library with the access card."
+## The line under the title on the win screen (the Expanded Library sets its own).
+@export var win_message := "Bạn đã hoàn thành nhiệm vụ và thoát an toàn."
 
 var failure_panel: Control
 var retry_checkpoint_button: Button
@@ -27,7 +31,7 @@ var settings_panel: SettingsPanel
 var play_again_button: Button
 var win_menu_button: Button
 
-## The win screen's "ESCAPED" title (it pops in when the screen opens).
+## The win screen title (it pops in when the screen opens).
 var win_title: Label
 
 var _pause_time: Label
@@ -41,14 +45,14 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel = _overlay(Color(0, 0, 0, 0.55))
 	var box := MenuStyle.centred_panel(pause_panel)
-	box.add_child(MenuStyle.title("PAUSED"))
+	box.add_child(MenuStyle.title(tr("PAUSED")))
 	_pause_time = MenuStyle.label("", 16)
 	box.add_child(_pause_time)
-	resume_button = _add_button(box, "Resume", func(): _flow().resume())
-	restart_button = _add_button(box, "Restart level", func(): _flow().restart())
-	settings_button = _add_button(box, "Settings", open_settings)
-	pause_menu_button = _add_button(box, "Main menu", func(): _flow().go_to_main_menu())
-	_controls = MenuStyle.label(CONTROLS, 14)
+	resume_button = _add_button(box, tr("Resume"), func(): _flow().resume())
+	restart_button = _add_button(box, tr("Restart level"), func(): _flow().restart())
+	settings_button = _add_button(box, tr("Settings"), open_settings)
+	pause_menu_button = _add_button(box, tr("Main menu"), func(): _flow().go_to_main_menu())
+	_controls = MenuStyle.label(CONTROLS, 13)
 	_controls.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(_controls)
 
@@ -56,7 +60,7 @@ func _ready() -> void:
 	var win_box := MenuStyle.centred_panel(win_panel)
 	# The title sits in a plain Control, not directly in the VBoxContainer:
 	# containers reset their children's scale, which would cancel the pop.
-	win_title = MenuStyle.title("ESCAPED", 56, Color(0.5, 1.0, 0.6))
+	win_title = MenuStyle.title(tr("ESCAPED"), 42, Color(0.5, 1.0, 0.6))
 	var title_holder := Control.new()
 	win_title.set_anchors_preset(Control.PRESET_FULL_RECT)
 	title_holder.add_child(win_title)
@@ -65,40 +69,132 @@ func _ready() -> void:
 	var fit := func(): title_holder.custom_minimum_size = win_title.get_combined_minimum_size()
 	win_title.minimum_size_changed.connect(fit)
 	fit.call()
-	win_box.add_child(MenuStyle.label(win_message, 18))
-	_win_stats = MenuStyle.label("", 22)
+	win_box.add_child(MenuStyle.label(tr(win_message), 18))
+	_win_stats = MenuStyle.label("", 20)
 	win_box.add_child(_win_stats)
 	_win_objectives = MenuStyle.label("", 16)
 	_win_objectives.add_theme_color_override("font_color", Color(0.7, 0.9, 0.75))
 	win_box.add_child(_win_objectives)
-	play_again_button = _add_button(win_box, "Play again", func(): _flow().restart())
-	win_menu_button = _add_button(win_box, "Main menu", func(): _flow().go_to_main_menu())
+	play_again_button = _add_button(win_box, tr("Play again"), func(): _flow().restart())
+	win_menu_button = _add_button(win_box, tr("Main menu"), func(): _flow().go_to_main_menu())
 	failure_panel = _overlay(Color(0.13, 0.025, 0.035, 0.92))
 	var failure_box := MenuStyle.centred_panel(failure_panel)
 	failure_box.add_child(MenuStyle.title("NHIỆM VỤ THẤT BẠI", 42, Color(1.0, 0.45, 0.35)))
 	_failure_reason = MenuStyle.label("", 20)
 	failure_box.add_child(_failure_reason)
-	retry_checkpoint_button = _add_button(failure_box, "Thử lại checkpoint", func(): _flow().retry_checkpoint())
-	_add_button(failure_box, "Chơi lại từ đầu", func(): _flow().restart())
-	_add_button(failure_box, "Về menu", func(): _flow().go_to_main_menu())
+	retry_checkpoint_button = _add_button(failure_box, "Thử lại từ điểm lưu", func(): _flow().retry_checkpoint())
+	_add_button(failure_box, tr("Restart level"), func(): _flow().restart())
+	_add_button(failure_box, tr("Main menu"), func(): _flow().go_to_main_menu())
 	settings_panel = SettingsPanel.new()
 	add_child(settings_panel)
 	settings_panel.closed.connect(func(): settings_button.grab_focus())
+	controls_preview = MenuStyle.label("", 15)
+	controls_preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	controls_preview.position = Vector2(18, 80)
+	controls_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0.04, 0.06, 0.09, 0.92)
+	background.content_margin_left = 14
+	background.content_margin_right = 14
+	background.content_margin_top = 10
+	background.content_margin_bottom = 10
+	controls_preview.add_theme_stylebox_override("normal", background)
+	add_child(controls_preview)
+	controls_preview.hide()
+	if OS.has_feature("web"):
+		_capture_hint = MenuStyle.label("Nhấp vào màn chơi để điều khiển góc nhìn", 16)
+		_capture_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_capture_hint.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_capture_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_capture_hint.position.y = 78
+		_capture_hint.hide()
+		add_child(_capture_hint)
+
 	_connect_flow.call_deferred()
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_released("show_controls") and controls_held:
+		_hide_controls()
+	elif event.is_action_pressed("show_controls") and not event.is_echo() and _can_preview_controls():
+		controls_held = true
+		controls_preview.text = "ĐIỀU KHIỂN\n\n" + get_controls_text().replace(" · ", "\n") + "\n\nThả Tab để đóng"
+		controls_preview.reset_size()
+		# Keep the mission status card readable, especially the K17 briefing.
+		var top := 80.0
+		var hud := get_parent().get_node_or_null("ObjectiveHud") as ObjectiveHud
+		if hud:
+			var status := hud.get_layout_controls().status as Control
+			if status and status.is_visible_in_tree():
+				top = maxf(top, status.get_global_rect().end.y + 12.0)
+		controls_preview.position.y = clampf(top, 8.0, get_viewport().get_visible_rect().size.y - controls_preview.size.y - 8.0)
+		controls_preview.show()
+		get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	if _capture_hint:
+		var flow := _flow()
+		_capture_hint.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and flow != null \
+				and (flow.state == GameStateMachine.State.PREPARATION or _can_preview_controls())
+	if controls_held and not _can_preview_controls():
+		_hide_controls()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_hide_controls()
+
+
+func _hide_controls() -> void:
+	controls_held = false
+	if is_instance_valid(controls_preview):
+		controls_preview.hide()
+
+
+func _can_preview_controls() -> bool:
+	var flow := _flow()
+	var player := get_tree().get_first_node_in_group("player") as FirstPersonPlayer
+	if not flow or flow.state != GameStateMachine.State.PLAYING or flow.is_leaving() or not player:
+		return false
+	var mission := get_tree().get_first_node_in_group("k17_mission")
+	var objective_hud := get_parent().get_node_or_null("ObjectiveHud") as ObjectiveHud
+	if objective_hud and objective_hud.is_journal_open():
+		return false
+	if player.get("modal_active") == true or player.get("keypad_active") == true:
+		return false
+	return not mission or not mission.get("finale_pending")
 
 
 func _connect_flow() -> void:
 	var flow := _flow()
 	if flow:
-		flow.state_changed.connect(func(_from, _to): refresh())
+		flow.state_changed.connect(func(_from, to):
+			_sync_hud(to)
+			refresh())
+		_sync_hud(flow.state)
 	refresh()
 
 
-const CONTROLS := "WASD move · Shift sprint · C/Ctrl crouch · E use · Esc resume"
-const ITEM_CONTROLS := "1–3 select item · F use / throw · J journal"
+func _sync_hud(state: GameStateMachine.State) -> void:
+	if state in [GameStateMachine.State.WIN, GameStateMachine.State.FAILED, GameStateMachine.State.PAUSED]:
+		_hide_controls()
+		for node in get_parent().get_children():
+			if (node is StealthHud or node is ObjectiveHud) and node.visible:
+				_hidden_hud.append(node)
+				node.hide()
+	else:
+		for hud in _hidden_hud:
+			if is_instance_valid(hud):
+				hud.show()
+		_hidden_hud.clear()
+
+
+const CONTROLS := "WASD Di chuyển · Shift Chạy · C/Ctrl Cúi · E Tương tác · Esc/P Tạm dừng · Giữ Tab Xem phím"
+const ITEM_CONTROLS := "1–3 Chọn ô đồ · F Dùng hoặc ném · J Nhật ký"
 ## Levels whose mission is a paper note (ObjectiveHud.paper_note, the Expanded Library):
 ## K folds it away and opens it again (2026-11-02).
-const MISSION_CONTROLS := " · K mission"
+const MISSION_CONTROLS := " · K Nhiệm vụ"
 
 
 ## The pause menu's controls line; levels with an inventory add its keys, and a level with
@@ -108,6 +204,8 @@ func get_controls_text() -> String:
 	var inventory := player.get_node_or_null("Inventory") as PlayerInventory if player else null
 	var hud := get_parent().get_node_or_null("ObjectiveHud") if get_parent() else null
 	var note: bool = hud != null and bool(hud.get("paper_note"))
+	if get_tree().get_first_node_in_group("museum_contract"):
+		return CONTROLS + "\nGiữ E Mở ngăn · K Hồ sơ · ←/→ Lật trang · M Bản đồ · V Vé · Q Đặt T2"
 	return CONTROLS + ("\n" + ITEM_CONTROLS + (MISSION_CONTROLS if note else "") if inventory and inventory.enabled else "")
 
 
@@ -115,6 +213,8 @@ func get_controls_text() -> String:
 func refresh() -> void:
 	var flow := _flow()
 	var game_state := flow.state if flow else GameStateMachine.State.PLAYING
+	if game_state != GameStateMachine.State.PLAYING:
+		_hide_controls()
 	var was_paused := pause_panel.visible
 	var was_failed := failure_panel.visible
 	var was_won := win_panel.visible
@@ -130,7 +230,7 @@ func refresh() -> void:
 	if settings_panel and not pause_panel.visible:
 		settings_panel.visible = false
 	if pause_panel.visible:
-		_pause_time.text = "Time played %s" % format_time(flow.play_time)
+		_pause_time.text = tr("Time played %s") % format_time(flow.play_time)
 		_controls.text = get_controls_text()
 		if not was_paused:
 			resume_button.grab_focus()
@@ -162,29 +262,29 @@ func get_objectives_text() -> String:
 	if objectives.is_graph():
 		var mandatory := objectives.get_mandatory_ids()
 		var optional := objectives.get_optional_ids()
-		var text := "Mission objectives %d/%d complete · optional %d/%d" % [
+		var text := tr("Mission objectives %d/%d complete · optional %d/%d") % [
 			mandatory.filter(func(id): return objectives.is_completed(id)).size(), mandatory.size(),
 			optional.filter(func(id): return objectives.is_completed(id)).size(), optional.size()]
 		# Expansion Phase 7: the optional objectives done, by name.
 		var done_optional := optional.filter(func(id): return objectives.is_completed(id))
 		if not done_optional.is_empty():
-			text += "\nOptional: %s" % ", ".join(done_optional.map(func(id): return objectives.get_title(id)))
+			text += "\n" + tr("Optional: %s") % ", ".join(done_optional.map(func(id): return tr(objectives.get_title(id))))
 		# Expansion Phase 6: the route the player escaped by.
 		if objectives.escape_route_name != "":
-			text += "\nEscape route: %s" % objectives.escape_route_name
+			text += "\n" + tr("Escape route: %s") % tr(objectives.escape_route_name)
 		return text
 	var done := 0
 	for id in objectives.get_ids():
 		if objectives.get_state(id) == ObjectiveManager.State.COMPLETED:
 			done += 1
-	return "Objectives %d/%d complete" % [done, objectives.get_ids().size()]
+	return tr("Objectives %d/%d complete") % [done, objectives.get_ids().size()]
 
 
 func get_win_text() -> String:
 	var flow := _flow()
 	var director := StealthDirector.find(self)
 	var catches := director.catches if director else 0
-	var text := "Time %s  ·  caught %d time%s" % [format_time(flow.play_time if flow else 0.0), catches, "" if catches == 1 else "s"]
+	var text := "Thời gian %s  ·  Bị bắt %d lần" % [format_time(flow.play_time if flow else 0.0), catches]
 	var provider := MapHudProvider.find_for(self)
 	if provider:
 		for line in provider.get_result_lines():

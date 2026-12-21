@@ -254,12 +254,12 @@ func _check_live_exit(exit: String, vault: int) -> void:
 		_expect(camera.is_powered() and camera.is_physics_processing(), context + ": camera is off.")
 	await _walk_out(exit)
 	var menus := _level.get_node("GameMenus") as GameMenus
-	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Objectives 4/4 complete",
+	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Hoàn thành 4/4 mục tiêu",
 		context + ": did not reach the 4/4 win screen.")
 	var lines := menus.win_panel.find_children("*", "Label", true, false).map(func(label): return label.text)
-	_expect("You slipped out of the store with all three items." in lines, context + ": wrong result message.")
+	_expect(tr("You slipped out of the store with all three items.") in lines, context + ": wrong result message.")
 	for item in _heist.items:
-		_expect(menus.get_win_text().contains(item.name), context + ": missing " + item.name)
+		_expect(menus.get_win_text().contains(tr(item.name)), context + ": missing " + item.name)
 	print("  [grocery] ", context, " · ", menus.get_objectives_text(), " · ", menus.win_panel.visible)
 
 

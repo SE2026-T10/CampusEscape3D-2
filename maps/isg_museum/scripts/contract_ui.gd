@@ -196,7 +196,7 @@ func advance_dialogue() -> void:
 	if _step == 1:
 		dialogue.say("Nhớ kỹ thông tin trên vé. Bọn tiếp đón sẽ hỏi đấy.", false, "[E] Nhận nhiệm vụ     [Esc] Rời đi")
 	else:
-		dialogue.say("OK!", true, "[E] Kết thúc     [F] Xem hồ sơ")
+		dialogue.say("OK!", true, "[E] Kết thúc     [K] Xem hồ sơ")
 		_contract().accept_contract()
 		_reply_left = 1.2
 
@@ -243,12 +243,12 @@ func show_page(index: int) -> void:
 	_rule()
 	if page == 0:
 		_draw_dossier()
-		_button("Cất hồ sơ  [F]", close_sheet)
+		_button("Cất hồ sơ  [K]", close_sheet)
 		_button("Trang sau  [→]", show_page.bind(1))
 	else:
 		_draw_plan()
 		_button("[←]  Trang trước", show_page.bind(0))
-		_button("Cất hồ sơ  [F]", close_sheet)
+		_button("Cất hồ sơ  [K]", close_sheet)
 	_fit()
 
 
@@ -448,7 +448,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		key = event.physical_keycode if event.physical_keycode else event.keycode
 	if not visible:
-		if key == KEY_F and open_contract():
+		if event.is_action_pressed("toggle_mission") and open_contract():
 			get_viewport().set_input_as_handled()
 		return
 	if _is_result:
@@ -458,10 +458,10 @@ func _input(event: InputEvent) -> void:
 	elif dialogue.visible:
 		if event.is_action_pressed("interact"):
 			advance_dialogue()
-		elif key == KEY_F and _step == 2:
+		elif event.is_action_pressed("toggle_mission") and _step == 2:
 			close_sheet()
 			open_contract()
-	elif key == KEY_F or event.is_action_pressed("interact"):
+	elif event.is_action_pressed("toggle_mission") or event.is_action_pressed("interact"):
 		close_sheet()
 	elif key == KEY_M and page == 1:
 		var service := get_tree().get_first_node_in_group("museum_service_ui")

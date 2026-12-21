@@ -178,7 +178,7 @@ func _check_preparation_and_starting_door() -> void:
 		"Looking at the nearby entrance must show the existing E interaction prompt.")
 	var prompt_parts := ObjectiveHud.split_prompt(interactor.get_prompt_text())
 	_expect(prompt_parts == PackedStringArray(["E", "Open Door"])
-		and hud._prompt_box.visible and hud._prompt_key.text == "E" and hud._prompt.text == "Open Door",
+		and hud._prompt_box.visible and hud._prompt_key.text == "E" and hud._prompt.text == "Mở cửa",
 		"The visible HUD prompt should identify E and the Open Door action.")
 
 	player.global_position = Vector3(-22.2, 0.05, 4)
@@ -974,7 +974,7 @@ func _check_full_playthrough() -> void:
 	_expect(objectives.is_finished() and flow.state == GameStateMachine.State.WIN,
 		"Walking the Museum route, stepping outside StartingDoor, and pressing E should reach WIN.")
 	var menus := level.get_node("GameMenus") as GameMenus
-	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Objectives 5/5 complete",
+	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Hoàn thành 5/5 mục tiêu",
 		"The completed playthrough should show the 5/5 win screen.")
 	level.queue_free()
 	await _physics_frames(2)

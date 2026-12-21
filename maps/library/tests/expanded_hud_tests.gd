@@ -114,7 +114,7 @@ func _check_settings() -> void:
 	menu.change_scene = func(_p): pass
 	_host.add_child(menu)
 	await _frames(3)
-	_expect(menu.settings_button != null and menu.settings_button.text == "Settings", "The main menu has a Settings button.")
+	_expect(menu.settings_button != null and menu.settings_button.text == "Cài đặt", "The main menu has a Settings button.")
 	menu.settings_button.pressed.emit()
 	await _frames(2)
 	var panel := menu.settings_panel
@@ -124,15 +124,15 @@ func _check_settings() -> void:
 	panel.volume_slider.value = 55.0
 	panel.captions_button.button_pressed = false
 	await _frames(2)
-	_expect(GameSettings.hud_scale == 1.25 and is_equal_approx(GameSettings.master_volume, 0.55) and not GameSettings.captions and panel.volume_label.text == "Master volume: 55 %",
+	_expect(GameSettings.hud_scale == 1.25 and is_equal_approx(GameSettings.master_volume, 0.55) and not GameSettings.captions and panel.volume_label.text == "Âm lượng tổng · 55 %",
 		"The controls change the settings (%s, %s, %s, '%s')." % [GameSettings.hud_scale, GameSettings.master_volume, GameSettings.captions, panel.volume_label.text])
 	GameSettings.reset_to_defaults()
 	GameSettings.load_settings(true)
 	_expect(GameSettings.hud_scale == 1.25 and is_equal_approx(GameSettings.master_volume, 0.55) and not GameSettings.captions, "…and they are saved.")
-	_expect(panel.captions_button.text == "Sound captions: Off", "The captions switch says Off (%s)." % panel.captions_button.text)
+	_expect(panel.captions_button.text == "Phụ đề âm thanh · Tắt", "The captions switch says Off (%s)." % panel.captions_button.text)
 	panel.captions_button.button_pressed = true
 	await _frames(1)
-	_expect(GameSettings.captions and panel.captions_button.text == "Sound captions: On", "…and On when switched back (%s)." % panel.captions_button.text)
+	_expect(GameSettings.captions and panel.captions_button.text == "Phụ đề âm thanh · Bật", "…and On when switched back (%s)." % panel.captions_button.text)
 	panel.back_button.pressed.emit()
 	await _frames(2)
 	_expect(not panel.visible and menu.settings_button.has_focus(), "Back closes it, focus returns to Settings.")
@@ -160,7 +160,7 @@ func _check_hud_reads_game() -> void:
 		if _player.stamina.is_exhausted():
 			exhausted = true
 			break
-	_expect(exhausted and _captions.get_shown_texts().has("You're out of breath"), "Running dry: exhausted, and captioned (%s)." % [_captions.get_shown_texts()])
+	_expect(exhausted and _captions.get_shown_texts().has("Bạn đã hết sức"), "Running dry: exhausted, and captioned (%s)." % [_captions.get_shown_texts()])
 	Input.action_release("move_left")
 	Input.action_release("sprint")
 	await _frames(3)
@@ -174,8 +174,8 @@ func _check_hud_reads_game() -> void:
 	expected.append_array(_objectives.get_mandatory_ids())
 	expected.append_array(_objectives.get_optional_ids().filter(func(id): return _objectives.is_visible(id)))
 	_expect(Array(_hud.get_listed_ids()) == expected, "The checklist lists the mission, then the visible optional objectives.")
-	_expect(_hud.get_lines()[0] == "[x] Enter the library" and _hud.get_lines().has("[>] Find the tool kit") == false and _hud.get_lines().has("[x] Find the tool kit"), "Checklist marks follow the objectives (%s)." % [_hud.get_lines()])
-	_expect(_hud.get_header_text() == "MISSION %d/8" % _objectives.get_mandatory_ids().filter(func(id): return _objectives.is_completed(id)).size(), "Header counts the mandatory objectives done.")
+	_expect(_hud.get_lines()[0] == "[x] Vào thư viện" and _hud.get_lines().has("[>] Tìm bộ dụng cụ") == false and _hud.get_lines().has("[x] Tìm bộ dụng cụ"), "Checklist marks follow the objectives (%s)." % [_hud.get_lines()])
+	_expect(_hud.get_header_text() == "NHIỆM VỤ %d/8" % _objectives.get_mandatory_ids().filter(func(id): return _objectives.is_completed(id)).size(), "Header counts the mandatory objectives done.")
 	# The mission as a note on paper (2026-11-02): it shows the same as the checklist, the
 	# done objectives ticked and crossed out, the current ones arrowed, the optional ones
 	# under "Optional".
@@ -185,24 +185,24 @@ func _check_hud_reads_game() -> void:
 	_expect(note != null and note.visible, "Expanded Library: the mission is a paper note.")
 	if note:
 		var shown := note.get_shown()
-		_expect(shown.header == _hud.get_header_text() and shown.title == _hud.get_current_text() and shown.hint == _objectives.get_hint(_objectives.current()),
+		_expect(shown.header == _hud.get_header_text() and shown.title == _hud.get_current_text() and shown.hint == tr(_objectives.get_hint(_objectives.current())),
 			"The note's header and current objective are the HUD's (%s / %s)." % [shown.header, shown.title])
 		var want := []
 		var optional_seen := false
 		for id in _hud.get_listed_ids():
 			if _objectives.is_optional(id) and not optional_seen:
 				optional_seen = true
-				want.append(["Optional", -1])
+				want.append(["Tùy chọn", -1])
 			var state := _objectives.get_state(id)
 			var mark := PaperNote.Mark.DONE if state == ObjectiveManager.State.COMPLETED else (PaperNote.Mark.CURRENT if state == ObjectiveManager.State.ACTIVE else PaperNote.Mark.TODO)
-			want.append([_objectives.get_title(id), mark])
+			want.append([tr(_objectives.get_title(id)), mark])
 		_expect(str(shown.rows) == str(want), "The note's rows follow the objectives: done crossed out, current arrowed (%s)." % [shown.rows])
 		# K folds it into the small folded sheet (the progress on it) and opens it again.
 		var folded := _hud.get_layout_controls().mission_folded as FoldedNote
 		_expect(_hud.mission_open and not folded.visible, "The note starts open.")
 		await _press_key("toggle_mission")
 		_hud._process(0.0)
-		_expect(not _hud.mission_open and not note.visible and folded.visible and folded.progress == _hud.get_header_text().trim_prefix("MISSION "),
+		_expect(not _hud.mission_open and not note.visible and folded.visible and folded.progress == _hud.get_header_text().trim_prefix("NHIỆM VỤ "),
 			"K folds the note: the folded sheet shows the progress (%s)." % folded.progress)
 		var view := _hud.get_viewport().get_visible_rect()
 		_expect(view.encloses(folded.get_global_rect()) and not folded.get_global_rect().intersects(_hud.get_layout_controls().status.get_global_rect()),
@@ -227,7 +227,7 @@ func _check_hud_reads_game() -> void:
 		guard += 1
 	_hud.open_journal(&"pump_room_log")
 	await _frames(1)
-	_expect(text.contains("CLUES") and text.contains("DOCUMENTS") and text.contains("Pump room log") and not text.contains("MISSION") and not text.contains("[>]"),
+	_expect(text.contains("MANH MỐI") and text.contains("TÀI LIỆU") and text.contains("Nhật ký phòng bơm") and not text.contains("NHIỆM VỤ") and not text.contains("[>]"),
 		"The journal shows only clues and documents (%s)." % text.left(160))
 	# The journal on a clipboard (2026-11-02): a portrait page, the sheet holding the text,
 	# the headings in handwriting.
@@ -237,7 +237,12 @@ func _check_hud_reads_game() -> void:
 	if journal:
 		var jr := journal.get_global_rect()
 		_expect(jr.size.x == JournalClipboard.WIDTH and jr.size.y > jr.size.x, "The clipboard is a page, longer than wide (%s)." % jr.size)
-		_expect(first.contains("Kalam-Bold.ttf") and first.contains("[b]Pump room log[/b]"), "Headings handwritten, the document's title typed.")
+		_expect(first.contains("Kalam-Bold.ttf") and first.contains("[b]Nhật ký phòng bơm[/b]"), "Headings handwritten, the document's title typed.")
+	for ch in "←↑→↓✓□✕⌫":
+		_expect(ThemeDB.fallback_font.has_char(ch.unicode_at(0)), "Bundled UI font supplies %s." % ch)
+	for face: Font in [PaperNote.FONT, PaperNote.FONT_BOLD]:
+		for ch in "Nhiệm vụ Thể lực Đường thoát":
+			_expect(face.has_char(ch.unicode_at(0)), "Paper font includes Vietnamese character %s without an OS font." % ch)
 	# The rest of the HUD on paper (2026-11-03): the ways-out index card, the item tags, the
 	# stamina strip; the same texts as before.
 	var card := (_hud.get_layout_controls().status as Control).get_node_or_null("Card")
@@ -349,7 +354,7 @@ func _check_after_capture() -> void:
 	_expect(_inventory.documents.size() == docs, "The journal keeps every document and clue (%d → %d)." % [docs, _inventory.documents.size()])
 	_expect(_joined().contains("[ ] SERVICE EXIT power") and _joined().contains("POWER Archive OFF · Cameras ON · Service exit OFF") and _joined().contains("Hidden maintenance passage"),
 		"After the capture: the power shows restored (off), the passage stays known (%s)." % _joined())
-	_expect(_hud.get_header_text() == "MISSION 1/8" and _hud.get_lines()[0] == "[x] Enter the library", "Objectives as at the checkpoint.")
+	_expect(_hud.get_header_text() == "NHIỆM VỤ 1/8" and _hud.get_lines()[0] == "[x] Vào thư viện", "Objectives as at the checkpoint.")
 	print("  [expanded-hud] after a capture: journal and clues kept (%d), ways out and power recomputed from the restored state, objectives as stored" % docs)
 
 
@@ -367,13 +372,13 @@ func _check_captions() -> void:
 	noise.emit_noise(Vector3(0, 0, -3), NoiseEvent.Type.RUN, "player")   # the player's own steps: not captioned
 	await _frames(2)
 	var shown := _captions.get_shown_texts()
-	_expect(shown.has("↓ ALARM ringing") and shown.has("← Glass smashes") and shown.has("↑ Breaker clunk") and not _captions.history.has("Far clunk") and shown.size() == 3,
+	_expect(shown.has("↓ Chuông báo động") and shown.has("← Tiếng kính vỡ") and shown.has("↑ Tiếng cầu dao") and not _captions.history.has("Far clunk") and shown.size() == 3,
 		"Captions with directions, nothing out of earshot or from your own steps (%s)." % [shown])
 	SecurityAlarm.find(_level).clear()
 	# Upstairs: "above".
 	noise.emit_noise(Vector3(0, Layout.UPPER_Y, -2), NoiseEvent.Type.INTERACTION, "environment", 0.6, 9.0, -1.0, "Shutter rattles up")
 	await _frames(1)
-	_expect(_captions.get_shown_texts().has("↑ above Shutter rattles up"), "Another floor is marked (%s)." % [_captions.get_shown_texts()])
+	_expect(_captions.get_shown_texts().has("↑ tầng trên Tiếng cửa cuốn mở"), "Another floor is marked (%s)." % [_captions.get_shown_texts()])
 	# A real switch and a thrown bottle.
 	(_level.get_node("Expansion/Gameplay/Security/SurveillanceSwitch") as CircuitSwitch).interact(_player)
 	var item := ThrownItem.new()
@@ -471,7 +476,7 @@ func _check_layout() -> void:
 				await _process_frames(1)
 				pages += 1
 			for d in _inventory.documents:
-				if not seen.contains(d.title + ":") and not seen.contains("[b]%s[/b]" % d.title):
+				if not seen.contains(tr(d.title) + ":") and not seen.contains("[b]%s[/b]" % tr(d.title)):
 					problems.append("%s @%d%%: journal entry '%s' unreachable with J" % [res, int(s * 100), d.title])
 			_hud.close_journal()
 			if res == Vector2i(1024, 768) and is_equal_approx(s, 1.25):
@@ -509,7 +514,7 @@ func _check_completion() -> void:
 	var menus: GameMenus = _level.get_node("GameMenus")
 	menus.refresh()
 	var objectives_text := menus.get_objectives_text()
-	_expect(menus.win_panel.visible and menus.get_win_text().begins_with("Time ") and objectives_text == "Mission objectives 8/8 complete · optional 1/4\nOptional: Open the security locker\nEscape route: Loading dock",
+	_expect(menus.win_panel.visible and menus.get_win_text().begins_with("Thời gian ") and objectives_text == "Mục tiêu chính 8/8 · Tùy chọn 1/4\nĐã làm thêm · Mở tủ bảo vệ\nĐường thoát · Bến hàng",
 		"The completion screen: time, optional objectives by name, the route (%s / %s)." % [menus.get_win_text(), objectives_text])
 	print("  [expanded-hud] completion: '%s' / '%s'" % [menus.get_win_text(), objectives_text.replace("\n", " | ")])
 
@@ -521,7 +526,7 @@ func _check_tutorial() -> void:
 	_expect(_stealth.get_stamina() == null and not _stealth._stamina_bar.visible, "Tutorial: no stamina bar.")
 	_expect(_hud.get_inventory() == null and not _hud._slots.visible, "Tutorial: no slots.")
 	_expect(_hud.get_status_lines().is_empty() and not _hud.get_layout_controls().status.visible, "Tutorial: no ways-out / power / checkpoint panel.")
-	_expect(_hud.get_header_text().begins_with("OBJECTIVE ") and _hud.get_lines().size() == _objectives.get_ids().size(), "Tutorial: its checklist as before (%s)." % _hud.get_header_text())
+	_expect(_hud.get_header_text().begins_with("NHIỆM VỤ ") and _hud.get_lines().size() == _objectives.get_ids().size(), "Tutorial: its checklist as before (%s)." % _hud.get_header_text())
 	_expect(not (_hud.get_layout_controls().objectives is PaperNote), "Tutorial: its dark mission panel, not the Expanded Library's paper note.")
 	_expect(not (_hud.get_layout_controls().journal is JournalClipboard), "Tutorial: its dark journal panel, not the Expanded Library's clipboard.")
 	_expect(not _stealth.paper_style and (_hud.get_layout_controls().status as Control).get_node_or_null("Card") == null, "Tutorial: its dark stamina bar and status panel.")

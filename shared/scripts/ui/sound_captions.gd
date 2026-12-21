@@ -145,7 +145,7 @@ func _refresh() -> void:
 
 
 func _line_text(line: Dictionary) -> String:
-	return (direction_of(line.at) + " " if line.at != Vector3.INF else "") + line.text
+	return (direction_of(line.at) + " " if line.at != Vector3.INF else "") + tr(line.text)
 
 
 ## An arrow for where `at` is from the player's view, with "above" / "below" for another floor.
@@ -164,9 +164,9 @@ func direction_of(at: Vector3) -> String:
 		arrow = "←"
 	var dy := at.y - player.global_position.y
 	if dy > 2.5:
-		arrow += " above"
+		arrow += " tầng trên"
 	elif dy < -2.5:
-		arrow += " below"
+		arrow += " tầng dưới"
 	return arrow
 
 

@@ -170,7 +170,7 @@ func _update_visual(animate := true) -> void:
 		_material.albedo_color = Color(0.25, 0.75, 0.35) if on else Color(0.55, 0.2, 0.18)
 		if values.size() > 2:
 			_material.albedo_color = Color(0.25, 0.27, 0.3)
-		_label.text = "%s\n%s" % [short_label if short_label != "" else control_name, values[index]] if values.size() <= 2 else values[index]
+		_label.text = "%s\n%s" % [tr(short_label if short_label != "" else control_name), tr(values[index])] if values.size() <= 2 else values[index]
 		_label.font_size = 22 if values.size() <= 2 else 48
 
 

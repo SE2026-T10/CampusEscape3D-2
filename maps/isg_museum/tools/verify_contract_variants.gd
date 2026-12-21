@@ -34,14 +34,14 @@ func _run() -> void:
 		var selected_before: Array = contract.selected_ids.duplicate()
 		var ticket: String = contract.ticket_number
 		check(ticket.length()==4 and int(ticket)>=1000 and int(ticket)<=9999, "Event ticket has four digits")
-		await press_key(KEY_F)
+		await press_key(KEY_K)
 		check(paper.visible and root.get_visible_rect().encloses(paper.panel.get_global_rect()), "Dossier fits viewport")
 		var text := ""
 		for node in paper.content.find_children("*","Label",true,false):
 			text += node.text
 		check(text.contains(expected.appointment) and text.contains(expected.registrant) and text.contains(ticket) and text.contains(expected.event), "Dossier has all four ticket fields")
 		check(contract.selected_ids == selected_before and contract.contract_info == expected and ticket == contract.ticket_number,"Reopening contract never rerolls")
-		await press_key(KEY_F)
+		await press_key(KEY_K)
 		var ui := expansion.get_node("ServiceUi")
 		var npc := expansion.get_node("Receptionist")
 		await aim(npc,Vector3(31.1,0,27))
@@ -60,9 +60,9 @@ func _run() -> void:
 			await press_key(KEY_1 + int(question.correct))
 		check(contract.has_ticket and ui.mode == "granted" and ui.dialogue.visible, "All four answers grant the pass")
 		await press_e()
-		await press_key(KEY_F)
+		await press_key(KEY_K)
 		check(paper.content.find_children("*","Label",true,false).any(func(node): return node.text.contains("ĐÃ XÁC THỰC")), "The dossier is stamped")
-		await press_key(KEY_F)
+		await press_key(KEY_K)
 		await press_key(KEY_V)
 		check(ui.visible and ui.mode == "ticket" and ui.source == null and ui.question.text.contains(ticket) and ui.question.text.contains(expected.registrant), "V reopens the matching saved pass")
 		check(root.get_visible_rect().encloses(ui.panel.get_global_rect()),"Ticket fits on screen")

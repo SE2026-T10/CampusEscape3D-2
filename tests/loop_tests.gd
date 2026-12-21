@@ -232,10 +232,10 @@ func _check_hud_indicators() -> void:
 	ind = _hud.get_indicators()
 	_expect(ind.size() == 1 and ind[0].icon == "?" and ind[0].colour == StealthHud.COLOUR_SUSPICIOUS, "An investigating guard should show a yellow '?'.")
 	await _place_player(SPAWN)
-	_expect(_hud.get_stance_text().begins_with("STANDING"), "Stance text should say STANDING.")
+	_expect(_hud.get_stance_text().begins_with("ĐỨNG"), "Stance text should say STANDING.")
 	Input.action_press("crouch")
 	await _frames(5)
-	_expect(_hud.get_stance_text() == "CROUCHED · noise: SILENT", "Stance text should say 'CROUCHED · noise: SILENT', got '%s'." % _hud.get_stance_text())
+	_expect(_hud.get_stance_text() == "CÚI · Tiếng động IM LẶNG", "Stance text should say 'CROUCHED · noise: SILENT', got '%s'." % _hud.get_stance_text())
 	_release_inputs()
 	await _frames(70)
 

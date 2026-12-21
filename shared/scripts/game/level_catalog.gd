@@ -15,23 +15,23 @@ const GROCERY := &"grocery_morning"
 
 const LEVELS := [
 	{"id": TUTORIAL, "title": "Library Tutorial", "scene": "res://maps/tutorial/scenes/library_graybox.tscn",
-		"description": "The original library: one floor, one access card. Learn the ropes."},
+		"description": "Làm quen với di chuyển, lấy thẻ và tìm lối thoát trong thư viện."},
 	{"id": EXPANDED, "title": "Expanded Library", "scene": "res://maps/library/scenes/expanded_library.tscn",
-		"description": "Two floors and a basement, seven guards, puzzles and three ways out. Retrieve the rare manuscript."},
+		"description": "Tìm bản thảo quý giữa hai tầng và tầng hầm. Giải đố để mở một trong ba lối thoát."},
 	{"id": INTELLIGENCE, "title": "K17 — 120 giây cuối", "scene": "res://maps/intelligence/scenes/intelligence_k17.tscn",
 		"description": "Tổ hợp tình báo mở rộng, kho mật B1 và cảnh vệ tiếp viện trong 120 giây rút lui.",
 		"test_scene": "res://maps/intelligence/scenes/intelligence_k17_test.tscn",
-		"test_title": "K17 — Test map không lính gác",
-		"test_description": "Tự do kiểm tra đường đi và tương tác. Cảm biến, checkpoint và đồng hồ vẫn hoạt động."},
+		"test_title": "K17 — Thử nghiệm không lính gác",
+		"test_description": "Tự do kiểm tra đường đi và tương tác. Cảm biến, điểm lưu và đồng hồ vẫn hoạt động."},
 	{"id": MUSEUM, "title": "ISG Museum — Phi vụ bảo tàng", "scene": "res://maps/isg_museum/scenes/museum.tscn",
 		"description": "Nhận hợp đồng, lấy hiện vật và tìm dây thoát khỏi bảo tàng.",
 		"test_scene": "res://maps/isg_museum/scenes/museum_editing.tscn",
-		"test_title": "ISG Museum — Chỉnh map không bảo vệ",
+		"test_title": "ISG Museum — Chỉnh sửa không bảo vệ",
 		"test_description": "Kiểm tra bố cục và tương tác; đồng đội và nhân viên tiếp đón vẫn hoạt động."},
 	{"id": MUSEUM_HEIST, "title": "Museum Heist", "scene": "res://maps/museum/scenes/museum_heist.tscn",
-		"description": "Sneak through the museum, retrieve the staff card, and escape."},
+		"description": "Lẻn vào bảo tàng, lấy thẻ nhân viên và thoát ra ngoài."},
 	{"id": GROCERY, "title": "Morning Grocery", "scene": "res://maps/grocery/scenes/grocery_morning.tscn",
-		"description": "Steal three items from a busy grocery store and slip out before staff catch you."},
+		"description": "Lấy ba món hàng trong siêu thị và rời đi trước khi bị phát hiện."},
 ]
 
 

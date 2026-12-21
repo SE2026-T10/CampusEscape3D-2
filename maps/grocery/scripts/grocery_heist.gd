@@ -115,7 +115,7 @@ func _setup_vault(pick: Dictionary, card_spots: Array, note_spots: Array) -> voi
 		if vault_mode:
 			if pick.note >= 0:
 				vault_note.global_position = (note_spots[pick.note] as Node3D).global_position
-			vault_note.text = "MANAGER'S MEMO\nI keep changing the safe code and forgetting it, so here it is: %s.\nThe safe is in my office. Staff card, please do not leave it lying around.\nBurn after reading." % vault_code
+			vault_note.text = "GHI CHÚ CỦA QUẢN LÝ\nTôi hay đổi mã két rồi quên mất nên ghi lại ở đây: %s.\nKét ở phòng tôi. Đừng để thẻ nhân viên lung tung.\nĐọc xong hãy hủy tờ giấy này." % vault_code
 	if vault_lock and vault_mode and vault_loot:
 		vault_lock.code = vault_code
 		vault_lock.reveal_paths = [vault_lock.get_path_to(vault_loot)]
@@ -327,5 +327,5 @@ func get_result_lines() -> Array[String]:
 		var names: Array[String] = []
 		for entry in items:
 			names.append(entry.name)
-		lines.append("Stolen: %s" % ", ".join(PackedStringArray(names)))
+		lines.append("Đã lấy · %s" % ", ".join(names.map(func(item): return tr(item))))
 	return lines

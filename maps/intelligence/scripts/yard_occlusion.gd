@@ -26,10 +26,14 @@ var _previous_moon_mode: DirectionalLight3D.ShadowMode
 func _enter_tree() -> void:
 	_viewport = get_viewport()
 	_previous_setting = _viewport.use_occlusion_culling
-	_viewport.use_occlusion_culling = true
+	if not OS.has_feature("web"):
+		_viewport.use_occlusion_culling = true
 
 
 func _ready() -> void:
+	# Web templates have no occlusion culling backend, including for occluder creation.
+	if OS.has_feature("web"):
+		return
 	for sector in $"../NavigationRegion3D/Sectors".get_children():
 		if sector.name == &"perimeter":
 			continue
@@ -52,7 +56,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	_viewport.use_occlusion_culling = _previous_setting
+	if not OS.has_feature("web"):
+		_viewport.use_occlusion_culling = _previous_setting
 	_viewport = null
 
 

@@ -73,6 +73,8 @@ func _run() -> void:
 				await _shot("level_" + String(entry.id) + ("_test" if entry.get("is_test", false) else ""))
 			# Make some progress, to check that Restart throws it away.
 			var made := await _make_progress(level)
+			if cycle == 0:
+				await _check_controls(level, entry.id)
 			_check(made, "Cycle %d: %s — progress made before restarting." % [cycle + 1, title])
 			# Restart it from the pause menu.
 			before = weakref(level)
@@ -254,6 +256,30 @@ func _physics_frames(count: int) -> void:
 		await physics_frame
 
 
+func _check_controls(level: Node, id: StringName) -> void:
+	var menus := level.get_node("GameMenus") as GameMenus
+	var tab := InputEventKey.new()
+	tab.physical_keycode = KEY_TAB
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	root.push_input(tab)
+	await process_frame
+	var content := menus.controls_preview.text
+	_check(menus.controls_preview.visible and not paused and content.contains("Di chuyển"), "%s: Tab opens instructions while playing." % id)
+	if id == LevelCatalog.MUSEUM:
+		_check(content.contains("K Hồ sơ") and not content.contains("F Dùng"), "ISG: dossier on K, no inventory F.")
+	elif id == LevelCatalog.EXPANDED:
+		_check(content.contains("K Nhiệm vụ") and content.contains("F Dùng"), "Library: K and F have distinct roles.")
+	elif id == LevelCatalog.INTELLIGENCE:
+		_check(content.contains("M Bản đồ") and content.contains("F Ném"), "K17: minimap and bottle controls.")
+	elif id == LevelCatalog.GROCERY:
+		_check(content.contains("F Dùng") and not content.contains("K Nhiệm vụ"), "Grocery: item controls.")
+	tab.pressed = false
+	root.push_input(tab)
+	await process_frame
+	_check(not menus.controls_preview.visible, "%s: releasing Tab hides controls." % id)
+
+
 func _check_menu(menu: Node, _index: int) -> void:
 	_menu_visits += 1
 	var counts := _group_counts()
@@ -265,9 +291,9 @@ func _check_menu(menu: Node, _index: int) -> void:
 		"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), "root_children": root.get_child_count()}
 	_menu_counts.append(entry)
 	var m := menu as MainMenu
-	_check(m != null and menus == 1 and none and not paused and m.start_button.has_focus()
+	_check(m != null and menus == 1 and none and not paused and m.expanded_button.has_focus()
 			and m.level_buttons.size() == LevelCatalog.LEVELS.size(),
-		"Menu (visit %d): one menu, no level systems left, unpaused, Library Tutorial focused, %d maps offered; nodes %d, orphans %d." % [
+		"Menu (visit %d): one menu, no level systems left, unpaused, Expanded Library focused, %d maps offered; nodes %d, orphans %d." % [
 			_menu_visits, LevelCatalog.LEVELS.size(), entry.nodes, entry.orphans])
 
 
