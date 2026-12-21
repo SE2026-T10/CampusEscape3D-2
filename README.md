@@ -1,23 +1,27 @@
 # Campus Escape 3D
 
-[![Kiểm thử và đóng gói](https://github.com/SE2026-T10/CampusEscape3D-2/actions/workflows/build.yml/badge.svg?branch=Development)](https://github.com/SE2026-T10/CampusEscape3D-2/actions/workflows/build.yml)
+[![Kiểm thử và đóng gói](https://github.com/SE2026-T10/CampusEscape3D-2/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/SE2026-T10/CampusEscape3D-2/actions/workflows/build.yml)
 
 ## Giới thiệu dự án
 
-Dự án được tổ chức theo các bản đồ độc lập. Mã dùng chung cho nhân vật, NPC và giao diện nằm trong `shared/`; các cơ chế tùy chọn nằm trong `features/`. Mỗi bản đồ quản lý cảnh, mã xử lý, tài nguyên, kiểm thử và công cụ của mình trong `maps/<map_id>/`. Xem [Hướng dẫn làm việc theo bản đồ](docs/architecture/MAP_LAYOUT.md) để biết cấu trúc, giao diện mở rộng HUD và lệnh kiểm tra. Các thư mục `maps/bank/` và `maps/museum/` là khung mẫu. Xem [nguồn tài nguyên bên thứ ba](docs/CREDITS.md) để tra tác giả và giấy phép.
+Dự án được tổ chức theo các bản đồ độc lập. Mã dùng chung cho nhân vật, NPC và giao diện nằm trong `shared/`; các cơ chế tùy chọn nằm trong `features/`. Mỗi bản đồ quản lý cảnh, mã xử lý, tài nguyên, kiểm thử và công cụ của mình trong `maps/<map_id>/`. Xem [Hướng dẫn làm việc theo bản đồ](docs/architecture/MAP_LAYOUT.md) để biết cấu trúc, giao diện mở rộng HUD và lệnh kiểm tra. Thư mục `maps/bank/` là khung mẫu. Xem [nguồn tài nguyên bên thứ ba](docs/CREDITS.md) để tra tác giả và giấy phép.
 
 Ngày 26/10/2026, cấu trúc này được đồng bộ với `main` tại commit `504ce2e`, gồm mô hình, hoạt ảnh cơ cấu, đồ vật va chạm và navmesh mới của thư viện. Phạm vi và kết quả kiểm tra được ghi trong [biên bản đồng bộ với main](docs/architecture/MAIN_SYNC.md).
 
-Campus Escape 3D là trò chơi hành động lén lút 3D góc nhìn thứ nhất, sử dụng phong cách đồ họa ít đa giác. Các bản đồ lấy bối cảnh thư viện đại học vào ban đêm, cơ sở tình báo quân sự K17 và bảo tàng ISG. Người chơi thâm nhập, lấy vật phẩm mục tiêu rồi trốn thoát, tránh các bảo vệ có khả năng tuần tra, nhìn, nghe, điều tra và truy đuổi.
+Campus Escape 3D là trò chơi hành động lén lút 3D góc nhìn thứ nhất. Bạn cần quan sát tuyến tuần tra, lấy vật phẩm và tìm đường thoát khỏi thư viện, cơ sở tình báo, bảo tàng hoặc siêu thị.
 
-Menu chính có bốn bản đồ.
+Menu chính có sáu bản đồ.
 
 - **Library Tutorial** — thư viện hướng dẫn, thuộc phiên bản sản phẩm tối thiểu (MVP): một tầng, ba bảo vệ; lấy thẻ ra vào trong khu Restricted Stacks rồi trốn thoát.
 - **Expanded Library** — thư viện mở rộng: hai tầng và một tầng hầm, bảy bảo vệ, tám nhiệm vụ bắt buộc, ba nhiệm vụ tùy chọn và ba đường thoát. Mục tiêu về thời gian hoàn thành vẫn cần được xác nhận bằng người chơi thử.
-- **K17 — 120 giây cuối** — cơ sở tình báo quân sự với ánh sáng bake và bốn lính dùng AI chung. Vượt cảm biến theo nhịp, giữ E mở niêm phong hồ sơ, hẹn radio gây nhiễu và rút lui trong 120 giây trước các mốc phong tỏa. Có thể chuẩn bị cửa hậu để mở nhanh khi cần đổi tuyến. [Cách chơi, mỹ thuật và kiểm tra](maps/intelligence/README.md).
-- **ISG Museum — Phi vụ bảo tàng** — nhận hợp đồng, lấy hiện vật và tìm đường thoát. Menu có thêm chế độ chỉnh map không bảo vệ. [Hướng dẫn Museum](maps/isg_museum/README.md).
+- **[K17 — 120 giây cuối](maps/intelligence/README.md)** — đột nhập kho mật B1, thu hồi Mật lệnh 04 và rút lui trong 120 giây khi lực lượng tiếp viện xuất hiện.
+- **[ISG Museum — Phi vụ bảo tàng](maps/isg_museum/README.md)** — nhận hợp đồng, lấy hiện vật và tìm dây thoát khỏi bảo tàng.
+- **[Museum Heist](maps/museum/README.md)** — lẻn vào khu vực hạn chế, lấy thẻ nhân viên rồi thoát qua cửa chính.
+- **[Morning Grocery](maps/grocery/README.md)** — lấy ba món đồ trong siêu thị buổi sáng và thoát ra trước khi bị nhân viên bắt.
 
-Trò chơi được phát triển bằng Godot và GDScript, dành cho máy tính Windows và trình duyệt trên máy tính. Phiên bản hiện tại là **1.2.0**, khai báo tại `application/config/version` trong `project.godot`. Tên bản đồ, nhãn giao diện và định danh kỹ thuật được giữ nguyên để đối chiếu với trò chơi và mã nguồn.
+Hai chế độ phụ cho phép khám phá **K17** và **ISG Museum** khi không có lính gác. K17 vẫn giữ cảm biến, checkpoint và đồng hồ. ISG Museum vẫn có đồng đội và nhân viên tiếp đón.
+
+Trò chơi được phát triển bằng Godot và GDScript, dành cho máy tính Windows và trình duyệt trên máy tính. Phiên bản hiện tại là **2.0.0**, khai báo tại `application/config/version` trong `project.godot`. Tên bản đồ, nhãn giao diện và định danh kỹ thuật được giữ nguyên để đối chiếu với trò chơi và mã nguồn.
 
 ## Cấu trúc thư mục và cách tổ chức tệp
 
@@ -42,9 +46,10 @@ CampusEscape3D-2/
 │   ├── tutorial/                   # Bản đồ hướng dẫn, dùng để tham khảo và kiểm thử
 │   ├── library/                    # Bản đồ thư viện mở rộng hiện có
 │   ├── bank/                       # Khung ví dụ cho bản đồ ngân hàng
-│   ├── museum/                     # Khung ví dụ cho bản đồ bảo tàng
-│   ├── isg_museum/                 # Map bảo tàng riêng của hgmanh, có trong menu
-│   └── intelligence/               # Map K17 V1: scene, nhiệm vụ và kiểm thử
+│   ├── museum/                     # Museum Heist
+│   ├── grocery/                    # Morning Grocery
+│   ├── isg_museum/                 # ISG Museum — Phi vụ bảo tàng
+│   └── intelligence/               # K17 — 120 giây cuối
 ├── templates/map/                  # Khung thư mục để bắt đầu bản đồ mới
 ├── tests/                          # Kiểm thử chung và bộ chạy kiểm thử các bản đồ
 ├── tools/                          # Công cụ CI, đo hiệu năng, kiểm tra chuyển bản đồ
@@ -54,7 +59,7 @@ CampusEscape3D-2/
 └── export_presets.cfg              # Cấu hình xuất bản trò chơi
 ```
 
-Hiện có **Library Tutorial**, **Expanded Library**, **K17 V1** và **ISG Museum** chơi được từ menu. `bank/` và `museum/` là khung ví dụ, chưa phải phân công chính thức; `intelligence/` chứa bản dựng V1 của cơ sở tình báo. Các bản đồ còn lại được thêm khi nhóm chốt bối cảnh. Bản đồ hướng dẫn được giữ làm mẫu và kiểm thử, không mặc định tính là một trong năm bản đồ của nhóm.
+[LevelCatalog](shared/scripts/game/level_catalog.gd) liệt kê các bản đồ và chế độ phụ theo thứ tự trong menu. Bản hướng dẫn được giữ làm mẫu và dùng để kiểm thử.
 
 ### Phân chia nội dung dùng chung và nội dung riêng
 
@@ -110,7 +115,7 @@ Bản Web được xuất tự động từ `main` sau khi kiểm thử thành c
 
 ## Cài đặt
 
-**Để chơi:** tải `CampusEscape3D-<version>-windows-x64.zip` từ mục GitHub Releases hoặc tệp kết quả của một lần chạy GitHub Actions, xem phần Đóng gói tự động. Giải nén và chạy `CampusEscape3D.exe`; giữ `CampusEscape3D.pck` cùng thư mục. Không cần cài thêm thành phần khác. Tệp thực thi chưa được ký số nên Windows SmartScreen có thể yêu cầu xác nhận trong lần chạy đầu.
+Tải `CampusEscape3D-2.0.0-windows-x64.zip` từ [GitHub Releases](https://github.com/SE2026-T10/CampusEscape3D-2/releases/tag/v2.0.0). Giải nén toàn bộ thư mục rồi chạy `CampusEscape3D.exe`. Giữ `CampusEscape3D.pck` cùng thư mục. Tệp thực thi chưa được ký số nên Windows SmartScreen có thể hiện cảnh báo trong lần chạy đầu.
 
 **Để phát triển:**
 
@@ -173,7 +178,7 @@ bash tools/ci/export_windows.sh  # → dist/CampusEscape3D-<version>-windows-x64
 GitHub Actions, khai báo tại `.github/workflows/build.yml`, chạy khi:
 
 - Đẩy mã lên nhánh `Development`, `main` hoặc `twp`.
-- Tạo yêu cầu hợp nhất mã (PR) vào `Development` hoặc `main`.
+- Tạo yêu cầu hợp nhất mã (PR) vào `Development`, `main` hoặc `twp`.
 - Đẩy thẻ phiên bản dạng `vX.Y.Z`.
 - Chạy thủ công bằng nút **Run workflow**.
 
@@ -181,11 +186,13 @@ GitHub Actions, khai báo tại `.github/workflows/build.yml`, chạy khi:
 |---|---|---|
 | Kiểm tra cấu hình và kiểm thử | Cài Godot 4.7.2, xác minh SHA-512 → `validate.sh` → `run_tests.sh` | Dừng quy trình nếu lỗi cấu hình, biên dịch, kiểm thử hoặc luồng trò chơi |
 | Xuất bản Windows x64 | Chỉ chạy khi kiểm thử thành công: cài đặt → kiểm tra → `export_windows.sh` | Tải lên gói `CampusEscape3D-<version>-windows-x64`, giữ trong 30 ngày |
+| Xuất bản Web | Sau kiểm thử trên PR vào `main` hoặc trên nhánh `main` | Xuất Web và kiểm tra gói dữ liệu |
+| Triển khai GitHub Pages | Sau khi xuất Web thành công trên `main` | Cập nhật [bản chơi trực tuyến](https://se2026-t10.github.io/CampusEscape3D-2/) |
 | Phát hành trên GitHub | Chỉ chạy với thẻ phiên bản và sau khi xuất bản thành công | Tạo bản phát hành kèm gói nén và nội dung `docs/release-notes/<tag>.md` |
 
 **Thông tin xác thực:** quy trình không dùng hay lưu thông tin bí mật riêng; bước phát hành sử dụng `GITHUB_TOKEN` do GitHub cấp cho lần chạy.
 
-**Quy trình phát hành:** tăng phiên bản → viết ghi chú phát hành → đẩy lên `Development` → chờ kiểm thử thành công → tạo thẻ `vX.Y.Z` → đẩy thẻ lên GitHub. Chi tiết trong `docs/BUILD.md`. Tài liệu phát hành được chuẩn bị cho **`v1.0.0`** (MVP, bản đồ hướng dẫn) và **`v1.1.0`** (cả hai bản đồ); việc có tài liệu chưa đồng nghĩa bản phát hành đã được công bố.
+Để phát hành từ `main`, cập nhật phiên bản và [ghi chú phát hành](docs/release-notes/v2.0.0.md) trong PR. Sau khi nhóm duyệt và hợp nhất, chờ CI trên `main` hoàn tất cả hai bản xuất và triển khai Pages. Gắn thẻ `vX.Y.Z` vào đúng commit đã kiểm tra rồi đẩy thẻ để công bố ZIP Windows. Xem [quy trình chi tiết](docs/BUILD.md#release-process).
 
 ## Kiến trúc hệ thống
 
@@ -534,7 +541,7 @@ Bản đồ hướng dẫn trải qua năm phiên bản có số đo, mỗi phi�
 
 **Phạm vi:**
 
-- Menu có bản hướng dẫn, thư viện mở rộng và K17 V1. K17 hiện tập trung vòng nhiệm vụ hoàn chỉnh; cảm biến, giữ E, radio gây nhiễu và cửa phong tỏa theo lịch sẽ được bổ sung sau.
+- Bản v2.0.0 dùng kiểm thử tự động trên CI. Chưa có xác nhận qua chơi thử thủ công về hình ảnh, âm thanh và điều khiển của bản phát hành trên Windows và trình duyệt.
 - Chưa có lưu tiến trình lượt chơi ra đĩa.
 - Menu đã có cỡ giao diện, âm lượng và phụ đề âm thanh; chưa có đầy đủ tùy chỉnh độ nhạy chuột hoặc độ phân giải.
 - Thoát ứng dụng từ menu chính.
