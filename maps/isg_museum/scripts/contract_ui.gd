@@ -347,7 +347,7 @@ func show_result(summary: Dictionary) -> void:
 		content.add_child(MissionResultPanel.text(tr(summary.reason)))
 	var seconds := int(summary.time)
 	MissionResultPanel.stat(content, tr("Time played"), "%02d:%02d" % [seconds / 60, seconds % 60])
-	MissionResultPanel.stat(content, tr("Detected"), tr("%d times") % summary.detections)
+	MissionResultPanel.stat(content, tr("Bị bắt"), tr("%d times") % summary.catches)
 	if not summary.required.is_empty():
 		MissionResultPanel.stat(content, tr("Hiện vật theo hợp đồng"),
 			"%d/%d" % [summary.required.size() - summary.missing.size(), summary.required.size()])

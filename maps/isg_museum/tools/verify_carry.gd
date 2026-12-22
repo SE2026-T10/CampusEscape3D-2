@@ -416,11 +416,10 @@ func _run() -> void:
 			break
 	check(caught, "Real guard sight, chase and capture still catch a player carrying T2")
 	await frames(180)
-	var result_ui := get_first_node_in_group("museum_contract_ui")
-	check(current_scene.get_instance_id() == old_id and result_ui.visible and result_ui._is_result
-		and get_first_node_in_group("museum_contract").last_report.reason == "Bạn đã bị bảo vệ bắt.",
-		"Caught T2 attempt remains on result screen beyond the former reset delay")
-	await restart_real_scene()
+	level = current_scene
+	check(level.get_instance_id() != old_id and not level.get_node("Player").is_carrying()
+		and level.get_node("Interactables/Painting_T2").state == 0,
+		"Automatic recovery returns the carried painting to its wall")
 	paused = false
 	current_scene = null
 	level.free()

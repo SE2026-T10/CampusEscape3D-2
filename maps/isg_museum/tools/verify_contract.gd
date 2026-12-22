@@ -271,18 +271,11 @@ func _run() -> void:
 	check(not exit_for_level().interact(player),"Live guard sight prevents rope exit")
 	guard.vision.can_see_target = false
 	guard.machine.request_transition(GuardStateMachine.INVESTIGATE, "suspicion", player.position)
-	check(contract.detections == 0, "Suspicion does not count as detection")
+	check(contract.report().catches == 0, "Suspicion does not count as a catch")
 	guard.machine.request_transition(GuardStateMachine.CHASE,"contract verification",player.position)
 	check(not exit_for_level().interact(player),"Live chase prevents rope exit")
 	await frames(8)
-	check(contract.report().detections == 1,"Detection statistic counts a chase encounter once rather than every frame")
-	var second: Guard = level.get_node("Guard_G2")
-	second.machine.request_transition(GuardStateMachine.CHASE, "joins", player.position)
-	check(contract.detections == 1, "Two overlapping pursuits count only once")
-	guard.machine.request_transition(GuardStateMachine.INVESTIGATE, "lost", player.position)
-	second.machine.request_transition(GuardStateMachine.INVESTIGATE, "lost", player.position)
-	guard.machine.request_transition(GuardStateMachine.CHASE, "new sighting", player.position)
-	check(contract.detections == 2, "New chase after all guards lose the player counts again")
+	check(contract.report().catches == 0, "Chase alone leaves the catch count at zero")
 	guard.reset_to_start()
 	guard.set_physics_process(false)
 	var clock: float = GameFlow.find(level).play_time
@@ -316,22 +309,31 @@ func _run() -> void:
 	await press_e()
 	check(objectives.is_completed(&"take_t2") and contract.report().collected.has("t2")
 		and contract.exit_failure().is_empty(),"Only E delivery at depot credits required T2")
-	# Real catch signal must snapshot and preserve the caught assessment.
-	var director := level.get_node("StealthDirector") as StealthDirector
-	director._catch(level.get_node("Guard_G1"))
-	await frames(5)
-	var caught_id := level.get_instance_id()
-	check(not contract.last_report.success and contract.last_report.missing.is_empty() and level.get_node("GameFlow").state == GameStateMachine.State.CAUGHT,
-		"Guard catch enters caught state with a report for that attempt")
-	ui = get_first_node_in_group("museum_contract_ui")
-	check(ui.visible and ui._is_result and contract.last_report.reason == "Bạn đã bị bảo vệ bắt."
-		and not level.get_node("StealthHud").visible and ui.restart_button.has_focus(),
-		"Caught attempt opens result sheet instead of generic victory")
-	await frames(180)
-	check(is_instance_valid(level) and current_scene != null and current_scene.get_instance_id() == caught_id,
-		"Caught result persists beyond the former automatic reset delay")
-	check(await restart_real() and not contract.accepted and contract.report().collected.is_empty(),
-		"Restart after caught report restores fresh contract and collection")
+	# Recovery keeps the contract, while a fresh scene restores all objects.
+	var ticket: String = contract.ticket_number
+	contract.grant_ticket()
+	contract.scan_ticket()
+	get_first_node_in_group("museum_service_ui").saved_map = true
+	for count in range(1, 4):
+		var director := level.get_node("StealthDirector") as StealthDirector
+		var before: float = GameFlow.find(level).play_time
+		director._catch(level.get_node("Guard_G1"))
+		director._catch(level.get_node("Guard_G2"))
+		director.set_physics_process(true)
+		await frames(5)
+		check(director.catches == count and GameFlow.find(level).state == GameStateMachine.State.CAUGHT
+			and level.get_node("StealthHud")._caught.visible and not get_first_node_in_group("museum_contract_ui").visible,
+			"Catch shows shared countdown and increments once")
+		var old_level := level.get_instance_id()
+		await frames(180)
+		check(current_scene.get_instance_id() != old_level, "Countdown reloads the museum")
+		level = current_scene
+		isolate()
+		check(contract.accepted and contract.contract_info.number == 4 and contract.ticket_number == ticket
+			and not contract.has_ticket and not contract.ticket_scanned and contract.collected_ids().is_empty()
+			and get_first_node_in_group("museum_service_ui").saved_map and contract.report().catches == count
+			and GameFlow.find(level).play_time >= before,
+			"Recovery restores contract and cumulative stats while clearing access and loot")
 	objectives.complete(&"take_rope")
 	check(await escape(GameStateMachine.State.FAILED), "Second incomplete attempt ends in failure")
 	ui = get_first_node_in_group("museum_contract_ui")
