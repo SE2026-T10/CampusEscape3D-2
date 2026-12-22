@@ -19,3 +19,4 @@ Bảo vệ bắt được người chơi sẽ kích hoạt bảng đếm ngượ
 - Lượt chụp cuối tái tạo trạng thái bị bắt, hồi sinh và kết quả trong Godot ở 1280 × 720. Lượt chụp đầu phát hiện lỗi khi node bị giải phóng trong lúc chờ navmesh. Đã bổ sung kiểm tra vòng đời node và chạy lại lượt chụp.
 
 Đã mở ISG từ menu trên Chrome tại lượt chạy lại với hồ sơ trình duyệt mới. Lượt đầu hết thời gian chờ khởi động Web.
+Kiểm tra riêng xác nhận cả bốn hợp đồng đều giữ số vé, đồng thời khôi phục chìa khóa, dây và quyền lên tầng 2 sau khi bị bắt.
