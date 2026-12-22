@@ -35,7 +35,7 @@ func _setup_result_view() -> void:
 	_result_ui.layer = layer
 	_result_ui.custom_viewport = _result_view
 	add_child(_result_ui)
-	for button in [play_again_button, win_menu_button]:
+	for button in [play_again_button, win_menu_button, _details_button]:
 		button.draw.connect(_redraw_result)
 	get_viewport().size_changed.connect(_resize_result_view)
 	_resize_result_view()
@@ -97,7 +97,7 @@ func _warm_result_text() -> void:
 	for control in win_panel.find_children("*", "Control", true, false):
 		if not (control is Label or control is Button): continue
 		var sample := str(control.text)
-		if control == _win_stats: sample = get_win_text() + " 0123456789"
+		if control == _win_stats or control == _result_details: sample = get_win_text() + " 0123456789"
 		if control == _win_objectives: sample = get_objectives_text()
 		var line := TextLine.new()
 		line.add_string(sample.replace("\n", " "), control.get_theme_font("font"), control.get_theme_font_size("font_size"))
@@ -124,7 +124,7 @@ func _fade_in(panel: Control, seconds: float) -> void:
 	super(panel, seconds)
 
 func prepare_workshop_summary() -> void:
-	_win_stats.text = get_win_text()
+	_win_stats.text = get_win_text().get_slice("\n", 0)
 	_win_stats.get_combined_minimum_size()
 
 func get_controls_text() -> String:

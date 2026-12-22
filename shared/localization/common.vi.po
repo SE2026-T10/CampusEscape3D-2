@@ -1725,3 +1725,51 @@ msgstr "1–3 Chọn  ·  F Dùng hoặc ném  ·  J Nhật ký (%d)"
 
 msgid "1–3 Chọn ô đồ · F Ném chai · J Nhật ký (%d)"
 msgstr "1–3 Chọn ô đồ · F Ném chai · J Nhật ký (%d)"
+
+msgid "Chơi ngay"
+msgstr "Chơi ngay"
+
+msgid "Thử nghiệm"
+msgstr "Thử nghiệm"
+
+msgid "Chọn nhiệm vụ"
+msgstr "Chọn nhiệm vụ"
+
+msgid "Bắt đầu"
+msgstr "Bắt đầu"
+
+msgid "Thư viện bí mật"
+msgstr "Thư viện bí mật"
+
+msgid "120 giây cuối"
+msgstr "120 giây cuối"
+
+msgid "Phi vụ bảo tàng Gardner"
+msgstr "Phi vụ bảo tàng Gardner"
+
+msgid "Đột nhập bảo tàng"
+msgstr "Đột nhập bảo tàng"
+
+msgid "Phi vụ siêu thị"
+msgstr "Phi vụ siêu thị"
+
+msgid "Esc / P · Tiếp tục"
+msgstr "Esc / P · Tiếp tục"
+
+msgid "Điều khiển"
+msgstr "Điều khiển"
+
+msgid "Thả Tab để đóng"
+msgstr "Thả Tab để đóng"
+
+msgid "Thao tác chung"
+msgstr "Thao tác chung"
+
+msgid "Nhiệm vụ"
+msgstr "Nhiệm vụ"
+
+msgid "Xem chi tiết"
+msgstr "Xem chi tiết"
+
+msgid "Ẩn chi tiết"
+msgstr "Ẩn chi tiết"

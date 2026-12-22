@@ -338,18 +338,21 @@ func show_result(summary: Dictionary) -> void:
 	_clear()
 	_scroll.scroll_vertical = 0
 	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
-	style.border_color = Color("#b68a50")
-	style.set_border_width_all(2)
+	style.bg_color = MenuStyle.PANEL
+	style.border_color = MenuStyle.ACCENT
+	style.set_border_width_all(1)
 	style.set_corner_radius_all(8)
 	var success: bool = summary.success
-	var accent := Color("#315f42") if success else Color("#862f36")
+	var accent := MissionResultPanel.SUCCESS if success else MissionResultPanel.FAILURE
 	var symbol := _field(content, "✓" if success else "✕", 0, accent, 38)
 	symbol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var heading := _label(tr("ESCAPED" if success else "MISSION FAILED"), 26)
+	var heading := MissionResultPanel.heading(tr("ESCAPED" if success else "MISSION FAILED"), success)
+	content.add_child(heading)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_color_override("font_color", accent)
+	content.add_child(MenuStyle.label(MissionResultPanel.map_title(self), 17))
 	if not success:
-		_label(tr(summary.reason), 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(MenuStyle.label(tr(summary.reason), 18))
 	_rule()
 	var seconds := int(summary.time)
 	_stat_row(tr("Time played"),
@@ -361,7 +364,7 @@ func show_result(summary: Dictionary) -> void:
 		button.focus_mode = Control.FOCUS_ALL
 		var base := StyleBoxFlat.new()
 		base.set_corner_radius_all(5)
-		base.bg_color = accent if button == restart_button else Color("#574739")
+		base.bg_color = Color("#314654") if button == restart_button else Color("#242F3C")
 		button.add_theme_stylebox_override("normal", base)
 		var hover := base.duplicate() as StyleBoxFlat
 		hover.bg_color = base.bg_color.lightened(0.12)
@@ -373,8 +376,8 @@ func show_result(summary: Dictionary) -> void:
 func _stat_row(caption: String, value: String) -> void:
 	var row := HBoxContainer.new()
 	content.add_child(row)
-	_field(row, caption, 0, INK, 18).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_field(row, value, 0, INK, 20)
+	_field(row, caption, 0, Color("#F1F3F5"), 18).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field(row, value, 0, Color("#F1F3F5"), 20)
 
 
 func _open() -> void:

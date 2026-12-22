@@ -11,6 +11,8 @@ extends CanvasLayer
 ## (MenuStyle); pause, resume and victory sounds come from AudioDirector.
 
 var controls_preview: Label
+var _controls_card: PanelContainer
+var _control_columns: HBoxContainer
 var controls_held := false
 var _capture_hint: Label
 var _hidden_hud: Array[CanvasLayer] = []
@@ -35,7 +37,8 @@ var win_menu_button: Button
 var win_title: Label
 
 var _pause_time: Label
-var _controls: Label
+var _result_details: Label
+var _details_button: Button
 var _win_stats: Label
 var _win_objectives: Label
 
@@ -45,22 +48,21 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel = _overlay(Color(0, 0, 0, 0.55))
 	var box := MenuStyle.centred_panel(pause_panel)
-	box.add_child(MenuStyle.title(tr("PAUSED")))
+	box.add_child(MenuStyle.title(tr("PAUSED"), 36, MenuStyle.ACCENT))
+	box.add_child(MenuStyle.label(MissionResultPanel.map_title(self), 18))
 	_pause_time = MenuStyle.label("", 16)
 	box.add_child(_pause_time)
 	resume_button = _add_button(box, tr("Resume"), func(): _flow().resume())
 	restart_button = _add_button(box, tr("Restart level"), func(): _flow().restart())
 	settings_button = _add_button(box, tr("Settings"), open_settings)
 	pause_menu_button = _add_button(box, tr("Main menu"), func(): _flow().go_to_main_menu())
-	_controls = MenuStyle.label(base_controls_text(), 13)
-	_controls.modulate = Color(1, 1, 1, 0.7)
-	box.add_child(_controls)
+	box.add_child(MenuStyle.label(tr("Esc / P · Tiếp tục"), 14))
 
-	win_panel = _overlay(Color(0.02, 0.16, 0.09, 0.82))
+	win_panel = _overlay(Color(0.02, 0.04, 0.07, 0.68))
 	var win_box := MenuStyle.centred_panel(win_panel)
 	# The title sits in a plain Control, not directly in the VBoxContainer:
 	# containers reset their children's scale, which would cancel the pop.
-	win_title = MenuStyle.title(tr("ESCAPED"), 42, Color(0.5, 1.0, 0.6))
+	win_title = MissionResultPanel.heading(tr("ESCAPED"), true)
 	var title_holder := Control.new()
 	win_title.set_anchors_preset(Control.PRESET_FULL_RECT)
 	title_holder.add_child(win_title)
@@ -69,17 +71,21 @@ func _ready() -> void:
 	var fit := func(): title_holder.custom_minimum_size = win_title.get_combined_minimum_size()
 	win_title.minimum_size_changed.connect(fit)
 	fit.call()
-	win_box.add_child(MenuStyle.label(tr(win_message), 18))
+	win_box.add_child(MenuStyle.label(MissionResultPanel.map_title(self), 17))
+	win_box.add_child(MenuStyle.label(tr(win_message), 16))
 	_win_stats = MenuStyle.label("", 20)
 	win_box.add_child(_win_stats)
 	_win_objectives = MenuStyle.label("", 16)
 	_win_objectives.add_theme_color_override("font_color", Color(0.7, 0.9, 0.75))
 	win_box.add_child(_win_objectives)
+	_result_details = MenuStyle.label("", 15)
+	_details_button = MissionResultPanel.details(win_box, _result_details)
 	play_again_button = _add_button(win_box, tr("Restart level"), func(): _flow().restart())
 	win_menu_button = _add_button(win_box, tr("Main menu"), func(): _flow().go_to_main_menu())
-	failure_panel = _overlay(Color(0.13, 0.025, 0.035, 0.92))
+	failure_panel = _overlay(Color(0.02, 0.04, 0.07, 0.68))
 	var failure_box := MenuStyle.centred_panel(failure_panel)
-	failure_box.add_child(MenuStyle.title(tr("MISSION FAILED"), 42, Color(1.0, 0.45, 0.35)))
+	failure_box.add_child(MissionResultPanel.heading(tr("MISSION FAILED"), false))
+	failure_box.add_child(MenuStyle.label(MissionResultPanel.map_title(self), 17))
 	_failure_reason = MenuStyle.label("", 20)
 	failure_box.add_child(_failure_reason)
 	retry_checkpoint_button = _add_button(failure_box, tr("Thử lại từ điểm lưu"), func(): _flow().retry_checkpoint())
@@ -88,19 +94,24 @@ func _ready() -> void:
 	settings_panel = SettingsPanel.new()
 	add_child(settings_panel)
 	settings_panel.closed.connect(func(): settings_button.grab_focus())
-	controls_preview = MenuStyle.label("", 15)
-	controls_preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	controls_preview.position = Vector2(18, 80)
+	_controls_card = PanelContainer.new()
+	_controls_card.theme = preload("res://shared/resources/ui/campus_theme.tres")
+	_controls_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_controls_card)
+	var guide := VBoxContainer.new()
+	_controls_card.add_child(guide)
+	guide.add_child(MenuStyle.title(tr("Điều khiển"), 19, MenuStyle.ACCENT))
+	_control_columns = HBoxContainer.new()
+	_control_columns.add_theme_constant_override("separation", 18)
+	guide.add_child(_control_columns)
+	guide.add_child(MenuStyle.label(tr("Thả Tab để đóng"), 13))
+	# Keep the plain-text representation available to existing QA tools.
+	controls_preview = Label.new()
 	controls_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var background := StyleBoxFlat.new()
-	background.bg_color = Color(0.04, 0.06, 0.09, 0.92)
-	background.content_margin_left = 14
-	background.content_margin_right = 14
-	background.content_margin_top = 10
-	background.content_margin_bottom = 10
-	controls_preview.add_theme_stylebox_override("normal", background)
+	controls_preview.self_modulate.a = 0.0
 	add_child(controls_preview)
 	controls_preview.hide()
+	_controls_card.hide()
 	if OS.has_feature("web"):
 		_capture_hint = MenuStyle.label(tr("Nhấp vào màn chơi để điều khiển góc nhìn"), 16)
 		_capture_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -119,17 +130,53 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("show_controls") and not event.is_echo() and _can_show_controls():
 		controls_held = true
 		controls_preview.text = tr("ĐIỀU KHIỂN\n\n") + get_controls_text().replace(" · ", "\n") + tr("\n\nThả Tab để đóng")
-		controls_preview.reset_size()
-		# Keep the mission status card readable, especially the K17 briefing.
-		var top := 80.0
-		var hud := get_parent().get_node_or_null("ObjectiveHud") as ObjectiveHud
-		if hud:
-			var status := hud.get_layout_controls().status as Control
-			if status and status.is_visible_in_tree():
-				top = maxf(top, status.get_global_rect().end.y + 12.0)
-		controls_preview.position.y = clampf(top, 8.0, get_viewport().get_visible_rect().size.y - controls_preview.size.y - 8.0)
+		_build_controls_card()
 		controls_preview.show()
+		_controls_card.show()
+		_position_controls_card.call_deferred()
 		get_viewport().set_input_as_handled()
+
+
+func _build_controls_card() -> void:
+	for column in _control_columns.get_children():
+		_control_columns.remove_child(column)
+		column.queue_free()
+	var base := base_controls_text().replace("\n", " · ").split(" · ", false)
+	var actions := get_controls_text().replace("\n", " · ").split(" · ", false)
+	var groups := [base, actions.slice(base.size())]
+	for index in groups.size():
+		if groups[index].is_empty():
+			continue
+		var rows := VBoxContainer.new()
+		_control_columns.add_child(rows)
+		rows.add_child(MenuStyle.title(tr("Thao tác chung" if index == 0 else "Nhiệm vụ"), 14, MenuStyle.ACCENT))
+		for binding: String in groups[index]:
+			var parts := binding.split(" ", false, 1)
+			for prefix in ["Giữ E", "Giữ Tab"]:
+				if binding.begins_with(prefix + " "):
+					parts = PackedStringArray([prefix, binding.substr(prefix.length() + 1)])
+			var row := HBoxContainer.new()
+			rows.add_child(row)
+			var key := MenuStyle.title(parts[0], 14, MenuStyle.ACCENT)
+			key.custom_minimum_size.x = 62
+			row.add_child(key)
+			if parts.size() > 1:
+				row.add_child(MenuStyle.label(parts[1], 14))
+
+
+func _position_controls_card() -> void:
+	if not _controls_card.visible:
+		return
+	_controls_card.reset_size()
+	var top := 80.0
+	var hud := get_parent().get_node_or_null("ObjectiveHud") as ObjectiveHud
+	if hud:
+		var status := hud.get_layout_controls().status as Control
+		if status and status.is_visible_in_tree():
+			top = maxf(top, status.get_global_rect().end.y + 12.0)
+	var view := get_viewport().get_visible_rect().size
+	_controls_card.position = Vector2(18, clampf(top, 8, maxf(8, view.y - _controls_card.size.y - 8)))
+	controls_preview.position = _controls_card.position
 
 
 func _process(_delta: float) -> void:
@@ -150,6 +197,8 @@ func _hide_controls() -> void:
 	controls_held = false
 	if is_instance_valid(controls_preview):
 		controls_preview.hide()
+	if is_instance_valid(_controls_card):
+		_controls_card.hide()
 
 
 func _can_show_controls() -> bool:
@@ -234,18 +283,23 @@ func refresh() -> void:
 		_failure_reason.text = tr(flow.failure_reason)
 		retry_checkpoint_button.disabled = CheckpointManager.find(self) == null
 		if not was_failed:
-			retry_checkpoint_button.grab_focus()
+			if retry_checkpoint_button.disabled:
+				(retry_checkpoint_button.get_parent().get_child(retry_checkpoint_button.get_index() + 1) as Button).grab_focus()
+			else:
+				retry_checkpoint_button.grab_focus()
 			_fade_in(failure_panel, 0.2)
 	if settings_panel and not pause_panel.visible:
 		settings_panel.visible = false
 	if pause_panel.visible:
 		_pause_time.text = tr("Time played %s") % format_time(flow.play_time)
-		_controls.text = get_controls_text()
 		if not was_paused:
 			resume_button.grab_focus()
 			_fade_in(pause_panel, 0.15)
 	if win_panel.visible:
-		_win_stats.text = get_win_text()
+		var lines := get_win_text().split("\n", false, 1)
+		_win_stats.text = lines[0] if not lines.is_empty() else ""
+		_result_details.text = lines[1] if lines.size() > 1 else ""
+		_details_button.visible = not _result_details.text.is_empty()
 		_win_objectives.text = get_objectives_text()
 		if not was_won:
 			play_again_button.grab_focus()
