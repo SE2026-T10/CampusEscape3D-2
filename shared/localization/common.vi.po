@@ -357,23 +357,47 @@ msgstr "Bạn đã mang bản thảo quý ra khỏi thư viện."
 msgid "You slipped out of the store with all three items."
 msgstr "Bạn đã rời siêu thị với đủ ba món hàng."
 
+msgid "hud.attention"
+msgstr "Mức chú ý"
+
+msgid "hud.standing"
+msgstr "Đứng"
+
+msgid "hud.crouching"
+msgstr "Cúi"
+
+msgid "hud.hiding"
+msgstr "Đang nấp"
+
+msgid "hud.noise"
+msgstr "Độ ồn · %s"
+
+msgid "hud.stamina"
+msgstr "Thể lực"
+
+msgid "hud.exhausted"
+msgstr "Hết sức · Thả Shift"
+
+msgid "hud.camera"
+msgstr "%s đang quan sát"
+
 msgid "SAFE"
 msgstr "AN TOÀN"
 
 msgid "HIDDEN"
-msgstr "ĐANG NẤP"
+msgstr "Đang ẩn nấp"
 
 msgid "SUSPICIOUS — guard is investigating"
-msgstr "NGHI NGỜ · Bảo vệ đang kiểm tra"
+msgstr "Bảo vệ đang kiểm tra"
 
 msgid "DETECTED — being seen"
-msgstr "BỊ PHÁT HIỆN"
+msgstr "Đang bị quan sát"
 
 msgid "DETECTED — break line of sight!"
-msgstr "ĐANG BỊ TRUY ĐUỔI · Tìm chỗ nấp!"
+msgstr "Đang bị truy đuổi · Tìm chỗ nấp!"
 
 msgid "ALARM — guards are on their way"
-msgstr "BÁO ĐỘNG · Bảo vệ đang đến"
+msgstr "Báo động an ninh"
 
 msgid "SILENT"
 msgstr "IM LẶNG"
@@ -517,7 +541,7 @@ msgid "Audible"
 msgstr "Vừa"
 
 msgid "Loud!"
-msgstr "Lớn!"
+msgstr "Lớn"
 
 msgid "Open Door"
 msgstr "Mở cửa"

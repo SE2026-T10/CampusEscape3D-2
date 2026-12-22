@@ -9385,7 +9385,6 @@ script = ExtResource("21_2qhgn")
 
 [node name="StealthHud" type="CanvasLayer" parent="." unique_id=675729522]
 script = ExtResource("22_uf0kj")
-paper_style = true
 
 [node name="NoiseSystem" type="Node3D" parent="." unique_id=746297583]
 script = ExtResource("23_wr50t")

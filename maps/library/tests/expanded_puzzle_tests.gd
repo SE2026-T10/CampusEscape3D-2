@@ -354,7 +354,7 @@ func _check_invalid_sequences() -> void:
 	_expect(_alarm.alarms_raised == alarms + 1 and _alarm.is_active(), "A trip sounds the alarm.")
 	var stealth: StealthHud = _level.get_node("StealthHud")
 	await _frames(2)
-	_expect(stealth._banner.text.begins_with("BÁO ĐỘNG"), "The HUD shows the alarm (%s)." % stealth._banner.text)
+	_expect(stealth._banner.text == "Báo động an ninh", "The HUD shows the alarm (%s)." % stealth._banner.text)
 	_expect(_hud.get_message_text().contains("tripped") and not _hud.get_message_text().contains("A1"), "Trip feedback, no answer: %s." % _hud.get_message_text())
 	var investigated := await _until_true(func(): return _guard.machine.current == GuardStateMachine.INVESTIGATE, 120)
 	_expect(investigated, "A guard in the room investigates the trip.")

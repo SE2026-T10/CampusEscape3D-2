@@ -907,7 +907,7 @@ func _build_prompt() -> void:
 	_prompt_key.add_theme_color_override("font_color", Color(0.08, 0.08, 0.1))
 	_prompt_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap.add_child(_prompt_key)
-	_prompt = _make_label(20, HORIZONTAL_ALIGNMENT_LEFT)
+	_prompt = _make_label(18, HORIZONTAL_ALIGNMENT_LEFT)
 	row.add_child(_prompt)
 
 

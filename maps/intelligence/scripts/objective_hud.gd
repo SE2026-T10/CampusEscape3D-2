@@ -37,7 +37,7 @@ func _layout_minimap() -> void:
 	# The prompt stays near the crosshair. Notices use the space above the slots.
 	_message.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	var message_width := minf(560,view.x*.48)
-	_message.position=Vector2((view.x-message_width)/2,view.y-172)
+	_message.position=Vector2((view.x-message_width)/2,view.y-202)
 	_message.size=Vector2(message_width,72)
 	_message.add_theme_font_size_override("font_size",18)
 
