@@ -49,7 +49,6 @@ var _meter_alpha := 0.0
 var _banner_colour := Color(0, 0, 0, 0)
 var _meter_drawn := true
 var _caught_bar: ProgressBar
-var _caught_time := 0.0
 var _stamina_bar: Control
 ## Expansion Phase 7: the sound captions (SoundCaptions).
 var captions: SoundCaptions
@@ -102,32 +101,23 @@ func _ready() -> void:
 	add_child(_stance)
 
 	_caught = ColorRect.new()
-	_caught.color = Color(0.35, 0.0, 0.0, 0.6)
+	_caught.color = Color(0.02, 0.04, 0.07, 0.65)
 	_caught.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_caught.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caught.visible = false
-	_caught.color = Color(0.25, 0.0, 0.0, 0.35)
-	var vignette := TextureRect.new()
-	vignette.texture = _vignette_texture()
-	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vignette.stretch_mode = TextureRect.STRETCH_SCALE
-	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caught.add_child(vignette)
-	_caught_label = _make_label(44, HORIZONTAL_ALIGNMENT_CENTER)
-	_caught_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_caught_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_caught.add_child(_caught_label)
+	_caught.hide()
+	add_child(_caught)
+	var card := MenuStyle.centred_panel(_caught)
+	card.custom_minimum_size.x = 360
+	_caught_label = MissionResultPanel.text("", 22)
+	card.add_child(_caught_label)
 	_caught_bar = ProgressBar.new()
 	_caught_bar.show_percentage = false
-	_caught_bar.set_anchors_preset(Control.PRESET_CENTER)
-	_caught_bar.position = Vector2(-150, 80)
-	_caught_bar.size = Vector2(300, 8)
+	_caught_bar.custom_minimum_size.y = 8
 	_caught_bar.max_value = 1.0
 	_caught_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_caught_bar.add_theme_stylebox_override("background", _flat(Color(0, 0, 0, 0.5)))
-	_caught_bar.add_theme_stylebox_override("fill", _flat(Color(1.0, 0.35, 0.3)))
-	_caught.add_child(_caught_bar)
-	add_child(_caught)
+	_caught_bar.add_theme_stylebox_override("fill", _flat(MenuStyle.ACCENT))
+	card.add_child(_caught_bar)
 
 
 func _process(delta: float) -> void:
@@ -148,12 +138,12 @@ func _process(delta: float) -> void:
 	_caught.visible = status == StealthDirector.Status.CAUGHT
 	if _caught.visible:
 		if not was_caught:
-			_caught_time = 0.0
 			_caught.modulate.a = 0.0
-		_caught_time += delta
 		_caught.modulate.a = minf(_caught.modulate.a + delta * 4.0, 1.0)
 		_caught_label.text = get_caught_text()
-		_caught_bar.value = 1.0 - clampf(_caught_time / director.reset_delay, 0.0, 1.0)
+		_caught_bar.value = director.recovery_fraction()
+	for element in [_banner, _stance, _indicators, _meter, captions]:
+		element.visible = not _caught.visible
 	_stance.text = get_stance_text()
 	var stamina := get_stamina()
 	_stamina_bar.visible = stamina != null and status < StealthDirector.Status.CAUGHT
@@ -188,6 +178,9 @@ func get_detection_level() -> float:
 func get_caught_text() -> String:
 	var checkpoints := CheckpointManager.find(self)
 	var where := tr(checkpoints.get_respawn_name()) if checkpoints else tr("the entrance")
+	var flow := GameFlow.find(self)
+	if flow and flow.caught_reset_state == GameStateMachine.State.PREPARATION:
+		where = tr("khu vực chuẩn bị")
 	return tr("CAUGHT\nBack to %s…") % where
 
 
