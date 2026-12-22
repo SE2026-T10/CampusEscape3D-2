@@ -3,7 +3,7 @@ extends RefCounted
 ## Museum Heist navigation and exit regressions. Called from tests/test_scene.gd.
 
 const LEVEL_SCENE := "res://maps/museum/scenes/museum_heist.tscn"
-const GUARD_SCENE := "res://shared/scenes/npc/guard.tscn"
+const GUARD_SCENE := "res://maps/museum/scenes/npc/museum_guard.tscn"
 const TestUtils := preload("res://tests/test_utils.gd")
 
 var failures: Array[String] = []
@@ -13,17 +13,121 @@ var _host: Node
 func run(host: Node) -> Array[String]:
 	_host = host
 	await _check_preparation_and_starting_door()
+	await _check_guard_skeletal_animations()
+	_check_exhibition_artwork()
 	await _check_capture_resets_mission()
 	await _check_hiding_system()
 	await _check_full_playthrough()
 	await _check_navigation_and_guards()
+	await _check_starting_door_escape()
 	await _check_exit_interaction()
 	return failures
+
+
+func _check_exhibition_artwork() -> void:
+	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
+	var wings := level.get_node("MuseumDecor/MuseumWings")
+	var painting_names := [
+		"HistoricalDiptychLeft",
+		"HistoricalDiptychRight",
+		"AncientGalleryArtworkLeft",
+		"AncientGalleryArtworkRight",
+		"AncientGalleryArtworkFeature",
+	]
+	for painting_name: String in painting_names:
+		var painting := wings.get_node_or_null(painting_name) as Node3D
+		_expect(painting != null, "%s should be integrated into MuseumWings." % painting_name)
+		if painting == null:
+			continue
+		_expect(is_equal_approx(painting.position.y, 1.9),
+			"%s should hang at a consistent gallery viewing height." % painting_name)
+		_expect(painting.find_children("*", "CollisionObject3D", true, false).is_empty(),
+			"%s must remain visual-only and not obstruct player or guard movement." % painting_name)
+
+	var sculpture := wings.get_node_or_null("CanovaSculpture")
+	var label: Label3D = null
+	if sculpture != null:
+		label = sculpture.get_node_or_null("ExhibitionLabel") as Label3D
+	_expect(label != null and label.text == "TERPSICHORE, LYRA PLAYER\nAFTER ANTONIO CANOVA",
+		"The Ancient Gallery should include the reused Canova sculpture with its exhibit label.")
+	if sculpture != null:
+		_expect(sculpture.find_children("*", "CollisionObject3D", true, false).is_empty(),
+			"The Canova sculpture must remain visual-only to preserve navigation clearance.")
+	var pocket_watch := wings.get_node_or_null("AncientDisplayCase/AncientPocketWatch")
+	_expect(pocket_watch != null
+		and not pocket_watch.find_children("*", "MeshInstance3D", true, false).is_empty(),
+		"The Ancient Gallery display case should show the reused pocket watch model.")
+	level.free()
 
 
 func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		failures.append("[museum-heist] " + message)
+
+
+func _check_guard_skeletal_animations() -> void:
+	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
+	await TestUtils.add_level_and_wait_for_navigation(_host, level, Vector3(-15, 0.05, 0))
+
+	var guards: Array[Node] = level.find_children("*", "Guard", true, false)
+	_expect(guards.size() == 5, "Museum Heist should contain five MuseumGuard actors.")
+	for guard_node: Node in guards:
+		var guard := guard_node as Guard
+		_expect(is_instance_valid(guard) and guard.has_node("Model/VisualPivot/GuardRig/Skeleton3D"),
+			"%s should use the Museum skeletal guard visual." % guard_node.name)
+		if not is_instance_valid(guard) or not guard.has_node("Model/VisualPivot/GuardRig/Skeleton3D"):
+			continue
+
+		var skeleton := guard.get_node("Model/VisualPivot/GuardRig/Skeleton3D") as Skeleton3D
+		var player := guard.get_node("Model/AnimationPlayer") as AnimationPlayer
+		_expect(skeleton != null and skeleton.get_bone_count() == 65,
+			"%s should contain a 65-bone guard skeleton." % guard_node.name)
+		_expect(player != null,
+			"%s should contain an AnimationPlayer." % guard_node.name)
+		if player == null:
+			continue
+
+		var has_idle := player.has_animation("idle")
+		var has_walk := player.has_animation("walk")
+		var has_run := player.has_animation("run")
+		_expect(has_idle and has_walk and has_run,
+			"%s should expose idle, walk, and run clips." % guard_node.name)
+		if not (has_idle and has_walk and has_run):
+			continue
+
+		var skins_valid := true
+		var mesh_count := 0
+		for child: Node in skeleton.get_children():
+			if child is MeshInstance3D:
+				mesh_count += 1
+				var mesh_instance := child as MeshInstance3D
+				skins_valid = skins_valid and mesh_instance.skin != null
+		_expect(mesh_count >= 9 and skins_valid,
+			"%s should contain nine skinned guard meshes." % guard_node.name)
+
+		player.play("walk")
+		player.seek(0.10, true)
+		skeleton.force_update_all_bone_transforms()
+		var left_leg := skeleton.find_bone("mixamorig_LeftLeg")
+		var pose_a := skeleton.get_bone_pose(left_leg)
+		player.seek(0.65, true)
+		skeleton.force_update_all_bone_transforms()
+		var pose_b := skeleton.get_bone_pose(left_leg)
+		_expect(left_leg >= 0 and not pose_a.is_equal_approx(pose_b),
+			"%s walk playback should rotate the left leg bone." % guard_node.name)
+
+		player.play("run")
+		player.seek(0.10, true)
+		_expect(player.current_animation == "run",
+			"%s should expose and play the chase run clip." % guard_node.name)
+
+		player.play("idle")
+		player.advance(0.1)
+		_expect(player.current_animation == "idle",
+			"%s should return to the idle clip when stationary." % guard_node.name)
+
+	level.queue_free()
+	await _physics_frames(3)
 
 
 func _check_preparation_and_starting_door() -> void:
@@ -74,7 +178,7 @@ func _check_preparation_and_starting_door() -> void:
 		"Looking at the nearby entrance must show the existing E interaction prompt.")
 	var prompt_parts := ObjectiveHud.split_prompt(interactor.get_prompt_text())
 	_expect(prompt_parts == PackedStringArray(["E", "Open Door"])
-		and hud._prompt_box.visible and hud._prompt_key.text == "E" and hud._prompt.text == "Open Door",
+		and hud._prompt_box.visible and hud._prompt_key.text == "E" and hud._prompt.text == "Mở cửa",
 		"The visible HUD prompt should identify E and the Open Door action.")
 
 	player.global_position = Vector3(-22.2, 0.05, 4)
@@ -230,8 +334,9 @@ func _check_capture_resets_mission() -> void:
 	]
 	for id in first_objectives:
 		_expect(objectives.complete(id), "The capture test should complete objective %s." % id)
-	_expect(not card.visible and exit_door.is_unlocked(),
-		"The test setup must have a collected card and an unlocked exit.")
+	_expect(not card.visible and objectives.is_completed(ObjectiveManager.TAKE_CARD)
+		and objectives.current() == ObjectiveManager.ESCAPE and not exit_door.is_unlocked(),
+		"The test setup must collect the card, reach Objective 5, and preserve the separately locked ExitDoor.")
 	staff_door.open()
 	exit_door.unlocked = true
 	exit_door.hand_opened = true
@@ -624,6 +729,7 @@ func _check_exit_interaction() -> void:
 	var player := level.get_node("Player") as FirstPersonPlayer
 	await _start_museum_mission(level)
 	var door := level.get_node("ExitDoor") as ExitDoor
+	var staff_door := level.get_node("StaffDoor") as AccessDoor
 	var objectives := level.get_node("Gameplay/ObjectiveManager") as ObjectiveManager
 	var flow := level.get_node("GameFlow") as GameFlow
 	var interactor := player.get_node("Interactor") as PlayerInteractor
@@ -639,17 +745,129 @@ func _check_exit_interaction() -> void:
 	_expect(door.rejections == 1 and flow.state == GameStateMachine.State.PLAYING,
 		"Pressing E while locked must reject the exit without winning.")
 
+	player.global_position = Vector3(-15, 0.05, 8)
+	player.velocity = Vector3.ZERO
+	await _physics_frames(3)
 	for objective_id in [ObjectiveManager.ENTER_LIBRARY, ObjectiveManager.REACH_RESTRICTED, ObjectiveManager.TAKE_CARD]:
 		_expect(objectives.complete(objective_id), "Could not complete prerequisite objective '%s'." % objective_id)
+	_expect(objectives.current() == ObjectiveManager.REACH_EXIT,
+		"Objective 4 must remain active until the player reaches the interior exit area.")
+	_expect(not door.interact(player) and flow.state == GameStateMachine.State.PLAYING,
+		"The main ExitDoor must reject interaction before Objective 4 is complete.")
+	player.global_position = Vector3(34, 0.05, -3)
+	player.velocity = Vector3.ZERO
+	player.camera.look_at(staff_door.global_position)
 	await _physics_frames(3)
-	_expect(objectives.is_completed(ObjectiveManager.REACH_EXIT),
-		"Being inside the exit trigger should complete the final reach objective.")
-	_expect(door.is_unlocked(), "Exit must unlock when the card is obtained and escape becomes active.")
-	_expect(interactor.find_target() == door, "Unlocked exit must still be detected by the player raycast.")
+	_expect(interactor.find_target() == staff_door,
+		"The staff door should be focusable as an unrelated door during Objective 4.")
+	await _press_physical_e()
+	_expect(flow.state == GameStateMachine.State.PLAYING and objectives.current() == ObjectiveManager.REACH_EXIT,
+		"Pressing E at the staff door must not complete the escape or trigger victory.")
+	player.global_position = Vector3(-15, 0.05, 13)
+	player.velocity = Vector3.ZERO
+	player.camera.look_at(door.global_position)
+	await _physics_frames(3)
+	_expect(objectives.is_completed(ObjectiveManager.REACH_EXIT)
+		and objectives.current() == ObjectiveManager.ESCAPE,
+		"Being inside the exit trigger should complete Objective 4 and activate Objective 5.")
+	_expect(not door.is_unlocked(),
+		"Interior ExitDoor must remain locked and not act as the Objective 5 escape.")
+	_expect(not interactor.get_prompt_text().to_lower().contains("escape"),
+		"Objective 4 location and ExitDoor must not display an Escape prompt.")
+	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
+		"Reaching or entering the exit trigger must not win.")
+	_expect(interactor.find_target() == door, "ExitDoor must still be focusable with unchanged locked behavior.")
+	var rejections_before_final_press := door.rejections
 	await _press_physical_e()
 	await _physics_frames(5)
-	_expect(objectives.is_finished(), "Using the unlocked exit should finish all Museum Heist objectives.")
-	_expect(flow.state == GameStateMachine.State.WIN, "Using E on the unlocked exit should transition GameFlow to WIN.")
+	_expect(door.rejections == rejections_before_final_press + 1 and not objectives.is_finished()
+		and flow.state == GameStateMachine.State.PLAYING,
+		"Pressing E at ExitDoor must continue its locked rejection behavior without winning.")
+	level.queue_free()
+	await _physics_frames(2)
+
+
+func _check_starting_door_escape() -> void:
+	var level := (load(LEVEL_SCENE) as PackedScene).instantiate()
+	_disable_guards(level)
+	var ready: bool = await TestUtils.add_level_and_wait_for_navigation(_host, level, Vector3(0, 0.05, 0))
+	_expect(ready, "Navigation map did not sync for the StartingDoor escape test.")
+	await _physics_frames(3)
+
+	var player := level.get_node("Player") as FirstPersonPlayer
+	await _start_museum_mission(level)
+	var starting_door := level.get_node("StartingDoor") as StartingDoor
+	var exit_door := level.get_node("ExitDoor") as ExitDoor
+	var objectives := level.get_node("Gameplay/ObjectiveManager") as ObjectiveManager
+	var flow := level.get_node("GameFlow") as GameFlow
+	var interactor := player.get_node("Interactor") as PlayerInteractor
+	var exit_indicator := level.get_node("ObjectiveHud/MainExitIndicator") as Control
+
+	player.global_position = Vector3(-21.5, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	player.camera.look_at(starting_door.global_position + Vector3(0, 1.4, 0))
+	await _physics_frames(3)
+	_expect(interactor.find_target() == null and interactor.get_prompt_text() == ""
+		and not starting_door.can_interact(player) and not starting_door.interact(player),
+		"StartingDoor must not expose escape interaction before Objective 5 is active.")
+	await _press_physical_e()
+	await _physics_frames(3)
+	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
+		"Pressing E at StartingDoor before Objective 5 is active must not trigger victory.")
+
+	for objective_id in [ObjectiveManager.ENTER_LIBRARY, ObjectiveManager.REACH_RESTRICTED, ObjectiveManager.TAKE_CARD]:
+		_expect(objectives.complete(objective_id), "Could not complete prerequisite objective '%s'." % objective_id)
+	player.global_position = Vector3(-15, 0.05, 13)
+	player.velocity = Vector3.ZERO
+	player.camera.look_at(exit_door.global_position)
+	await _physics_frames(3)
+	_expect(objectives.is_completed(ObjectiveManager.REACH_EXIT)
+		and objectives.current() == ObjectiveManager.ESCAPE,
+		"Completing objectives 1-4 must activate Objective 5.")
+	_expect(exit_indicator.visible
+		and exit_indicator.get_node(exit_indicator.waypoint_path) == starting_door,
+		"Objective 5 wayfinding must target StartingDoor at the main entrance.")
+	_expect(not interactor.get_prompt_text().to_lower().contains("escape"),
+		"Remaining at the Objective 4 location must not display an Escape prompt.")
+	await _press_physical_e()
+	await _physics_frames(3)
+	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
+		"Pressing E at the Objective 4 location must not trigger victory.")
+
+	player.global_position = exit_door.global_position * Vector3(1, 0, 1) + Vector3(0, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	await _physics_frames(5)
+	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
+		"Reaching the old ExitDoor marker position must not win.")
+
+	player.global_position = Vector3(-19.0, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	player.camera.look_at(starting_door.global_position + Vector3(0, 1.4, 0))
+	await _physics_frames(3)
+	_expect(not starting_door.is_player_outside(player) and not starting_door.can_interact(player),
+		"Standing inside the main entrance must not satisfy the exterior escape requirement.")
+	_expect(interactor.find_target() == null and interactor.get_prompt_text() == "",
+		"Standing inside the main entrance must not show an Escape prompt.")
+	await _press_physical_e()
+	await _physics_frames(3)
+	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
+		"Pressing E at StartingDoor from the interior side must not trigger victory.")
+
+	player.global_position = Vector3(-21.5, 0.05, 0)
+	player.velocity = Vector3.ZERO
+	player.camera.look_at(starting_door.global_position + Vector3(0, 1.4, 0))
+	await _physics_frames(10)
+	_expect(starting_door.is_player_outside(player) and starting_door.can_interact(player)
+		and interactor.find_target() == starting_door
+		and interactor.get_prompt_text() == "[E] Escape",
+		"Standing outside StartingDoor during Objective 5 must display the Escape prompt.")
+	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
+		"Standing outside StartingDoor without pressing E must not complete the mission.")
+
+	await _press_physical_e()
+	await _physics_frames(5)
+	_expect(objectives.is_finished() and flow.state == GameStateMachine.State.WIN,
+		"Pressing E at StartingDoor from outside while Objective 5 is active must win.")
 	level.queue_free()
 	await _physics_frames(2)
 
@@ -667,8 +885,9 @@ func _check_full_playthrough() -> void:
 	var objectives := level.get_node("Gameplay/ObjectiveManager") as ObjectiveManager
 	var flow := level.get_node("GameFlow") as GameFlow
 	var card := level.get_node("MuseumAccessCard") as Node3D
-	var door := level.get_node("ExitDoor") as ExitDoor
+	var starting_door := level.get_node("StartingDoor") as StartingDoor
 	var interactor := player.get_node("Interactor") as PlayerInteractor
+	var exit_indicator := level.get_node("ObjectiveHud/MainExitIndicator") as Control
 	var restricted_indicator := level.get_node("ObjectiveHud/RestrictedAreaIndicator") as Control
 
 	player.global_position = Vector3(-15, 0.05, 0)
@@ -704,22 +923,58 @@ func _check_full_playthrough() -> void:
 	await _press_physical_e()
 	_expect(objectives.is_completed(ObjectiveManager.TAKE_CARD),
 		"Pressing E on the access card should complete the card objective.")
+	_expect(objectives.current() == ObjectiveManager.REACH_EXIT,
+		"Completing Objective 3 should activate Objective 4, Reach the main exit.")
 
 	_expect(await _walk_to(player, map, Vector3(-15, 0.05, 13)),
 		"Player got stuck returning to the main exit.")
 	await _physics_frames(3)
-	_expect(objectives.is_completed(ObjectiveManager.REACH_EXIT),
+	_expect(objectives.is_completed(ObjectiveManager.REACH_EXIT)
+		and objectives.current() == ObjectiveManager.ESCAPE,
 		"Walking into the exit area should activate the escape objective.")
-	_expect(door.is_unlocked(), "The exit should unlock after all required objectives are completed.")
-	player.camera.look_at(door.global_position)
+	_expect(exit_indicator.visible,
+		"Objective 5 should display a marker for the main entrance StartingDoor.")
+	_expect(exit_indicator.get_node(exit_indicator.waypoint_path) == starting_door,
+		"The Objective 5 marker must reference StartingDoor.")
+	_expect(starting_door.global_position.is_equal_approx(Vector3(-20, 0.225, 0)),
+		"StartingDoor must remain at the west main entrance world position.")
+	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
+		"Entering the exit trigger must not declare victory without escaping through StartingDoor.")
+
+	_expect(await _walk_to(player, map, Vector3(-19.0, 0.05, 0)),
+		"Player got stuck returning to the main entrance.")
+	player.camera.look_at(starting_door.global_position + Vector3(0, 1.4, 0))
 	await _physics_frames(3)
-	_expect(interactor.find_target() == door, "The unlocked exit should be reachable with the interaction raycast.")
+	_expect(not starting_door.can_interact(player)
+		and interactor.find_target() == null and interactor.get_prompt_text() == ""
+		and flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
+		"Reaching the interior side of StartingDoor must not show an Escape prompt or complete the mission.")
+
+	player.velocity = Vector3.ZERO
+	player.rotation.y = PI / 2.0
+	Input.action_press("move_forward")
+	for _frame in 180:
+		if player.global_position.x <= -21.2:
+			break
+		await _host.get_tree().physics_frame
+	Input.action_release("move_forward")
+	await _physics_frames(3)
+	_expect(player.global_position.x <= -21.2 and starting_door.is_player_outside(player),
+		"The player must be able to walk outside through StartingDoor (x=%.2f)." % player.global_position.x)
+	_expect(flow.state == GameStateMachine.State.PLAYING and not objectives.is_finished(),
+		"Walking outside StartingDoor without pressing E must not complete the mission.")
+
+	player.camera.look_at(starting_door.global_position + Vector3(0, 1.4, 0))
+	await _physics_frames(3)
+	_expect(interactor.find_target() == starting_door and starting_door.can_interact(player)
+		and interactor.get_prompt_text() == "[E] Escape",
+		"Outside StartingDoor during Objective 5 should display [E] Escape and allow interaction.")
 	await _press_physical_e()
 	await _physics_frames(5)
 	_expect(objectives.is_finished() and flow.state == GameStateMachine.State.WIN,
-		"Walking the Museum route and pressing E at the exit should reach WIN.")
+		"Walking the Museum route, stepping outside StartingDoor, and pressing E should reach WIN.")
 	var menus := level.get_node("GameMenus") as GameMenus
-	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Objectives 5/5 complete",
+	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Hoàn thành 5/5 mục tiêu",
 		"The completed playthrough should show the 5/5 win screen.")
 	level.queue_free()
 	await _physics_frames(2)

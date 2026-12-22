@@ -248,11 +248,10 @@ func get_result_lines() -> Array[String]:
 	var has_annex := objectives.is_completed(ANNEX)
 	var summary := "04-B đã bàn giao. Tuyến chính đóng sớm 20 phút.\nĐoàn sơ tán đã chuyển sang đường dự phòng." if has_annex \
 		else "Mật lệnh 04 đã bàn giao. Chưa nhận 04-B.\nĐoàn sơ tán chờ xác minh giờ phong tỏa."
-	if is_test_mode(): summary = "TEST MAP · " + summary
+	if is_test_mode(): summary = "BẢN THỬ · " + summary
 	var sabotage := get_parent().get_node_or_null("Sabotage")
 	var destroyed: bool = sabotage != null and sabotage.detonated
 	return [summary, "Phá hoại: " + ("đã phá hủy cụm dự phòng" if destroyed else "chưa thực hiện · tùy chọn"), "Còn lại: %d giây · Hết giờ: %d lần" % [ceili(time_left), timeouts],
-		"Đường rút: " + objectives.escape_route_name,
 		"Cảm biến: %d lần · Radio: %d lần" % [sensor_trips,radio_uses],
 		"Cửa hậu: " + ("đã chuẩn bị" if backdoor_prepared else "chưa chuẩn bị")+" · Tiếp viện: %d/%d"%[dispatched, dispatch_capacity()]]
 

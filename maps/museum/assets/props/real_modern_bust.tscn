@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/museum/assets/models/exhibits/modern_abstract_bust/modern-abstract-bust.glb" id="1_bust"]
+
+[sub_resource type="CapsuleShape3D" id="Bust_collision"]
+radius = 0.34
+height = 1.45
+
+[node name="RealModernBust" type="StaticBody3D" groups=["museum_hiding_cover"]]
+
+[node name="ImportedModel" parent="." instance=ExtResource("1_bust")]
+position = Vector3(0, 0.08, 0)
+scale = Vector3(2.2, 2.2, 2.2)
+
+[node name="SculptureCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.72, 0)
+shape = SubResource("Bust_collision")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+position = Vector3(0, 0.6, 0)
+avoidance_enabled = true
+radius = 0.42
+height = 1.5

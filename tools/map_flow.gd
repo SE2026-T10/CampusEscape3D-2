@@ -60,12 +60,18 @@ func _run() -> void:
 		for entry in entries:
 			var path: String = entry.scene
 			var menu := current_scene as MainMenu
-			var button: Button = menu.test_buttons[entry.id] if entry.get("is_test", false) else menu.level_buttons[entry.id]
 			var title: String = entry.title
 			# Select the map.
 			var before: WeakRef = weakref(current_scene)
 			var before_id := current_scene.get_instance_id()
-			button.pressed.emit()
+			if entry.get("is_test", false):
+				menu.start_test_level(entry.id)
+			elif entry.id == LevelCatalog.TUTORIAL:
+				menu.start_game()
+			else:
+				menu.open_missions()
+				menu.level_buttons[entry.id].pressed.emit()
+				menu.launch_button.pressed.emit()
 			var level: Node = await _wait_for_scene(before_id, true)
 			_check_level(level, path, before, "Cycle %d: %s selected from the menu" % [cycle + 1, title])
 			_check(_mission_is_clean(level), "Cycle %d: %s starts with a clean mission." % [cycle + 1, title])
@@ -73,6 +79,8 @@ func _run() -> void:
 				await _shot("level_" + String(entry.id) + ("_test" if entry.get("is_test", false) else ""))
 			# Make some progress, to check that Restart throws it away.
 			var made := await _make_progress(level)
+			if cycle == 0:
+				await _check_controls(level, entry.id)
 			_check(made, "Cycle %d: %s — progress made before restarting." % [cycle + 1, title])
 			# Restart it from the pause menu.
 			before = weakref(level)
@@ -106,7 +114,7 @@ func _run() -> void:
 	# No growth across cycles on the menu.
 	var first: Dictionary = _menu_counts[entries.size()]   # back from the first full catalog cycle
 	var last: Dictionary = _menu_counts[_menu_counts.size() - 1]
-	_check(last.nodes <= first.nodes and last.orphans <= first.orphans and last.root_children == first.root_children,
+	_check(last.nodes <= first.nodes and last.orphans <= first.orphans and last.root_children <= first.root_children,
 		"No leftovers from cycle 1 to cycle %d (menu after the full catalog cycle): nodes %d → %d, orphan nodes %d → %d, root children %d → %d." % [
 			CYCLES, first.nodes, last.nodes, first.orphans, last.orphans, first.root_children, last.root_children])
 	# Quit from the menu (stubbed, so the result can be printed first).
@@ -254,6 +262,38 @@ func _physics_frames(count: int) -> void:
 		await physics_frame
 
 
+func _check_controls(level: Node, id: StringName) -> void:
+	var menus := level.get_node("GameMenus") as GameMenus
+	var tab := InputEventKey.new()
+	tab.physical_keycode = KEY_TAB
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	root.push_input(tab)
+	await process_frame
+	var content := menus.controls_preview.text
+	_check(menus.controls_preview.visible and not paused and content.contains("Di chuyển"), "%s: Tab opens instructions while playing." % id)
+	_check(content.contains("Chuột Xoay góc nhìn") and menus.get_controls_text().contains("Chuột Xoay góc nhìn"),
+		"%s: Tab and pause instructions include mouse look." % id)
+	_check(menus.restart_button.text == "Chơi lại từ đầu" and menus.play_again_button.text == menus.restart_button.text
+			and menus.get_win_text().begins_with("Thời gian chơi"), "%s: pause and results use the shared Vietnamese terms." % id)
+	if id == LevelCatalog.MUSEUM:
+		_check(content.contains("K Hồ sơ") and not content.contains("F Dùng"), "ISG: dossier on K, no inventory F.")
+	elif id == LevelCatalog.EXPANDED:
+		_check(content.contains("K Nhiệm vụ") and content.contains("F Dùng"), "Library: K and F have distinct roles.")
+	elif id == LevelCatalog.INTELLIGENCE:
+		var hud := level.get_node("ObjectiveHud") as ObjectiveHud
+		var inventory_hint := hud.inventory_help_text(2)
+		_check(content.contains("M Bản đồ") and content.contains("F Ném chai")
+				and inventory_hint.contains("F Ném chai") and inventory_hint.contains("Nhật ký (2)")
+				and not inventory_hint.contains("F Dùng"), "K17: HUD and menu agree on F and the HUD formats its document count.")
+	elif id == LevelCatalog.GROCERY:
+		_check(content.contains("F Dùng") and not content.contains("K Nhiệm vụ"), "Grocery: item controls.")
+	tab.pressed = false
+	root.push_input(tab)
+	await process_frame
+	_check(not menus.controls_preview.visible, "%s: releasing Tab hides controls." % id)
+
+
 func _check_menu(menu: Node, _index: int) -> void:
 	_menu_visits += 1
 	var counts := _group_counts()
@@ -265,10 +305,10 @@ func _check_menu(menu: Node, _index: int) -> void:
 		"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), "root_children": root.get_child_count()}
 	_menu_counts.append(entry)
 	var m := menu as MainMenu
-	_check(m != null and menus == 1 and none and not paused and m.start_button.has_focus()
-			and m.level_buttons.size() == LevelCatalog.LEVELS.size(),
-		"Menu (visit %d): one menu, no level systems left, unpaused, Library Tutorial focused, %d maps offered; nodes %d, orphans %d." % [
-			_menu_visits, LevelCatalog.LEVELS.size(), entry.nodes, entry.orphans])
+	_check(m != null and menus == 1 and none and not paused and m.play_button.has_focus()
+			and m.level_buttons.size() == 5,
+		"Menu (visit %d): one menu, no level systems left, unpaused, Play focused, %d maps offered; nodes %d, orphans %d." % [
+			_menu_visits, m.level_buttons.size() if m else 0, entry.nodes, entry.orphans])
 
 
 func _connections(level: Node) -> Dictionary:

@@ -6,7 +6,7 @@ Workspace bắt đầu từ `main` tại `13807bd` ngày 27/10/2026. Godot **4.7
 - Nhấn **F5** để mở menu Campus Escape 3D, chọn **ISG Museum — Phi vụ bảo tàng** hoặc **ISG Museum — Chỉnh map không bảo vệ**. [Kiểm tra tích hợp menu](docs/reports/menu-integration-v1/REPORT.md).
 - Gameplay/stealth: mở [museum.tscn](scenes/museum.tscn), nhấn **F6**; có đủ chín guard.
 - Chỉnh đồ họa và tương tác: mở [museum_editing.tscn](scenes/museum_editing.tscn), nhấn **F6**; scene kế thừa, loại guard trước khởi tạo, giữ NPC và luật nhiệm vụ.
-- Nhấn **E** để nói chuyện với N0 và nhân viên. **F** mở và cất hồ sơ, **← / →** lật trang. Nhấn **Esc** để rời quầy trước khi xem lại vé, **V** xem vé thông hành đã nhận. [Ảnh và kết quả kiểm thử](docs/reports/mission-dialogue/REPORT.md).
+- Nhấn **E** để nói chuyện với N0 và nhân viên. **K** mở và cất hồ sơ, **← / →** lật trang. Nhấn **Esc** để rời quầy trước khi xem lại vé, **V** xem vé thông hành đã nhận. [Ảnh và kết quả kiểm thử](docs/reports/mission-dialogue/REPORT.md).
 - Để hoàn thành nhiệm vụ, nhận hợp đồng, lấy đủ từng hiện vật trong hồ sơ rồi thoát bằng dây. Tranh T2 được tính khi giao ở điểm tập kết. Đồ lấy thêm không thay thế món còn thiếu. Mỗi đợt truy đuổi liên tục tính một lần bị phát hiện, kể cả khi nhiều bảo vệ cùng tham gia.
 - G3 ngồi quan sát phòng nhân viên và nghe như các bảo vệ khác. Hình quạt thay đổi theo tư thế của người chơi. Cúi sau bàn giúp tránh ánh nhìn khi bàn che khuất người.
 - [Mục lục tài liệu](docs/README.md): thiết kế, hướng dẫn và toàn bộ báo cáo/bằng chứng.

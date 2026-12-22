@@ -11,7 +11,9 @@ var level: Node3D
 var player
 var painting
 var depot
-var objectives: ObjectiveManager
+# Resolve gameplay enums on the live nodes. The standalone runner otherwise
+# holds their scripts after the final level reload and reports leaks on exit.
+var objectives: Node
 var checks := 0
 var failures := 0
 
@@ -35,7 +37,7 @@ func frames(count: int) -> void:
 
 
 func isolate() -> void:
-	for actor: Guard in get_nodes_in_group("guards"):
+	for actor in get_nodes_in_group("guards"):
 		actor.set_physics_process(false)
 		actor.agent.avoidance_enabled = false
 		actor.velocity = Vector3.ZERO
@@ -133,8 +135,8 @@ func clean_start() -> bool:
 		and painting.visible and painting.enabled and painting.collision_layer == Interactable.LAYER \
 		and painting.visual.get_parent() == painting \
 		and objectives.completed_count() == 0 \
-		and objectives.get_state(&"take_t2") == ObjectiveManager.State.LOCKED \
-		and objectives.get_state(&"escape") == ObjectiveManager.State.ACTIVE \
+		and objectives.get_state(&"take_t2") == objectives.State.LOCKED \
+		and objectives.get_state(&"escape") == objectives.State.ACTIVE \
 		and player.get_target_velocity(Vector2(0,-1),true).length() > 5.0 \
 		and player.position.distance_to(Vector3(18,0.1,35)) < 0.12 \
 		and not level.get_node("NavigationRegion3D/Doors/Entrance").is_open \
@@ -217,7 +219,7 @@ func _run() -> void:
 	player.velocity = Vector3(5.5,0,0)
 	await press_e()
 	check(painting.state == CARRIED and player.is_carrying(), "T2 becomes a carried world item after K")
-	check(not objectives.is_completed(&"take_t2") and objectives.get_state(&"escape") == ObjectiveManager.State.ACTIVE
+	check(not objectives.is_completed(&"take_t2") and objectives.get_state(&"escape") == objectives.State.ACTIVE
 		and not get_first_node_in_group("museum_contract").collected_ids().has("t2"),
 		"Initial T2 pickup does not credit transport while optional escape objective stays available")
 	check(Vector2(player.velocity.x,player.velocity.z).length() <= player.carry_walk_speed+0.01,
@@ -314,7 +316,7 @@ func _run() -> void:
 		"Delivered T2 remains visibly staged at the depot and cannot be removed")
 	check(not painting.interact(player) and not depot.interact(player), "Delivered T2 cannot be taken or credited twice")
 	check(player.get_target_velocity(Vector2(0,-1),true).length() > 5.0, "Delivery restores normal sprinting immediately")
-	check(not objectives.is_finished() and objectives.get_state(&"escape") == ObjectiveManager.State.ACTIVE
+	check(not objectives.is_finished() and objectives.get_state(&"escape") == objectives.State.ACTIVE
 		and not level.get_node("Interactables/EscapeWindow")._blocked_reason().is_empty(),
 		"Delivering T2 alone does not end the level or bypass the required rope")
 	await restart_real_scene()
@@ -392,33 +394,32 @@ func _run() -> void:
 	await take_key()
 	await take_t2()
 	await pose(Vector3(7,0,13))
-	var guard := level.get_node("Guard_G1") as Guard
+	var guard := level.get_node("Guard_G1")
 	guard.position = Vector3(7,0,10.5)
 	guard.rotation.y = PI
 	guard.vision.reset()
 	guard.stop_moving()
 	guard.face_yaw(PI)
-	var patrol := guard.machine.get_state(GuardStateMachine.PATROL) as PatrolState
+	var patrol = guard.machine.get_state(guard.machine.PATROL)
 	patrol.waiting = true
 	patrol.wait_left = 5.0
 	guard.set_physics_process(true)
 	guard.vision.set_physics_process(true)
-	var director := level.get_node("StealthDirector") as StealthDirector
+	var director := level.get_node("StealthDirector")
 	director.set_physics_process(true)
 	var old_id := level.get_instance_id()
 	var caught := false
 	for tick in 700:
 		await physics_frame
-		if is_instance_valid(director) and director.status == StealthDirector.Status.CAUGHT:
+		if is_instance_valid(director) and director.status == director.Status.CAUGHT:
 			caught = level.get_node("GameFlow").state == GameStateMachine.State.CAUGHT
 			break
 	check(caught, "Real guard sight, chase and capture still catch a player carrying T2")
 	await frames(180)
-	var result_ui := get_first_node_in_group("museum_contract_ui")
-	check(current_scene.get_instance_id() == old_id and result_ui.visible and result_ui._is_result
-		and get_first_node_in_group("museum_contract").last_report.reason == "Bạn đã bị bảo vệ bắt.",
-		"Caught T2 attempt remains on result screen beyond the former reset delay")
-	await restart_real_scene()
+	level = current_scene
+	check(level.get_instance_id() != old_id and not level.get_node("Player").is_carrying()
+		and level.get_node("Interactables/Painting_T2").state == 0,
+		"Automatic recovery returns the carried painting to its wall")
 	paused = false
 	current_scene = null
 	level.free()

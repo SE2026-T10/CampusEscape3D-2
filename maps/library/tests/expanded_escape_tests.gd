@@ -254,7 +254,7 @@ func _expect_escaped(route: StringName, route_name: String) -> void:
 		"%s: walking out with the manuscript escapes (escapes %d, status %s, state %s)." % [route_name, _escapes, _director.status, flow.state])
 	_expect(_objectives.escape_route == route and _objectives.escape_route_name == route_name, "%s: the route is recorded (%s)." % [route_name, _objectives.escape_route])
 	var menus: GameMenus = _level.get_node("GameMenus")
-	_expect(menus.get_objectives_text().ends_with("Escape route: %s" % route_name), "%s: the win screen names it (%s)." % [route_name, menus.get_objectives_text()])
+	_expect(menus.get_objectives_text().ends_with("Đường thoát · %s" % tr(route_name)), "%s: the win screen names it (%s)." % [route_name, menus.get_objectives_text()])
 
 
 # --- E. Checkpoints --------------------------------------------------------------------------------
@@ -320,7 +320,7 @@ func _check_checkpoints() -> void:
 		if _director.status == S.CAUGHT:
 			caught_text = (_level.get_node("StealthHud") as StealthHud).get_caught_text()
 			break
-	_expect(caught_text == "CAUGHT\nBack to Study Rooms…", "The caught screen names the checkpoint (%s)." % caught_text)
+	_expect(caught_text == (tr("CAUGHT\nBack to %s…") % tr("Study Rooms")), "The caught screen names the checkpoint (%s)." % caught_text)
 	var caught_frames := 0
 	while _director.status == S.CAUGHT and caught_frames < 600:
 		await _host.get_tree().physics_frame
@@ -344,7 +344,7 @@ func _check_checkpoints() -> void:
 	_expect(_dock.unlocked and _dock.is_open() and _panel.is_open and _release.is_operated, "Exits and the hidden panel opened before the checkpoint stay open.")
 	_expect(not _reader.overriding and not _main.unlocked, "The override in progress is cancelled; the entrance stays locked.")
 	_expect(_inventory.documents.size() == docs_before_catch and docs_before_catch == saved_docs + 1, "The journal keeps every document (%d)." % _inventory.documents.size())
-	_expect(_hud.get_header_text() == "MISSION %d/8" % _objectives.get_mandatory_ids().filter(func(id): return _objectives.is_completed(id)).size(), "HUD header in sync (%s)." % _hud.get_header_text())
+	_expect(_hud.get_header_text() == "NHIỆM VỤ %d/8" % _objectives.get_mandatory_ids().filter(func(id): return _objectives.is_completed(id)).size(), "HUD header in sync (%s)." % _hud.get_header_text())
 	_expect(_objectives.escape_route == &"", "No escape route recorded.")
 	# E2. Opened after the checkpoint → closed again; then 5 captures: no duplicates.
 	var plan := _checkpoint("Staff Offices")

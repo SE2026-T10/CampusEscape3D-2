@@ -25,7 +25,9 @@ const OBJECTIVES := [
 	 "requires": []},
 ]
 
+const RECOVERY := &"isg_catch_recovery"
 var _restarting := false
+var _caught_pending := false
 var _navigation_world: World3D
 
 
@@ -33,8 +35,10 @@ func _enter_tree() -> void:
 	_navigation_world = get_world_3d()
 	var users := int(_navigation_world.get_meta(&"isg_navigation_users", 0))
 	if users == 0:
-		_navigation_world.set_meta(&"isg_previous_cell_size",
-			NavigationServer3D.map_get_cell_size(_navigation_world.navigation_map))
+		# The previous scene may have queued a restore in this very frame.
+		if not _navigation_world.has_meta(&"isg_previous_cell_size"):
+			_navigation_world.set_meta(&"isg_previous_cell_size",
+				NavigationServer3D.map_get_cell_size(_navigation_world.navigation_map))
 		NavigationServer3D.map_set_cell_size(_navigation_world.navigation_map, 0.1)
 	_navigation_world.set_meta(&"isg_navigation_users", users + 1)
 	# Parent enters first: remove actors synchronously before their AI, perception
@@ -66,11 +70,19 @@ func _exit_tree() -> void:
 	if users == 1:
 		NavigationServer3D.map_set_cell_size(_navigation_world.navigation_map,
 			float(_navigation_world.get_meta(&"isg_previous_cell_size")))
-		_navigation_world.remove_meta(&"isg_previous_cell_size")
 		_navigation_world.remove_meta(&"isg_navigation_users")
+		# NavigationServer3D applies changes during its next sync, after scene exit.
+		var finish := _finish_navigation_restore.bind(_navigation_world)
+		if not get_tree().physics_frame.is_connected(finish):
+			get_tree().physics_frame.connect(finish, CONNECT_ONE_SHOT)
 	else:
 		_navigation_world.set_meta(&"isg_navigation_users", users - 1)
 	_navigation_world = null
+
+
+static func _finish_navigation_restore(world: World3D) -> void:
+	if not world.has_meta(&"isg_navigation_users") and world.has_meta(&"isg_previous_cell_size"):
+		world.remove_meta(&"isg_previous_cell_size")
 
 
 func _remove_runtime_guards_for_editing() -> int:
@@ -110,7 +122,9 @@ func _ready() -> void:
 			indicator.name = "GuardIndicator"
 			child.add_child(indicator)
 	$Interactables/Painting_T2.notice.connect(_on_carry_notice)
-	# Keep the caught overlay, then reload everything, including hidden pickups.
+	_restore_recovery()
+	$StealthDirector.player_caught.connect(_hide_guard_indicators)
+	# Reload scene-owned objects after the countdown so pickups and locks reset.
 	$StealthDirector.level_reset.connect(_restart_demo)
 
 
@@ -122,8 +136,61 @@ func _on_carry_notice(message: String) -> void:
 	$ObjectiveHud.show_message(message, Color(0.7,0.9,1))
 
 
+func _hide_guard_indicators(_guard: Guard) -> void:
+	_caught_pending = true
+	for guard in get_tree().get_nodes_in_group("guards"):
+		var indicator := guard.get_node_or_null("GuardIndicator") as Node3D
+		if indicator:
+			indicator.hide()
+
+
 func _restart_demo() -> void:
-	if _restarting:
+	if _restarting or $GameFlow.is_leaving():
 		return
 	_restarting = true
-	$GameFlow.restart.call_deferred()
+	_reload_after_catch.call_deferred()
+
+
+func _reload_after_catch() -> void:
+	var flow := $GameFlow as GameFlow
+	if flow.is_leaving():
+		return
+	if not _caught_pending:
+		flow.restart()
+		return
+	var contract := $MuseumContract
+	var service := get_tree().get_first_node_in_group("museum_service_ui")
+	var tree := get_tree()
+	tree.set_meta(RECOVERY, {
+		"path": scene_file_path,
+		"contract": contract.contract_info.duplicate(true),
+		"ticket": contract.ticket_number,
+		"accepted": contract.accepted,
+		"map": service.saved_map,
+		"catches": $StealthDirector.catches,
+		"time": flow.play_time,
+	})
+	tree.scene_changed.connect(func():
+		if tree.has_meta(RECOVERY):
+			tree.remove_meta(RECOVERY), CONNECT_ONE_SHOT)
+	flow.restart()
+
+
+func _restore_recovery() -> void:
+	var tree := get_tree()
+	if not tree.has_meta(RECOVERY):
+		return
+	var data: Dictionary = tree.get_meta(RECOVERY)
+	if data.path != scene_file_path:
+		return
+	tree.remove_meta(RECOVERY)
+	var contract := $MuseumContract
+	contract.contract_info = data.contract
+	contract.selected_ids.assign(data.contract.targets)
+	contract.ticket_number = data.ticket
+	$StealthDirector.catches = data.catches
+	$GameFlow.play_time = data.time
+	tree.get_first_node_in_group("museum_service_ui").saved_map = data.map
+	if data.accepted:
+		contract.accept_contract()
+		$ObjectiveHud.show_message("Hợp đồng được giữ lại. Bạn cần thu thập lại vật phẩm.", Color("#ffdc99"))

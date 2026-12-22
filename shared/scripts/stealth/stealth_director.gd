@@ -37,6 +37,10 @@ static func find(node: Node) -> StealthDirector:
 	return node.get_tree().get_first_node_in_group("stealth_director") as StealthDirector if node.is_inside_tree() else null
 
 
+func recovery_fraction() -> float:
+	return clampf(_reset_left / reset_delay, 0.0, 1.0) if reset_delay > 0.0 else 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if status == Status.ESCAPED:
 		return

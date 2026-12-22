@@ -56,8 +56,9 @@ func _run() -> void:
 	var door = level.get_node("NavigationRegion3D/Doors/Storage")
 	var ui = door.keypad
 	var rope = level.get_node("Interactables/Rope")
-	var manager: ObjectiveManager = level.get_node("ObjectiveManager")
-	var flow: GameFlow = level.get_node("GameFlow")
+	# Avoid retaining these script types after the real scene restart.
+	var manager := level.get_node("ObjectiveManager")
+	var flow := level.get_node("GameFlow")
 	check(not door.unlocked and not door.is_open and not ui.visible,"Storage starts locked with keypad hidden")
 	check(rope.position.y < 2 and rope.position.x > 35,"Only rope pickup has moved to ground-floor east rack")
 	check(not rope.interact(player) and not manager.is_completed(&"take_rope"),"Locked storage does not allow collecting rope")

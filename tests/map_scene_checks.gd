@@ -52,8 +52,7 @@ static func required_callbacks(scene: Node) -> Dictionary:
 	if expected_systems(scene,"objective_manager")==1:
 		result["GameFlow.level_completed"] = count_callback(manager.level_completed,flow,&"_on_level_completed") if manager else 0
 	if is_museum(scene):
-		var contract := owned_system(scene,&"museum_contract")
-		result["MuseumContract.player_caught"] = count_callback(director.player_caught,contract,&"_caught") if contract else 0
+		result["MuseumDemo.player_caught"] = count_callback(director.player_caught,scene,&"_hide_guard_indicators")
 		result["MuseumDemo.level_reset"] = count_callback(director.level_reset,scene,&"_restart_demo")
 	else:
 		var checkpoint := owned_system(scene,&"checkpoint_manager")

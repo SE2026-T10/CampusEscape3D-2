@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_fixture.gd" id="1_pu8cc"]
+
+[node name="FreezerIsland" type="Node3D" unique_id=902448318]
+script = ExtResource("1_pu8cc")
+kind = &"freezer_island"
+size = Vector3(16, 1.2, 1.6)
+theme = &"frozen"
+clear = PackedVector3Array()

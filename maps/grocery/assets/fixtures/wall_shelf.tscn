@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_fixture.gd" id="1_qn0x4"]
+
+[node name="WallShelf" type="Node3D" unique_id=1237263552]
+script = ExtResource("1_qn0x4")
+kind = &"wall_shelf"
+size = Vector3(9, 2.6, 0.8)
+theme = &"drinks"
+title = "DRINKS"
+clear = PackedVector3Array()

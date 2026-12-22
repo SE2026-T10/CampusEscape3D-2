@@ -209,7 +209,7 @@ func _check_objective_and_ui_audio() -> void:
 	_audio.played.clear()
 	objectives.complete(ObjectiveManager.ENTER_LIBRARY)
 	_expect(_audio.played.has("objective_complete"), "Completing an objective should play its sound.")
-	_expect(hud.get_header_text() == "OBJECTIVE 2/5", "The objective header should count progress, got '%s'." % hud.get_header_text())
+	_expect(hud.get_header_text() == "NHIỆM VỤ 2/5", "The objective header should count progress, got '%s'." % hud.get_header_text())
 	flow.pause()
 	await _frames(2)
 	_expect(_audio.played.back() == "ui_pause", "Pausing should play the pause sound.")

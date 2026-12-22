@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_fixture.gd" id="1_553vd"]
+
+[node name="BreadWall" type="Node3D" unique_id=729685756]
+script = ExtResource("1_553vd")
+kind = &"bread_wall"
+size = Vector3(13.6, 3, 0.34)
+title = "FRESH BREAD DAILY"
+clear = PackedVector3Array()

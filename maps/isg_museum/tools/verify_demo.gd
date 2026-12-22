@@ -357,11 +357,11 @@ func _run() -> void:
 			break
 	check(caught, "Real guard catch shows CAUGHT state and attempt result")
 	await frames(180)
-	contract_ui = get_first_node_in_group("museum_contract_ui")
-	check(current_scene.get_instance_id() == previous_id and contract_ui.visible and contract_ui._is_result
-		and get_first_node_in_group("museum_contract").last_report.reason == "Bạn đã bị bảo vệ bắt.", "Caught report persists beyond the old automatic reset delay")
-	await reload_from(contract_ui.restart_button)
-	check(level.get_node("Player").position.distance_to(Vector3(18, 0.1, 35)) < 0.12 and level.get_node("Guard_G1").position.distance_to(Vector3(7, 0.1, 15)) < 0.2, "Explicit restart restores exterior Player spawn and guard spawn")
+	level = current_scene
+	check(level.get_instance_id() != previous_id and StealthDirector.find(level).catches == 1,
+		"Catch automatically reloads at the entrance and preserves the count")
+	check(level.get_node("Player").position.distance_to(Vector3(18, 0.1, 35)) < 0.12,
+		"Automatic recovery returns the player to the exterior spawn")
 	paused = false
 	current_scene = null
 	root.remove_child(level)

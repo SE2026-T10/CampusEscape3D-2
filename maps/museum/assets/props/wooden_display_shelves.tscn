@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/museum/assets/models/furniture/wooden_display_shelves/wooden_display_shelves_01_2k.gltf" id="1_shelves"]
+
+[sub_resource type="BoxShape3D" id="Shelf_collision"]
+size = Vector3(1.8, 1.8, 0.45)
+
+[node name="MuseumWoodenShelves" type="StaticBody3D" groups=["museum_hiding_cover", "museum_navmesh_sources"]]
+
+[node name="ImportedShelves" parent="." instance=ExtResource("1_shelves")]
+position = Vector3(0, 0.05, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Shelf_collision")

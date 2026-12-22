@@ -196,7 +196,7 @@ func advance_dialogue() -> void:
 	if _step == 1:
 		dialogue.say("Nhớ kỹ thông tin trên vé. Bọn tiếp đón sẽ hỏi đấy.", false, "[E] Nhận nhiệm vụ     [Esc] Rời đi")
 	else:
-		dialogue.say("OK!", true, "[E] Kết thúc     [F] Xem hồ sơ")
+		dialogue.say("OK!", true, "[E] Kết thúc     [K] Xem hồ sơ")
 		_contract().accept_contract()
 		_reply_left = 1.2
 
@@ -237,18 +237,18 @@ func show_page(index: int) -> void:
 	_scroll.scroll_vertical = 0
 	var title := HBoxContainer.new()
 	content.add_child(title)
-	var heading := _field(title, "HỒ SƠ NHIỆM VỤ" if page == 0 else "KẾ HOẠCH HÀNH ĐỘNG", 0, INK, 24)
+	var heading := _field(title, tr("HỒ SƠ NHIỆM VỤ") if page == 0 else tr("KẾ HOẠCH HÀNH ĐỘNG"), 0, INK, 24)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_field(title, "0%d  /  02" % (page + 1), 0, COPPER)
 	_rule()
 	if page == 0:
 		_draw_dossier()
-		_button("Cất hồ sơ  [F]", close_sheet)
-		_button("Trang sau  [→]", show_page.bind(1))
+		_button(tr("Cất hồ sơ  [K]"), close_sheet)
+		_button(tr("Trang sau  [→]"), show_page.bind(1))
 	else:
 		_draw_plan()
-		_button("[←]  Trang trước", show_page.bind(0))
-		_button("Cất hồ sơ  [F]", close_sheet)
+		_button(tr("[←]  Trang trước"), show_page.bind(0))
+		_button(tr("Cất hồ sơ  [K]"), close_sheet)
 	_fit()
 
 
@@ -260,7 +260,7 @@ func _draw_dossier() -> void:
 	for id in contract.selected_ids:
 		if id in found:
 			count += 1
-	_label("DANH SÁCH HIỆN VẬT     %d / %d" % [count, contract.selected_ids.size()], 17)
+	_label(tr("DANH SÁCH HIỆN VẬT     %d / %d") % [count, contract.selected_ids.size()], 17)
 	for id in contract.selected_ids:
 		var item: Dictionary = contract.catalog[id]
 		var done: bool = id in found
@@ -274,25 +274,25 @@ func _draw_dossier() -> void:
 		icon.custom_minimum_size = Vector2(48, 48)
 		row.add_child(icon)
 		var ink := MOSS if done else INK
-		var name_label := _field(row, item.name, 0, ink, 18)
+		var name_label := _field(row, tr(item.name), 0, ink, 18)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_field(row, item.room, 0, ink)
+		_field(row, tr(item.room), 0, ink)
 	_rule()
 	var ticket := HBoxContainer.new()
 	content.add_child(ticket)
-	var heading := _field(ticket, "VÉ THAM DỰ SỰ KIỆN", 0, COPPER, 18)
+	var heading := _field(ticket, tr("VÉ THAM DỰ SỰ KIỆN"), 0, COPPER, 18)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_field(ticket, "Số vé   " + contract.ticket_number, 0, INK, 20)
+	_field(ticket, tr("Số vé   %s") % contract.ticket_number, 0, INK, 20)
 	var details := GridContainer.new()
 	details.columns = 2
 	details.add_theme_constant_override("v_separation", 6)
 	content.add_child(details)
 	for field in [["Sự kiện", info.event], ["Người đăng ký", info.registrant], ["Giờ tham dự", info.appointment]]:
-		_field(details, field[0], 205, COPPER)
+		_field(details, tr(field[0]), 205, COPPER)
 		_field(details, field[1], 0, INK, 18)
-	_field(details, "Vé thông hành tầng 2", 205, COPPER)
+	_field(details, tr("Vé thông hành tầng 2"), 205, COPPER)
 	if contract.has_ticket:
-		var stamp := _field(details, "  ĐÃ XÁC THỰC  ", 0, MOSS)
+		var stamp := _field(details, tr("  ĐÃ XÁC THỰC  "), 0, MOSS)
 		var border := StyleBoxFlat.new()
 		border.draw_center = false
 		border.set_border_width_all(2)
@@ -301,7 +301,7 @@ func _draw_dossier() -> void:
 		stamp.add_theme_stylebox_override("normal", border)
 		stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
-		_field(details, "Chưa xác thực", 0, COPPER)
+		_field(details, tr("Chưa xác thực"), 0, COPPER)
 
 
 func _draw_plan() -> void:
@@ -313,13 +313,13 @@ func _draw_plan() -> void:
 		["LƯU Ý", "Hạn chế gây chú ý. Một số hiện vật có thể được bảo vệ bằng báo động."],
 	]
 	if "t2" in _contract().selected_ids:
-		entries[3][1] += " Tranh lớn T2 chỉ được tính sau khi đưa tới điểm tập kết."
+		entries[3][1] = tr(entries[3][1]) + tr(" Tranh lớn T2 chỉ được tính sau khi đưa tới điểm tập kết.")
 	for i in entries.size():
-		_label("0%d    %s" % [i+1, entries[i][0]], 16).add_theme_color_override("font_color", COPPER)
-		_label(entries[i][1], 18)
+		_label("0%d    %s" % [i+1, tr(entries[i][0])], 16).add_theme_color_override("font_color", COPPER)
+		_label(tr(entries[i][1]), 18)
 	var service := get_tree().get_first_node_in_group("museum_service_ui")
 	if service and service.saved_map:
-		_label("[M] Mở bản đồ", 16).add_theme_color_override("font_color", COPPER)
+		_label(tr("[M] Mở bản đồ"), 16).add_theme_color_override("font_color", COPPER)
 
 
 func _refresh_page() -> void:
@@ -338,43 +338,30 @@ func show_result(summary: Dictionary) -> void:
 	_clear()
 	_scroll.scroll_vertical = 0
 	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
-	style.border_color = Color("#b68a50")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
+	style.bg_color = MenuStyle.PANEL
+	style.set_border_width_all(0)
+	style.set_corner_radius_all(12)
 	var success: bool = summary.success
-	var accent := Color("#315f42") if success else Color("#862f36")
-	var symbol := _field(content, "✓" if success else "✕", 0, accent, 38)
-	symbol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var heading := _label("HOÀN THÀNH NHIỆM VỤ" if success else "NHIỆM VỤ THẤT BẠI", 26)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_color_override("font_color", accent)
+	MissionResultPanel.header(content, MissionResultPanel.map_title(self), success)
 	if not success:
-		_label(summary.reason, 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rule()
+		content.add_child(MissionResultPanel.text(tr(summary.reason)))
 	var seconds := int(summary.time)
-	_stat_row("Thời gian hoàn thành" if success else "Thời gian thực hiện",
-		"%02d:%02d" % [seconds / 60, seconds % 60])
-	_stat_row("Bị phát hiện", "%d lần" % summary.detections)
-	restart_button = _button("Chơi lại", func(): GameFlow.find(self).restart())
-	var menu := _button("Về menu", func(): GameFlow.find(self).go_to_main_menu())
-	for button in [restart_button, menu]:
-		button.focus_mode = Control.FOCUS_ALL
-		var base := StyleBoxFlat.new()
-		base.set_corner_radius_all(5)
-		base.bg_color = accent if button == restart_button else Color("#574739")
-		button.add_theme_stylebox_override("normal", base)
-		var hover := base.duplicate() as StyleBoxFlat
-		hover.bg_color = base.bg_color.lightened(0.12)
-		button.add_theme_stylebox_override("hover", hover)
+	MissionResultPanel.stat(content, tr("Time played"), "%02d:%02d" % [seconds / 60, seconds % 60])
+	MissionResultPanel.stat(content, tr("Bị bắt"), tr("%d times") % summary.catches)
+	if not summary.required.is_empty():
+		MissionResultPanel.stat(content, tr("Hiện vật theo hợp đồng"),
+			"%d/%d" % [summary.required.size() - summary.missing.size(), summary.required.size()])
+		var lines := PackedStringArray()
+		for id in summary.required:
+			var mark := "✕" if id in summary.missing else "✓"
+			lines.append("%s  %s" % [mark, tr(_contract().catalog[id].name)])
+		MissionResultPanel.details(content, MissionResultPanel.text("\n".join(lines), 16))
+	restart_button = MissionResultPanel.action(_buttons, tr("Restart level"), func(): GameFlow.find(self).restart())
+	MissionResultPanel.action(_buttons, tr("Main menu"), func(): GameFlow.find(self).go_to_main_menu())
 	_open()
+	panel.modulate.a = 0.0
+	create_tween().tween_property(panel, "modulate:a", 1.0, 0.2)
 	restart_button.grab_focus()
-
-
-func _stat_row(caption: String, value: String) -> void:
-	var row := HBoxContainer.new()
-	content.add_child(row)
-	_field(row, caption, 0, INK, 18).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_field(row, value, 0, INK, 20)
 
 
 func _open() -> void:
@@ -420,7 +407,7 @@ func _fit() -> void:
 	var view := get_viewport().get_visible_rect().size
 	if _is_result:
 		content.custom_minimum_size.x = 0
-		panel.size = Vector2(minf(510, view.x - 48), minf(content.get_combined_minimum_size().y + 128, view.y - 40))
+		panel.size = Vector2(minf(520, view.x - 48), minf(content.get_combined_minimum_size().y + 128, view.y - 40))
 	else:
 		content.custom_minimum_size.x = minf(720, view.x - 100) - 52
 		panel.size = Vector2(minf(760, view.x - 80), minf(570, view.y - 60))
@@ -448,7 +435,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		key = event.physical_keycode if event.physical_keycode else event.keycode
 	if not visible:
-		if key == KEY_F and open_contract():
+		if event.is_action_pressed("toggle_mission") and open_contract():
 			get_viewport().set_input_as_handled()
 		return
 	if _is_result:
@@ -458,10 +445,10 @@ func _input(event: InputEvent) -> void:
 	elif dialogue.visible:
 		if event.is_action_pressed("interact"):
 			advance_dialogue()
-		elif key == KEY_F and _step == 2:
+		elif event.is_action_pressed("toggle_mission") and _step == 2:
 			close_sheet()
 			open_contract()
-	elif key == KEY_F or event.is_action_pressed("interact"):
+	elif event.is_action_pressed("toggle_mission") or event.is_action_pressed("interact"):
 		close_sheet()
 	elif key == KEY_M and page == 1:
 		var service := get_tree().get_first_node_in_group("museum_service_ui")

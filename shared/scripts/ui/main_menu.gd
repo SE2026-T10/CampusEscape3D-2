@@ -5,15 +5,13 @@ extends Control
 ## game's main scene. The mouse cursor is visible here; the level captures it
 ## when play starts.
 ##
-## One button per map, in catalog order. The first (the Library Tutorial) has
-## keyboard focus, so Enter starts the tutorial exactly as the old single
-## "Start game" button did; Up / Down move between the buttons.
+## Keep the catalog stable for save data and test fixtures. The menu groups its entries by use.
 
 ## The tutorial: what start_game() loads (kept for existing callers and tests).
 const LEVEL_SCENE := "res://maps/tutorial/scenes/library_graybox.tscn"
 
-## The tutorial's button (the first map). Kept under its old name.
-var start_button: Button
+var guide_button: Button
+var guide_back_button: Button
 ## The Expanded Library's button.
 var expanded_button: Button
 var quit_button: Button
@@ -22,8 +20,6 @@ var settings_button: Button
 var settings_panel: SettingsPanel
 ## Map id → its button, for every map in the catalog.
 var level_buttons := {}
-## Optional map test variants, kept next to their normal map buttons.
-var test_buttons := {}
 ## How the level is loaded and how the game quits. Tests replace these.
 var change_scene: Callable
 var quit_game: Callable
@@ -36,82 +32,190 @@ func _init() -> void:
 	quit_game = func(): get_tree().quit()
 
 
+var play_button: Button
+var launch_button: Button
+var _home: ScrollContainer
+var _missions: ScrollContainer
+var _guide_page: ScrollContainer
+var _preview_image: TextureRect
+var _preview_title: Label
+var _preview_description: Label
+var _selected := LevelCatalog.EXPANDED
+var _mission_group := ButtonGroup.new()
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameSettings.apply(get_tree())
+	theme = preload("res://shared/resources/ui/campus_theme.tres")
 	var background := ColorRect.new()
-	background.color = Color(0.05, 0.07, 0.1)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	background.color = Color("#0D1420")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
-	# More maps and larger interface settings must not hide the last buttons.
-	var scroll := ScrollContainer.new()
-	scroll.name = "MapScroll"
-	scroll.follow_focus = true
-	scroll.resized.connect(_reveal_focused_button.call_deferred)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var box := MenuStyle.centred_panel(scroll)
-	var centre := box.get_parent().get_parent() as CenterContainer
-	centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	centre.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(MenuStyle.title("CAMPUS ESCAPE 3D", 54, MenuStyle.ACCENT))
-	box.add_child(MenuStyle.label("Choose an independent mission. Stay unseen, finish your objective, and escape.", 18))
-	box.add_child(HSeparator.new())
-	box.add_child(MenuStyle.title("CHOOSE A MAP", 16, MenuStyle.ACCENT))
-	for level in LevelCatalog.LEVELS:
-		var button := MenuStyle.button(level.title)
-		var id: StringName = level.id
-		button.pressed.connect(func(): start_level(id))
-		box.add_child(button)
-		var description := MenuStyle.label(level.description, 14)
-		description.modulate = Color(1, 1, 1, 0.7)
-		box.add_child(description)
+	var cover := TextureRect.new()
+	cover.texture = _preview(LevelCatalog.EXPANDED)
+	cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	cover.modulate.a = 0.27
+	background.add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_home = _page("Home")
+	var home := _page_content(_home)
+	home.add_child(MenuStyle.title("CAMPUS ESCAPE 3D", 42, MenuStyle.ACCENT))
+	play_button = _button(home, tr("Chơi ngay"), open_missions)
+	guide_button = _button(home, tr("Hướng dẫn"), open_guide)
+	settings_button = _button(home, tr("Settings"), open_settings)
+	quit_button = _button(home, tr("Quit"), quit)
+	home.add_child(MenuStyle.label(str(ProjectSettings.get_setting("application/config/version", "")), 14))
+
+	_missions = _page("MapScroll")
+	var missions := _page_content(_missions)
+	missions.add_child(MenuStyle.title(tr("Chọn nhiệm vụ"), 32))
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 22)
+	missions.add_child(columns)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	columns.add_child(list)
+	var preview_box := VBoxContainer.new()
+	preview_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(preview_box)
+	_preview_image = TextureRect.new()
+	_preview_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_preview_image.custom_minimum_size = Vector2(350, 197)
+	preview_box.add_child(_preview_image)
+	_preview_title = MenuStyle.title("", 24, MenuStyle.ACCENT)
+	preview_box.add_child(_preview_title)
+	_preview_description = MenuStyle.label("", 16)
+	_preview_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_preview_description.custom_minimum_size.y = 52
+	preview_box.add_child(_preview_description)
+	launch_button = _button(preview_box, tr("Bắt đầu"), func(): start_level(_selected))
+	for entry in LevelCatalog.LEVELS:
+		var id: StringName = entry.id
+		if id == LevelCatalog.TUTORIAL:
+			continue
+		var button := _button(list, tr(entry.title), func(): _select_mission(id))
+		button.toggle_mode = true
+		button.button_group = _mission_group
+		button.focus_entered.connect(func(): _select_mission(id))
 		level_buttons[id] = button
-		if level.get("test_scene", "") != "":
-			var test_button := MenuStyle.button(level.test_title)
-			test_button.pressed.connect(func(): start_test_level(id))
-			box.add_child(test_button)
-			var test_description := MenuStyle.label(level.test_description, 14)
-			test_description.modulate = Color(1, 1, 1, 0.7)
-			box.add_child(test_description)
-			test_buttons[id] = test_button
-	start_button = level_buttons[LevelCatalog.TUTORIAL]
 	expanded_button = level_buttons[LevelCatalog.EXPANDED]
-	box.add_child(HSeparator.new())
-	settings_button = MenuStyle.button("Settings")
-	settings_button.pressed.connect(open_settings)
-	box.add_child(settings_button)
-	quit_button = MenuStyle.button("Quit")
-	quit_button.pressed.connect(quit)
-	box.add_child(quit_button)
-	var controls := MenuStyle.label(
-		"WASD move  ·  Shift sprint  ·  C / Ctrl crouch  ·  E use  ·  Esc pause\nStay out of the guards' sight. Crouch to stay quiet. Use cover.", 15)
-	controls.modulate = Color(1, 1, 1, 0.75)
-	box.add_child(controls)
+	_button(list, tr("Back"), _show_home)
+
+	_guide_page = _page("Guide")
+	var guide := _page_content(_guide_page)
+	guide.add_child(MenuStyle.title(tr("HƯỚNG DẪN"), 32, MenuStyle.ACCENT))
+	GameMenus.add_binding_rows(guide, GameMenus.split_bindings(GameMenus.base_controls_text()).slice(0, 6), 16)
+	var hint := PanelContainer.new()
+	var hint_style := StyleBoxFlat.new()
+	hint_style.bg_color = Color("#524524")
+	hint_style.set_content_margin_all(8)
+	hint_style.set_corner_radius_all(5)
+	hint.add_theme_stylebox_override("panel", hint_style)
+	guide.add_child(hint)
+	var message := MenuStyle.label(tr("Khi chơi, giữ Tab để xem thêm phím của từng nhiệm vụ."), 15)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_child(message)
+	guide_back_button = _button(guide, tr("Back"), _close_guide)
+
 	settings_panel = SettingsPanel.new()
 	add_child(settings_panel)
-	settings_panel.closed.connect(func(): settings_button.grab_focus())
-	start_button.grab_focus()
+	settings_panel.closed.connect(func():
+		_home.show()
+		settings_button.grab_focus())
+	_show_home()
 
 
-func _reveal_focused_button() -> void:
-	# Container minimum sizes settle after the viewport scale changes.
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if not is_inside_tree():
-		return
-	var focus := get_viewport().gui_get_focus_owner()
-	var scroll := get_node_or_null("MapScroll") as ScrollContainer
-	if focus and scroll and scroll.is_ancestor_of(focus):
-		scroll.ensure_control_visible(focus)
+func _page(page_name: String) -> ScrollContainer:
+	var page := ScrollContainer.new()
+	page.name = page_name
+	page.follow_focus = true
+	page.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(page)
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return page
+
+
+func _page_content(page: ScrollContainer) -> VBoxContainer:
+	var box := MenuStyle.centred_panel(page)
+	var center := box.get_parent().get_parent() as CenterContainer
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return box
+
+
+func _button(box: VBoxContainer, caption: String, action: Callable) -> Button:
+	var button := MenuStyle.button(caption)
+	button.pressed.connect(action)
+	box.add_child(button)
+	return button
+
+
+func _show_home() -> void:
+	_home.show()
+	_missions.hide()
+	if _guide_page:
+		_guide_page.hide()
+	play_button.grab_focus()
+
+
+func open_missions() -> void:
+	_home.hide()
+	_missions.show()
+	_select_mission(_selected)
+	(level_buttons[_selected] as Button).grab_focus()
+
+
+func open_guide() -> void:
+	_home.hide()
+	_guide_page.show()
+	_guide_page.modulate.a = 0.0
+	create_tween().tween_property(_guide_page, "modulate:a", 1.0, 0.2)
+	guide_back_button.grab_focus()
+
+
+func _close_guide() -> void:
+	_show_home()
+	guide_button.grab_focus()
+
+
+func _select_mission(id: StringName) -> void:
+	_selected = id
+	(level_buttons[id] as Button).set_pressed_no_signal(true)
+	var entry := LevelCatalog.get_level(id)
+	_preview_image.texture = _preview(id)
+	_preview_title.text = tr(entry.subtitle)
+	_preview_description.text = tr(entry.description)
+
+
+func _preview(id: StringName) -> Texture2D:
+	var path := "res://shared/assets/textures/mission_previews/%s.webp" % id
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+func _input(event: InputEvent) -> void:
+	if _missions and _missions.visible and event.is_action_pressed("ui_accept") and not event.is_echo():
+		if level_buttons.values().has(get_viewport().gui_get_focus_owner()):
+			start_level(_selected)
+			get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and (_missions.visible or _guide_page.visible):
+		if _guide_page.visible:
+			_close_guide()
+		else:
+			_show_home()
+		get_viewport().set_input_as_handled()
 
 
 func open_settings() -> void:
+	_home.hide()
 	settings_panel.open()
-
 
 ## Loads the tutorial. Returns false if a map was already requested.
 func start_game() -> bool:
@@ -126,7 +230,7 @@ func start_level(id: StringName) -> bool:
 
 ## Test mode is encoded by its scene, so Restart never loses the selection.
 func start_test_level(id: StringName) -> bool:
-	return _start_scene(LevelCatalog.test_scene_of(id))
+	return OS.is_debug_build() and _start_scene(LevelCatalog.test_scene_of(id))
 
 
 func _start_scene(path: String) -> bool:

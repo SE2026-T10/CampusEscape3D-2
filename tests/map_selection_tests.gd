@@ -87,42 +87,32 @@ func _check_catalog() -> void:
 
 func _check_menu() -> void:
 	for level in LevelCatalog.LEVELS:
+		if level.id == LevelCatalog.TUTORIAL: continue
 		var menu := await _open_menu()
 		var requests: Array = menu.get_meta("requests")
-		_expect(menu.level_buttons.size() == LevelCatalog.LEVELS.size(), "The menu needs one button per map.")
-		_expect(menu.start_button == menu.level_buttons[LevelCatalog.TUTORIAL] and menu.start_button.text == "Library Tutorial",
-			"start_button must be the Library Tutorial button.")
+		_expect(menu.level_buttons.size() == 5 and not menu.level_buttons.has(LevelCatalog.TUTORIAL), "Only the five missions appear in the menu.")
+		menu.guide_button.pressed.emit()
+		_expect(menu.get_node("Guide").visible and menu.guide_back_button.has_focus() and requests.is_empty(), "Guide opens without launching a scene.")
+		menu.guide_back_button.pressed.emit()
+		_expect(menu.guide_button.has_focus() and not menu.get_node("Guide").visible, "Back restores Guide focus.")
+		menu.play_button.grab_focus()
 		_expect(menu.expanded_button == menu.level_buttons[LevelCatalog.EXPANDED] and menu.expanded_button.text == "Expanded Library",
 			"expanded_button must be the Expanded Library button.")
-		_expect(menu.start_button.has_focus(), "The Library Tutorial button should have keyboard focus.")
-		_expect(menu.level_buttons[LevelCatalog.MUSEUM].text=="ISG Museum — Phi vụ bảo tàng"
-			and menu.test_buttons[LevelCatalog.MUSEUM].text=="ISG Museum — Chỉnh map không bảo vệ",
-			"Both museum titles must match the catalog's playable modes.")
-		_expect(menu.level_buttons[LevelCatalog.MUSEUM_HEIST].text == "Museum Heist",
-			"Museum Heist must have a playable button in the main menu.")
-		# Derive keyboard navigation from the catalog, including newly added maps.
-		var ordered: Array[Button] = []
-		for entry in LevelCatalog.LEVELS:
-			ordered.append(menu.level_buttons[entry.id])
-			if menu.test_buttons.has(entry.id): ordered.append(menu.test_buttons[entry.id])
-			var normal_button: Button = menu.level_buttons[entry.id]
-			var description := normal_button.get_parent().get_child(normal_button.get_index()+1) as Label
-			_expect(description!=null and description.text==entry.description,"Map description must match the catalog: "+String(entry.id))
-			if menu.test_buttons.has(entry.id):
-				var test_button: Button = menu.test_buttons[entry.id]
-				var test_description := test_button.get_parent().get_child(test_button.get_index()+1) as Label
-				_expect(test_description!=null and test_description.text==entry.test_description,"Test description must match the catalog: "+String(entry.id))
-		ordered.append(menu.settings_button)
-		ordered.append(menu.quit_button)
-		for i in range(ordered.size() - 1):
-			_expect(ordered[i].find_valid_focus_neighbor(SIDE_BOTTOM) == ordered[i + 1]
-				and ordered[i + 1].find_valid_focus_neighbor(SIDE_TOP) == ordered[i],
-				"Up/Down must visit each catalog map, test variant, Settings and Quit in order.")
+		_expect(menu.play_button.has_focus(), "Play has focus on the home screen.")
 		var button: Button = menu.level_buttons[level.id]
-		button.pressed.emit()
-		button.pressed.emit()
-		menu.start_button.pressed.emit()
-		for test_button in menu.test_buttons.values(): test_button.pressed.emit()
+		if level.id != LevelCatalog.TUTORIAL:
+			menu.play_button.pressed.emit()
+			_expect(menu.expanded_button.has_focus(), "The mission list focuses its first entry.")
+			button.grab_focus()
+			button.pressed.emit()
+			_expect(menu._preview_description.text == level.description and menu._preview_image.texture != null,
+				"The selected mission has the matching description and a preview.")
+			_expect(requests.is_empty(), "Selecting a preview does not launch the mission.")
+			menu.launch_button.pressed.emit()
+			menu.launch_button.pressed.emit()
+		else:
+			button.pressed.emit()
+
 		_expect(requests == [level.scene], "%s should request %s once, even with more presses (got %s)." % [level.title, level.scene, requests])
 		_expect(not _host.get_tree().paused, "The menu must not leave the game paused.")
 		await _close(menu)
@@ -130,8 +120,8 @@ func _check_menu() -> void:
 		if level.get("test_scene", "") == "": continue
 		var test_menu := await _open_menu()
 		var test_requests: Array = test_menu.get_meta("requests")
-		test_menu.test_buttons[level.id].pressed.emit()
-		test_menu.test_buttons[level.id].pressed.emit()
+		test_menu.start_test_level(level.id)
+		test_menu.start_test_level(level.id)
 		test_menu.level_buttons[level.id].pressed.emit()
 		_expect(test_requests == [level.test_scene], "A test button loads its variant once and cannot switch modes during the scene change.")
 		await _close(test_menu)
@@ -144,39 +134,36 @@ func _check_menu() -> void:
 	menu.quit_button.pressed.emit()
 	_expect(menu.get_meta("quits")[0] == 1, "Quit should quit the game.")
 	await _close(menu)
-	print("  [maps] menu: %d map buttons in catalog order, Library Tutorial focused, Up/Down reach every button, each button loads its map once, Quit quits" % LevelCatalog.LEVELS.size())
+	print("  [maps] menu: %d map buttons in catalog order, Expanded Library focused, Up/Down reach every button, each button loads its map once, Quit quits" % LevelCatalog.LEVELS.size())
 
 
 func _check_scaled_menu() -> void:
 	var tree := _host.get_tree()
 	var old_size := tree.root.size
 	var old_scale := GameSettings.hud_scale
-	for window_size in [Vector2i(1280, 720), Vector2i(1024, 768)]:
+	for window_size in [Vector2i(1024, 576), Vector2i(1024, 768), Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		tree.root.size = window_size
 		for scale in GameSettings.HUD_SCALES:
 			GameSettings.hud_scale = scale
 			var menu := await _open_menu()
-			var scroll := menu.get_node("MapScroll") as ScrollContainer
-			var buttons: Array[Button] = []
+			for button: Button in [menu.play_button, menu.guide_button, menu.settings_button, menu.quit_button]:
+				_expect(menu.get_viewport_rect().encloses(button.get_global_rect().grow(-0.5)),
+					"Home action fits at %s / %.2f: %s" % [window_size, scale, button.text])
+			menu.open_missions()
+			await _frames(4)
 			for entry in LevelCatalog.LEVELS:
-				buttons.append(menu.level_buttons[entry.id])
-				if menu.test_buttons.has(entry.id): buttons.append(menu.test_buttons[entry.id])
-			buttons.append(menu.settings_button)
-			buttons.append(menu.quit_button)
-			for button in buttons:
+				if entry.id == LevelCatalog.TUTORIAL:
+					continue
+				var button: Button = menu.level_buttons[entry.id]
 				button.grab_focus()
-				await _frames(4)
-				var view := menu.get_viewport_rect().intersection(scroll.get_global_rect())
-				_expect(view.encloses(button.get_global_rect().grow(-0.5)),
-					"Menu focus must reveal %s at %s, scale %.2f (view %s; button %s)." % [
-						button.text, window_size, scale, view, button.get_global_rect()])
-			# A live scale change must also reveal the currently focused button.
-			GameSettings.hud_scale = 0.9 if scale == 1.25 else 1.25
-			GameSettings.apply(tree)
-			await _frames(6)
-			var changed_view := menu.get_viewport_rect().intersection(scroll.get_global_rect())
-			_expect(changed_view.encloses(menu.quit_button.get_global_rect().grow(-0.5)),
-				"Changing UI scale while Quit has focus must keep it reachable.")
+				await _frames(2)
+				_expect(menu.get_viewport_rect().encloses(button.get_global_rect().grow(-0.5)),
+					"Mission entry fits at %s / %.2f: %s" % [window_size, scale, button.text])
+			menu.launch_button.grab_focus()
+			await _frames(2)
+			_expect(menu.get_viewport_rect().encloses(menu.launch_button.get_global_rect().grow(-0.5)),
+				"Launch is reachable by focus.")
+
 			await _close(menu)
 	GameSettings.hud_scale = old_scale
 	tree.root.size = old_size

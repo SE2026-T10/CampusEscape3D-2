@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_fixture.gd" id="1_4yv6w"]
+
+[node name="Produce" type="Node3D" unique_id=483304935]
+script = ExtResource("1_4yv6w")
+kind = &"produce"
+size = Vector3(4.2, 0.9, 1.8)
+clear = PackedVector3Array()

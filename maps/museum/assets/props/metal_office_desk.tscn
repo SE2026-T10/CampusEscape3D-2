@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/museum/assets/models/furniture/metal_office_desk/metal_office_desk_2k.gltf" id="1_desk"]
+
+[sub_resource type="BoxShape3D" id="Desk_collision"]
+size = Vector3(1.8, 0.8, 0.75)
+
+[node name="MuseumReceptionDesk" type="StaticBody3D" groups=["museum_navmesh_sources"]]
+
+[node name="ImportedDesk" parent="." instance=ExtResource("1_desk")]
+position = Vector3(0, 0.05, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.42, 0)
+shape = SubResource("Desk_collision")

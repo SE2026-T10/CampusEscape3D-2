@@ -64,8 +64,10 @@ func _run() -> void:
 					caught = true
 					break
 			check(caught, "Two guards can close in at %s" % target)
+	current_scene = null
 	level.free()
 	await frames(3)
 	check(is_equal_approx(NavigationServer3D.map_get_cell_size(map), original_cell_size), "Leaving ISG restores the shared world navigation cell size")
 	print("%d courtyard checks, %d failures" % [checks, failures])
+	await preload("res://tests/test_utils.gd").settle_async_audio(self)
 	quit(1 if failures else 0)

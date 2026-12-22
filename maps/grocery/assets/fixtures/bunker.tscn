@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/grocery/scripts/grocery_fixture.gd" id="1_gmnnr"]
+
+[node name="Bunker" type="Node3D" unique_id=319611603]
+script = ExtResource("1_gmnnr")
+kind = &"bunker"
+size = Vector3(4.6, 0.95, 1.5)
+theme = &"meat"
+title = "FRESH MEAT"
+clear = PackedVector3Array()

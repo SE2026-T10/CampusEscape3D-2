@@ -1,0 +1,17 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.094, 0.137, 0.192, 0.97)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[resource]
+default_font_size = 17
+Label/colors/font_color = Color(0.945, 0.953, 0.961, 1)
+PanelContainer/styles/panel = SubResource("Panel")

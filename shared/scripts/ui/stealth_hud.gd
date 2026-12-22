@@ -49,7 +49,6 @@ var _meter_alpha := 0.0
 var _banner_colour := Color(0, 0, 0, 0)
 var _meter_drawn := true
 var _caught_bar: ProgressBar
-var _caught_time := 0.0
 var _stamina_bar: Control
 ## Expansion Phase 7: the sound captions (SoundCaptions).
 var captions: SoundCaptions
@@ -102,32 +101,23 @@ func _ready() -> void:
 	add_child(_stance)
 
 	_caught = ColorRect.new()
-	_caught.color = Color(0.35, 0.0, 0.0, 0.6)
+	_caught.color = Color(0.02, 0.04, 0.07, 0.65)
 	_caught.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_caught.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caught.visible = false
-	_caught.color = Color(0.25, 0.0, 0.0, 0.35)
-	var vignette := TextureRect.new()
-	vignette.texture = _vignette_texture()
-	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vignette.stretch_mode = TextureRect.STRETCH_SCALE
-	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caught.add_child(vignette)
-	_caught_label = _make_label(44, HORIZONTAL_ALIGNMENT_CENTER)
-	_caught_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_caught_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_caught.add_child(_caught_label)
+	_caught.hide()
+	add_child(_caught)
+	var card := MenuStyle.centred_panel(_caught)
+	card.custom_minimum_size.x = 360
+	_caught_label = MissionResultPanel.text("", 22)
+	card.add_child(_caught_label)
 	_caught_bar = ProgressBar.new()
 	_caught_bar.show_percentage = false
-	_caught_bar.set_anchors_preset(Control.PRESET_CENTER)
-	_caught_bar.position = Vector2(-150, 80)
-	_caught_bar.size = Vector2(300, 8)
+	_caught_bar.custom_minimum_size.y = 8
 	_caught_bar.max_value = 1.0
 	_caught_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_caught_bar.add_theme_stylebox_override("background", _flat(Color(0, 0, 0, 0.5)))
-	_caught_bar.add_theme_stylebox_override("fill", _flat(Color(1.0, 0.35, 0.3)))
-	_caught.add_child(_caught_bar)
-	add_child(_caught)
+	_caught_bar.add_theme_stylebox_override("fill", _flat(MenuStyle.ACCENT))
+	card.add_child(_caught_bar)
 
 
 func _process(delta: float) -> void:
@@ -137,7 +127,7 @@ func _process(delta: float) -> void:
 	var alarm := SecurityAlarm.find(self)
 	if alarm and alarm.is_active() and status < StealthDirector.Status.SPOTTED:
 		banner = ["ALARM — guards are on their way", COLOUR_ALERT]
-	_banner.text = banner[0]
+	_banner.text = tr(banner[0])
 	if banner[1] != _banner_colour:
 		# Expansion Phase 9: a theme override only when the colour changes.
 		_banner_colour = banner[1]
@@ -148,12 +138,12 @@ func _process(delta: float) -> void:
 	_caught.visible = status == StealthDirector.Status.CAUGHT
 	if _caught.visible:
 		if not was_caught:
-			_caught_time = 0.0
 			_caught.modulate.a = 0.0
-		_caught_time += delta
 		_caught.modulate.a = minf(_caught.modulate.a + delta * 4.0, 1.0)
 		_caught_label.text = get_caught_text()
-		_caught_bar.value = 1.0 - clampf(_caught_time / director.reset_delay, 0.0, 1.0)
+		_caught_bar.value = director.recovery_fraction()
+	for element in [_banner, _stance, _indicators, _meter, captions]:
+		element.visible = not _caught.visible
 	_stance.text = get_stance_text()
 	var stamina := get_stamina()
 	_stamina_bar.visible = stamina != null and status < StealthDirector.Status.CAUGHT
@@ -187,8 +177,11 @@ func get_detection_level() -> float:
 ## Caught overlay text, naming where the player will respawn.
 func get_caught_text() -> String:
 	var checkpoints := CheckpointManager.find(self)
-	var where := checkpoints.get_respawn_name() if checkpoints else "the entrance"
-	return "CAUGHT\nBack to %s…" % where
+	var where := tr(checkpoints.get_respawn_name()) if checkpoints else tr("the entrance")
+	var flow := GameFlow.find(self)
+	if flow and flow.caught_reset_state == GameStateMachine.State.PREPARATION:
+		where = tr("khu vực chuẩn bị")
+	return tr("CAUGHT\nBack to %s…") % where
 
 
 ## Bottom-left text, e.g. "CROUCHED · noise: QUIET".
@@ -197,9 +190,9 @@ func get_stance_text() -> String:
 	if player == null or not player.has_method("get_noise_level"):
 		return ""
 	if player.get("is_hiding") == true:
-		return "HIDDEN · movement locked"
-	var stance := "CROUCHED" if player.is_crouching else "STANDING"
-	return "%s · noise: %s" % [stance, player.get_noise_level()]
+		return "ĐANG NẤP · Không thể di chuyển"
+	var stance := "CÚI" if player.is_crouching else "ĐỨNG"
+	return "%s · Tiếng động %s" % [stance, tr(player.get_noise_level())]
 
 
 ## The player's stamina if this level uses it, else null.
@@ -225,7 +218,7 @@ func _draw_stamina() -> void:
 	_stamina_bar.draw_line(Vector2(mark, bar.position.y - 2), Vector2(mark, bar.end.y + 2), Color(1, 1, 1, 0.7), 1.5)
 	var font := ThemeDB.fallback_font
 	# Expansion Phase 7: exhaustion says what to do; the bar pulses while it lasts.
-	var text := "STAMINA" if not low else ("EXHAUSTED · let go of Shift" if stamina.is_exhausted() else "STAMINA · catch your breath")
+	var text := "THỂ LỰC" if not low else ("HẾT SỨC · Thả Shift" if stamina.is_exhausted() else "ĐANG HỒI SỨC")
 	if stamina.is_exhausted():
 		_stamina_bar.draw_rect(bar.grow(3.0), Color(COLOUR_STAMINA_LOW, 0.35 + 0.35 * sin(Time.get_ticks_msec() / 120.0)), false, 2.0)
 	_stamina_bar.draw_string_outline(font, Vector2(0, 12), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)
@@ -253,7 +246,7 @@ func _draw_stamina_paper(stamina: PlayerStamina) -> void:
 	c.draw_line(Vector2(mark, bar.position.y - 4), Vector2(mark, bar.end.y + 3), PaperNote.INK_RED, 1.5)
 	if stamina.is_exhausted():
 		c.draw_rect(bar.grow(3.0), Color(PaperNote.INK_RED, 0.35 + 0.35 * sin(Time.get_ticks_msec() / 120.0)), false, 2.0)
-	var text := "Stamina" if not low else ("Exhausted · let go of Shift" if stamina.is_exhausted() else "Stamina · catch your breath")
+	var text := "Thể lực" if not low else ("Hết sức · Thả Shift" if stamina.is_exhausted() else "Đang hồi sức")
 	c.draw_string(PaperNote.FONT_BOLD, Vector2(0, 13), text, HORIZONTAL_ALIGNMENT_LEFT, STAMINA_SIZE.x, 14, PaperNote.INK_RED if low else PaperNote.INK)
 
 
@@ -324,8 +317,8 @@ func _draw_meter() -> void:
 	var mark := bar.position.x + bar.size.x * 0.3
 	_meter.draw_line(Vector2(mark, bar.position.y - 3), Vector2(mark, bar.end.y + 3), Color(1, 1, 1, 0.8), 2.0)
 	var font := ThemeDB.fallback_font
-	_meter.draw_string_outline(font, Vector2(0, 12), "DETECTION", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)
-	_meter.draw_string(font, Vector2(0, 12), "DETECTION", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.85))
+	_meter.draw_string_outline(font, Vector2(0, 12), "PHÁT HIỆN", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)
+	_meter.draw_string(font, Vector2(0, 12), "PHÁT HIỆN", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.85))
 	_meter.draw_string_outline(font, Vector2(mark - 4, 12), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)
 	_meter.draw_string(font, Vector2(mark - 4, 12), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, COLOUR_SUSPICIOUS)
 	_meter.draw_string_outline(font, Vector2(bar.end.x - 4, 12), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)

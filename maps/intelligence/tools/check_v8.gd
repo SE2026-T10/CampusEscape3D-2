@@ -150,7 +150,7 @@ func _check_scene(test_mode: bool,collect_annex: bool) -> void:
 	await _shot("win_"+suffix)
 	if DisplayServer.get_name()!="headless":
 		var view := root.get_visible_rect()
-		_expect(menus.win_panel.visible and menus._win_stats.text.contains(handoff) and menus._win_stats.text.contains(ending),"The win panel displays the handoff and outcome / "+suffix)
+		_expect(menus.win_panel.visible and menus._result_details.text.contains(handoff) and menus._result_details.text.contains(ending),"The win panel displays the handoff and outcome / "+suffix)
 		_expect(view.encloses(menus.play_again_button.get_global_rect()) and view.encloses(menus.win_menu_button.get_global_rect()) and view.encloses(menus._win_stats.get_global_rect()),"Results and buttons remain on-screen / "+suffix)
 	_expect(not annex.interact(_player),"The annex cannot be collected after extraction / "+suffix)
 	_flow = null

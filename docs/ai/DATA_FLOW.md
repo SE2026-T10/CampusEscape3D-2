@@ -19,8 +19,9 @@ Các luồng này dựa trên script dùng chung, catalog và scene hiện tại
 5. Chỉ khi Tween hoàn tất, StartingDoor gọi `GameFlow.start_mission()`. Controller khởi tạo objective đầu tiên, bật guard/stealth/noise, hiện mission HUD và để GameFlow vào `PLAYING`.
 6. Restart vẫn tải lại scene Museum; scene mới bắt đầu ở `PREPARATION` với cửa đóng và objective chưa khởi tạo. Pause/resume trong preparation trở lại đúng state đó.
 7. Khi objective `reach_restricted` active, `RestrictedAreaIndicator` lắng nghe `ObjectiveManager` và dùng player camera cùng waypoint trong `MuseumWings` để cập nhật mũi tên hướng và khoảng cách; indicator ẩn ở các state objective khác.
+8. Trong Objective 5 (`escape`), `MainExitIndicator` dùng cùng script wayfinding và lấy waypoint từ node `StartingDoor` ở lối vào chính phía Tây `(-20, 0.225, 0)`. `ExitTrigger` phía trong chỉ hoàn tất Objective 4 (`reach_exit`); khi Objective 5 active và player đi ra phía ngoài (`is_player_outside()`), `PlayerInteractor` gọi `StartingDoor.interact()` bằng E mới hoàn tất Objective 5, gọi `StealthDirector.finish_level()` và bắt đầu WIN.
 
-StartingDoor chỉ mở để bắt đầu lượt chơi; `ExitDoor` và chuỗi objective hiện tại vẫn chịu trách nhiệm hoàn tất mission.
+`StartingDoor` và `ExitDoor` là hai cơ chế tách biệt; `ExitDoor` giữ nguyên hành vi hiện tại và không bị gộp với `StartingDoor`.
 
 ```mermaid
 sequenceDiagram

@@ -1985,7 +1985,7 @@ script = ExtResource("51_rkqxw")
 
 [node name="ObjectiveHud" type="CanvasLayer" parent="." unique_id=1159368896]
 script = ExtResource("52_1gc6j")
-inventory_hint_format = "1–3 chọn ô · F ném chai · J nhật ký (%d)"
+inventory_hint_format = "1–3 Chọn ô đồ · F Ném chai · J Nhật ký (%d)"
 
 [node name="GameFlow" type="Node" parent="." unique_id=1190000400]
 script = ExtResource("53_4lcbd")

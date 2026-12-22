@@ -46,7 +46,7 @@ func run(parent: Node) -> Array[String]:
 	_expect(objectives.escape_route == &"courtyard", "Courtyard extraction records its route.")
 	_expect(not flow.fail("late failure") and not mission.try_extract(&"maintenance", "Bảo trì"), "A completed run cannot finish twice or fail later.")
 	var menus := level.get_node("GameMenus") as GameMenus
-	_expect(menus.get_win_text().contains("Còn lại:") and menus.get_win_text().contains("Sân tiếp vận"), "Shared results show time left and the actual route.")
+	_expect(menus.get_win_text().contains("Còn lại:") and menus.get_objectives_text().count("Sân tiếp vận") == 1, "Shared results show time left and the actual route.")
 	await _unload()
 	# A fresh level: the other exit and its missing-file/deadline boundaries.
 	await _load()

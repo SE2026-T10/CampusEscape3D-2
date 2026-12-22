@@ -2150,6 +2150,7 @@ script = ExtResource("21_game_flow")
 
 [node name="GameMenus" type="CanvasLayer" parent="."]
 script = ExtResource("22_menus")
+win_message = "Bạn đã lấy thẻ ra vào và thoát khỏi thư viện."
 
 [node name="Dressing" type="Node3D" parent="."]
 

@@ -57,7 +57,7 @@ func _draw() -> void:
 	draw_set_transform(paper.get_center() + Vector2(-4, -r.size.y * 0.5), deg_to_rad(4.0))
 	draw_rect(Rect2(-17, -7, 34, 13), PaperNote.TAPE)
 	draw_set_transform(paper.get_center(), deg_to_rad(-4.0))
-	draw_string(PaperNote.FONT_BOLD, r.position + Vector2(6, 24), "Mission", HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8, 13, PaperNote.INK_RED)
+	draw_string(PaperNote.FONT_BOLD, r.position + Vector2(0, 24), "Nhiệm vụ", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 11, PaperNote.INK_RED)
 	draw_string(PaperNote.FONT_BOLD, r.position + Vector2(0, 58), progress, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, PaperNote.INK)
 	draw_set_transform(Vector2.ZERO)
 	# The key cap.

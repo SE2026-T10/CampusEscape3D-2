@@ -242,7 +242,7 @@ func _run() -> void:
 		"T2 delivers at the real depot")
 	await frames(180)
 	check(_no_guards() and director.catches == 0 and director.status == StealthDirector.Status.NONE \
-		and contract.detections == 0 and GameFlow.find(level).state == GameStateMachine.State.PLAYING,
+		and contract.report().catches == 0 and GameFlow.find(level).state == GameStateMachine.State.PLAYING,
 		"Running, glass, T1 and alarms never investigate, chase or catch in editing")
 	await _pose(Vector3(34.3,4.5,27), level.get_node("Interactables/EscapeWindow"))
 	check(level.get_node("Interactables/EscapeWindow").interact(player) and contract_ui._is_result,

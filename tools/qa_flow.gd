@@ -35,16 +35,35 @@ func _run() -> void:
 	change_scene_to_file(MAIN_MENU)
 	await _wait(0.5)
 	var menu := current_scene as MainMenu
-	_check(menu != null and menu.start_button.has_focus(), "The main menu opens with Start focused.")
+	_check(menu != null and menu.play_button.has_focus(), "The main menu opens with Play focused.")
 	await _shot("main_menu")
 
 	# Start.
-	menu.start_button.pressed.emit()
+	menu.start_game()
 	var level := await _wait_for_level()
 	_check(level != null and _flow().state == G.PLAYING and not paused, "Start loads the level, playing and unpaused.")
 	await _wait(1.0)
 	await _shot("playing")
 
+	_check(_menus().settings_button.text == "Cài đặt" and _menus().resume_button.text == "Tiếp tục",
+		"The Vietnamese menu catalog is active.")
+	var tab := InputEventKey.new()
+	tab.physical_keycode = KEY_TAB
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	root.push_input(tab)
+	await _wait(0.1)
+	_check(_menus().controls_preview.visible and not paused, "Holding Tab shows controls without pausing.")
+	tab.pressed = false
+	root.push_input(tab)
+	await _wait(0.1)
+	_check(not _menus().controls_preview.visible, "Releasing Tab hides the controls.")
+
+	var game_text = preload("res://shared/scripts/ui/gameplay_text.gd")
+	_check(game_text.render("Take the tool kit") == "Lấy bộ dụng cụ"
+		and game_text.render("Dial 2: 8 → 9") == "Số 2 · 8 → 9"
+		and game_text.render("Security locker: code rejected. 2 tries left.") == "Tủ bảo vệ · Sai mã, còn 2 lượt.",
+		"Prompts and feedback preserve item, code dial and attempt values.")
 	# Pause with Esc, resume with the button.
 	_press("pause")
 	await _wait(0.3)
@@ -58,6 +77,12 @@ func _run() -> void:
 	var first_id := current_scene.get_instance_id()
 	_press("pause")
 	await _wait(0.3)
+	tab.pressed = true
+	root.push_input(tab)
+	await _wait(0.1)
+	_check(not _menus().controls_preview.visible and _menus().restart_button.has_focus(), "Tab navigates the paused menu (focus: %s)." % root.gui_get_focus_owner())
+	tab.pressed = false
+	root.push_input(tab)
 	_menus().restart_button.pressed.emit()
 	level = await _wait_for_level(first_id)
 	_check(level != null and level.get_instance_id() != first_id and _flow().state == G.PLAYING and not paused,
@@ -85,7 +110,7 @@ func _run() -> void:
 	await _wait(0.6)
 	menu = current_scene as MainMenu
 	_check(menu != null and not paused, "Main menu from the pause menu returns to the title screen, unpaused.")
-	menu.start_button.pressed.emit()
+	menu.start_game()
 	level = await _wait_for_level()
 	_check(level != null and _flow().state == G.PLAYING, "Start works again after returning to the menu.")
 

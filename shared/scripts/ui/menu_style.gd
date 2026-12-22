@@ -3,8 +3,8 @@ extends RefCounted
 
 ## Shared look for the menus (main menu, pause menu, win screen).
 
-const ACCENT := Color(1.0, 0.82, 0.3)
-const PANEL := Color(0.04, 0.05, 0.08, 0.92)
+const ACCENT := Color("#EBC15A")
+const PANEL := Color("#182331")
 
 
 static func title(text: String, size := 48, colour := Color.WHITE) -> Label:
@@ -26,9 +26,9 @@ static func label(text: String, size := 18) -> Label:
 static func button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(280, 46)
-	b.add_theme_font_size_override("font_size", 22)
-	for state in ["normal", "hover", "pressed", "focus"]:
+	b.custom_minimum_size = Vector2(235, 42)
+	b.add_theme_font_size_override("font_size", 18)
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var box := StyleBoxFlat.new()
 		box.set_corner_radius_all(6)
 		box.set_content_margin_all(8)
@@ -39,6 +39,8 @@ static func button(text: String) -> Button:
 				box.bg_color = Color(0.22, 0.25, 0.31)
 			"pressed":
 				box.bg_color = Color(0.3, 0.26, 0.12)
+			"disabled":
+				box.bg_color = Color("#202A36")
 			"focus":
 				box.bg_color = Color(0, 0, 0, 0)
 				box.border_color = ACCENT
@@ -77,11 +79,7 @@ static func centred_panel(parent: Control) -> VBoxContainer:
 	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(centre)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(28)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.theme = preload("res://shared/resources/ui/campus_theme.tres")
 	centre.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)

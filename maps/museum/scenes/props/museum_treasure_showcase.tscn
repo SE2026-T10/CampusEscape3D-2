@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://maps/museum/assets/materials/presets/dark_wood.tres" id="1_wood"]
+
+[sub_resource type="StandardMaterial3D" id="Material_brass"]
+albedo_color = Color(0.68, 0.48, 0.19, 1)
+metallic = 0.74
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="Material_glass"]
+albedo_color = Color(0.56, 0.76, 0.82, 0.16)
+metallic = 0.12
+roughness = 0.12
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="Material_gold"]
+albedo_color = Color(0.78, 0.49, 0.13, 1)
+metallic = 0.86
+roughness = 0.23
+
+[sub_resource type="StandardMaterial3D" id="Material_ceramic"]
+albedo_color = Color(0.53, 0.29, 0.15, 1)
+metallic = 0.18
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="Mesh_case_base"]
+material = ExtResource("1_wood")
+size = Vector3(2.8, 0.42, 1.65)
+
+[sub_resource type="BoxMesh" id="Mesh_case_trim"]
+material = SubResource("Material_brass")
+size = Vector3(2.82, 0.08, 1.68)
+
+[sub_resource type="BoxMesh" id="Mesh_glass_side"]
+material = SubResource("Material_glass")
+size = Vector3(0.045, 1.68, 1.56)
+
+[sub_resource type="BoxMesh" id="Mesh_glass_front"]
+material = SubResource("Material_glass")
+size = Vector3(2.7, 1.68, 0.045)
+
+[sub_resource type="BoxMesh" id="Mesh_glass_top"]
+material = SubResource("Material_glass")
+size = Vector3(2.7, 0.045, 1.56)
+
+[sub_resource type="BoxMesh" id="Mesh_case_rail"]
+material = SubResource("Material_brass")
+size = Vector3(0.06, 1.72, 0.06)
+
+[sub_resource type="CylinderMesh" id="Mesh_artifact"]
+material = SubResource("Material_ceramic")
+top_radius = 0.14
+bottom_radius = 0.32
+height = 0.58
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Mesh_artifact_neck"]
+material = SubResource("Material_gold")
+top_radius = 0.1
+bottom_radius = 0.14
+height = 0.2
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="Mesh_coin"]
+material = SubResource("Material_gold")
+top_radius = 0.19
+bottom_radius = 0.19
+height = 0.035
+radial_segments = 12
+
+[node name="MuseumTreasureShowcase" type="Node3D"]
+
+[node name="WoodenPlinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.21, 0)
+mesh = SubResource("Mesh_case_base")
+
+[node name="BrassPlinthTrim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.42, 0)
+mesh = SubResource("Mesh_case_trim")
+
+[node name="GlassLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.37, 1.27, 0)
+mesh = SubResource("Mesh_glass_side")
+
+[node name="GlassRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.37, 1.27, 0)
+mesh = SubResource("Mesh_glass_side")
+
+[node name="GlassFront" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.27, 0.8)
+mesh = SubResource("Mesh_glass_front")
+
+[node name="GlassBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.27, -0.8)
+mesh = SubResource("Mesh_glass_front")
+
+[node name="GlassTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.12, 0)
+mesh = SubResource("Mesh_glass_top")
+
+[node name="CornerRailFrontLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.38, 1.27, 0.81)
+mesh = SubResource("Mesh_case_rail")
+
+[node name="CornerRailFrontRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.38, 1.27, 0.81)
+mesh = SubResource("Mesh_case_rail")
+
+[node name="CornerRailBackLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.38, 1.27, -0.81)
+mesh = SubResource("Mesh_case_rail")
+
+[node name="CornerRailBackRight" type="MeshInstance3D" parent="."]
+position = Vector3(1.38, 1.27, -0.81)
+mesh = SubResource("Mesh_case_rail")
+
+[node name="Pottery" type="MeshInstance3D" parent="."]
+position = Vector3(-0.62, 0.98, 0)
+mesh = SubResource("Mesh_artifact")
+
+[node name="PotteryNeck" type="MeshInstance3D" parent="."]
+position = Vector3(-0.62, 1.37, 0)
+mesh = SubResource("Mesh_artifact_neck")
+
+[node name="RoyalCoinOne" type="MeshInstance3D" parent="."]
+position = Vector3(0.48, 0.68, 0.15)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Mesh_coin")
+
+[node name="RoyalCoinTwo" type="MeshInstance3D" parent="."]
+position = Vector3(0.82, 0.7, 0.04)
+rotation_degrees = Vector3(90, 0, 18)
+mesh = SubResource("Mesh_coin")

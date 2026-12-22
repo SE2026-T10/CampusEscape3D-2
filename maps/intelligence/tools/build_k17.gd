@@ -398,7 +398,7 @@ func _systems() -> void:
 		if node is GameMenus:
 			node.win_message = "An đã đưa Mật lệnh 04 ra khỏi cơ sở K17."
 		if node is ObjectiveHud:
-			node.inventory_hint_format="1–3 chọn ô · F ném chai · J nhật ký (%d)"
+			node.inventory_hint_format="1–3 Chọn ô đồ · F Ném chai · J Nhật ký (%d)"
 
 	var debug := _script(level, "NavigationDebug", Node3D.new(), "res://shared/scripts/debug/navigation_debug.gd")
 	debug.set("region", level.get_node("NavigationRegion3D"))

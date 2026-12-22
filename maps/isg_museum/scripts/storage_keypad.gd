@@ -60,7 +60,7 @@ func _ready() -> void:
 		button.pressed.connect(_button.bind(caption))
 		grid.add_child(button)
 	var close := Button.new()
-	close.text = "Esc · Đóng"
+	close.text = tr("Esc · Đóng")
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(close_panel)
 	column.add_child(close)
@@ -140,13 +140,13 @@ func _button(value: String) -> void:
 
 func _confirm() -> void:
 	if digits.length() != 4:
-		message.text = "Cần nhập đủ 4 số"
+		message.text = tr("Cần nhập đủ 4 số")
 		return
 	var alarms: int = door.alarm_count
 	if door.submit_code(digits,actor):
 		close_panel()
 		return
-	message.text = "Cảnh báo! Sai mã ba lần" if door.alarm_count > alarms else "Sai mã · thử lại"
+	message.text = tr("Cảnh báo! Sai mã ba lần") if door.alarm_count > alarms else tr("Sai mã · thử lại")
 	digits = ""
 	_update_display()
 
