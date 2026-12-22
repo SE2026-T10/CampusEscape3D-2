@@ -125,7 +125,9 @@ func is_alerting() -> bool:
 	return _alert_left > 0.0
 
 
-func _update_alert_icon() -> void:
+func _physics_process(delta: float) -> void:
+	super(delta)
+	# Customers still warn about witnessing theft. They never chase the player.
 	if alert_icon == null:
 		return
 	if is_alerting():

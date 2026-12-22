@@ -105,10 +105,6 @@ func _ready() -> void:
 				var label := child.get_node_or_null(label_name)
 				if label:
 					label.hide()
-			child.alert_icon = null
-			var indicator := preload("res://maps/isg_museum/scripts/museum_guard_indicator.gd").new()
-			indicator.name = "GuardIndicator"
-			child.add_child(indicator)
 	$Interactables/Painting_T2.notice.connect(_on_carry_notice)
 	_restore_recovery()
 	$StealthDirector.player_caught.connect(_hide_guard_indicators)

@@ -1,5 +1,7 @@
 extends Node3D
 
+## Ground projection of a guard’s real view. Reads vision, never mutates perception.
+
 const WORLD := 1
 const RAYS := 32
 const IDLE := Color("#4dff66")
@@ -9,9 +11,6 @@ const RED := Color("#ff5146")
 var guard: Guard
 var fan := MeshInstance3D.new()
 var fan_mesh := ImmediateMesh.new()
-var marker := Label3D.new()
-var meter := MeshInstance3D.new()
-var meter_material := ShaderMaterial.new()
 var fill_material: StandardMaterial3D
 var edge_material := StandardMaterial3D.new()
 var elapsed := 0.0
@@ -20,7 +19,9 @@ var _last_height := 0.0
 
 func _ready() -> void:
 	guard = get_parent() as Guard
-	_staff_guard = guard.has_method("is_seated")
+	_staff_guard = guard.vision.has_method("player_sample_heights")
+	# Keep checking visibility when a guard is disabled on capture or in preparation.
+	process_mode = Node.PROCESS_MODE_PAUSABLE
 	fan.top_level = true
 	fan.mesh = fan_mesh
 	fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -31,27 +32,16 @@ func _ready() -> void:
 	fill_material = material
 	add_child(fan)
 	fan.global_transform = Transform3D.IDENTITY
-	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	marker.font_size = 30
-	marker.outline_size = 5
-	marker.pixel_size = 0.0018
-	add_child(marker)
-	var quad := QuadMesh.new()
-	quad.size = Vector2(104, 10)
-	meter.mesh = quad
-	meter_material.shader = preload("res://maps/isg_museum/scripts/guard_meter.gdshader")
-	meter.material_override = meter_material
-	meter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(meter)
 	edge_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	edge_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_hide_indicators()
+	fan.hide()
 
 func _physics_process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var vision := guard.vision
-	if not camera or not vision or not guard.machine or not vision.is_physics_processing():
-		_hide_indicators()
+	if not camera or not vision or not guard.machine or not guard.is_visible_in_tree() \
+			or not vision.can_process() or not vision.is_physics_processing():
+		fan.hide()
 		return
 	var player := get_tree().get_first_node_in_group("player") as FirstPersonPlayer
 	var eyes := vision.global_position
@@ -60,14 +50,11 @@ func _physics_process(delta: float) -> void:
 	# The player can look down at the doorway while G3's head is above the screen.
 	# Still require an unobstructed view of the guard, even for the floor overlay.
 	if not _visible_sample(camera, space, eyes, _staff_guard) and not _visible_sample(camera, space, chest, _staff_guard):
-		_hide_indicators()
+		fan.hide()
 		return
 	var chasing := guard.machine.current == GuardStateMachine.CHASE
-	var suspicious: bool = guard.machine.current == GuardStateMachine.INVESTIGATE \
-		or vision.awareness == GuardVision.Awareness.SUSPICIOUS
+	var suspicious := guard.is_visually_suspicious()
 	var tint := RED if chasing else (YELLOW if suspicious else IDLE)
-	var ratio := 1.0 if chasing else clampf(vision.detection / GuardVision.DETECTION_MAX, 0.0, 1.0)
-	_update_marker(camera, space, eyes, ratio, tint, "!" if chasing else ("?" if suspicious else ""))
 	var opacity := 0.25 if chasing else (0.22 if suspicious else 0.20)
 	fill_material.albedo_color = Color(tint, opacity)
 	edge_material.albedo_color = Color(tint, opacity + 0.27)
@@ -83,33 +70,6 @@ func _physics_process(delta: float) -> void:
 			heights.append(height * 0.85)
 		_update_fan(space, vision, heights)
 	fan.show()
-
-func _update_marker(camera: Camera3D, space: PhysicsDirectSpaceState3D, eyes: Vector3,
-		ratio: float, tint: Color, icon: String) -> void:
-	var anchor := eyes + Vector3.UP * 0.26
-	if (ratio <= 0.0 and icon.is_empty()) or not _visible_sample(camera, space, anchor):
-		meter.hide()
-		marker.hide()
-		return
-	var screen := camera.unproject_position(anchor)
-	var depth := -(camera.global_transform.affine_inverse() * anchor).z
-	var unit := anchor.distance_to(camera.project_position(screen + Vector2.RIGHT, depth))
-	var meter_at := camera.project_position(screen - Vector2(0, 12), depth)
-	var icon_at := camera.project_position(screen - Vector2(0, 31 if ratio > 0.0 else 14), depth)
-	meter.global_transform = Transform3D(camera.global_basis.scaled(Vector3.ONE * unit), meter_at)
-	meter_material.set_shader_parameter("fill", ratio)
-	meter_material.set_shader_parameter("tint", tint)
-	meter.visible = ratio > 0.0 and _visible_sample(camera, space, meter_at)
-	marker.text = icon
-	marker.modulate = tint
-	marker.pixel_size = unit
-	marker.global_position = icon_at
-	marker.visible = not icon.is_empty() and _visible_sample(camera, space, icon_at)
-
-func _hide_indicators() -> void:
-	fan.hide()
-	marker.hide()
-	meter.hide()
 
 func _visible_sample(camera: Camera3D, space: PhysicsDirectSpaceState3D, point: Vector3,
 		allow_offscreen := false) -> bool:

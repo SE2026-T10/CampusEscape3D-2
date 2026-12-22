@@ -175,8 +175,8 @@ func verify_fan() -> void:
 	check(fan_covers(doorway) and guard.vision.can_see_target, "After G3 moves, the fan follows his standing eyes")
 	door.interact(player)
 	await frames(8)
-	check(not guard.vision.can_see_target and not indicator.fan.visible and not indicator.meter.visible,
-		"Closing the door removes the floor and detection indicators")
+	check(not guard.vision.can_see_target and not indicator.fan.visible and not guard.alert_icon.visible,
+		"Closing the door removes the floor fan and reveals no overhead icon")
 
 
 func verify_hearing() -> void:

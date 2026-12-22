@@ -234,12 +234,8 @@ func _observe_rig(delta: float) -> void:
 	else:
 		rig_seen_seconds = maxf(0,rig_seen_seconds-delta*.5)
 
-func _update_alert_icon() -> void:
-	super()
-	if alert_icon and machine.current==GuardStateMachine.PATROL and _hardware_exposed and rig_seen_seconds>.2:
-		alert_icon.text="?"
-		alert_icon.modulate=Color(1,.85,.2,clampf(rig_seen_seconds/.7,.3,1))
-		alert_icon.visible=true
+func is_visually_suspicious() -> bool:
+	return super() or (machine.current == GuardStateMachine.PATROL and _hardware_exposed and rig_seen_seconds > 0.2)
 
 func reset_to_start() -> void:
 	_clear_projection_memory()

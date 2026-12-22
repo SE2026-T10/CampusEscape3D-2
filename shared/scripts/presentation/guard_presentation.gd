@@ -11,7 +11,6 @@ extends Node
 ##   - 3D footsteps by distance walked (heavier and quicker in a chase)
 ##   - patrol audio: keys jingling on the belt while walking, radio chatter now
 ##     and then while patrolling, a radio call when an investigation starts
-##   - the "?" / "!" alert icon pops when the guard's state changes
 ## Read-only towards the guard: it never changes movement, AI or perception.
 
 const ANIMATIONS := ["idle", "walk", "run", "search"]
@@ -133,11 +132,6 @@ func _on_state_changed(previous: int, current: int) -> void:
 	if current == GuardStateMachine.INVESTIGATE and previous == GuardStateMachine.PATROL:
 		_play_gear("guard_radio", -8.0)  # calls it in
 		radio_played += 1
-	var icon := _guard.alert_icon
-	if icon and (current == GuardStateMachine.INVESTIGATE or current == GuardStateMachine.CHASE):
-		icon.scale = Vector3.ONE * 1.8
-		var tween := create_tween()
-		tween.tween_property(icon, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _play(animation: String) -> void:
