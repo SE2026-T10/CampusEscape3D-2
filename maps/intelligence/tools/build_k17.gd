@@ -197,6 +197,7 @@ func _actors() -> void:
 	player.name = "Player"
 	player.position = Layout.SPAWN
 	player.collision_mask |= 16
+	player.use_stamina = true
 	player.use_inventory = true
 	player.get_node("Inventory").set_script(load(BASE+"scripts/inventory.gd"))
 	_add(level, player)

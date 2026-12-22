@@ -247,13 +247,13 @@ func _run() -> void:
 	check(walked > 0.7 and walked < 1.1 and absf(walked-sprinted) < 0.04,
 		"Actual W/Shift movement covers the same short distance while carrying")
 	check(not player.stamina.is_sprinting, "Carrying never reports sprinting in the stamina state")
-	player.stamina.enabled = true
+	check(player.stamina.enabled, "ISG enables sprint stamina in the authored scene")
 	player.stamina.stamina = 55.0
 	var sprint_time: float = player.stamina.sprint_time
 	await move_for_half_second(true)
 	check(player.stamina.stamina >= 55.0 and is_equal_approx(player.stamina.sprint_time,sprint_time) \
 		and not player.stamina.is_sprinting, "Holding Shift with enabled stamina cannot consume sprint energy while carrying")
-	player.stamina.enabled = false
+	player.stamina.refill()
 	await pose(Vector3(32,4.5,16))
 	await press_q(true)
 	check(painting.state == CARRIED, "Repeated keyboard Q events cannot accidentally drop the painting")

@@ -2,9 +2,7 @@ class_name PlayerStamina
 extends Node
 
 ## Sprint stamina for the player (child "Stamina" of the player scene).
-## Off by default, so a level that does not switch it on (the tutorial) keeps
-## unlimited sprinting; the Expanded Library switches it on with the player's
-## use_stamina.
+## The five missions enable use_stamina. The tutorial keeps unlimited sprinting.
 ##
 ## Rules (all values configurable below):
 ##   - Only sprinting drains stamina: walking, standing, crouching, hiding,

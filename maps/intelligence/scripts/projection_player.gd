@@ -8,6 +8,9 @@ func _enter_tree() -> void:
 	get_node("Interactor").set_script(preload("res://maps/intelligence/scripts/projection_interactor.gd"))
 	get_node("Inventory").set_script(preload("res://maps/intelligence/scripts/inventory.gd"))
 
+func can_sprint() -> bool:
+	return not is_instance_valid(projection_rig)
+
 func get_target_velocity(input_dir: Vector2,sprinting: bool) -> Vector3:
 	if is_instance_valid(projection_rig):
 		return projection_rig.drive(input_dir,get_physics_process_delta_time())
