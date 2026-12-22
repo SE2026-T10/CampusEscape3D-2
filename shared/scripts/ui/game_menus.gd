@@ -44,6 +44,11 @@ var _pause_time: Label
 var _result_details: Label
 var _details_button: Button
 var _win_stats: Label
+var _win_catches: Label
+var _failure_time: Label
+var _failure_catches: Label
+var _failure_objectives: Label
+var _failure_restart: Button
 var _win_objectives: Label
 
 
@@ -62,39 +67,32 @@ func _ready() -> void:
 	pause_menu_button = _add_button(box, tr("Main menu"), func(): _flow().go_to_main_menu())
 	box.add_child(MenuStyle.label(tr("Esc / P · Tiếp tục"), 14))
 
-	win_panel = _overlay(Color(0.02, 0.04, 0.07, 0.68))
+	win_panel = _overlay(Color(0.02, 0.04, 0.07, 0.65))
 	var win_box := MenuStyle.centred_panel(win_panel)
-	# The title sits in a plain Control, not directly in the VBoxContainer:
-	# containers reset their children's scale, which would cancel the pop.
-	win_title = MissionResultPanel.heading(tr("ESCAPED"), true)
-	var title_holder := Control.new()
-	win_title.set_anchors_preset(Control.PRESET_FULL_RECT)
-	title_holder.add_child(win_title)
-	win_box.add_child(title_holder)
-	# The holder takes the title's size (known once the theme applies, in the tree).
-	var fit := func(): title_holder.custom_minimum_size = win_title.get_combined_minimum_size()
-	win_title.minimum_size_changed.connect(fit)
-	fit.call()
-	win_box.add_child(MenuStyle.label(MissionResultPanel.map_title(self), 17))
-	win_box.add_child(MenuStyle.label(tr(win_message), 16))
-	_win_stats = MenuStyle.label("", 20)
-	win_box.add_child(_win_stats)
-	_win_objectives = MenuStyle.label("", 16)
-	_win_objectives.add_theme_color_override("font_color", Color(0.7, 0.9, 0.75))
-	win_box.add_child(_win_objectives)
-	_result_details = MenuStyle.label("", 15)
+	win_box.custom_minimum_size.x = 476
+	win_title = MissionResultPanel.header(win_box, MissionResultPanel.map_title(self), true)
+	win_box.add_child(MissionResultPanel.text(tr(win_message), 16))
+	_win_stats = MissionResultPanel.stat(win_box, tr("Time played"), "")
+	_win_catches = MissionResultPanel.stat(win_box, tr("Bị bắt"), "")
+	_win_objectives = MissionResultPanel.stat(win_box, tr("Mục tiêu"), "")
+	_result_details = MissionResultPanel.text("", 16)
 	_details_button = MissionResultPanel.details(win_box, _result_details)
-	play_again_button = _add_button(win_box, tr("Restart level"), func(): _flow().restart())
-	win_menu_button = _add_button(win_box, tr("Main menu"), func(): _flow().go_to_main_menu())
-	failure_panel = _overlay(Color(0.02, 0.04, 0.07, 0.68))
+	var win_actions := MissionResultPanel.actions(win_box)
+	play_again_button = MissionResultPanel.action(win_actions, tr("Restart level"), func(): _flow().restart())
+	win_menu_button = MissionResultPanel.action(win_actions, tr("Main menu"), func(): _flow().go_to_main_menu())
+	failure_panel = _overlay(Color(0.02, 0.04, 0.07, 0.65))
 	var failure_box := MenuStyle.centred_panel(failure_panel)
-	failure_box.add_child(MissionResultPanel.heading(tr("MISSION FAILED"), false))
-	failure_box.add_child(MenuStyle.label(MissionResultPanel.map_title(self), 17))
-	_failure_reason = MenuStyle.label("", 20)
+	failure_box.custom_minimum_size.x = 476
+	MissionResultPanel.header(failure_box, MissionResultPanel.map_title(self), false)
+	_failure_reason = MissionResultPanel.text("", 18)
 	failure_box.add_child(_failure_reason)
+	_failure_time = MissionResultPanel.stat(failure_box, tr("Time played"), "")
+	_failure_catches = MissionResultPanel.stat(failure_box, tr("Bị bắt"), "")
+	_failure_objectives = MissionResultPanel.stat(failure_box, tr("Mục tiêu"), "")
 	retry_checkpoint_button = _add_button(failure_box, tr("Thử lại từ điểm lưu"), func(): _flow().retry_checkpoint())
-	_add_button(failure_box, tr("Restart level"), func(): _flow().restart())
-	_add_button(failure_box, tr("Main menu"), func(): _flow().go_to_main_menu())
+	var failure_actions := MissionResultPanel.actions(failure_box)
+	_failure_restart = MissionResultPanel.action(failure_actions, tr("Restart level"), func(): _flow().restart())
+	MissionResultPanel.action(failure_actions, tr("Main menu"), func(): _flow().go_to_main_menu())
 	settings_panel = SettingsPanel.new()
 	add_child(settings_panel)
 	settings_panel.closed.connect(func(): settings_button.grab_focus())
@@ -285,10 +283,12 @@ func _connect_flow() -> void:
 
 
 func _sync_hud(state: GameStateMachine.State) -> void:
-	if state in [GameStateMachine.State.WIN, GameStateMachine.State.FAILED, GameStateMachine.State.PAUSED]:
+	if state in [GameStateMachine.State.WIN, GameStateMachine.State.FAILED, GameStateMachine.State.PAUSED, GameStateMachine.State.CAUGHT]:
 		_hide_controls()
 		for node in get_parent().get_children():
-			if (node is StealthHud or node is ObjectiveHud) and node.visible:
+			var recovering := state == GameStateMachine.State.CAUGHT
+			if (node is ObjectiveHud or (node is StealthHud and not recovering)
+					or (node is CanvasLayer and node.name == &"CarryHud")) and node.visible:
 				_hidden_hud.append(node)
 				node.hide()
 	else:
@@ -335,10 +335,13 @@ func refresh() -> void:
 	failure_panel.visible = game_state == GameStateMachine.State.FAILED
 	if failure_panel.visible:
 		_failure_reason.text = tr(flow.failure_reason)
-		retry_checkpoint_button.disabled = CheckpointManager.find(self) == null
+		retry_checkpoint_button.visible = CheckpointManager.find(self) != null
+		_failure_time.text = format_time(flow.play_time)
+		_failure_catches.text = _catch_value()
+		_set_objective_count(_failure_objectives)
 		if not was_failed:
-			if retry_checkpoint_button.disabled:
-				(retry_checkpoint_button.get_parent().get_child(retry_checkpoint_button.get_index() + 1) as Button).grab_focus()
+			if not retry_checkpoint_button.visible:
+				_failure_restart.grab_focus()
 			else:
 				retry_checkpoint_button.grab_focus()
 			_fade_in(failure_panel, 0.2)
@@ -350,25 +353,40 @@ func refresh() -> void:
 			resume_button.grab_focus()
 			_fade_in(pause_panel, 0.15)
 	if win_panel.visible:
-		var lines := get_win_text().split("\n", false, 1)
-		_win_stats.text = lines[0] if not lines.is_empty() else ""
-		_result_details.text = lines[1] if lines.size() > 1 else ""
-		_details_button.visible = not _result_details.text.is_empty()
-		_win_objectives.text = get_objectives_text()
+		_win_stats.text = format_time(result_play_time())
+		_win_catches.text = _catch_value()
+		_set_objective_count(_win_objectives)
+		var objective_lines := get_objectives_text().split("\n", false)
+		var detail_lines := PackedStringArray()
+		var objectives := ObjectiveManager.find(self)
+		if objectives and objectives.is_graph():
+			detail_lines.append_array(objective_lines)
+		var provider := MapHudProvider.find_for(self)
+		if provider:
+			detail_lines.append_array(provider.get_result_lines())
+		_result_details.text = "\n".join(detail_lines)
+		_details_button.visible = not detail_lines.is_empty()
 		if not was_won:
+			_details_button.button_pressed = false
 			play_again_button.grab_focus()
-			_fade_in(win_panel, 0.6)
-			_pop_title()
+			_fade_in(win_panel, 0.2)
 
 
-## Scales the win title from 140% to 100% around its centre. Waits one frame
-## first, so the panel that just appeared has been laid out and the title's
-## size (and so its centre) is the real one.
-func _pop_title() -> void:
-	win_title.scale = Vector2.ONE * 1.4
-	await get_tree().process_frame
-	win_title.pivot_offset = win_title.size / 2.0
-	create_tween().tween_property(win_title, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+func result_play_time() -> float:
+	return _flow().play_time
+
+
+func _catch_value() -> String:
+	var director := StealthDirector.find(self)
+	return tr("%d times") % (director.catches if director else 0)
+
+
+func _set_objective_count(label: Label) -> void:
+	var objectives := ObjectiveManager.find(self)
+	label.get_parent().visible = objectives != null
+	if objectives:
+		var ids := objectives.get_mandatory_ids() if objectives.is_graph() else objectives.get_ids()
+		label.text = "%d/%d" % [ids.filter(func(id): return objectives.is_completed(id)).size(), ids.size()]
 
 
 ## "Objectives 5/5 complete" for the win screen.
@@ -412,7 +430,7 @@ func get_win_text() -> String:
 
 static func format_time(seconds: float) -> String:
 	var s := int(seconds)
-	return "%d:%02d" % [s / 60, s % 60]
+	return "%02d:%02d" % [s / 60, s % 60]
 
 
 func open_settings() -> void:

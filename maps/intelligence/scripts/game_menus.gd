@@ -9,13 +9,6 @@ var _result_image: TextureRect
 
 func _ready() -> void:
 	super()
-	win_title.add_theme_font_size_override("font_size", 40)
-	_win_stats.add_theme_font_size_override("font_size", 18)
-	_win_objectives.add_theme_font_size_override("font_size", 14)
-	# The results card already has a dark backing; its labels need only the fill glyphs.
-	for label in win_panel.find_children("*", "Label", true, false):
-		label.add_theme_constant_override("outline_size", 0)
-	(play_again_button.get_parent() as VBoxContainer).add_theme_constant_override("separation", 7)
 	if DisplayServer.get_name() != "headless":
 		_setup_result_view()
 		_warm_result_text.call_deferred()
@@ -104,10 +97,6 @@ func _warm_result_text() -> void:
 		line.draw(canvas, Vector2.ZERO, Color.WHITE, get_viewport().get_oversampling())
 	RenderingServer.free_rid(canvas)
 
-func _pop_title() -> void:
-	# Keep the heading at its warmed, native font scale.
-	win_title.scale = Vector2.ONE
-
 func _fade_in(panel: Control, seconds: float) -> void:
 	if panel == win_panel:
 		panel.self_modulate.a = 1.0
@@ -124,7 +113,7 @@ func _fade_in(panel: Control, seconds: float) -> void:
 	super(panel, seconds)
 
 func prepare_workshop_summary() -> void:
-	_win_stats.text = get_win_text().get_slice("\n", 0)
+	_win_stats.text = format_time(result_play_time())
 	_win_stats.get_combined_minimum_size()
 
 func get_controls_text() -> String:
@@ -144,3 +133,8 @@ func get_win_text() -> String:
 	text += " · " + (tr("Times caught: %d") % catches)
 	for line in m.get_result_lines(): text += "\n" + line
 	return text
+
+
+func result_play_time() -> float:
+	var mission := MapHudProvider.find_for(self) as K17MissionController
+	return mission.extraction_play_time if mission else super()

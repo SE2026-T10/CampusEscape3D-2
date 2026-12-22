@@ -339,45 +339,29 @@ func show_result(summary: Dictionary) -> void:
 	_scroll.scroll_vertical = 0
 	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
 	style.bg_color = MenuStyle.PANEL
-	style.border_color = MenuStyle.ACCENT
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
+	style.set_border_width_all(0)
+	style.set_corner_radius_all(12)
 	var success: bool = summary.success
-	var accent := MissionResultPanel.SUCCESS if success else MissionResultPanel.FAILURE
-	var symbol := _field(content, "✓" if success else "✕", 0, accent, 38)
-	symbol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var heading := MissionResultPanel.heading(tr("ESCAPED" if success else "MISSION FAILED"), success)
-	content.add_child(heading)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_color_override("font_color", accent)
-	content.add_child(MenuStyle.label(MissionResultPanel.map_title(self), 17))
+	MissionResultPanel.header(content, MissionResultPanel.map_title(self), success)
 	if not success:
-		content.add_child(MenuStyle.label(tr(summary.reason), 18))
-	_rule()
+		content.add_child(MissionResultPanel.text(tr(summary.reason)))
 	var seconds := int(summary.time)
-	_stat_row(tr("Time played"),
-		"%02d:%02d" % [seconds / 60, seconds % 60])
-	_stat_row(tr("Detected"), tr("%d times") % summary.detections)
-	restart_button = _button(tr("Restart level"), func(): GameFlow.find(self).restart())
-	var menu := _button(tr("Main menu"), func(): GameFlow.find(self).go_to_main_menu())
-	for button in [restart_button, menu]:
-		button.focus_mode = Control.FOCUS_ALL
-		var base := StyleBoxFlat.new()
-		base.set_corner_radius_all(5)
-		base.bg_color = Color("#314654") if button == restart_button else Color("#242F3C")
-		button.add_theme_stylebox_override("normal", base)
-		var hover := base.duplicate() as StyleBoxFlat
-		hover.bg_color = base.bg_color.lightened(0.12)
-		button.add_theme_stylebox_override("hover", hover)
+	MissionResultPanel.stat(content, tr("Time played"), "%02d:%02d" % [seconds / 60, seconds % 60])
+	MissionResultPanel.stat(content, tr("Detected"), tr("%d times") % summary.detections)
+	if not summary.required.is_empty():
+		MissionResultPanel.stat(content, tr("Hiện vật theo hợp đồng"),
+			"%d/%d" % [summary.required.size() - summary.missing.size(), summary.required.size()])
+		var lines := PackedStringArray()
+		for id in summary.required:
+			var mark := "✕" if id in summary.missing else "✓"
+			lines.append("%s  %s" % [mark, tr(_contract().catalog[id].name)])
+		MissionResultPanel.details(content, MissionResultPanel.text("\n".join(lines), 16))
+	restart_button = MissionResultPanel.action(_buttons, tr("Restart level"), func(): GameFlow.find(self).restart())
+	MissionResultPanel.action(_buttons, tr("Main menu"), func(): GameFlow.find(self).go_to_main_menu())
 	_open()
+	panel.modulate.a = 0.0
+	create_tween().tween_property(panel, "modulate:a", 1.0, 0.2)
 	restart_button.grab_focus()
-
-
-func _stat_row(caption: String, value: String) -> void:
-	var row := HBoxContainer.new()
-	content.add_child(row)
-	_field(row, caption, 0, Color("#F1F3F5"), 18).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_field(row, value, 0, Color("#F1F3F5"), 20)
 
 
 func _open() -> void:
@@ -423,7 +407,7 @@ func _fit() -> void:
 	var view := get_viewport().get_visible_rect().size
 	if _is_result:
 		content.custom_minimum_size.x = 0
-		panel.size = Vector2(minf(510, view.x - 48), minf(content.get_combined_minimum_size().y + 128, view.y - 40))
+		panel.size = Vector2(minf(520, view.x - 48), minf(content.get_combined_minimum_size().y + 128, view.y - 40))
 	else:
 		content.custom_minimum_size.x = minf(720, view.x - 100) - 52
 		panel.size = Vector2(minf(760, view.x - 80), minf(570, view.y - 60))
