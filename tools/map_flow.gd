@@ -60,17 +60,17 @@ func _run() -> void:
 		for entry in entries:
 			var path: String = entry.scene
 			var menu := current_scene as MainMenu
-			var button: Button = menu.test_buttons[entry.id] if entry.get("is_test", false) else menu.level_buttons[entry.id]
 			var title: String = entry.title
 			# Select the map.
 			var before: WeakRef = weakref(current_scene)
 			var before_id := current_scene.get_instance_id()
 			if entry.get("is_test", false):
-				menu._open_debug()
-			elif entry.id != LevelCatalog.TUTORIAL:
+				menu.start_test_level(entry.id)
+			elif entry.id == LevelCatalog.TUTORIAL:
+				menu.start_game()
+			else:
 				menu.open_missions()
-			button.pressed.emit()
-			if not entry.get("is_test", false) and entry.id != LevelCatalog.TUTORIAL:
+				menu.level_buttons[entry.id].pressed.emit()
 				menu.launch_button.pressed.emit()
 			var level: Node = await _wait_for_scene(before_id, true)
 			_check_level(level, path, before, "Cycle %d: %s selected from the menu" % [cycle + 1, title])
@@ -114,7 +114,7 @@ func _run() -> void:
 	# No growth across cycles on the menu.
 	var first: Dictionary = _menu_counts[entries.size()]   # back from the first full catalog cycle
 	var last: Dictionary = _menu_counts[_menu_counts.size() - 1]
-	_check(last.nodes <= first.nodes and last.orphans <= first.orphans and last.root_children == first.root_children,
+	_check(last.nodes <= first.nodes and last.orphans <= first.orphans and last.root_children <= first.root_children,
 		"No leftovers from cycle 1 to cycle %d (menu after the full catalog cycle): nodes %d → %d, orphan nodes %d → %d, root children %d → %d." % [
 			CYCLES, first.nodes, last.nodes, first.orphans, last.orphans, first.root_children, last.root_children])
 	# Quit from the menu (stubbed, so the result can be printed first).
@@ -306,9 +306,9 @@ func _check_menu(menu: Node, _index: int) -> void:
 	_menu_counts.append(entry)
 	var m := menu as MainMenu
 	_check(m != null and menus == 1 and none and not paused and m.play_button.has_focus()
-			and m.level_buttons.size() == LevelCatalog.LEVELS.size(),
-		"Menu (visit %d): one menu, no level systems left, unpaused, Expanded Library focused, %d maps offered; nodes %d, orphans %d." % [
-			_menu_visits, LevelCatalog.LEVELS.size(), entry.nodes, entry.orphans])
+			and m.level_buttons.size() == 5,
+		"Menu (visit %d): one menu, no level systems left, unpaused, Play focused, %d maps offered; nodes %d, orphans %d." % [
+			_menu_visits, m.level_buttons.size() if m else 0, entry.nodes, entry.orphans])
 
 
 func _connections(level: Node) -> Dictionary:

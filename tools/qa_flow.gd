@@ -39,7 +39,7 @@ func _run() -> void:
 	await _shot("main_menu")
 
 	# Start.
-	menu.start_button.pressed.emit()
+	menu.start_game()
 	var level := await _wait_for_level()
 	_check(level != null and _flow().state == G.PLAYING and not paused, "Start loads the level, playing and unpaused.")
 	await _wait(1.0)
@@ -110,7 +110,7 @@ func _run() -> void:
 	await _wait(0.6)
 	menu = current_scene as MainMenu
 	_check(menu != null and not paused, "Main menu from the pause menu returns to the title screen, unpaused.")
-	menu.start_button.pressed.emit()
+	menu.start_game()
 	level = await _wait_for_level()
 	_check(level != null and _flow().state == G.PLAYING, "Start works again after returning to the menu.")
 

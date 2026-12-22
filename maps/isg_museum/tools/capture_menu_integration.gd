@@ -19,17 +19,15 @@ func _run() -> void:
 	await _shot("02-menu-museum")
 	for editing in [false,true]:
 		menu = current_scene as MainMenu
-		var button: Button = menu.test_buttons[LevelCatalog.MUSEUM] if editing else menu.level_buttons[LevelCatalog.MUSEUM]
-		if editing:
-			menu._open_debug()
-		else:
+		var button: Button = menu.level_buttons[LevelCatalog.MUSEUM]
+		if not editing:
 			menu.open_missions()
-		button.grab_focus()
+			button.grab_focus()
 		for i in 6: await process_frame
 		var before: WeakRef = weakref(menu)
 		var previous_id := menu.get_instance_id()
 		if editing:
-			_press("ui_accept")
+			menu.start_test_level(LevelCatalog.MUSEUM)
 		else:
 			var at := button.get_global_rect().get_center()
 			var motion := InputEventMouseMotion.new()

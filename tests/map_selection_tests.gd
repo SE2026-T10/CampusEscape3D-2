@@ -87,11 +87,15 @@ func _check_catalog() -> void:
 
 func _check_menu() -> void:
 	for level in LevelCatalog.LEVELS:
+		if level.id == LevelCatalog.TUTORIAL: continue
 		var menu := await _open_menu()
 		var requests: Array = menu.get_meta("requests")
-		_expect(menu.level_buttons.size() == LevelCatalog.LEVELS.size(), "The menu needs one button per map.")
-		_expect(menu.start_button == menu.level_buttons[LevelCatalog.TUTORIAL] and menu.start_button.text == "Hướng dẫn chơi",
-			"start_button must be the Library Tutorial button.")
+		_expect(menu.level_buttons.size() == 5 and not menu.level_buttons.has(LevelCatalog.TUTORIAL), "Only the five missions appear in the menu.")
+		menu.guide_button.pressed.emit()
+		_expect(menu.get_node("Guide").visible and menu.guide_back_button.has_focus() and requests.is_empty(), "Guide opens without launching a scene.")
+		menu.guide_back_button.pressed.emit()
+		_expect(menu.guide_button.has_focus() and not menu.get_node("Guide").visible, "Back restores Guide focus.")
+		menu.play_button.grab_focus()
 		_expect(menu.expanded_button == menu.level_buttons[LevelCatalog.EXPANDED] and menu.expanded_button.text == "Expanded Library",
 			"expanded_button must be the Expanded Library button.")
 		_expect(menu.play_button.has_focus(), "Play has focus on the home screen.")
@@ -116,8 +120,8 @@ func _check_menu() -> void:
 		if level.get("test_scene", "") == "": continue
 		var test_menu := await _open_menu()
 		var test_requests: Array = test_menu.get_meta("requests")
-		test_menu.test_buttons[level.id].pressed.emit()
-		test_menu.test_buttons[level.id].pressed.emit()
+		test_menu.start_test_level(level.id)
+		test_menu.start_test_level(level.id)
 		test_menu.level_buttons[level.id].pressed.emit()
 		_expect(test_requests == [level.test_scene], "A test button loads its variant once and cannot switch modes during the scene change.")
 		await _close(test_menu)
@@ -142,7 +146,7 @@ func _check_scaled_menu() -> void:
 		for scale in GameSettings.HUD_SCALES:
 			GameSettings.hud_scale = scale
 			var menu := await _open_menu()
-			for button: Button in [menu.play_button, menu.start_button, menu.settings_button, menu.quit_button]:
+			for button: Button in [menu.play_button, menu.guide_button, menu.settings_button, menu.quit_button]:
 				_expect(menu.get_viewport_rect().encloses(button.get_global_rect().grow(-0.5)),
 					"Home action fits at %s / %.2f: %s" % [window_size, scale, button.text])
 			menu.open_missions()
