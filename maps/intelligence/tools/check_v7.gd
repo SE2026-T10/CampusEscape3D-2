@@ -85,7 +85,7 @@ func _check_b1(level: Node, player: FirstPersonPlayer, mission: K17MissionContro
 		"B1 signs distinguish the safe and warning phases / " + suffix)
 
 	var menus := level.get_node("GameMenus") as GameMenus
-	_expect(menus.get_controls_text().contains("F ném chai") and not menus.get_controls_text().contains("V camera B1"),
+	_expect(menus.get_controls_text().contains("F Ném chai") and not menus.get_controls_text().contains("V Đổi hoặc ẩn camera B1"),
 		"The pause menu lists the current B1 control / " + suffix)
 	for lane: K17SensorLane in [s1, s2]:
 		player.global_position = lane.global_position + Vector3(0, -1.15, 1.0)

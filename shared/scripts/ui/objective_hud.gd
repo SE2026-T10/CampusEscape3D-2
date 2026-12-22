@@ -443,11 +443,16 @@ func _draw_slots() -> void:
 		_slots.draw_string(font, rect.position + Vector2(30, 27), label, HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE.x - 36, font_size,
 			Color.WHITE if id != &"" else Color(1, 1, 1, 0.4))
 		_slots.draw_string(font, rect.position + Vector2(4, 12), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.6))
-	var hint := tr(inventory_hint_format) % inventory.documents.size()
-	if _paper:
-		hint += "  ·  K Nhiệm vụ"
+	var hint := inventory_help_text(inventory.documents.size())
 	_slots.draw_string_outline(font, Vector2(0, SLOT_SIZE.y + 20), hint, HORIZONTAL_ALIGNMENT_CENTER, _slots.size.x, 13, 4, Color.BLACK)
 	_slots.draw_string(font, Vector2(0, SLOT_SIZE.y + 20), hint, HORIZONTAL_ALIGNMENT_CENTER, _slots.size.x, 13, Color(1, 1, 1, 0.75))
+
+
+func inventory_help_text(document_count: int) -> String:
+	var hint := tr(inventory_hint_format) % document_count
+	if _paper:
+		hint += "  " + tr(GameMenus.MISSION_CONTROLS).strip_edges()
+	return hint
 
 
 func _build_status_panel() -> void:

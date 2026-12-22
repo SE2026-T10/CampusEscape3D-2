@@ -266,12 +266,20 @@ func _check_controls(level: Node, id: StringName) -> void:
 	await process_frame
 	var content := menus.controls_preview.text
 	_check(menus.controls_preview.visible and not paused and content.contains("Di chuyển"), "%s: Tab opens instructions while playing." % id)
+	_check(content.contains("Chuột Xoay góc nhìn") and menus.get_controls_text().contains("Chuột Xoay góc nhìn"),
+		"%s: Tab and pause instructions include mouse look." % id)
+	_check(menus.restart_button.text == "Chơi lại từ đầu" and menus.play_again_button.text == menus.restart_button.text
+			and menus.get_win_text().begins_with("Thời gian chơi"), "%s: pause and results use the shared Vietnamese terms." % id)
 	if id == LevelCatalog.MUSEUM:
 		_check(content.contains("K Hồ sơ") and not content.contains("F Dùng"), "ISG: dossier on K, no inventory F.")
 	elif id == LevelCatalog.EXPANDED:
 		_check(content.contains("K Nhiệm vụ") and content.contains("F Dùng"), "Library: K and F have distinct roles.")
 	elif id == LevelCatalog.INTELLIGENCE:
-		_check(content.contains("M Bản đồ") and content.contains("F Ném"), "K17: minimap and bottle controls.")
+		var hud := level.get_node("ObjectiveHud") as ObjectiveHud
+		var inventory_hint := hud.inventory_help_text(2)
+		_check(content.contains("M Bản đồ") and content.contains("F Ném chai")
+				and inventory_hint.contains("F Ném chai") and inventory_hint.contains("Nhật ký (2)")
+				and not inventory_hint.contains("F Dùng"), "K17: HUD and menu agree on F and the HUD formats its document count.")
 	elif id == LevelCatalog.GROCERY:
 		_check(content.contains("F Dùng") and not content.contains("K Nhiệm vụ"), "Grocery: item controls.")
 	tab.pressed = false
