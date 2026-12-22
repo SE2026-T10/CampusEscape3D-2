@@ -21,17 +21,10 @@ func _run() -> void:
 		menu = current_scene as MainMenu
 		var button: Button = menu.test_buttons[LevelCatalog.MUSEUM] if editing else menu.level_buttons[LevelCatalog.MUSEUM]
 		if editing:
-			var ordered: Array[Button] = []
-			for entry in LevelCatalog.LEVELS:
-				ordered.append(menu.level_buttons[entry.id])
-				if menu.test_buttons.has(entry.id): ordered.append(menu.test_buttons[entry.id])
-			for next in ordered.slice(1):
-				_press("ui_down")
-				for i in 4: await process_frame
-				_check(root.gui_get_focus_owner()==next,"Down reaches "+next.text)
-				if next==button: break
+			menu._open_debug()
 		else:
-			button.grab_focus()
+			menu.open_missions()
+		button.grab_focus()
 		for i in 6: await process_frame
 		var before: WeakRef = weakref(menu)
 		var previous_id := menu.get_instance_id()
@@ -51,6 +44,7 @@ func _run() -> void:
 				click.pressed = down
 				root.push_input(click)
 				await process_frame
+			menu.launch_button.pressed.emit()
 		var level := await _wait_for_scene(previous_id,true)
 		if level==null:
 			push_error("GUI selection did not load a level")

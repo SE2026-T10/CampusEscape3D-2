@@ -35,7 +35,7 @@ func _run() -> void:
 	change_scene_to_file(MAIN_MENU)
 	await _wait(0.5)
 	var menu := current_scene as MainMenu
-	_check(menu != null and menu.expanded_button.has_focus(), "The main menu opens with Expanded Library focused.")
+	_check(menu != null and menu.play_button.has_focus(), "The main menu opens with Play focused.")
 	await _shot("main_menu")
 
 	# Start.

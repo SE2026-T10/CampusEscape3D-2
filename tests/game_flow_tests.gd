@@ -153,7 +153,7 @@ func _check_main_menu() -> void:
 	_host.add_child(menu)
 	await _frames(2)
 	_expect(menu.start_button != null and menu.quit_button != null, "The main menu needs Start and Quit buttons.")
-	_expect(menu.expanded_button.has_focus(), "Expanded Library should have keyboard focus.")
+	_expect(menu.play_button.has_focus(), "Play should have keyboard focus.")
 	_expect(not _host.get_tree().paused, "The main menu must not leave the game paused.")
 	menu.start_button.pressed.emit()
 	menu.start_button.pressed.emit()

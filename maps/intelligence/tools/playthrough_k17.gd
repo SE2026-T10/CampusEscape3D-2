@@ -252,7 +252,9 @@ func _open_live_from_menu() -> void:
 	var k17 := menu.level_buttons[LevelCatalog.INTELLIGENCE] as Button
 	k17.grab_focus()
 	await process_frame
+	menu.open_missions()
 	k17.pressed.emit()
+	menu.launch_button.pressed.emit()
 	await scene_changed
 	assert(current_scene.scene_file_path == SCENE)
 

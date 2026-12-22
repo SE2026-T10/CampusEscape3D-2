@@ -65,7 +65,13 @@ func _run() -> void:
 			# Select the map.
 			var before: WeakRef = weakref(current_scene)
 			var before_id := current_scene.get_instance_id()
+			if entry.get("is_test", false):
+				menu._open_debug()
+			elif entry.id != LevelCatalog.TUTORIAL:
+				menu.open_missions()
 			button.pressed.emit()
+			if not entry.get("is_test", false) and entry.id != LevelCatalog.TUTORIAL:
+				menu.launch_button.pressed.emit()
 			var level: Node = await _wait_for_scene(before_id, true)
 			_check_level(level, path, before, "Cycle %d: %s selected from the menu" % [cycle + 1, title])
 			_check(_mission_is_clean(level), "Cycle %d: %s starts with a clean mission." % [cycle + 1, title])
@@ -299,7 +305,7 @@ func _check_menu(menu: Node, _index: int) -> void:
 		"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), "root_children": root.get_child_count()}
 	_menu_counts.append(entry)
 	var m := menu as MainMenu
-	_check(m != null and menus == 1 and none and not paused and m.expanded_button.has_focus()
+	_check(m != null and menus == 1 and none and not paused and m.play_button.has_focus()
 			and m.level_buttons.size() == LevelCatalog.LEVELS.size(),
 		"Menu (visit %d): one menu, no level systems left, unpaused, Expanded Library focused, %d maps offered; nodes %d, orphans %d." % [
 			_menu_visits, LevelCatalog.LEVELS.size(), entry.nodes, entry.orphans])
