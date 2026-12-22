@@ -246,8 +246,11 @@ func _check_debug_cone_stops_at_wall() -> void:
 	if not OS.is_debug_build():
 		return
 	_setup(Vector3(10, 0, -3), 0.0, Vector3(50, 0, 50))
+	_expect(not _vision._debug.visible, "Vision diagnostics must start hidden without a navigation overlay.")
+	_vision._debug.show()
 	await _run(0.3)
 	var outline := _vision.cone_outline
+	_vision._debug.hide()
 	_expect(outline.size() == _vision.debug_cone_rays + 1, "The debug cone should have one point per ray.")
 	if outline.size() < 3:
 		return

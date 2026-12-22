@@ -75,6 +75,7 @@ func _ready() -> void:
 		mesh.surface_add_vertex(Vector3(0, 0.7, 0))
 		mesh.surface_end()
 		_debug.mesh = mesh
+		_debug.hide()
 		_debug.add_to_group("debug_visuals")
 		add_child(_debug)
 		_debug.global_position = Vector3(0, -1000, 0)

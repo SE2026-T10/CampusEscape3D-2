@@ -17,6 +17,7 @@ var emitted_count := 0
 var _next_id := 1
 var _active: Array[NoiseEvent] = []
 var _debug: MeshInstance3D
+var _show_debug := false
 
 
 ## Finds the NoiseSystem in the current scene, or null if the scene has none.
@@ -35,8 +36,19 @@ func _ready() -> void:
 		material.vertex_color_use_as_albedo = true
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_debug.material_override = material
+		_debug.hide()
 		_debug.add_to_group("debug_visuals")
 		add_child(_debug)
+
+
+# Levels without NavigationDebug still support F3 in development builds.
+func _unhandled_input(event: InputEvent) -> void:
+	if _debug == null or get_parent().has_node("NavigationDebug"):
+		return
+	if event.is_action_pressed("toggle_navigation_debug"):
+		_show_debug = not _show_debug
+		get_tree().call_group("debug_visuals", "set_visible", _show_debug)
+		get_viewport().set_input_as_handled()
 
 
 func _physics_process(delta: float) -> void:

@@ -82,6 +82,7 @@ func _ready() -> void:
 		_debug = Node3D.new()
 		_debug.name = "VisionDebug"
 		_debug.top_level = true  # Draw in world space.
+		_debug.hide()
 		_debug.add_to_group("debug_visuals")
 		add_child(_debug)
 

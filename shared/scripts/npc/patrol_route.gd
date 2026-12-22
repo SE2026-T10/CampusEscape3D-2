@@ -75,5 +75,6 @@ func _build_debug_mesh() -> void:
 	_debug_mesh.mesh = mesh
 	_debug_mesh.material_override = material
 	_debug_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_debug_mesh.hide()
 	_debug_mesh.add_to_group("debug_visuals")
 	add_child(_debug_mesh)

@@ -127,6 +127,7 @@ func _ready() -> void:
 		add_to_group("checkpoint_guards")
 	add_to_group("navigation_debug_agents")  # NavigationDebug draws this guard's path.
 	if OS.is_debug_build():
+		debug_label.hide()
 		debug_label.add_to_group("debug_visuals")
 	else:
 		debug_label.queue_free()

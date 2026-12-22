@@ -11,6 +11,7 @@ func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
 		return
+	hide()
 	add_to_group("debug_visuals")
 	var panel := PanelContainer.new()
 	panel.position = Vector2(12, 12)
