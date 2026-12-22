@@ -72,7 +72,9 @@ func _exit_tree() -> void:
 			float(_navigation_world.get_meta(&"isg_previous_cell_size")))
 		_navigation_world.remove_meta(&"isg_navigation_users")
 		# NavigationServer3D applies changes during its next sync, after scene exit.
-		get_tree().physics_frame.connect(_finish_navigation_restore.bind(_navigation_world), CONNECT_ONE_SHOT)
+		var finish := _finish_navigation_restore.bind(_navigation_world)
+		if not get_tree().physics_frame.is_connected(finish):
+			get_tree().physics_frame.connect(finish, CONNECT_ONE_SHOT)
 	else:
 		_navigation_world.set_meta(&"isg_navigation_users", users - 1)
 	_navigation_world = null
