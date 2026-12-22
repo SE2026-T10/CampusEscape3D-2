@@ -23,3 +23,5 @@ Bảng kết quả dùng chung nền xanh than, tiêu đề có biểu tượng 
 - QA Flow đạt 20 kiểm tra. Map Flow đạt 282 kiểm tra với 48 lượt tải.
 - Kiểm tra bố cục có kết xuất ở 1024 × 576, 1024 × 768, 1280 × 720 và 1920 × 1080, mỗi kích thước chạy ở 90%, 100%, 110% và 125%. Nút hành động vẫn nằm trong khung nhìn khi mở chi tiết ở Expanded Library, K17 và ISG.
 - Bản Web và Windows được xuất cục bộ. Phép kiểm tra gói tải 9 scene từ thư mục trống. Phép kiểm tra này chạy headless.
+
+Bộ kiểm thử tích hợp trả về **All tests passed**. Đã mở năm nhiệm vụ chính từ menu trên Chrome qua HTTP và trong bản Windows. Morning Grocery trên Windows tải đúng ở lượt chạy riêng sau khi lượt đầu hết thời gian chờ của script tự động. Hai gói PCK đều có 286.164.416 byte.
