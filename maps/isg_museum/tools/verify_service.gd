@@ -90,16 +90,16 @@ func run():
 	check(ui.wrong_count == 1 and ui.question_index == 0 and not contract.has_ticket, "Incorrect answer leaves the current question open")
 	ui.answer(ui.questions[0].correct)
 	var f := InputEventKey.new()
-	f.physical_keycode = KEY_K
+	f.physical_keycode = KEY_V
 	f.pressed = true
 	Input.parse_input_event(f)
 	await frames(4)
 	f.pressed = false
 	Input.parse_input_event(f)
-	check(ui.mode=="quiz" and ui.question_index == 1 and not level.get_node("ContractUI").visible, "K never reveals answers during the quiz")
+	check(ui.mode=="quiz" and ui.question_index == 1 and not level.get_node("ContractUI").visible, "V never reveals answers during the quiz")
 	ui.close_panel()
-	check(level.get_node("ContractUI").open_contract(), "Guest can inspect ticket away from quiz")
-	level.get_node("ContractUI").close_sheet()
+	check(ui.open_ticket(player), "Guest can inspect ticket away from quiz")
+	ui.close_panel()
 	await press_e()
 	await press_e()
 	await press_e()

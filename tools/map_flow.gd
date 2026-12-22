@@ -277,7 +277,7 @@ func _check_controls(level: Node, id: StringName) -> void:
 	_check(menus.restart_button.text == "Chơi lại từ đầu" and menus.play_again_button.text == menus.restart_button.text
 			and menus.get_win_text().begins_with("Thời gian chơi"), "%s: pause and results use the shared Vietnamese terms." % id)
 	if id == LevelCatalog.MUSEUM:
-		_check(content.contains("K Hồ sơ") and not content.contains("F Dùng"), "ISG: dossier on K, no inventory F.")
+		_check(content.contains("K Nhiệm vụ") and content.contains("J Kế hoạch") and content.contains("V Vé") and content.contains("M Bản đồ") and not content.contains("F Dùng"), "ISG: dossier on K, no inventory F.")
 	elif id == LevelCatalog.EXPANDED:
 		_check(content.contains("K Nhiệm vụ") and content.contains("F Dùng"), "Library: K and F have distinct roles.")
 	elif id == LevelCatalog.INTELLIGENCE:

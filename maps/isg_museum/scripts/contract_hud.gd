@@ -19,7 +19,7 @@ func _process(delta: float) -> void:
 
 
 func notify_assignment() -> void:
-	show_message("Đã nhận nhiệm vụ · Nhấn K để xem hồ sơ", Color("#ffdc99"))
+	show_message("Đã nhận nhiệm vụ · [V] Vé · [J] Kế hoạch · [K] Nhiệm vụ", Color("#ffdc99"))
 	_message_left = 4.0
 
 

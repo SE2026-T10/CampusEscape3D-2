@@ -327,7 +327,7 @@ func get_controls_text() -> String:
 	var hud := get_parent().get_node_or_null("ObjectiveHud") if get_parent() else null
 	var note: bool = hud != null and bool(hud.get("paper_note"))
 	if get_tree().get_first_node_in_group("museum_contract"):
-		return base_controls_text() + tr("\nGiữ E Mở ngăn · K Hồ sơ · ←/→ Lật trang · M Bản đồ · V Vé · Q Đặt T2")
+		return base_controls_text() + tr("\nGiữ E Mở ngăn · V Vé · J Kế hoạch · K Nhiệm vụ · M Bản đồ · Q Đặt T2")
 	return base_controls_text() + ("\n" + tr(ITEM_CONTROLS) + (tr(MISSION_CONTROLS) if note else "") if inventory and inventory.enabled else "")
 
 

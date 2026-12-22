@@ -217,12 +217,12 @@ func answer(index: int) -> void:
 
 func open_ticket(by: Node3D) -> bool:
 	var contract := _contract()
-	if not contract or not contract.has_ticket or not _open("ticket", null, by):
+	if not contract or not contract.accepted or not _open("ticket", null, by):
 		return false
 	var info: Dictionary = contract.contract_info
 	message.show()
-	title.text = tr("VÉ THÔNG HÀNH  ·  TẦNG 2")
-	message.text = tr("ĐÃ XÁC THỰC     ·     Có hiệu lực tại cửa thang A và B.")
+	title.text = tr("VÉ THAM DỰ SỰ KIỆN")
+	message.text = tr("ĐÃ XÁC THỰC · Có hiệu lực tại cửa thang A và B.") if contract.has_ticket else tr("Chưa xác thực · Đến quầy dịch vụ để nhận quyền lên tầng 2.")
 	question.text = tr("Sự kiện    %s\nNgười đăng ký    %s\nSố vé    %s\nGiờ tham dự    %s") % [info.event, info.registrant, contract.ticket_number, info.appointment]
 	question.show()
 	map_buttons.hide()
@@ -335,11 +335,6 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		key = event.physical_keycode if event.physical_keycode else event.keycode
 	if not visible:
-		if key == KEY_V or (key == KEY_M and saved_map):
-			var player := get_tree().get_first_node_in_group("player")
-			var opened := open_ticket(player) if key == KEY_V else open_map(null, player)
-			if opened:
-				get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("pause"):
 		close_panel()

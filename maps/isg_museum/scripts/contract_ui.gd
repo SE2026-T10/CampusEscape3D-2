@@ -114,6 +114,10 @@ func _ready() -> void:
 	add_child(dialogue)
 	hide()
 	_connect.call_deferred()
+	var documents = preload("res://maps/isg_museum/scripts/museum_document_bar.gd").new()
+	documents.name = &"MuseumDocumentBar"
+	documents.sheets = self
+	get_parent().add_child.call_deferred(documents)
 
 
 func _connect() -> void:
@@ -179,7 +183,7 @@ func talk_to_teammate(npc: Node3D) -> bool:
 	_open()
 	dialogue.begin(npc, npc.get_node("Label"), "ĐỒNG ĐỘI")
 	if _contract().accepted:
-		dialogue.say("Nhớ xem lại kế hoạch trong hồ sơ. Cẩn thận đấy!", false, "[E] Kết thúc")
+		dialogue.say("Nhớ xem lại kế hoạch bằng phím J. Cẩn thận đấy!", false, "[E] Kết thúc")
 	else:
 		dialogue.say("Cuối cùng mày cũng đến. Đây là vé tham dự sự kiện, danh sách những món đồ cần lấy và bản kế hoạch.")
 	conversation_started.emit(npc)
@@ -196,19 +200,19 @@ func advance_dialogue() -> void:
 	if _step == 1:
 		dialogue.say("Nhớ kỹ thông tin trên vé. Bọn tiếp đón sẽ hỏi đấy.", false, "[E] Nhận nhiệm vụ     [Esc] Rời đi")
 	else:
-		dialogue.say("OK!", true, "[E] Kết thúc     [K] Xem hồ sơ")
+		dialogue.say("OK!", true, "[E] Kết thúc     [K] Xem nhiệm vụ")
 		_contract().accept_contract()
 		_reply_left = 1.2
 
 
-func open_contract() -> bool:
+func open_contract(index := 0) -> bool:
 	if not _contract().accepted or not _can_open():
 		return false
 	_is_result = false
 	_backdrop.show()
 	panel.show()
 	_open()
-	show_page(0)
+	show_page(index)
 	return true
 
 
@@ -237,24 +241,20 @@ func show_page(index: int) -> void:
 	_scroll.scroll_vertical = 0
 	var title := HBoxContainer.new()
 	content.add_child(title)
-	var heading := _field(title, tr("HỒ SƠ NHIỆM VỤ") if page == 0 else tr("KẾ HOẠCH HÀNH ĐỘNG"), 0, INK, 24)
+	var heading := _field(title, tr("NHIỆM VỤ") if page == 0 else tr("KẾ HOẠCH HÀNH ĐỘNG"), 0, INK, 24)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_field(title, "0%d  /  02" % (page + 1), 0, COPPER)
 	_rule()
 	if page == 0:
 		_draw_dossier()
-		_button(tr("Cất hồ sơ  [K]"), close_sheet)
-		_button(tr("Trang sau  [→]"), show_page.bind(1))
+		_button(tr("Đóng [K]"), close_sheet)
 	else:
 		_draw_plan()
-		_button(tr("[←]  Trang trước"), show_page.bind(0))
-		_button(tr("Cất hồ sơ  [K]"), close_sheet)
+		_button(tr("Đóng [J]"), close_sheet)
 	_fit()
 
 
 func _draw_dossier() -> void:
 	var contract = _contract()
-	var info: Dictionary = contract.contract_info
 	var found: Array = contract.collected_ids()
 	var count := 0
 	for id in contract.selected_ids:
@@ -277,31 +277,6 @@ func _draw_dossier() -> void:
 		var name_label := _field(row, tr(item.name), 0, ink, 18)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_field(row, tr(item.room), 0, ink)
-	_rule()
-	var ticket := HBoxContainer.new()
-	content.add_child(ticket)
-	var heading := _field(ticket, tr("VÉ THAM DỰ SỰ KIỆN"), 0, COPPER, 18)
-	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_field(ticket, tr("Số vé   %s") % contract.ticket_number, 0, INK, 20)
-	var details := GridContainer.new()
-	details.columns = 2
-	details.add_theme_constant_override("v_separation", 6)
-	content.add_child(details)
-	for field in [["Sự kiện", info.event], ["Người đăng ký", info.registrant], ["Giờ tham dự", info.appointment]]:
-		_field(details, tr(field[0]), 205, COPPER)
-		_field(details, field[1], 0, INK, 18)
-	_field(details, tr("Vé thông hành tầng 2"), 205, COPPER)
-	if contract.has_ticket:
-		var stamp := _field(details, tr("  ĐÃ XÁC THỰC  "), 0, MOSS)
-		var border := StyleBoxFlat.new()
-		border.draw_center = false
-		border.set_border_width_all(2)
-		border.border_color = MOSS
-		border.set_corner_radius_all(3)
-		stamp.add_theme_stylebox_override("normal", border)
-		stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	else:
-		_field(details, tr("Chưa xác thực"), 0, COPPER)
 
 
 func _draw_plan() -> void:
@@ -410,7 +385,8 @@ func _fit() -> void:
 		panel.size = Vector2(minf(520, view.x - 48), minf(content.get_combined_minimum_size().y + 128, view.y - 40))
 	else:
 		content.custom_minimum_size.x = minf(720, view.x - 100) - 52
-		panel.size = Vector2(minf(760, view.x - 80), minf(570, view.y - 60))
+		var document_height := 400.0 if page == 0 else 500.0
+		panel.size = Vector2(minf(760, view.x - 80), minf(document_height, view.y - 60))
 	panel.position = (view - panel.size) / 2
 
 
@@ -431,14 +407,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	var key := KEY_NONE
-	if event is InputEventKey and event.pressed and not event.echo:
-		key = event.physical_keycode if event.physical_keycode else event.keycode
-	if not visible:
-		if event.is_action_pressed("toggle_mission") and open_contract():
-			get_viewport().set_input_as_handled()
-		return
-	if _is_result:
+	if not visible or _is_result:
 		return
 	if event.is_action_pressed("pause"):
 		close_sheet()
@@ -448,17 +417,7 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed("toggle_mission") and _step == 2:
 			close_sheet()
 			open_contract()
-	elif event.is_action_pressed("toggle_mission") or event.is_action_pressed("interact"):
+	elif event.is_action_pressed("interact"):
 		close_sheet()
-	elif key == KEY_M and page == 1:
-		var service := get_tree().get_first_node_in_group("museum_service_ui")
-		if service and service.saved_map:
-			var player := get_tree().get_first_node_in_group("player") as Node3D
-			close_sheet()
-			service.open_map(null, player)
-	elif key == KEY_LEFT and page == 1:
-		show_page(0)
-	elif key == KEY_RIGHT and page == 0:
-		show_page(1)
 	if event is InputEventKey or event is InputEventAction or event is InputEventMouseMotion:
 		get_viewport().set_input_as_handled()
