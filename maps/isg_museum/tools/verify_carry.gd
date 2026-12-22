@@ -389,13 +389,14 @@ func _run() -> void:
 			and not objectives.is_completed(&"take_t2") and not level.get_node("CarryHud/CarryStatus").visible,
 			"Transport and delivery are blocked and carry HUD hides in gameplay state " + str(blocked_state))
 		paused = false
-	# A natural catch preserves a result; explicit restart restores carry state.
+	# Leave room for a real chase. At 2.5 m G1 can catch the player during
+	# detection, going directly from SPOTTED to CAUGHT without a chase cue.
 	await fresh()
 	await take_key()
 	await take_t2()
 	await pose(Vector3(7,0,13))
 	var guard := level.get_node("Guard_G1")
-	guard.position = Vector3(7,0,10.5)
+	guard.position = Vector3(7,0,7)
 	guard.rotation.y = PI
 	guard.vision.reset()
 	guard.stop_moving()
@@ -407,16 +408,26 @@ func _run() -> void:
 	guard.vision.set_physics_process(true)
 	var director := level.get_node("StealthDirector")
 	director.set_physics_process(true)
+	var audio := AudioDirector.find(level)
 	var old_id := level.get_instance_id()
 	var caught := false
+	var heard_chase := false
 	for tick in 700:
 		await physics_frame
+		if is_instance_valid(audio) and audio.music_layer == "chase" and "alarm" in audio.played:
+			heard_chase = true
 		if is_instance_valid(director) and director.status == director.Status.CAUGHT:
 			caught = level.get_node("GameFlow").state == GameStateMachine.State.CAUGHT
 			break
 	check(caught, "Real guard sight, chase and capture still catch a player carrying T2")
+	check(heard_chase, "Real pursuit triggers the alarm and chase music")
+	check(is_instance_valid(audio) and audio.music_layer.is_empty() and "caught" in audio.played,
+		"Capture stops chase music and plays the caught cue")
 	await frames(180)
 	level = current_scene
+	var reloaded_audio := AudioDirector.find(level)
+	check(get_nodes_in_group("audio_director").size() == 1 and reloaded_audio != null
+		and reloaded_audio.music_layer.is_empty(), "Recovery starts with one quiet audio director")
 	check(level.get_instance_id() != old_id and not level.get_node("Player").is_carrying()
 		and level.get_node("Interactables/Painting_T2").state == 0,
 		"Automatic recovery returns the carried painting to its wall")

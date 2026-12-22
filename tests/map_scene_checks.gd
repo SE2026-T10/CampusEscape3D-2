@@ -17,7 +17,6 @@ static func objectives(scene: Node) -> ObjectiveManager:
 static func expected_systems(scene: Node, group: String) -> int:
 	var museum := is_museum(scene)
 	var has_mission := museum or (scene!=null and scene.has_node("Gameplay/ObjectiveManager"))
-	if group=="audio_director": return 0 if museum else 1
 	if group=="checkpoint_manager": return 1 if has_mission and not museum else 0
 	if group=="objective_manager": return 1 if has_mission else 0
 	return 1
@@ -48,6 +47,8 @@ static func required_callbacks(scene: Node) -> Dictionary:
 	if director==null or flow==null: return {"missing_flow_or_director":0}
 	var result := {"GameFlow.player_caught":count_callback(director.player_caught,flow,&"_on_player_caught"),
 		"GameFlow.level_reset":count_callback(director.level_reset,flow,&"_on_level_reset")}
+	var audio := owned_system(scene, &"audio_director") as AudioDirector
+	result["AudioDirector.status_changed"] = count_callback(director.status_changed, audio, &"_on_status_changed") if audio else 0
 	var manager := objectives(scene)
 	if expected_systems(scene,"objective_manager")==1:
 		result["GameFlow.level_completed"] = count_callback(manager.level_completed,flow,&"_on_level_completed") if manager else 0
