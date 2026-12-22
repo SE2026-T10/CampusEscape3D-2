@@ -12,6 +12,26 @@ var modal_active := false
 
 enum Tool { NONE, KEY, ROPE }
 var selected_tool := Tool.NONE
+var tool_slots: Array[Tool] = []
+
+
+func record_tool(id: StringName) -> void:
+	var tool := Tool.KEY if id == &"take_key" else (Tool.ROPE if id == &"take_rope" else Tool.NONE)
+	if tool == Tool.NONE or tool in tool_slots:
+		return
+	tool_slots.append(tool)
+	if tool_slots.size() == 1:
+		selected_tool = tool
+
+
+func select_slot(number: int) -> void:
+	if number < 1 or number > tool_slots.size():
+		_notice("Ô trống")
+		return
+	select_tool(tool_slots[number - 1])
+
+
+
 @onready var gallery_door = get_node("../NavigationRegion3D/Doors/GalleryB")
 @onready var escape_window = get_node("../Interactables/EscapeWindow")
 
@@ -129,9 +149,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _is_playing() and not event.is_echo():
 		if event.is_action_pressed("item_slot_1"):
-			select_tool(Tool.KEY)
+			select_slot(1)
 		elif event.is_action_pressed("item_slot_2"):
-			select_tool(Tool.ROPE)
+			select_slot(2)
 		elif event.is_action_pressed("use_item"):
 			use_tool()
 		else:

@@ -1,16 +1,39 @@
 extends Control
 
 var player
-var _states := [-1, -1]
+var slots: Array[Label] = []
 
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_preset(PRESET_CENTER_BOTTOM)
-	offset_left = -68
-	offset_right = 68
-	offset_top = -66
+	offset_left = -188
+	offset_right = 188
+	offset_top = -64
 	offset_bottom = -18
+	for i in 2:
+		var box := Panel.new()
+		box.mouse_filter = MOUSE_FILTER_IGNORE
+		box.position.x = i * 191
+		box.size = Vector2(185, 46)
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#101820aa")
+		style.set_border_width_all(2)
+		style.border_color = Color("#ffffff33")
+		box.add_theme_stylebox_override("panel", style)
+		add_child(box)
+		var number := Label.new()
+		number.text = str(i + 1)
+		number.position = Vector2(6, 2)
+		number.add_theme_font_size_override("font_size", 12)
+		box.add_child(number)
+		var item := Label.new()
+		item.position = Vector2(28, 0)
+		item.size = Vector2(155, 46)
+		item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		item.add_theme_font_size_override("font_size", 16)
+		box.add_child(item)
+		slots.append(item)
 
 
 func _process(_delta: float) -> void:
@@ -19,43 +42,19 @@ func _process(_delta: float) -> void:
 		and not player.modal_active and not player.keypad_active and not flow.is_leaving()
 	if not visible:
 		return
-	for i in 2:
-		var tool := i + 1
-		var state := 0
-		if player.has_tool(tool):
-			state = 3 if player.tool_used(tool) else (2 if player.selected_tool == tool else 1)
-		if _states[i] == state:
-			continue
-		if _states[i] == 0 and state > 0:
-			pivot_offset = Vector2(32 + i * 72, 24)
-			scale = Vector2(1.09, 1.09)
-			create_tween().tween_property(self, "scale", Vector2.ONE, 0.25)
-		_states[i] = state
-		queue_redraw()
-
-
-func _draw() -> void:
-	for i in 2:
-		var state: int = _states[i]
-		var x := i * 72
-		var gold := Color("#f0ca81")
-		var ink := gold if state == 2 else Color("#f8efda")
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color("#352f26f2") if state == 2 else Color("#161f29ed")
-		box.set_corner_radius_all(6)
-		box.set_border_width_all(2 if state == 2 else 1)
-		box.border_color = gold if state == 2 else Color("#ffffff55")
-		draw_style_box(box, Rect2(x, 0, 64, 48))
-		draw_string(get_theme_default_font(), Vector2(x+6, 16), str(i+1), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, ink)
-		if state == 3:
-			draw_polyline(PackedVector2Array([Vector2(x+48,10),Vector2(x+51,13),Vector2(x+58,6)]), Color("#94e3bb"), 2, true)
-		if state <= 0 or state == 3:
-			ink.a = 0.28
-		if i == 0:
-			draw_arc(Vector2(41,17), 6, 0, TAU, 24, ink, 2, true)
-			draw_polyline(PackedVector2Array([Vector2(37,21),Vector2(23,35),Vector2(27,39)]), ink, 2, true)
-			draw_line(Vector2(28,30), Vector2(32,34), ink, 2, true)
+	for i in slots.size():
+		var item := slots[i]
+		var tool: int = player.tool_slots[i] if i < player.tool_slots.size() else player.Tool.NONE
+		var used: bool = tool != player.Tool.NONE and player.tool_used(tool)
+		var active: bool = player.selected_tool == tool if tool != player.Tool.NONE else i == 0
+		var style := item.get_parent().get_theme_stylebox("panel") as StyleBoxFlat
+		var border := Color("#ffdc72") if active else Color("#ffffff33")
+		if style.border_color != border:
+			style.border_color = border
+		if tool == player.Tool.NONE:
+			item.text = "—"
+		elif tool == player.Tool.KEY:
+			item.text = "Đã mở khóa" if used else "Chìa khóa B"
 		else:
-			for radius in [4, 8, 12]:
-				draw_arc(Vector2(x+31,24), radius, 0, TAU, 32, ink, 1.6, true)
-			draw_polyline(PackedVector2Array([Vector2(x+31,12),Vector2(x+42,12),Vector2(x+47,19),Vector2(x+47,32),Vector2(x+51,36)]), ink, 2, true)
+			item.text = "Đã buộc dây" if used else "Dây thoát hiểm"
+		item.modulate = Color("#a6dfb7") if used else Color.WHITE

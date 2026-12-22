@@ -7,7 +7,7 @@ extends Node3D
 const OBJECTIVES := [
 	{"id": &"take_key", "title": "Tìm chìa khóa phòng B",
 	 "hint": "E mở cửa phòng nhân viên tầng 1; chìa treo ngoài tủ D. Cúi sau bàn A và chờ bảo vệ nhìn sang hướng khác.",
-	 "done": "Đã lấy chìa phòng B · 1 chọn · F mở khóa", "requires": []},
+	 "done": "Đã lấy chìa phòng B · F mở khóa", "requires": []},
 	{"id": &"take_t1", "title": "Lấy vật phẩm",
 	 "hint": "Phòng A phía tây tầng 2. Quan sát G6 kiểm tra tranh trước khi lấy T1.",
 	 "done": "Đã lấy tác phẩm T1", "requires": []},
@@ -18,7 +18,7 @@ const OBJECTIVES := [
 	 "hint": "Phòng tranh C, phía bắc tầng 2.", "done": "Đã lấy tác phẩm T3", "requires": []},
 	{"id": &"take_rope", "title": "Tìm dây thoát",
 	 "hint": "Kho phụ phía đông tầng 1. Lịch C và giấy G trong phòng nhân viên gợi ý mã cửa; E lấy dây trên giá.",
-	 "done": "Đã lấy dây · 2 chọn · F buộc dây", "requires": []},
+	 "done": "Đã lấy dây · F buộc dây", "requires": []},
 	{"id": &"escape", "title": "Buộc dây và thoát",
 	 "hint": "Cắt đuôi bảo vệ rồi dùng cửa sổ phía đông khu tập kết T2, tầng 2.",
 	 "done": "Đã thoát khỏi bảo tàng!",
@@ -96,6 +96,7 @@ func _remove_runtime_guards_for_editing() -> int:
 
 
 func _ready() -> void:
+	$ObjectiveManager.objective_completed.connect($Player.record_tool)
 	preload("res://maps/isg_museum/scripts/museum_displays.gd").new().install(self)
 	$NavigationRegion3D/Doors/Storage.rejected.connect(_on_guard_notice)
 	$ObjectiveManager.level_completed.connect($StealthDirector.finish_level)

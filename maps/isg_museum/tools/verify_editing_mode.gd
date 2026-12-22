@@ -229,9 +229,10 @@ func _run() -> void:
 	await _pose(Vector3(25.5,4.5,10))
 	player.camera.look_at(Vector3(27,5.8,10))
 	await frames(4)
-	player.select_tool(2)
+	check(player.tool_slots == [1, 2] and player.selected_tool == 1, "First pickup selects key, rope second")
+	player.select_slot(2)
 	check(not player.use_tool() and not doors.get_node("GalleryB").unlocked, "Rope cannot open B")
-	player.select_tool(1)
+	player.select_slot(1)
 	check(player.use_tool() and doors.get_node("GalleryB").is_open, "Selected key opens B")
 	var t2 = level.get_node("Interactables/Painting_T2")
 	await _pose(Vector3(34.3,4.5,10), t2)
@@ -250,7 +251,7 @@ func _run() -> void:
 		and contract.report().catches == 0 and GameFlow.find(level).state == GameStateMachine.State.PLAYING,
 		"Running, glass, T1 and alarms never investigate, chase or catch in editing")
 	await _pose(Vector3(34.3,4.5,27), level.get_node("Interactables/EscapeWindow"))
-	player.select_tool(2)
+	player.select_slot(2)
 	check(player.use_tool(), "Attach rope through the window ray")
 	check(level.get_node("Interactables/EscapeWindow").interact(player) and contract_ui._is_result,
 		"Existing rope escape and result sheet work with an empty guard group")

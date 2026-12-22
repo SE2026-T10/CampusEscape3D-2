@@ -190,10 +190,17 @@ func _run() -> void:
 	storage.submit_code(level.get_node("NavigationRegion3D/Doors/Storage").current_code(),service_player)
 	await aim_at(level.get_node("Interactables/Rope"),Vector3(33.9,0,20.6))
 	await press_e()
+	var carrier = level.get_node("Player")
+	check(carrier.tool_slots == [2] and carrier.selected_tool == 2, "Rope first selects slot one")
 	check(manager.is_completed(&"take_rope") and not manager.is_completed(&"take_key")
 		and not level.get_node("NavigationRegion3D/Doors/GalleryB").is_open
 		and not level.get_node("NavigationRegion3D/Doors").has_node("RestorationShortcut"),
 		"Camera-ray E collects rope early while K is missing and both doors remain closed")
+	level.get_node("Interactables/Key").interact(carrier)
+	await press_e(&"item_slot_2")
+	check(carrier.tool_slots == [2, 1] and carrier.selected_tool == 1, "Second slot selects key after rope")
+	await press_e(&"item_slot_1")
+	check(carrier.selected_tool == 2, "First slot reselects rope")
 	await fresh()
 	manager = level.get_node("ObjectiveManager") as ObjectiveManager
 	var exit := level.get_node("Interactables/EscapeWindow") as Interactable
@@ -279,8 +286,7 @@ func _run() -> void:
 			await frames(3)
 			await press_e()
 			check(not gallery_door.is_open, "E cannot bypass the key slot")
-			await press_e(&"use_item")
-			check(not gallery_door.is_open, "F needs a selected key")
+			check(player.selected_tool == 1, "First key pickup auto-selects slot one")
 			await press_e(&"item_slot_1")
 			await press_e(&"use_item")
 			check(gallery_door.is_open and gallery_door.get_node("Panel").collision_layer == 0 and gallery_door.get_node("Passage").enabled,

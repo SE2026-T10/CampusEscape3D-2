@@ -28,7 +28,7 @@ func get_prompt_text() -> String:
 	if player.is_carrying():
 		return "[Q] Đặt tranh trước khi dùng đồ"
 	if player.selected_tool != tool:
-		return "[1] Chọn chìa khóa" if key else "[2] Chọn dây"
+		return ("[%d] Chọn chìa khóa" if key else "[%d] Chọn dây") % (player.tool_slots.find(tool) + 1)
 	return "[F] Mở khóa" if key else "[F] Buộc dây"
 
 
