@@ -10,6 +10,59 @@ var carried_painting: Node3D
 var keypad_active := false
 var modal_active := false
 
+enum Tool { NONE, KEY, ROPE }
+var selected_tool := Tool.NONE
+@onready var gallery_door = get_node("../NavigationRegion3D/Doors/GalleryB")
+@onready var escape_window = get_node("../Interactables/EscapeWindow")
+
+
+func has_tool(tool: Tool) -> bool:
+	var objectives := ObjectiveManager.find(self)
+	return tool != Tool.NONE and objectives != null and objectives.is_completed(&"take_key" if tool == Tool.KEY else &"take_rope")
+
+
+func tool_used(tool: Tool) -> bool:
+	return gallery_door.unlocked if tool == Tool.KEY else escape_window.rope_attached
+
+
+func _notice(text: String) -> void:
+	get_parent().get_node("ObjectiveHud").tool_notice(text)
+
+
+func select_tool(tool: Tool) -> void:
+	if not has_tool(tool):
+		_notice("Chưa có chìa khóa" if tool == Tool.KEY else "Chưa có dây")
+	elif tool_used(tool):
+		_notice("Phòng B đã mở khóa" if tool == Tool.KEY else "Dây đã buộc")
+	else:
+		selected_tool = tool
+
+
+func use_tool() -> bool:
+	if not _is_playing() or modal_active or keypad_active or get_tree().paused:
+		return false
+	if is_carrying():
+		_notice("Q đặt tranh xuống hoặc E giao tranh trước")
+		return false
+	if not has_tool(selected_tool):
+		_notice("Chưa chọn vật phẩm")
+		return false
+	var target = $Interactor.find_target()
+	var expected = gallery_door if selected_tool == Tool.KEY else escape_window
+	if target != expected or not expected.can_interact(self) or tool_used(selected_tool):
+		_notice("Chìa khóa dùng tại cửa phòng B" if selected_tool == Tool.KEY else "Dùng dây tại cửa sổ thoát")
+		return false
+	if selected_tool == Tool.KEY:
+		if not gallery_door.unlock_with_key(self):
+			return false
+	else:
+		if not escape_window.attach_rope(self):
+			return false
+		_notice("Đã buộc dây")
+	selected_tool = Tool.NONE
+	return true
+
+
 
 func is_carrying() -> bool:
 	return is_instance_valid(carried_painting)
@@ -74,6 +127,22 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if keypad_active or modal_active:
 		return
+	if _is_playing() and not event.is_echo():
+		if event.is_action_pressed("item_slot_1"):
+			select_tool(Tool.KEY)
+		elif event.is_action_pressed("item_slot_2"):
+			select_tool(Tool.ROPE)
+		elif event.is_action_pressed("use_item"):
+			use_tool()
+		else:
+			_handle_other_input(event)
+			return
+		get_viewport().set_input_as_handled()
+		return
+	_handle_other_input(event)
+
+
+func _handle_other_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo \
 			and (event.physical_keycode == KEY_Q or event.keycode == KEY_Q) \
 			and is_carrying() and _is_playing():
@@ -81,7 +150,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			carried_painting.call("try_drop")
 		get_viewport().set_input_as_handled()
 		return
-	super(event)
+	super._unhandled_input(event)
 
 
 func _carry_speed() -> float:

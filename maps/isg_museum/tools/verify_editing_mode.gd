@@ -227,7 +227,12 @@ func _run() -> void:
 	await _pose(Vector3(25.5,4.5,27))
 	check(doors.get_node("RestorationEntrance").interact(player), "Restoration door remains usable")
 	await _pose(Vector3(25.5,4.5,10))
-	check(doors.get_node("GalleryB").interact(player), "Collected K opens gallery B")
+	player.camera.look_at(Vector3(27,5.8,10))
+	await frames(4)
+	player.select_tool(2)
+	check(not player.use_tool() and not doors.get_node("GalleryB").unlocked, "Rope cannot open B")
+	player.select_tool(1)
+	check(player.use_tool() and doors.get_node("GalleryB").is_open, "Selected key opens B")
 	var t2 = level.get_node("Interactables/Painting_T2")
 	await _pose(Vector3(34.3,4.5,10), t2)
 	check(t2.interact(player) and player.is_carrying() and t2.visual.get_parent() == player.camera,
@@ -245,6 +250,8 @@ func _run() -> void:
 		and contract.report().catches == 0 and GameFlow.find(level).state == GameStateMachine.State.PLAYING,
 		"Running, glass, T1 and alarms never investigate, chase or catch in editing")
 	await _pose(Vector3(34.3,4.5,27), level.get_node("Interactables/EscapeWindow"))
+	player.select_tool(2)
+	check(player.use_tool(), "Attach rope through the window ray")
 	check(level.get_node("Interactables/EscapeWindow").interact(player) and contract_ui._is_result,
 		"Existing rope escape and result sheet work with an empty guard group")
 	old_id = level.get_instance_id()

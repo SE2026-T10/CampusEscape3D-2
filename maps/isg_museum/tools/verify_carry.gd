@@ -330,9 +330,11 @@ func _run() -> void:
 	for name in ["Painting_T1","Painting_T3","Rope"]:
 		level.get_node("Interactables/"+name).interact(player)
 	var exit = level.get_node("Interactables/EscapeWindow")
-	check(exit._blocked_reason().is_empty() and not objectives.is_finished() and not objectives.is_completed(&"take_t2")
+	await aim_at(exit, Vector3(34.1,4.5,27))
+	player.select_tool(2)
+	check(not player.use_tool() and not exit.rope_attached and not objectives.is_finished() and not objectives.is_completed(&"take_t2")
 		and not get_first_node_in_group("museum_contract").collected_ids().has("t2"),
-		"Rope permits retreat with T2 in hand, but report never credits undelivered T2")
+		"T2 occupies hands and remains uncredited")
 	check(level.get_node("Interactables/Painting_T1").is_artwork_missing() \
 		and not level.get_node("Interactables/Painting_T3").visible,
 		"T1 retains its empty frame and T3 remains an ordinary immediate pickup")
@@ -348,6 +350,8 @@ func _run() -> void:
 	await restart_real_scene()
 	# Keep the latch closed and transport through the longer ring-hall route.
 	await take_key()
+	level.get_node("NavigationRegion3D/Doors/GalleryB").unlock_with_key(player)
+	level.get_node("NavigationRegion3D/Doors/GalleryB").interact(player)
 	await take_t2()
 	var gallery_door = level.get_node("NavigationRegion3D/Doors/GalleryB")
 	check(await walk_to(Vector3(28.5,4.5,10)), "Carrying player walks across B to the gallery door")

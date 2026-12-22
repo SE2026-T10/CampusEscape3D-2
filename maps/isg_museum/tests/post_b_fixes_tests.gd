@@ -198,7 +198,7 @@ func run(host: Node) -> Array[String]:
 	check(corners_blocked==16,"Low/high diagonal corner rays see closed miter joints on both floors")
 	map.get_node("Interactables/Key").interact(player)
 	var door := map.get_node("NavigationRegion3D/Doors/GalleryB")
-	check(door.interact(player) and door.is_open and door.get_node("Panel").collision_layer==0 and door.get_node("Passage").enabled,"K opens B with unchanged collision/link behavior")
+	check(door.unlock_with_key(player) and door.is_open and door.get_node("Panel").collision_layer==0 and door.get_node("Passage").enabled,"K opens B with unchanged collision/link behavior")
 	var walks := true
 	for portal in portal_data():
 		player.position = portal.center-portal.normal*.9+Vector3.UP*.05
@@ -229,7 +229,7 @@ func run(host: Node) -> Array[String]:
 			child.hearing.set_physics_process(false)
 			child.agent.avoidance_enabled = false
 	gameplay.get_node("Interactables/Key").interact(player_actor)
-	gameplay.get_node("NavigationRegion3D/Doors/GalleryB").interact(player_actor)
+	gameplay.get_node("NavigationRegion3D/Doors/GalleryB").unlock_with_key(player_actor)
 	await frames(tree,10)
 	var guard := gameplay.get_node("Guard_G4") as Guard
 	guard.machine.current = GuardStateMachine.NONE

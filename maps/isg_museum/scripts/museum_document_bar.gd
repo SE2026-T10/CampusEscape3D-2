@@ -109,6 +109,8 @@ func _available(index: int, service) -> bool:
 
 
 func _can_use(service) -> bool:
+	if not is_instance_valid(sheets) or not sheets.is_inside_tree():
+		return false
 	var flow := GameFlow.find(self)
 	var player = _player()
 	if not flow or not player or flow.state != GameStateMachine.State.PLAYING or flow.is_leaving():

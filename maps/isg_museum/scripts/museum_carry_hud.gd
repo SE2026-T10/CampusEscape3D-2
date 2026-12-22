@@ -9,6 +9,9 @@ var _panel: PanelContainer
 
 func _ready() -> void:
 	layer = 6
+	var items := preload("res://maps/isg_museum/scripts/museum_item_bar.gd").new()
+	items.player = _player
+	add_child(items)
 	# Keep updating visibility when Escape pauses the rest of the scene.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_panel = PanelContainer.new()

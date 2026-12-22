@@ -43,6 +43,13 @@ func get_prompt(by: Node) -> String:
 	return reason if not reason.is_empty() else "Mở cửa"
 
 
+func unlock_with_key(by: Node) -> bool:
+	if mode != Mode.KEY or unlocked or not can_interact(by) or not ObjectiveManager.find(self).is_completed(key_objective_id):
+		return false
+	unlocked = true
+	return interact(by)
+
+
 func _on_interact(by: Node) -> bool:
 	if is_open:
 		var shape_node := _panel.get_node("CollisionShape3D") as CollisionShape3D
@@ -85,6 +92,7 @@ func _blocked_reason(by: Node) -> String:
 		var objectives := ObjectiveManager.find(self)
 		if objectives == null or not objectives.is_completed(key_objective_id):
 			return "Cần chìa khóa"
+		return "Dùng chìa khóa bằng F"
 	elif mode == Mode.LATCH:
 		var actor := by as Node3D
 		if actor == null:

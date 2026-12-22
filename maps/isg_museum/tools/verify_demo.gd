@@ -88,14 +88,14 @@ func aim_at(target: Node3D, feet: Vector3) -> void:
 	await frames(3)
 
 
-func press_e() -> void:
+func press_e(action := &"interact") -> void:
 	var event := InputEventAction.new()
-	event.action = &"interact"
+	event.action = action
 	event.pressed = true
 	Input.parse_input_event(event)
 	await process_frame
 	event = InputEventAction.new()
-	event.action = &"interact"
+	event.action = action
 	event.pressed = false
 	Input.parse_input_event(event)
 	await process_frame
@@ -203,6 +203,8 @@ func _run() -> void:
 		for id in IDS:
 			if id != missing:
 				manager.complete(id)
+		exit.rope_attached = false
+		exit.attach_rope(player)
 		var permitted: bool = exit._blocked_reason().is_empty()
 		check(permitted == (missing != &"take_rope") and not manager.is_finished(), "Only missing rope blocks optional-loot escape; absent item: " + str(missing))
 	var orders := permutations(Array(IDS))
@@ -276,14 +278,19 @@ func _run() -> void:
 			player.camera.look_at(gallery_door.position + Vector3(0,1.4,0))
 			await frames(3)
 			await press_e()
+			check(not gallery_door.is_open, "E cannot bypass the key slot")
+			await press_e(&"use_item")
+			check(not gallery_door.is_open, "F needs a selected key")
+			await press_e(&"item_slot_1")
+			await press_e(&"use_item")
 			check(gallery_door.is_open and gallery_door.get_node("Panel").collision_layer == 0 and gallery_door.get_node("Passage").enabled,
 				"E with K removes solid door collision and enables navigation passage")
 	check(not level.get_node("NavigationRegion3D/Doors").has_node("RestorationShortcut"),"B-to-restoration doorway removed" )
 	check(gallery_door.interact(player) and not gallery_door.is_open
 		and gallery_door.interact(player) and gallery_door.is_open,"Gallery door can close and reopen after key unlock")
-	check(exit._blocked_reason().is_empty() and not manager.is_completed(&"take_t2")
+	check(not exit.rope_attached and not manager.is_completed(&"take_t2")
 		and not get_first_node_in_group("museum_contract").collected_ids().has("t2"),
-		"Rope permits retreat while carried T2 remains uncredited until depot delivery")
+		"Rope is loose while carried T2 remains uncredited until depot delivery")
 	var depot := level.get_node("Interactables/T2Depot") as Interactable
 	await aim_at(depot, Vector3(34.2,4.5,24))
 	player.camera.look_at(depot.global_position + Vector3(0,0.65,0))
@@ -295,6 +302,10 @@ func _run() -> void:
 	check(not manager.is_finished() and level.get_node("GameFlow").state == GameStateMachine.State.PLAYING, "All items collected still requires explicit escape")
 	var director := level.get_node("StealthDirector") as StealthDirector
 	var guard := level.get_node("Guard_G1") as Guard
+	await aim_at(exit, Vector3(34.1, 4.5, 27))
+	await press_e(&"item_slot_2")
+	await press_e(&"use_item")
+	check(exit.rope_attached, "Rope attached before guard checks")
 	for status in [StealthDirector.Status.SPOTTED, StealthDirector.Status.CHASE, StealthDirector.Status.CAUGHT]:
 		director.status = status
 		check(not exit.interact(player), "Exit refuses director state " + str(status))
@@ -331,7 +342,7 @@ func _run() -> void:
 	player = level.get_node("Player") as FirstPersonPlayer
 	# Also exercise full door/key restoration after an actual catch, not just WIN.
 	level.get_node("Interactables/Key").interact(player)
-	level.get_node("NavigationRegion3D/Doors/GalleryB").interact(player)
+	level.get_node("NavigationRegion3D/Doors/GalleryB").unlock_with_key(player)
 	player.position = Vector3(32,4.5,16.5)
 
 	player.set_physics_process(false)

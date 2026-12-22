@@ -114,6 +114,10 @@ func escape(expected := GameStateMachine.State.WIN) -> bool:
 	if player.get_node("Interactor").find_target() != exit:
 		check(false,"Exit remains selectable by camera ray")
 		return false
+	check(not exit.interact(player), "E alone cannot attach the rope")
+	await press_key(KEY_2)
+	await press_key(KEY_F)
+	check(exit.rope_attached and not level.get_node("ObjectiveManager").is_finished(), "2 then F ties without ending the mission")
 	await press_e()
 	return level.get_node("GameFlow").state == expected
 
@@ -267,7 +271,10 @@ func _run() -> void:
 	await fresh()
 	objectives.complete(&"take_rope")
 	var guard: Guard = level.get_node("Guard_G1")
+	await aim(exit_for_level(),Vector3(34.1,4.5,27))
+	await press_key(KEY_2)
 	guard.vision.can_see_target = true
+	check(player.use_tool() and exit_for_level().rope_attached, "Can attach rope in guard sight")
 	check(not exit_for_level().interact(player),"Live guard sight prevents rope exit")
 	guard.vision.can_see_target = false
 	guard.machine.request_transition(GuardStateMachine.INVESTIGATE, "suspicion", player.position)

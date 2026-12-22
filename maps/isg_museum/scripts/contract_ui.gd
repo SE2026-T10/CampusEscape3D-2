@@ -283,8 +283,8 @@ func _draw_plan() -> void:
 	var rope := ObjectiveManager.find(self).is_completed(&"take_rope")
 	var entries := [
 		["TIẾP CẬN", "Qua cửa chính, rẽ phải tới phòng dịch vụ. Xác thực vé để lên tầng 2."],
-		["CHUẨN BỊ RÚT LUI", "Đã lấy dây thoát. Tìm cửa sổ tại phòng tập kết tầng 2." if rope else "Có một cuộn dây trong kho phụ tầng 1. Cần có dây để rời bảo tàng."],
-		["TIN CHƯA XÁC THỰC", "Nghe nói chìa khóa phòng B và manh mối về mật mã kho phụ đều nằm trong phòng nhân viên."],
+		["CHUẨN BỊ RÚT LUI", "Tại cửa sổ phòng tập kết tầng 2, nhấn 2 chọn dây, F buộc dây rồi E để thoát." if rope else "Có một cuộn dây trong kho phụ tầng 1. Cần có dây để rời bảo tàng."],
+		["TIN CHƯA XÁC THỰC", "Nghe nói chìa khóa phòng B và manh mối về mật mã kho phụ đều nằm trong phòng nhân viên. Dùng 1 rồi F để mở khóa phòng B."],
 		["LƯU Ý", "Hạn chế gây chú ý. Một số hiện vật có thể được bảo vệ bằng báo động."],
 	]
 	if "t2" in _contract().selected_ids:
