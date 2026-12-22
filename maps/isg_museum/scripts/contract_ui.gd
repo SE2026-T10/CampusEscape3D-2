@@ -345,18 +345,18 @@ func show_result(summary: Dictionary) -> void:
 	var accent := Color("#315f42") if success else Color("#862f36")
 	var symbol := _field(content, "✓" if success else "✕", 0, accent, 38)
 	symbol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var heading := _label("HOÀN THÀNH NHIỆM VỤ" if success else "NHIỆM VỤ THẤT BẠI", 26)
+	var heading := _label(tr("ESCAPED" if success else "MISSION FAILED"), 26)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_color_override("font_color", accent)
 	if not success:
 		_label(summary.reason, 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rule()
 	var seconds := int(summary.time)
-	_stat_row("Thời gian hoàn thành" if success else "Thời gian thực hiện",
+	_stat_row(tr("Time played"),
 		"%02d:%02d" % [seconds / 60, seconds % 60])
-	_stat_row("Bị phát hiện", "%d lần" % summary.detections)
-	restart_button = _button("Chơi lại", func(): GameFlow.find(self).restart())
-	var menu := _button("Về menu", func(): GameFlow.find(self).go_to_main_menu())
+	_stat_row(tr("Detected"), tr("%d times") % summary.detections)
+	restart_button = _button(tr("Restart level"), func(): GameFlow.find(self).restart())
+	var menu := _button(tr("Main menu"), func(): GameFlow.find(self).go_to_main_menu())
 	for button in [restart_button, menu]:
 		button.focus_mode = Control.FOCUS_ALL
 		var base := StyleBoxFlat.new()

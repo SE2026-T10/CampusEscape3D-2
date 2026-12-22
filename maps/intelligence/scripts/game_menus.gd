@@ -9,7 +9,6 @@ var _result_image: TextureRect
 
 func _ready() -> void:
 	super()
-	win_title.text = "HOÀN THÀNH NHIỆM VỤ"
 	win_title.add_theme_font_size_override("font_size", 40)
 	_win_stats.add_theme_font_size_override("font_size", 18)
 	_win_objectives.add_theme_font_size_override("font_size", 14)
@@ -141,6 +140,7 @@ func get_win_text() -> String:
 	if m == null: return super()
 	var director := StealthDirector.find(self)
 	var catches := director.catches if director else 0
-	var text := "Thời gian %s · Bị bắt %d lần" % [format_time(m.extraction_play_time), catches]
+	var text := tr("Time played %s") % format_time(m.extraction_play_time)
+	text += " · " + (tr("Times caught: %d") % catches)
 	for line in m.get_result_lines(): text += "\n" + line
 	return text

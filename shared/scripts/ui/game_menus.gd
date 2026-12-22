@@ -75,11 +75,11 @@ func _ready() -> void:
 	_win_objectives = MenuStyle.label("", 16)
 	_win_objectives.add_theme_color_override("font_color", Color(0.7, 0.9, 0.75))
 	win_box.add_child(_win_objectives)
-	play_again_button = _add_button(win_box, tr("Play again"), func(): _flow().restart())
+	play_again_button = _add_button(win_box, tr("Restart level"), func(): _flow().restart())
 	win_menu_button = _add_button(win_box, tr("Main menu"), func(): _flow().go_to_main_menu())
 	failure_panel = _overlay(Color(0.13, 0.025, 0.035, 0.92))
 	var failure_box := MenuStyle.centred_panel(failure_panel)
-	failure_box.add_child(MenuStyle.title("NHIỆM VỤ THẤT BẠI", 42, Color(1.0, 0.45, 0.35)))
+	failure_box.add_child(MenuStyle.title(tr("MISSION FAILED"), 42, Color(1.0, 0.45, 0.35)))
 	_failure_reason = MenuStyle.label("", 20)
 	failure_box.add_child(_failure_reason)
 	retry_checkpoint_button = _add_button(failure_box, "Thử lại từ điểm lưu", func(): _flow().retry_checkpoint())
@@ -288,7 +288,8 @@ func get_win_text() -> String:
 	var flow := _flow()
 	var director := StealthDirector.find(self)
 	var catches := director.catches if director else 0
-	var text := "Thời gian %s  ·  Bị bắt %d lần" % [format_time(flow.play_time if flow else 0.0), catches]
+	var text := tr("Time played %s") % format_time(flow.play_time if flow else 0.0)
+	text += " · " + (tr("Times caught: %d") % catches)
 	var provider := MapHudProvider.find_for(self)
 	if provider:
 		for line in provider.get_result_lines():

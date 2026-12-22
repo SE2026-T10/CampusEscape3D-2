@@ -39,6 +39,21 @@ msgstr "Chơi lại"
 msgid "Time played %s"
 msgstr "Thời gian chơi %s"
 
+msgid "Time played"
+msgstr "Thời gian chơi"
+
+msgid "Times caught: %d"
+msgstr "Bị bắt %d lần"
+
+msgid "Detected"
+msgstr "Bị phát hiện"
+
+msgid "%d times"
+msgstr "%d lần"
+
+msgid "MISSION FAILED"
+msgstr "NHIỆM VỤ THẤT BẠI"
+
 msgid "PAUSED"
 msgstr "TẠM DỪNG"
 
