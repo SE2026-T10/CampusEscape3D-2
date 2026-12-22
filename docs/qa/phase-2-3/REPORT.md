@@ -1,4 +1,4 @@
-﻿# Giai đoạn 2.3 — Hồi sinh trong ISG Museum
+# Giai đoạn 2.3 — Hồi sinh trong ISG Museum
 
 Bảo vệ bắt được người chơi sẽ kích hoạt bảng đếm ngược 2,5 giây, rồi đưa người chơi về cổng. Lượt chơi giữ hợp đồng, số vé sự kiện, bản đồ đã lưu, thời gian và số lần bị bắt. Scene được tải lại để trả thẻ tầng 2, chìa khóa, dây, hiện vật, cửa, kính, báo động và bảo vệ về trạng thái ban đầu.
 
@@ -19,4 +19,6 @@ Bảo vệ bắt được người chơi sẽ kích hoạt bảng đếm ngượ
 - Lượt chụp cuối tái tạo trạng thái bị bắt, hồi sinh và kết quả trong Godot ở 1280 × 720. Lượt chụp đầu phát hiện lỗi khi node bị giải phóng trong lúc chờ navmesh. Đã bổ sung kiểm tra vòng đời node và chạy lại lượt chụp.
 
 Đã mở ISG từ menu trên Chrome tại lượt chạy lại với hồ sơ trình duyệt mới. Lượt đầu hết thời gian chờ khởi động Web.
-Kiểm tra riêng xác nhận cả bốn hợp đồng đều giữ số vé, đồng thời khôi phục chìa khóa, dây và quyền lên tầng 2 sau khi bị bắt.
+Kiểm tra riêng xác nhận cả bốn hợp đồng đều giữ số vé. Người chơi cần lấy lại chìa khóa, dây và thẻ tầng 2 sau khi bị bắt.
+
+Bộ kiểm thử tích hợp kết thúc với **All tests passed**.
