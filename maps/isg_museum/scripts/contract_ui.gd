@@ -237,18 +237,18 @@ func show_page(index: int) -> void:
 	_scroll.scroll_vertical = 0
 	var title := HBoxContainer.new()
 	content.add_child(title)
-	var heading := _field(title, "HỒ SƠ NHIỆM VỤ" if page == 0 else "KẾ HOẠCH HÀNH ĐỘNG", 0, INK, 24)
+	var heading := _field(title, tr("HỒ SƠ NHIỆM VỤ") if page == 0 else tr("KẾ HOẠCH HÀNH ĐỘNG"), 0, INK, 24)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_field(title, "0%d  /  02" % (page + 1), 0, COPPER)
 	_rule()
 	if page == 0:
 		_draw_dossier()
-		_button("Cất hồ sơ  [K]", close_sheet)
-		_button("Trang sau  [→]", show_page.bind(1))
+		_button(tr("Cất hồ sơ  [K]"), close_sheet)
+		_button(tr("Trang sau  [→]"), show_page.bind(1))
 	else:
 		_draw_plan()
-		_button("[←]  Trang trước", show_page.bind(0))
-		_button("Cất hồ sơ  [K]", close_sheet)
+		_button(tr("[←]  Trang trước"), show_page.bind(0))
+		_button(tr("Cất hồ sơ  [K]"), close_sheet)
 	_fit()
 
 
@@ -260,7 +260,7 @@ func _draw_dossier() -> void:
 	for id in contract.selected_ids:
 		if id in found:
 			count += 1
-	_label("DANH SÁCH HIỆN VẬT     %d / %d" % [count, contract.selected_ids.size()], 17)
+	_label(tr("DANH SÁCH HIỆN VẬT     %d / %d") % [count, contract.selected_ids.size()], 17)
 	for id in contract.selected_ids:
 		var item: Dictionary = contract.catalog[id]
 		var done: bool = id in found
@@ -274,25 +274,25 @@ func _draw_dossier() -> void:
 		icon.custom_minimum_size = Vector2(48, 48)
 		row.add_child(icon)
 		var ink := MOSS if done else INK
-		var name_label := _field(row, item.name, 0, ink, 18)
+		var name_label := _field(row, tr(item.name), 0, ink, 18)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_field(row, item.room, 0, ink)
+		_field(row, tr(item.room), 0, ink)
 	_rule()
 	var ticket := HBoxContainer.new()
 	content.add_child(ticket)
-	var heading := _field(ticket, "VÉ THAM DỰ SỰ KIỆN", 0, COPPER, 18)
+	var heading := _field(ticket, tr("VÉ THAM DỰ SỰ KIỆN"), 0, COPPER, 18)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_field(ticket, "Số vé   " + contract.ticket_number, 0, INK, 20)
+	_field(ticket, tr("Số vé   %s") % contract.ticket_number, 0, INK, 20)
 	var details := GridContainer.new()
 	details.columns = 2
 	details.add_theme_constant_override("v_separation", 6)
 	content.add_child(details)
 	for field in [["Sự kiện", info.event], ["Người đăng ký", info.registrant], ["Giờ tham dự", info.appointment]]:
-		_field(details, field[0], 205, COPPER)
+		_field(details, tr(field[0]), 205, COPPER)
 		_field(details, field[1], 0, INK, 18)
-	_field(details, "Vé thông hành tầng 2", 205, COPPER)
+	_field(details, tr("Vé thông hành tầng 2"), 205, COPPER)
 	if contract.has_ticket:
-		var stamp := _field(details, "  ĐÃ XÁC THỰC  ", 0, MOSS)
+		var stamp := _field(details, tr("  ĐÃ XÁC THỰC  "), 0, MOSS)
 		var border := StyleBoxFlat.new()
 		border.draw_center = false
 		border.set_border_width_all(2)
@@ -301,7 +301,7 @@ func _draw_dossier() -> void:
 		stamp.add_theme_stylebox_override("normal", border)
 		stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
-		_field(details, "Chưa xác thực", 0, COPPER)
+		_field(details, tr("Chưa xác thực"), 0, COPPER)
 
 
 func _draw_plan() -> void:
@@ -313,13 +313,13 @@ func _draw_plan() -> void:
 		["LƯU Ý", "Hạn chế gây chú ý. Một số hiện vật có thể được bảo vệ bằng báo động."],
 	]
 	if "t2" in _contract().selected_ids:
-		entries[3][1] += " Tranh lớn T2 chỉ được tính sau khi đưa tới điểm tập kết."
+		entries[3][1] = tr(entries[3][1]) + tr(" Tranh lớn T2 chỉ được tính sau khi đưa tới điểm tập kết.")
 	for i in entries.size():
-		_label("0%d    %s" % [i+1, entries[i][0]], 16).add_theme_color_override("font_color", COPPER)
-		_label(entries[i][1], 18)
+		_label("0%d    %s" % [i+1, tr(entries[i][0])], 16).add_theme_color_override("font_color", COPPER)
+		_label(tr(entries[i][1]), 18)
 	var service := get_tree().get_first_node_in_group("museum_service_ui")
 	if service and service.saved_map:
-		_label("[M] Mở bản đồ", 16).add_theme_color_override("font_color", COPPER)
+		_label(tr("[M] Mở bản đồ"), 16).add_theme_color_override("font_color", COPPER)
 
 
 func _refresh_page() -> void:
@@ -349,7 +349,7 @@ func show_result(summary: Dictionary) -> void:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_color_override("font_color", accent)
 	if not success:
-		_label(summary.reason, 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_label(tr(summary.reason), 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rule()
 	var seconds := int(summary.time)
 	_stat_row(tr("Time played"),

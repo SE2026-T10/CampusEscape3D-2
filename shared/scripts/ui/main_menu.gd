@@ -56,16 +56,16 @@ func _ready() -> void:
 	centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	centre.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(MenuStyle.title("CAMPUS ESCAPE 3D", 54, MenuStyle.ACCENT))
-	box.add_child(MenuStyle.label("Chọn một nhiệm vụ. Tránh bị phát hiện, hoàn thành mục tiêu và tìm đường thoát.", 18))
+	box.add_child(MenuStyle.label(tr("Chọn một nhiệm vụ. Tránh bị phát hiện, hoàn thành mục tiêu và tìm đường thoát."), 18))
 	box.add_child(HSeparator.new())
-	box.add_child(MenuStyle.title("CHƠI NGAY", 16, MenuStyle.ACCENT))
+	box.add_child(MenuStyle.title(tr("CHƠI NGAY"), 16, MenuStyle.ACCENT))
 	for level in LevelCatalog.LEVELS:
 		if level.id != LevelCatalog.TUTORIAL:
 			_add_level(box, level, false)
 	box.add_child(HSeparator.new())
 	_add_level(box, LevelCatalog.get_level(LevelCatalog.TUTORIAL), false)
 	if OS.is_debug_build():
-		box.add_child(MenuStyle.title("THỬ NGHIỆM", 16, MenuStyle.ACCENT))
+		box.add_child(MenuStyle.title(tr("THỬ NGHIỆM"), 16, MenuStyle.ACCENT))
 		for level in LevelCatalog.LEVELS:
 			if level.has("test_scene"):
 				_add_level(box, level, true)
@@ -89,7 +89,7 @@ func _ready() -> void:
 
 func _add_level(box: VBoxContainer, level: Dictionary, test: bool) -> void:
 	var id: StringName = level.id
-	var button := MenuStyle.button(level.test_title if test else level.title)
+	var button := MenuStyle.button(tr(level.test_title if test else level.title))
 	if test:
 		test_buttons[id] = button
 		button.pressed.connect(func(): start_test_level(id))
@@ -99,7 +99,7 @@ func _add_level(box: VBoxContainer, level: Dictionary, test: bool) -> void:
 		level_buttons[id] = button
 		button.pressed.connect(func(): start_level(id))
 	box.add_child(button)
-	var description := MenuStyle.label(level.test_description if test else level.description, 14)
+	var description := MenuStyle.label(tr(level.test_description if test else level.description), 14)
 	description.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(description)
 

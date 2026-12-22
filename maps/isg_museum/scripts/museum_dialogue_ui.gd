@@ -45,10 +45,10 @@ func begin(npc: Node3D, tag: Label3D, npc_name: String) -> void:
 
 
 func say(text: String, player_line := false, controls := "[E] Tiếp tục     [Esc] Rời đi") -> void:
-	speaker.text = "BẠN" if player_line else _name
+	speaker.text = tr("BẠN" if player_line else _name)
 	progress.text = ""
-	line.text = text
-	hint.text = controls
+	line.text = tr(text)
+	hint.text = tr(controls)
 	answers.hide()
 	_npc.set_conversation_active(not player_line)
 	_speech_left = 0.0 if player_line else clampf(text.length() * 0.055, 1.6, 6.0)
@@ -56,10 +56,10 @@ func say(text: String, player_line := false, controls := "[E] Tiếp tục     [
 
 
 func ask(text: String, choices: Array, number: int, errors: int, feedback: String) -> void:
-	say(text, false, feedback + "    [1–4] Chọn     [Esc] Rời quầy")
-	progress.text = "Câu %d/4     ·     Sai %d/3" % [number, errors]
+	say(text, false, tr(feedback) + tr("    [1–4] Chọn     [Esc] Rời quầy"))
+	progress.text = tr("Câu %d/4     ·     Sai %d/3") % [number, errors]
 	for i in choices.size():
-		answers.get_child(i).text = "[%d]   %s" % [i + 1, choices[i]]
+		answers.get_child(i).text = "[%d]   %s" % [i + 1, tr(choices[i])]
 	answers.show()
 	_fit()
 

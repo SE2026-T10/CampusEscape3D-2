@@ -82,7 +82,7 @@ func _ready() -> void:
 	failure_box.add_child(MenuStyle.title(tr("MISSION FAILED"), 42, Color(1.0, 0.45, 0.35)))
 	_failure_reason = MenuStyle.label("", 20)
 	failure_box.add_child(_failure_reason)
-	retry_checkpoint_button = _add_button(failure_box, "Thử lại từ điểm lưu", func(): _flow().retry_checkpoint())
+	retry_checkpoint_button = _add_button(failure_box, tr("Thử lại từ điểm lưu"), func(): _flow().retry_checkpoint())
 	_add_button(failure_box, tr("Restart level"), func(): _flow().restart())
 	_add_button(failure_box, tr("Main menu"), func(): _flow().go_to_main_menu())
 	settings_panel = SettingsPanel.new()
@@ -102,7 +102,7 @@ func _ready() -> void:
 	add_child(controls_preview)
 	controls_preview.hide()
 	if OS.has_feature("web"):
-		_capture_hint = MenuStyle.label("Nhấp vào màn chơi để điều khiển góc nhìn", 16)
+		_capture_hint = MenuStyle.label(tr("Nhấp vào màn chơi để điều khiển góc nhìn"), 16)
 		_capture_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_capture_hint.set_anchors_preset(Control.PRESET_CENTER_TOP)
 		_capture_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -118,7 +118,7 @@ func _input(event: InputEvent) -> void:
 		_hide_controls()
 	elif event.is_action_pressed("show_controls") and not event.is_echo() and _can_preview_controls():
 		controls_held = true
-		controls_preview.text = "ĐIỀU KHIỂN\n\n" + get_controls_text().replace(" · ", "\n") + "\n\nThả Tab để đóng"
+		controls_preview.text = tr("ĐIỀU KHIỂN\n\n") + get_controls_text().replace(" · ", "\n") + tr("\n\nThả Tab để đóng")
 		controls_preview.reset_size()
 		# Keep the mission status card readable, especially the K17 briefing.
 		var top := 80.0
@@ -209,8 +209,8 @@ func get_controls_text() -> String:
 	var hud := get_parent().get_node_or_null("ObjectiveHud") if get_parent() else null
 	var note: bool = hud != null and bool(hud.get("paper_note"))
 	if get_tree().get_first_node_in_group("museum_contract"):
-		return base_controls_text() + "\nGiữ E Mở ngăn · K Hồ sơ · ←/→ Lật trang · M Bản đồ · V Vé · Q Đặt T2"
-	return base_controls_text() + ("\n" + ITEM_CONTROLS + (MISSION_CONTROLS if note else "") if inventory and inventory.enabled else "")
+		return base_controls_text() + tr("\nGiữ E Mở ngăn · K Hồ sơ · ←/→ Lật trang · M Bản đồ · V Vé · Q Đặt T2")
+	return base_controls_text() + ("\n" + tr(ITEM_CONTROLS) + (tr(MISSION_CONTROLS) if note else "") if inventory and inventory.enabled else "")
 
 
 ## Shows the panel for the current game state and focuses its first button.
@@ -226,7 +226,7 @@ func refresh() -> void:
 	win_panel.visible = game_state == GameStateMachine.State.WIN
 	failure_panel.visible = game_state == GameStateMachine.State.FAILED
 	if failure_panel.visible:
-		_failure_reason.text = flow.failure_reason
+		_failure_reason.text = tr(flow.failure_reason)
 		retry_checkpoint_button.disabled = CheckpointManager.find(self) == null
 		if not was_failed:
 			retry_checkpoint_button.grab_focus()

@@ -128,10 +128,10 @@ func prepare_workshop_summary() -> void:
 	_win_stats.get_combined_minimum_size()
 
 func get_controls_text() -> String:
-	var controls := base_controls_text() + "\nGiữ E Thao tác · M Bản đồ · J Nhật ký · 1–3 Chọn ô đồ · F Ném chai"
+	var controls := base_controls_text() + tr("\nGiữ E Thao tác · M Bản đồ · J Nhật ký · 1–3 Chọn ô đồ · F Ném chai")
 	var cameras := get_tree().get_first_node_in_group("k17_b1_surveillance")
 	if cameras and cameras.hacked and not cameras.revoked:
-		controls += "\nV Đổi hoặc ẩn camera B1"
+		controls += tr("\nV Đổi hoặc ẩn camera B1")
 	return controls
 
 

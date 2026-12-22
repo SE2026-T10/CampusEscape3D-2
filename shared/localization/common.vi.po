@@ -1457,3 +1457,271 @@ msgstr "Tượng Terpsichore"
 
 msgid "Guard"
 msgstr "Bảo vệ"
+
+# Player-facing Vietnamese source phrases.
+msgid "Chọn một nhiệm vụ. Tránh bị phát hiện, hoàn thành mục tiêu và tìm đường thoát."
+msgstr "Chọn một nhiệm vụ. Tránh bị phát hiện, hoàn thành mục tiêu và tìm đường thoát."
+
+msgid "CHƠI NGAY"
+msgstr "CHƠI NGAY"
+
+msgid "THỬ NGHIỆM"
+msgstr "THỬ NGHIỆM"
+
+msgid "Làm quen với di chuyển, lấy thẻ và tìm lối thoát trong thư viện."
+msgstr "Làm quen với di chuyển, lấy thẻ và tìm lối thoát trong thư viện."
+
+msgid "Tìm bản thảo quý giữa hai tầng và tầng hầm. Giải đố để mở một trong ba lối thoát."
+msgstr "Tìm bản thảo quý giữa hai tầng và tầng hầm. Giải đố để mở một trong ba lối thoát."
+
+msgid "Tổ hợp tình báo mở rộng, kho mật B1 và cảnh vệ tiếp viện trong 120 giây rút lui."
+msgstr "Tổ hợp tình báo mở rộng, kho mật B1 và cảnh vệ tiếp viện trong 120 giây rút lui."
+
+msgid "Tự do kiểm tra đường đi và tương tác. Cảm biến, điểm lưu và đồng hồ vẫn hoạt động."
+msgstr "Tự do kiểm tra đường đi và tương tác. Cảm biến, điểm lưu và đồng hồ vẫn hoạt động."
+
+msgid "Nhận hợp đồng, lấy hiện vật và tìm dây thoát khỏi bảo tàng."
+msgstr "Nhận hợp đồng, lấy hiện vật và tìm dây thoát khỏi bảo tàng."
+
+msgid "Kiểm tra bố cục và tương tác; đồng đội và nhân viên tiếp đón vẫn hoạt động."
+msgstr "Kiểm tra bố cục và tương tác; đồng đội và nhân viên tiếp đón vẫn hoạt động."
+
+msgid "Lẻn vào bảo tàng, lấy thẻ nhân viên và thoát ra ngoài."
+msgstr "Lẻn vào bảo tàng, lấy thẻ nhân viên và thoát ra ngoài."
+
+msgid "Lấy ba món hàng trong siêu thị và rời đi trước khi bị phát hiện."
+msgstr "Lấy ba món hàng trong siêu thị và rời đi trước khi bị phát hiện."
+
+msgid "Thử lại từ điểm lưu"
+msgstr "Thử lại từ điểm lưu"
+
+msgid "Nhấp vào màn chơi để điều khiển góc nhìn"
+msgstr "Nhấp vào màn chơi để điều khiển góc nhìn"
+
+msgid "ĐIỀU KHIỂN\n\n"
+msgstr "ĐIỀU KHIỂN\n\n"
+
+msgid "\n\nThả Tab để đóng"
+msgstr "\n\nThả Tab để đóng"
+
+msgid "\nGiữ E Mở ngăn · K Hồ sơ · ←/→ Lật trang · M Bản đồ · V Vé · Q Đặt T2"
+msgstr "\nGiữ E Mở ngăn · K Hồ sơ · ←/→ Lật trang · M Bản đồ · V Vé · Q Đặt T2"
+
+msgid "WASD Di chuyển · Chuột Xoay góc nhìn · Shift Chạy · C/Ctrl Cúi\nE Tương tác · Esc/P Tạm dừng · Giữ Tab Xem phím"
+msgstr "WASD Di chuyển · Chuột Xoay góc nhìn · Shift Chạy · C/Ctrl Cúi\nE Tương tác · Esc/P Tạm dừng · Giữ Tab Xem phím"
+
+msgid "1–3 Chọn ô đồ · F Dùng hoặc ném · J Nhật ký"
+msgstr "1–3 Chọn ô đồ · F Dùng hoặc ném · J Nhật ký"
+
+msgid " · K Nhiệm vụ"
+msgstr " · K Nhiệm vụ"
+
+msgid "\nGiữ E Thao tác · M Bản đồ · J Nhật ký · 1–3 Chọn ô đồ · F Ném chai"
+msgstr "\nGiữ E Thao tác · M Bản đồ · J Nhật ký · 1–3 Chọn ô đồ · F Ném chai"
+
+msgid "\nV Đổi hoặc ẩn camera B1"
+msgstr "\nV Đổi hoặc ẩn camera B1"
+
+msgid "TRỆT"
+msgstr "TRỆT"
+
+msgid "         Hướng Bắc"
+msgstr "         Hướng Bắc"
+
+msgid "A Sân   ·   B Bảo trì   ·   M ẩn"
+msgstr "A Sân   ·   B Bảo trì   ·   M ẩn"
+
+msgid "Cầu thang nối trệt và B1"
+msgstr "Cầu thang nối trệt và B1"
+
+msgid "Vị trí của bạn   ·   M: ẩn bản đồ"
+msgstr "Vị trí của bạn   ·   M: ẩn bản đồ"
+
+msgid "A Vòng sân  ·  B Bảo trì  ·  M ẩn"
+msgstr "A Vòng sân  ·  B Bảo trì  ·  M ẩn"
+
+msgid "Bạn đang ngoài sơ đồ"
+msgstr "Bạn đang ngoài sơ đồ"
+
+msgid "    [1–4] Chọn     [Esc] Rời quầy"
+msgstr "    [1–4] Chọn     [Esc] Rời quầy"
+
+msgid "Câu %d/4     ·     Sai %d/3"
+msgstr "Câu %d/4     ·     Sai %d/3"
+
+msgid "BẠN"
+msgstr "BẠN"
+
+msgid "[E] Tiếp tục     [Esc] Rời đi"
+msgstr "[E] Tiếp tục     [Esc] Rời đi"
+
+msgid "HỒ SƠ NHIỆM VỤ"
+msgstr "HỒ SƠ NHIỆM VỤ"
+
+msgid "KẾ HOẠCH HÀNH ĐỘNG"
+msgstr "KẾ HOẠCH HÀNH ĐỘNG"
+
+msgid "Cất hồ sơ  [K]"
+msgstr "Cất hồ sơ  [K]"
+
+msgid "Trang sau  [→]"
+msgstr "Trang sau  [→]"
+
+msgid "[←]  Trang trước"
+msgstr "[←]  Trang trước"
+
+msgid "DANH SÁCH HIỆN VẬT     %d / %d"
+msgstr "DANH SÁCH HIỆN VẬT     %d / %d"
+
+msgid "VÉ THAM DỰ SỰ KIỆN"
+msgstr "VÉ THAM DỰ SỰ KIỆN"
+
+msgid "Vé thông hành tầng 2"
+msgstr "Vé thông hành tầng 2"
+
+msgid "  ĐÃ XÁC THỰC  "
+msgstr "  ĐÃ XÁC THỰC  "
+
+msgid "Chưa xác thực"
+msgstr "Chưa xác thực"
+
+msgid "[M] Mở bản đồ"
+msgstr "[M] Mở bản đồ"
+
+msgid "Số vé   %s"
+msgstr "Số vé   %s"
+
+msgid " Tranh lớn T2 chỉ được tính sau khi đưa tới điểm tập kết."
+msgstr " Tranh lớn T2 chỉ được tính sau khi đưa tới điểm tập kết."
+
+msgid "Nhớ xem lại kế hoạch trong hồ sơ. Cẩn thận đấy!"
+msgstr "Nhớ xem lại kế hoạch trong hồ sơ. Cẩn thận đấy!"
+
+msgid "[E] Kết thúc"
+msgstr "[E] Kết thúc"
+
+msgid "Cuối cùng mày cũng đến. Đây là vé tham dự sự kiện, danh sách những món đồ cần lấy và bản kế hoạch."
+msgstr "Cuối cùng mày cũng đến. Đây là vé tham dự sự kiện, danh sách những món đồ cần lấy và bản kế hoạch."
+
+msgid "Nhớ kỹ thông tin trên vé. Bọn tiếp đón sẽ hỏi đấy."
+msgstr "Nhớ kỹ thông tin trên vé. Bọn tiếp đón sẽ hỏi đấy."
+
+msgid "[E] Nhận nhiệm vụ     [Esc] Rời đi"
+msgstr "[E] Nhận nhiệm vụ     [Esc] Rời đi"
+
+msgid "[E] Kết thúc     [K] Xem hồ sơ"
+msgstr "[E] Kết thúc     [K] Xem hồ sơ"
+
+msgid "Sự kiện"
+msgstr "Sự kiện"
+
+msgid "Người đăng ký"
+msgstr "Người đăng ký"
+
+msgid "Giờ tham dự"
+msgstr "Giờ tham dự"
+
+msgid "TIẾP CẬN"
+msgstr "TIẾP CẬN"
+
+msgid "Qua cửa chính, rẽ phải tới phòng dịch vụ. Xác thực vé để lên tầng 2."
+msgstr "Qua cửa chính, rẽ phải tới phòng dịch vụ. Xác thực vé để lên tầng 2."
+
+msgid "CHUẨN BỊ RÚT LUI"
+msgstr "CHUẨN BỊ RÚT LUI"
+
+msgid "Đã lấy dây thoát. Tìm cửa sổ tại phòng tập kết tầng 2."
+msgstr "Đã lấy dây thoát. Tìm cửa sổ tại phòng tập kết tầng 2."
+
+msgid "Có một cuộn dây trong kho phụ tầng 1. Cần có dây để rời bảo tàng."
+msgstr "Có một cuộn dây trong kho phụ tầng 1. Cần có dây để rời bảo tàng."
+
+msgid "TIN CHƯA XÁC THỰC"
+msgstr "TIN CHƯA XÁC THỰC"
+
+msgid "Nghe nói chìa khóa phòng B và manh mối về mật mã kho phụ đều nằm trong phòng nhân viên."
+msgstr "Nghe nói chìa khóa phòng B và manh mối về mật mã kho phụ đều nằm trong phòng nhân viên."
+
+msgid "LƯU Ý"
+msgstr "LƯU Ý"
+
+msgid "Hạn chế gây chú ý. Một số hiện vật có thể được bảo vệ bằng báo động."
+msgstr "Hạn chế gây chú ý. Một số hiện vật có thể được bảo vệ bằng báo động."
+
+msgid "Tầng %d"
+msgstr "Tầng %d"
+
+msgid "Đóng"
+msgstr "Đóng"
+
+msgid "Thử lại sau %d giây     [E] Rời quầy"
+msgstr "Thử lại sau %d giây     [E] Rời quầy"
+
+msgid "VÉ THÔNG HÀNH  ·  TẦNG 2"
+msgstr "VÉ THÔNG HÀNH  ·  TẦNG 2"
+
+msgid "ĐÃ XÁC THỰC     ·     Có hiệu lực tại cửa thang A và B."
+msgstr "ĐÃ XÁC THỰC     ·     Có hiệu lực tại cửa thang A và B."
+
+msgid "Sự kiện    %s\nNgười đăng ký    %s\nSố vé    %s\nGiờ tham dự    %s"
+msgstr "Sự kiện    %s\nNgười đăng ký    %s\nSố vé    %s\nGiờ tham dự    %s"
+
+msgid "BẢN ĐỒ BẢO TÀNG"
+msgstr "BẢN ĐỒ BẢO TÀNG"
+
+msgid "▣ Cửa vé     ↗ Lối thoát"
+msgstr "▣ Cửa vé     ↗ Lối thoát"
+
+msgid "Đã lưu bản đồ · Nhấn [M] để mở lại"
+msgstr "Đã lưu bản đồ · Nhấn [M] để mở lại"
+
+msgid "Anh vui lòng mang vé tham dự sự kiện đến quầy. Đồng đội của anh đang đợi bên ngoài cửa chính."
+msgstr "Anh vui lòng mang vé tham dự sự kiện đến quầy. Đồng đội của anh đang đợi bên ngoài cửa chính."
+
+msgid "Vé thông hành của anh đã được xác thực. Anh có thể lên tầng 2 bằng cả hai cầu thang."
+msgstr "Vé thông hành của anh đã được xác thực. Anh có thể lên tầng 2 bằng cả hai cầu thang."
+
+msgid "Xin chào, tôi muốn nhận vé thông hành lên tầng 2."
+msgstr "Xin chào, tôi muốn nhận vé thông hành lên tầng 2."
+
+msgid "Vâng, anh vui lòng trả lời một vài câu hỏi để tôi xác nhận thông tin đăng ký nhé."
+msgstr "Vâng, anh vui lòng trả lời một vài câu hỏi để tôi xác nhận thông tin đăng ký nhé."
+
+msgid "Anh đăng ký tham dự sự kiện nào?"
+msgstr "Anh đăng ký tham dự sự kiện nào?"
+
+msgid "Vé được đăng ký dưới tên ai?"
+msgstr "Vé được đăng ký dưới tên ai?"
+
+msgid "Anh có thể cho tôi biết số vé của mình không?"
+msgstr "Anh có thể cho tôi biết số vé của mình không?"
+
+msgid "Anh đăng ký tham dự vào lúc mấy giờ?"
+msgstr "Anh đăng ký tham dự vào lúc mấy giờ?"
+
+msgid "Có vẻ thông tin đăng ký của anh đang gặp vấn đề. Anh vui lòng quay lại sau ít phút."
+msgstr "Có vẻ thông tin đăng ký của anh đang gặp vấn đề. Anh vui lòng quay lại sau ít phút."
+
+msgid "Thông tin của anh đã được xác nhận. Đây là vé thông hành lên tầng 2. Chúc anh có một buổi tham quan vui vẻ!"
+msgstr "Thông tin của anh đã được xác nhận. Đây là vé thông hành lên tầng 2. Chúc anh có một buổi tham quan vui vẻ!"
+
+msgid "Đã lưu vé  ·  [V] Xem lại khi rời quầy     [E] Kết thúc"
+msgstr "Đã lưu vé  ·  [V] Xem lại khi rời quầy     [E] Kết thúc"
+
+msgid "Esc · Đóng"
+msgstr "Esc · Đóng"
+
+msgid "Cần nhập đủ 4 số"
+msgstr "Cần nhập đủ 4 số"
+
+msgid "Cảnh báo! Sai mã ba lần"
+msgstr "Cảnh báo! Sai mã ba lần"
+
+msgid "Sai mã · thử lại"
+msgstr "Sai mã · thử lại"
+
+msgid "1–3 Chọn  ·  F Dùng hoặc ném  ·  J Nhật ký (%d)"
+msgstr "1–3 Chọn  ·  F Dùng hoặc ném  ·  J Nhật ký (%d)"
+
+msgid "1–3 Chọn ô đồ · F Ném chai · J Nhật ký (%d)"
+msgstr "1–3 Chọn ô đồ · F Ném chai · J Nhật ký (%d)"

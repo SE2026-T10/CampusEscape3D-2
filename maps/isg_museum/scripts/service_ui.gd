@@ -62,7 +62,7 @@ func _ready() -> void:
 	column.add_child(map_buttons)
 	for i in 2:
 		var button := Button.new()
-		button.text = "Tầng %d"%(i+1)
+		button.text = tr("Tầng %d")%(i+1)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(show_floor.bind(i))
 		map_buttons.add_child(button)
@@ -71,7 +71,7 @@ func _ready() -> void:
 	map_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(map_canvas)
 	close_button = Button.new()
-	close_button.text = "Đóng"
+	close_button.text = tr("Đóng")
 	close_button.pressed.connect(close_panel)
 	column.add_child(close_button)
 	hide()
@@ -173,7 +173,7 @@ func _build_questions() -> void:
 			for info in preload("res://maps/isg_museum/scripts/museum_contract.gd").CONTRACTS:
 				choices.append(info[field])
 		choices.shuffle()
-		questions.append({"question": titles[i], "answers": choices, "correct": choices.find(correct)})
+		questions.append({"question": tr(titles[i]), "answers": choices, "correct": choices.find(correct)})
 
 
 func _show_question(feedback := "") -> void:
@@ -189,7 +189,7 @@ func _wait_notice() -> void:
 
 
 func _update_wait_hint() -> void:
-	dialogue.hint.text = "Thử lại sau %d giây     [E] Rời quầy" % ceili(cooldown_left)
+	dialogue.hint.text = tr("Thử lại sau %d giây     [E] Rời quầy") % ceili(cooldown_left)
 
 
 func answer(index: int) -> void:
@@ -221,9 +221,9 @@ func open_ticket(by: Node3D) -> bool:
 		return false
 	var info: Dictionary = contract.contract_info
 	message.show()
-	title.text = "VÉ THÔNG HÀNH  ·  TẦNG 2"
-	message.text = "ĐÃ XÁC THỰC     ·     Có hiệu lực tại cửa thang A và B."
-	question.text = "Sự kiện    %s\nNgười đăng ký    %s\nSố vé    %s\nGiờ tham dự    %s" % [info.event, info.registrant, contract.ticket_number, info.appointment]
+	title.text = tr("VÉ THÔNG HÀNH  ·  TẦNG 2")
+	message.text = tr("ĐÃ XÁC THỰC     ·     Có hiệu lực tại cửa thang A và B.")
+	question.text = tr("Sự kiện    %s\nNgười đăng ký    %s\nSố vé    %s\nGiờ tham dự    %s") % [info.event, info.registrant, contract.ticket_number, info.appointment]
 	question.show()
 	map_buttons.hide()
 	map_canvas.hide()
@@ -234,7 +234,7 @@ func open_ticket(by: Node3D) -> bool:
 func open_map(target: Node3D, by: Node3D) -> bool:
 	if not _open("map",target,by):
 		return false
-	title.text = "BẢN ĐỒ BẢO TÀNG"
+	title.text = tr("BẢN ĐỒ BẢO TÀNG")
 	question.hide()
 	map_buttons.show()
 	map_canvas.show()
@@ -248,7 +248,7 @@ func open_map(target: Node3D, by: Node3D) -> bool:
 
 func show_floor(index: int) -> void:
 	map_canvas.floor_index = index
-	message.text = "▣ Cửa vé     ↗ Lối thoát" if index == 1 else ""
+	message.text = tr("▣ Cửa vé     ↗ Lối thoát") if index == 1 else ""
 	message.visible = index == 1
 	for i in 2:
 		(map_buttons.get_child(i) as Button).disabled = i == index
@@ -267,7 +267,7 @@ func close_panel() -> void:
 		var level := get_tree().current_scene
 		var hud := level.get_node_or_null("ObjectiveHud") if level else null
 		if hud:
-			hud.show_message("Đã lưu bản đồ · Nhấn [M] để mở lại", Color("#ffdc99"))
+			hud.show_message(tr("Đã lưu bản đồ · Nhấn [M] để mở lại"), Color("#ffdc99"))
 	if dialogue.visible:
 		dialogue.finish()
 		if is_instance_valid(source):
