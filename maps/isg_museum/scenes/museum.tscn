@@ -1701,6 +1701,7 @@ script = ExtResource("9_stealth")
 
 [node name="AudioDirector" type="Node" parent="." unique_id=180621769]
 script = ExtResource("9_audio")
+door_open_volume_db = -18.0
 
 [node name="StealthHud" type="CanvasLayer" parent="." unique_id=597250678]
 script = ExtResource("10_hud")

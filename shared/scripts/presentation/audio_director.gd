@@ -29,6 +29,7 @@ const STING_CAPTIONS := {
 
 ## Every sound requested, in order (for tests and debugging).
 var played: Array[String] = []
+@export var door_open_volume_db := -3.0
 ## Music now: "", "tension" or "chase".
 var music_layer := ""
 
@@ -82,9 +83,9 @@ func _connect() -> void:
 		if node.has_signal("rejected"):
 			node.rejected.connect(func(_reason): play_sfx("door_locked", -2.0))
 		if node is ExitDoor:
-			node.escaped.connect(func(): play_sfx("door_open", -3.0))
+			node.escaped.connect(func(): play_sfx("door_open", door_open_volume_db))
 		if node.has_signal("opened"):
-			node.opened.connect(func(): play_sfx("door_open", -3.0))
+			node.opened.connect(func(): play_sfx("door_open", door_open_volume_db))
 	var flow := GameFlow.find(self)
 	if flow:
 		flow.state_changed.connect(_on_game_state_changed)
