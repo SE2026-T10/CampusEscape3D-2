@@ -52,7 +52,7 @@ func _ready() -> void:
 	restart_button = _add_button(box, tr("Restart level"), func(): _flow().restart())
 	settings_button = _add_button(box, tr("Settings"), open_settings)
 	pause_menu_button = _add_button(box, tr("Main menu"), func(): _flow().go_to_main_menu())
-	_controls = MenuStyle.label(CONTROLS, 13)
+	_controls = MenuStyle.label(base_controls_text(), 13)
 	_controls.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(_controls)
 
@@ -190,11 +190,15 @@ func _sync_hud(state: GameStateMachine.State) -> void:
 		_hidden_hud.clear()
 
 
-const CONTROLS := "WASD Di chuyển · Shift Chạy · C/Ctrl Cúi · E Tương tác · Esc/P Tạm dừng · Giữ Tab Xem phím"
+const CONTROLS := "WASD Di chuyển · Chuột Xoay góc nhìn · Shift Chạy · C/Ctrl Cúi\nE Tương tác · Esc/P Tạm dừng · Giữ Tab Xem phím"
 const ITEM_CONTROLS := "1–3 Chọn ô đồ · F Dùng hoặc ném · J Nhật ký"
 ## Levels whose mission is a paper note (ObjectiveHud.paper_note, the Expanded Library):
 ## K folds it away and opens it again (2026-11-02).
 const MISSION_CONTROLS := " · K Nhiệm vụ"
+
+
+static func base_controls_text() -> String:
+	return TranslationServer.translate(CONTROLS)
 
 
 ## The pause menu's controls line; levels with an inventory add its keys, and a level with
@@ -205,8 +209,8 @@ func get_controls_text() -> String:
 	var hud := get_parent().get_node_or_null("ObjectiveHud") if get_parent() else null
 	var note: bool = hud != null and bool(hud.get("paper_note"))
 	if get_tree().get_first_node_in_group("museum_contract"):
-		return CONTROLS + "\nGiữ E Mở ngăn · K Hồ sơ · ←/→ Lật trang · M Bản đồ · V Vé · Q Đặt T2"
-	return CONTROLS + ("\n" + ITEM_CONTROLS + (MISSION_CONTROLS if note else "") if inventory and inventory.enabled else "")
+		return base_controls_text() + "\nGiữ E Mở ngăn · K Hồ sơ · ←/→ Lật trang · M Bản đồ · V Vé · Q Đặt T2"
+	return base_controls_text() + ("\n" + ITEM_CONTROLS + (MISSION_CONTROLS if note else "") if inventory and inventory.enabled else "")
 
 
 ## Shows the panel for the current game state and focuses its first button.

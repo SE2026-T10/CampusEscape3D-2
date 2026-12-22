@@ -78,8 +78,7 @@ func _ready() -> void:
 	quit_button = MenuStyle.button(tr("Quit"))
 	quit_button.pressed.connect(quit)
 	box.add_child(quit_button)
-	var controls := MenuStyle.label(
-		"WASD Di chuyển · Shift Chạy · C/Ctrl Cúi · E Tương tác · Esc/P Tạm dừng\nGiữ Tab khi chơi để xem các phím của màn hiện tại.", 15)
+	var controls := MenuStyle.label(GameMenus.base_controls_text(), 15)
 	controls.modulate = Color(1, 1, 1, 0.75)
 	box.add_child(controls)
 	settings_panel = SettingsPanel.new()
