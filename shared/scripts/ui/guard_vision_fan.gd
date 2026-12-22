@@ -13,12 +13,19 @@ var fan := MeshInstance3D.new()
 var fan_mesh := ImmediateMesh.new()
 var fill_material: StandardMaterial3D
 var edge_material := StandardMaterial3D.new()
-var elapsed := 0.0
+var _query := PhysicsRayQueryParameters3D.new()
+var _refresh_period := maxi(1, roundi(Engine.physics_ticks_per_second / 10.0))
+var _refresh_slot := 0
 var _staff_guard := false
 var _last_height := 0.0
 
 func _ready() -> void:
 	guard = get_parent() as Guard
+	_query.collision_mask = WORLD
+	_query.hit_from_inside = true
+	# Spread the 10 Hz floor samples across ticks, even when several guards turn together.
+	_refresh_slot = get_tree().get_node_count_in_group("guard_vision_fans") % _refresh_period
+	add_to_group("guard_vision_fans")
 	_staff_guard = guard.vision.has_method("player_sample_heights")
 	# Keep checking visibility when a guard is disabled on capture or in preparation.
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -36,7 +43,7 @@ func _ready() -> void:
 	edge_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	fan.hide()
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var vision := guard.vision
 	if not camera or not vision or not guard.machine or not guard.is_visible_in_tree() \
@@ -58,10 +65,9 @@ func _physics_process(delta: float) -> void:
 	var opacity := 0.25 if chasing else (0.22 if suspicious else 0.20)
 	fill_material.albedo_color = Color(tint, opacity)
 	edge_material.albedo_color = Color(tint, opacity + 0.27)
-	elapsed -= delta
+	var refresh := Engine.get_physics_frames() % _refresh_period == _refresh_slot
 	var height := player.get_body_height() if player else 1.7
-	if elapsed <= 0.0 or not fan.visible or height != _last_height:
-		elapsed = 0.1
+	if refresh or not fan.visible or height != _last_height:
 		_last_height = height
 		var heights := PackedFloat32Array()
 		if _staff_guard and player:
@@ -76,9 +82,9 @@ func _visible_sample(camera: Camera3D, space: PhysicsDirectSpaceState3D, point: 
 	return (allow_offscreen or camera.is_position_in_frustum(point)) and _ray(space, camera.global_position, point).is_empty()
 
 func _ray(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(from, to, WORLD)
-	query.hit_from_inside = true
-	return space.intersect_ray(query)
+	_query.from = from
+	_query.to = to
+	return space.intersect_ray(_query)
 
 func _update_fan(space: PhysicsDirectSpaceState3D, vision: GuardVision, heights: PackedFloat32Array) -> void:
 	var origin := guard.global_position
