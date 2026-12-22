@@ -1,5 +1,32 @@
 # Campus Escape 3D · Giai đoạn 1
 
+## Nghiệm thu cục bộ trên `hgmanh-work`
+
+Mốc mã nguồn kiểm thử là `99b0a72`. Đợt này sửa hướng dẫn phím F của K17, thêm thao tác xoay góc nhìn bằng chuột vào phần hướng dẫn chung và đồng nhất nhãn thời gian, kết quả, chơi lại. Phần dịch dùng chung cho menu, giao diện, bản đồ nhỏ K17 và hội thoại ISG có 574 mục. Các câu trả lời, mã vật phẩm và điều kiện nhiệm vụ vẫn dùng dữ liệu gốc.
+
+Khi trình duyệt nhả chuột lúc chuyển thẻ, bảng Tab tự ẩn. Khi trở lại, người chơi có thể nhấp vào màn chơi để lấy lại điều khiển. Nếu đang tạm dừng, chọn **Tiếp tục** trước.
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Cấu trúc, script và giao diện tích hợp map | 1.139 tham chiếu hợp lệ. 421 script biên dịch. Map Contract đạt. |
+| Bộ kiểm thử tích hợp | `All tests passed` trên `99b0a72`, sau khi hoàn tất thay đổi về khóa chuột. |
+| QA Flow và Map Flow | 20/20 và 282/282. Map Flow tải 48 scene trong ba chu kỳ, gồm các bài kiểm tra hướng dẫn chuột và phím riêng. |
+| Bố cục bảng Tab | K17 và ISG đạt cả ba kích thước vùng vẽ 1024 × 768, 1280 × 720 và 1920 × 1080. Bảng nằm trong vùng vẽ, không che bảng trạng thái và tự ẩn khi thả Tab. |
+| K17 và ISG Museum | K17 V7 đạt 54/54. ISG hợp đồng 67/67, biến thể 75/75, quầy dịch vụ 44/44. |
+| Expanded Library | Hai lượt dựng lại đều khớp scene và navmesh. Bản PCK debug vào màn, chơi lại và về menu đủ ba chu kỳ khi các bài khác đang chạy. Không tái hiện `data.tree` trong các lượt này. |
+| Web và Windows | Mỗi PCK có 284.489.004 byte, tải thành công 9/9 scene và đọc đúng 574/574 mục dịch. Toàn bộ thư mục Web có 324.338.380 byte, Windows có 393.616.684 byte. |
+| Bản Web qua HTTP | 6/6 lựa chọn phát hành đạt ở 1280 × 720. Đã thử Tab, tạm dừng, tiếp tục, chuyển thẻ, quay lại và nhấp để khóa chuột. Các lượt đạt có console sạch. |
+
+K17 đạt trên Edge. Expanded Library, ISG Museum, Museum Heist, Morning Grocery và màn hướng dẫn đạt trên Chrome. Một số lượt tự động đầu tiên trên Edge hết thời gian chờ DevTools. Morning Grocery cần thêm thời gian chờ khi tạm dừng trong lượt tự động đầu trên Chrome. Lượt chạy lại xác nhận khóa chuột được nhả khi tạm dừng và khi đổi thẻ.
+
+Trên Windows, các lượt đã xác nhận đều mở màn, chơi lại và trở về menu. Expanded Library, K17, ISG và Museum Heist dùng bản phát hành trước thay đổi dành riêng cho Web. Morning Grocery và màn hướng dẫn dùng bản phát hành cuối. Một số lượt gửi phím ở bản debug Expanded Library không tới bước về menu. Phép thử trực tiếp trên PCK debug xác nhận ba chu kỳ chuyển scene độc lập với công cụ gửi phím cửa sổ.
+
+Ảnh kiểm tra gồm [menu phát hành](images/web-menu.png), [HUD và bảng phím K17 trên Web](images/web-k17-controls.png), [Expanded Library khi quay lại thẻ trình duyệt](images/web-library-refocus.png), [ISG ở 1024 × 768](images/layout-isg-1024x768.png) và [K17 ở 1920 × 1080](images/layout-k17-1920x1080.png). Tất cả ảnh kết quả ở bảng bên dưới được chụp lại ở 1280 × 720 bằng kịch bản thiết lập từng trạng thái.
+
+Các bản phát hành và log cuối nằm trong `.local/phase1-release/closure/final-check/`. Các lần xuất đầu gặp lỗi ghi tệp Godot trong thư mục tạm của sandbox. Lần xuất dùng thư mục tạm trong workspace hoàn tất và đã qua kiểm tra PCK từ thư mục trống. Giai đoạn này được lưu bằng commit cục bộ. CI GitHub sẽ chạy trong đợt review chung.
+
+## Mốc kiểm tra ban đầu
+
 Đợt kiểm tra ngày 21–22/12/2026 trên nhánh `hgmanh-work`, nền `533003b`. Dùng Godot 4.7.2 Stable, renderer Compatibility và template phát hành cùng phiên bản.
 
 ## Thay đổi người chơi thấy được
