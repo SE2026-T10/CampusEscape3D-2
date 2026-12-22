@@ -1519,8 +1519,8 @@ msgstr "Lấy ba món hàng trong siêu thị và rời đi trước khi bị ph
 msgid "Thử lại từ điểm lưu"
 msgstr "Thử lại từ điểm lưu"
 
-msgid "Nhấp vào màn chơi để điều khiển góc nhìn"
-msgstr "Nhấp vào màn chơi để điều khiển góc nhìn"
+msgid "Nhấp để xoay góc nhìn"
+msgstr "Nhấp để xoay góc nhìn"
 
 msgid "ĐIỀU KHIỂN\n\n"
 msgstr "ĐIỀU KHIỂN\n\n"

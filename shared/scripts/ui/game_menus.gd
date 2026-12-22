@@ -115,11 +115,21 @@ func _ready() -> void:
 	controls_preview.hide()
 	_controls_card.hide()
 	if OS.has_feature("web"):
-		_capture_hint = MenuStyle.label(tr("Nhấp vào màn chơi để điều khiển góc nhìn"), 16)
+		_capture_hint = MenuStyle.label(tr("Nhấp để xoay góc nhìn"), 16)
 		_capture_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_capture_hint.set_anchors_preset(Control.PRESET_CENTER_TOP)
 		_capture_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		_capture_hint.position.y = 78
+		# Keep the hint clear of the alert bar and the signs above the entrance.
+		_capture_hint.set_anchor(SIDE_BOTTOM, 0.28, true)
+		_capture_hint.set_anchor(SIDE_TOP, 0.28, true)
+		var hint_style := StyleBoxFlat.new()
+		hint_style.bg_color = Color(0.06, 0.09, 0.12, 0.86)
+		hint_style.set_corner_radius_all(6)
+		hint_style.content_margin_left = 10
+		hint_style.content_margin_right = 10
+		hint_style.content_margin_top = 4
+		hint_style.content_margin_bottom = 4
+		_capture_hint.add_theme_stylebox_override("normal", hint_style)
 		_capture_hint.hide()
 		add_child(_capture_hint)
 
@@ -201,7 +211,7 @@ func _process(delta: float) -> void:
 	_update_instruction_hint(delta)
 	if _capture_hint:
 		var flow := _flow()
-		_capture_hint.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and flow != null \
+		_capture_hint.visible = not controls_held and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and flow != null \
 				and (flow.state == GameStateMachine.State.PREPARATION or _can_preview_controls())
 	if controls_held and not _can_show_controls():
 		_hide_controls()
