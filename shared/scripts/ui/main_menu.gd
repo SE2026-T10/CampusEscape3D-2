@@ -10,8 +10,8 @@ extends Control
 ## The tutorial: what start_game() loads (kept for existing callers and tests).
 const LEVEL_SCENE := "res://maps/tutorial/scenes/library_graybox.tscn"
 
-## The tutorial's button. Kept under its old name.
-var start_button: Button
+var guide_button: Button
+var guide_back_button: Button
 ## The Expanded Library's button.
 var expanded_button: Button
 var quit_button: Button
@@ -20,8 +20,6 @@ var settings_button: Button
 var settings_panel: SettingsPanel
 ## Map id → its button, for every map in the catalog.
 var level_buttons := {}
-## Optional map test variants, available in development builds.
-var test_buttons := {}
 ## How the level is loaded and how the game quits. Tests replace these.
 var change_scene: Callable
 var quit_game: Callable
@@ -38,7 +36,7 @@ var play_button: Button
 var launch_button: Button
 var _home: ScrollContainer
 var _missions: ScrollContainer
-var _debug_page: ScrollContainer
+var _guide_page: ScrollContainer
 var _preview_image: TextureRect
 var _preview_title: Label
 var _preview_description: Label
@@ -67,11 +65,8 @@ func _ready() -> void:
 	var home := _page_content(_home)
 	home.add_child(MenuStyle.title("CAMPUS ESCAPE 3D", 42, MenuStyle.ACCENT))
 	play_button = _button(home, tr("Chơi ngay"), open_missions)
-	start_button = _button(home, tr("Hướng dẫn chơi"), start_game)
-	level_buttons[LevelCatalog.TUTORIAL] = start_button
+	guide_button = _button(home, tr("Hướng dẫn"), open_guide)
 	settings_button = _button(home, tr("Settings"), open_settings)
-	if OS.is_debug_build():
-		_button(home, tr("Thử nghiệm"), _open_debug)
 	quit_button = _button(home, tr("Quit"), quit)
 	home.add_child(MenuStyle.label(str(ProjectSettings.get_setting("application/config/version", "")), 14))
 
@@ -111,15 +106,21 @@ func _ready() -> void:
 	expanded_button = level_buttons[LevelCatalog.EXPANDED]
 	_button(list, tr("Back"), _show_home)
 
-	if OS.is_debug_build():
-		_debug_page = _page("TestMaps")
-		var debug_box := _page_content(_debug_page)
-		debug_box.add_child(MenuStyle.title(tr("Thử nghiệm"), 32))
-		for entry in LevelCatalog.LEVELS:
-			if entry.has("test_scene"):
-				var id: StringName = entry.id
-				test_buttons[id] = _button(debug_box, tr(entry.test_title), func(): start_test_level(id))
-		_button(debug_box, tr("Back"), _show_home)
+	_guide_page = _page("Guide")
+	var guide := _page_content(_guide_page)
+	guide.add_child(MenuStyle.title(tr("HƯỚNG DẪN"), 32, MenuStyle.ACCENT))
+	GameMenus.add_binding_rows(guide, GameMenus.split_bindings(GameMenus.base_controls_text()).slice(0, 6), 16)
+	var hint := PanelContainer.new()
+	var hint_style := StyleBoxFlat.new()
+	hint_style.bg_color = Color("#524524")
+	hint_style.set_content_margin_all(8)
+	hint_style.set_corner_radius_all(5)
+	hint.add_theme_stylebox_override("panel", hint_style)
+	guide.add_child(hint)
+	var message := MenuStyle.label(tr("Khi chơi, giữ Tab để xem thêm phím của từng nhiệm vụ."), 15)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_child(message)
+	guide_back_button = _button(guide, tr("Back"), _close_guide)
 
 	settings_panel = SettingsPanel.new()
 	add_child(settings_panel)
@@ -157,8 +158,8 @@ func _button(box: VBoxContainer, caption: String, action: Callable) -> Button:
 func _show_home() -> void:
 	_home.show()
 	_missions.hide()
-	if _debug_page:
-		_debug_page.hide()
+	if _guide_page:
+		_guide_page.hide()
 	play_button.grab_focus()
 
 
@@ -169,10 +170,17 @@ func open_missions() -> void:
 	(level_buttons[_selected] as Button).grab_focus()
 
 
-func _open_debug() -> void:
+func open_guide() -> void:
 	_home.hide()
-	_debug_page.show()
-	(test_buttons.values().front() as Button).grab_focus()
+	_guide_page.show()
+	_guide_page.modulate.a = 0.0
+	create_tween().tween_property(_guide_page, "modulate:a", 1.0, 0.2)
+	guide_back_button.grab_focus()
+
+
+func _close_guide() -> void:
+	_show_home()
+	guide_button.grab_focus()
 
 
 func _select_mission(id: StringName) -> void:
@@ -197,8 +205,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and (_missions.visible or (_debug_page and _debug_page.visible)):
-		_show_home()
+	if event.is_action_pressed("ui_cancel") and (_missions.visible or _guide_page.visible):
+		if _guide_page.visible:
+			_close_guide()
+		else:
+			_show_home()
 		get_viewport().set_input_as_handled()
 
 

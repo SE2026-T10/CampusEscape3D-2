@@ -13,6 +13,10 @@ extends CanvasLayer
 var controls_preview: Label
 var _controls_card: PanelContainer
 var _control_columns: HBoxContainer
+static var _hint_shown := {}
+var _hint_level: StringName
+var _hint_remaining := 4.0
+var _instruction_hint: Label
 var controls_held := false
 var _capture_hint: Label
 var _hidden_hud: Array[CanvasLayer] = []
@@ -141,8 +145,8 @@ func _build_controls_card() -> void:
 	for column in _control_columns.get_children():
 		_control_columns.remove_child(column)
 		column.queue_free()
-	var base := base_controls_text().replace("\n", " · ").split(" · ", false)
-	var actions := get_controls_text().replace("\n", " · ").split(" · ", false)
+	var base := split_bindings(base_controls_text())
+	var actions := split_bindings(get_controls_text())
 	var groups := [base, actions.slice(base.size())]
 	for index in groups.size():
 		if groups[index].is_empty():
@@ -150,18 +154,34 @@ func _build_controls_card() -> void:
 		var rows := VBoxContainer.new()
 		_control_columns.add_child(rows)
 		rows.add_child(MenuStyle.title(tr("Thao tác chung" if index == 0 else "Nhiệm vụ"), 14, MenuStyle.ACCENT))
-		for binding: String in groups[index]:
-			var parts := binding.split(" ", false, 1)
-			for prefix in ["Giữ E", "Giữ Tab"]:
-				if binding.begins_with(prefix + " "):
-					parts = PackedStringArray([prefix, binding.substr(prefix.length() + 1)])
-			var row := HBoxContainer.new()
-			rows.add_child(row)
-			var key := MenuStyle.title(parts[0], 14, MenuStyle.ACCENT)
-			key.custom_minimum_size.x = 62
-			row.add_child(key)
-			if parts.size() > 1:
-				row.add_child(MenuStyle.label(parts[1], 14))
+		add_binding_rows(rows, groups[index])
+
+
+static func split_bindings(bindings: String) -> PackedStringArray:
+	return bindings.replace("\n", " · ").split(" · ", false)
+
+
+static func add_binding_rows(rows: VBoxContainer, bindings: PackedStringArray, font_size := 14) -> void:
+	var key_style := StyleBoxFlat.new()
+	key_style.bg_color = Color("#263748")
+	key_style.border_color = Color("#52687D")
+	key_style.set_border_width_all(1)
+	key_style.set_corner_radius_all(4)
+	key_style.set_content_margin_all(3)
+	for binding in bindings:
+		var parts := binding.split(" ", false, 1)
+		for prefix in ["Giữ E", "Giữ Tab"]:
+			if binding.begins_with(prefix + " "):
+				parts = PackedStringArray([prefix, binding.substr(prefix.length() + 1)])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		rows.add_child(row)
+		var key := MenuStyle.title(parts[0], font_size, MenuStyle.ACCENT)
+		key.add_theme_stylebox_override("normal", key_style)
+		key.custom_minimum_size.x = 90 if font_size == 16 else 68
+		row.add_child(key)
+		if parts.size() > 1:
+			row.add_child(MenuStyle.label(parts[1], font_size))
 
 
 func _position_controls_card() -> void:
@@ -179,13 +199,46 @@ func _position_controls_card() -> void:
 	controls_preview.position = _controls_card.position
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_instruction_hint(delta)
 	if _capture_hint:
 		var flow := _flow()
 		_capture_hint.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and flow != null \
 				and (flow.state == GameStateMachine.State.PREPARATION or _can_preview_controls())
 	if controls_held and not _can_show_controls():
 		_hide_controls()
+
+
+func _update_instruction_hint(delta: float) -> void:
+	if not _instruction_hint:
+		return
+	if controls_held:
+		_hint_shown[_hint_level] = true
+		_hint_remaining = 0.0
+	var show_hint := _hint_remaining > 0.0 and _can_show_controls() \
+			and not Input.is_action_pressed("interact")
+	_instruction_hint.visible = show_hint
+	if show_hint:
+		_hint_shown[_hint_level] = true
+		_hint_remaining -= delta
+		_instruction_hint.modulate.a = clampf(_hint_remaining / 0.65, 0.0, 1.0)
+
+
+func _setup_instruction_hint() -> void:
+	var path: String = get_parent().scene_file_path
+	for entry in LevelCatalog.LEVELS:
+		if entry.scene == path and entry.id != LevelCatalog.TUTORIAL:
+			_hint_level = entry.id
+			break
+	if _hint_level.is_empty() or _hint_shown.has(_hint_level):
+		return
+	_instruction_hint = MenuStyle.label(tr("Giữ Tab để xem điều khiển"), 16)
+	_instruction_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_instruction_hint)
+	_instruction_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_instruction_hint.offset_top = -126.0
+	_instruction_hint.offset_bottom = -98.0
+	_instruction_hint.hide()
 
 
 func _notification(what: int) -> void:
@@ -221,6 +274,7 @@ func _can_preview_controls() -> bool:
 
 
 func _connect_flow() -> void:
+	_setup_instruction_hint()
 	var flow := _flow()
 	if flow:
 		flow.state_changed.connect(func(_from, to):
