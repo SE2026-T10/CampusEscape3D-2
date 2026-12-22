@@ -116,7 +116,7 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_released("show_controls") and controls_held:
 		_hide_controls()
-	elif event.is_action_pressed("show_controls") and not event.is_echo() and _can_preview_controls():
+	elif event.is_action_pressed("show_controls") and not event.is_echo() and _can_show_controls():
 		controls_held = true
 		controls_preview.text = tr("ĐIỀU KHIỂN\n\n") + get_controls_text().replace(" · ", "\n") + tr("\n\nThả Tab để đóng")
 		controls_preview.reset_size()
@@ -137,7 +137,7 @@ func _process(_delta: float) -> void:
 		var flow := _flow()
 		_capture_hint.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and flow != null \
 				and (flow.state == GameStateMachine.State.PREPARATION or _can_preview_controls())
-	if controls_held and not _can_preview_controls():
+	if controls_held and not _can_show_controls():
 		_hide_controls()
 
 
@@ -150,6 +150,11 @@ func _hide_controls() -> void:
 	controls_held = false
 	if is_instance_valid(controls_preview):
 		controls_preview.hide()
+
+
+func _can_show_controls() -> bool:
+	# A browser may drop pointer lock without forwarding the focus notification.
+	return _can_preview_controls() and (not OS.has_feature("web") or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 
 
 func _can_preview_controls() -> bool:
