@@ -19,7 +19,7 @@ static func details(box: VBoxContainer, details_label: Label) -> Button:
 		toggle.text = TranslationServer.translate("Ẩn chi tiết" if open else "Xem chi tiết"))
 	box.add_child(toggle)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 96
+	scroll.custom_minimum_size.y = 72
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	details_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(scroll)
@@ -45,6 +45,12 @@ static func text(value: String, font_size := 18) -> Label:
 
 static func header(box: VBoxContainer, map_name: String, success: bool) -> Label:
 	var accent := SUCCESS if success else FAILURE
+	var fit := func():
+		var compact := box.get_viewport_rect().size.y < 560
+		box.add_theme_constant_override("separation", 5 if compact else 12)
+	box.ready.connect(func():
+		box.get_viewport().size_changed.connect(fit)
+		fit.call())
 	var symbol := text("✓" if success else "✕", 36)
 	symbol.add_theme_color_override("font_color", accent)
 	box.add_child(symbol)
