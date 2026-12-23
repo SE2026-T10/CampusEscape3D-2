@@ -138,7 +138,7 @@ func _check_map(id: StringName) -> bool:
 func _check_layout(hud: StealthHud, objectives: ObjectiveHud) -> void:
 	var original := root.size
 	var scale := root.content_scale_factor
-	for size in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+	for size in [Vector2i(1024, 576), Vector2i(1280, 720), Vector2i(1920, 1080)]:
 		root.size = size
 		for factor in GameSettings.HUD_SCALES:
 			root.content_scale_factor = factor
@@ -149,7 +149,8 @@ func _check_layout(hud: StealthHud, objectives: ObjectiveHud) -> void:
 			_check(alert.size.y < 110 and alert.encloses(hud._meter.get_global_rect()), "Compact alert and visible meter")
 			_check(not hud._banner.get_global_rect().intersects(hud._meter.get_global_rect()), "Alert text clears the meter")
 			_check(view.encloses(alert) and view.encloses(card), "Status fits %s at %s" % [size, factor])
-			for control in [objectives._panel, objectives._status_panel, objectives._slots]:
+			var museum_bar := objectives.get_node_or_null("../CarryHud/ItemBar") as Control
+			for control in [objectives._panel, objectives._status_panel, objectives._slots, museum_bar]:
 				if control and control.is_visible_in_tree():
 					var area: Rect2 = control.get_global_rect()
 					_check(not alert.intersects(area) and not card.intersects(area), "Collision with %s %s @%s" % [control.name, size, factor])

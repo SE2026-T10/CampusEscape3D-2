@@ -60,7 +60,9 @@ var _message: Label
 var _message_left := 0.0
 var _flash := 0.0
 var _last_objective := &""
-var _slots: Control
+const InventoryHotbar = preload("res://shared/scripts/ui/inventory_hotbar.gd")
+var _slots: InventoryHotbar
+var _slot_inventory: PlayerInventory
 var _journal: PanelContainer
 ## Expansion Phase 7: WAYS OUT / POWER / checkpoint (top left).
 var _status_panel: PanelContainer
@@ -82,9 +84,7 @@ var _prompt_colour := Color(0, 0, 0, 0)
 ## Space kept free under the journal (captions, stamina, stance), in pixels.
 const JOURNAL_BOTTOM_CLEARANCE := 250.0
 ## Carried slot size, in pixels.
-const SLOT_SIZE := Vector2(184, 44)
 ## Scene-local wording; other maps keep the default controls hint.
-@export var inventory_hint_format := "1–3 Chọn  ·  F Dùng hoặc ném  ·  J Nhật ký (%d)"
 ## Keeps the interaction prompt available while hiding the mission panel during preparation.
 @export var mission_visible := true
 
@@ -183,8 +183,8 @@ func _process(delta: float) -> void:
 	_message.visible = not finished
 	var inventory := get_inventory()
 	_slots.visible = inventory != null and not finished
-	if _slots.visible:
-		_slots.queue_redraw()
+	if inventory != _slot_inventory:
+		_bind_slot_inventory(inventory)
 	if _journal.visible and (inventory == null or finished):
 		_journal.visible = false
 	if _journal.visible and get_viewport().get_visible_rect().size != _journal_view:
@@ -410,51 +410,28 @@ func close_journal() -> void:
 
 
 func _build_slots() -> void:
-	_slots = Control.new()
-	_slots.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_slots.position = Vector2(-(SLOT_SIZE.x * 3 + 16) / 2.0, -96)
-	_slots.size = Vector2(SLOT_SIZE.x * 3 + 16, SLOT_SIZE.y + 26)
-	_slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_slots.visible = false
-	_slots.draw.connect(_draw_slots)
+	_slots = InventoryHotbar.new()
+	_slots.hide()
 	add_child(_slots)
 
 
-func _draw_slots() -> void:
-	var inventory := get_inventory()
-	if inventory == null:
-		return
-	var font := ThemeDB.fallback_font
+func _bind_slot_inventory(inventory: PlayerInventory) -> void:
+	if is_instance_valid(_slot_inventory):
+		_slot_inventory.changed.disconnect(_refresh_slots)
+		_slot_inventory.selected_changed.disconnect(_refresh_slots)
+	_slot_inventory = inventory
+	if inventory != null:
+		inventory.changed.connect(_refresh_slots)
+		inventory.selected_changed.connect(_refresh_slots)
+		_refresh_slots()
+
+
+func _refresh_slots(_selected: int = 0) -> void:
+	var names: Array[String] = []
 	var texts := get_slot_texts()
-	if paper_note:
-		_draw_slot_tags(inventory, texts)
-	for i in (0 if paper_note else texts.size()):
-		var rect := Rect2(Vector2(i * (SLOT_SIZE.x + 8), 0), SLOT_SIZE)
-		var chosen := i == inventory.selected
-		_slots.draw_rect(rect, Color(0.03, 0.04, 0.06, 0.72 if chosen else 0.55))
-		_slots.draw_rect(rect, Color(1.0, 0.82, 0.3) if chosen else Color(1, 1, 1, 0.25), false, 2.0 if chosen else 1.0)
-		var id := inventory.get_item(i)
-		if id != &"":
-			var info: Dictionary = ItemCatalog.ITEMS[id]
-			_slots.draw_rect(Rect2(rect.position + Vector2(8, 14), Vector2(14, 14)), info.colour)
-		# Expansion Phase 7: a long name gets a smaller font instead of being cut.
-		var label := tr(texts[i].substr(2))
-		var font_size := 15
-		while font_size > 11 and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > SLOT_SIZE.x - 36:
-			font_size -= 1
-		_slots.draw_string(font, rect.position + Vector2(30, 27), label, HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE.x - 36, font_size,
-			Color.WHITE if id != &"" else Color(1, 1, 1, 0.4))
-		_slots.draw_string(font, rect.position + Vector2(4, 12), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.6))
-	var hint := inventory_help_text(inventory.documents.size())
-	_slots.draw_string_outline(font, Vector2(0, SLOT_SIZE.y + 20), hint, HORIZONTAL_ALIGNMENT_CENTER, _slots.size.x, 13, 4, Color.BLACK)
-	_slots.draw_string(font, Vector2(0, SLOT_SIZE.y + 20), hint, HORIZONTAL_ALIGNMENT_CENTER, _slots.size.x, 13, Color(1, 1, 1, 0.75))
-
-
-func inventory_help_text(document_count: int) -> String:
-	var hint := tr(inventory_hint_format) % document_count
-	if _paper:
-		hint += "  " + tr(GameMenus.MISSION_CONTROLS).strip_edges()
-	return hint
+	for i in texts.size():
+		names.append("—" if _slot_inventory.get_item(i) == &"" else tr(texts[i].substr(str(i + 1).length() + 1)))
+	_slots.show_items(names, _slot_inventory.selected)
 
 
 func _build_status_panel() -> void:
@@ -522,39 +499,6 @@ func _draw_status_card(c: Control) -> void:
 
 ## The paper-note levels' slots (2026-11-03): three luggage tags on strings, the chosen one
 ## lifted and ringed in red ink; its number in red, the item's colour and its name in ink.
-func _draw_slot_tags(inventory: PlayerInventory, texts: Array[String]) -> void:
-	for i in texts.size():
-		var chosen := i == inventory.selected
-		var r := Rect2(Vector2(i * (SLOT_SIZE.x + 8), -4.0 if chosen else 0.0), SLOT_SIZE)
-		var id := inventory.get_item(i)
-		var tag := PackedVector2Array([r.position + Vector2(16, 0), Vector2(r.end.x, r.position.y), r.end,
-			Vector2(r.position.x + 16, r.end.y), Vector2(r.position.x, r.end.y - 12), r.position + Vector2(0, 12)])
-		var shadow := PackedVector2Array()
-		for p in tag:
-			shadow.append(p + Vector2(2, 3))
-		_slots.draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
-		_slots.draw_colored_polygon(tag, PaperNote.PAPER if id != &"" else PaperNote.PAPER.darkened(0.08))
-		var outline := tag.duplicate()
-		outline.append(tag[0])
-		_slots.draw_polyline(outline, PaperNote.INK_RED if chosen else PaperNote.INK_SOFT, 2.0 if chosen else 1.0, true)
-		var hole := r.position + Vector2(10, r.size.y / 2.0)
-		_slots.draw_circle(hole, 5.0, Color(0.55, 0.48, 0.3))
-		_slots.draw_circle(hole, 3.2, Color(0.12, 0.1, 0.08))
-		_slots.draw_line(hole, hole + Vector2(-14, -16), Color(0.85, 0.82, 0.72), 1.5, true)
-		_slots.draw_string(PaperNote.FONT_BOLD, r.position + Vector2(22, 17), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, PaperNote.INK_RED)
-		if id != &"":
-			var info: Dictionary = ItemCatalog.ITEMS[id]
-			_slots.draw_rect(Rect2(r.position + Vector2(24, 24), Vector2(10, 10)), info.colour)
-			_slots.draw_rect(Rect2(r.position + Vector2(24, 24), Vector2(10, 10)), PaperNote.INK_SOFT, false, 1.0)
-		var label := tr(texts[i].substr(2))
-		var font_size := 17
-		while font_size > 11 and PaperNote.FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > SLOT_SIZE.x - 48:
-			font_size -= 1
-		_slots.draw_string(PaperNote.FONT, r.position + Vector2(40, 29), label, HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE.x - 44, font_size,
-			PaperNote.INK if id != &"" else PaperNote.INK_DONE)
-
-
-## The status panel (WAYS OUT, POWER, checkpoint) and the objective panel, for layout tests.
 func get_layout_controls() -> Dictionary:
 	return {"objectives": _panel, "status": _status_panel, "journal": _journal, "slots": _slots, "prompt": _prompt_box, "message": _message,
 		"mission_folded": _folded}

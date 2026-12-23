@@ -9,7 +9,6 @@ var _shopping_list: GroceryListPanel
 
 
 func _ready() -> void:
-	inventory_hint_format = "1–3 Chọn ô đồ  ·  F Ném chai hoặc sách  ·  J Nhật ký (%d)"
 	super()
 	# Messages wrap between the sound captions (left) and the list (right), at every HUD scale.
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -19,12 +18,6 @@ func _ready() -> void:
 	_message.offset_right = -305.0
 	_message.offset_top = -200.0
 	_message.offset_bottom = -115.0
-
-
-func _draw_slots() -> void:
-	# The pale floor otherwise shows through the empty slots and the F/J hint.
-	_slots.draw_rect(Rect2(Vector2.ZERO, _slots.size).grow(5), Color(MenuStyle.PANEL, .9))
-	super()
 
 
 func show_message(text: String, colour := Color.WHITE) -> void:

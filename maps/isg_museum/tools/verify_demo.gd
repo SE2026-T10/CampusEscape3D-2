@@ -65,7 +65,7 @@ func fresh(quiet := true) -> void:
 func clean_start() -> bool:
 	var manager := level.get_node("ObjectiveManager") as ObjectiveManager
 	var player := level.get_node("Player")
-	if not player.tool_slots.is_empty() or player.selected_tool != player.Tool.NONE:
+	if player.tool_slots != [0, 0] or player.selected_slot != 0 or player.selected_tool != player.Tool.NONE:
 		return false
 	if manager.completed_count() != 0 or manager.get_state(&"escape") != ObjectiveManager.State.ACTIVE:
 		return false
@@ -194,14 +194,14 @@ func _run() -> void:
 	await aim_at(level.get_node("Interactables/Rope"),Vector3(33.9,0,20.6))
 	await press_e()
 	var carrier = level.get_node("Player")
-	check(carrier.tool_slots == [2] and carrier.selected_tool == 2, "Rope first selects slot one")
+	check(carrier.tool_slots == [2, 0] and carrier.selected_tool == 2, "Rope first selects slot one")
 	var hud := level.get_node("ObjectiveHud")
 	var bar := level.get_node("CarryHud/ItemBar")
 	check(bar.slots[0].text == "Dây thoát hiểm" and bar.slots[1].text == "—" and hud.get_message_text().contains("Ô 1"),
 		"Rope-first HUD and pickup notice agree on the first slot")
 	await press_e(&"item_slot_2")
-	check(carrier.selected_tool == carrier.Tool.ROPE and hud.get_message_text() == "Ô trống",
-		"Selecting an empty slot leaves the current item selected")
+	check(carrier.selected_slot == 1 and carrier.selected_tool == carrier.Tool.NONE,
+		"Selecting an empty slot moves the highlight")
 	check(manager.is_completed(&"take_rope") and not manager.is_completed(&"take_key")
 		and not level.get_node("NavigationRegion3D/Doors/GalleryB").is_open
 		and not level.get_node("NavigationRegion3D/Doors").has_node("RestorationShortcut"),
@@ -209,6 +209,7 @@ func _run() -> void:
 	await aim_at(level.get_node("Interactables/Key"), POSITIONS[0])
 	await press_e()
 	var door := level.get_node("NavigationRegion3D/Doors/GalleryB")
+	await press_e(&"item_slot_1")
 	await aim_at(door, Vector3(25.5,4.5,10))
 	carrier.camera.look_at(door.global_position + Vector3.UP * 1.4)
 	await frames(3)
@@ -220,14 +221,14 @@ func _run() -> void:
 	check(carrier.tool_slots == [2, 1] and carrier.selected_tool == 1, "Second slot selects key after rope")
 	check(hud.get_prompt_text() == "[F] Mở khóa", "Selecting the key offers F")
 	await press_e(&"use_item")
-	check(door.is_open and bar.slots[1].text == "Đã mở khóa" and carrier.selected_tool == carrier.Tool.NONE,
-		"Using the second-slot key opens B and marks only that slot as used")
+	check(door.is_open and bar.slots[1].text == "—" and carrier.selected_tool == carrier.Tool.NONE,
+		"Using the second-slot key opens B and clears only that slot")
 	await aim_at(level.get_node("Interactables/EscapeWindow"), Vector3(34.1,4.5,27))
 	check(hud.get_prompt_text() == "[1] Chọn dây", "Escape window prompts for first-slot rope")
 	await press_e(&"item_slot_1")
 	check(carrier.selected_tool == 2, "First slot reselects rope")
 	await press_e(&"use_item")
-	check(carrier.escape_window.rope_attached and bar.slots[0].text == "Đã buộc dây" and not manager.is_finished(),
+	check(carrier.escape_window.rope_attached and bar.slots[0].text == "—" and not manager.is_finished(),
 		"F attaches the first-slot rope without escaping")
 	await fresh()
 	manager = level.get_node("ObjectiveManager") as ObjectiveManager
@@ -337,7 +338,7 @@ func _run() -> void:
 	var director := level.get_node("StealthDirector") as StealthDirector
 	var guard := level.get_node("Guard_G1") as Guard
 	await aim_at(exit, Vector3(34.1, 4.5, 27))
-	await press_e(&"item_slot_2")
+	level.get_node("Player").select_tool(2)
 	await press_e(&"use_item")
 	check(exit.rope_attached, "Rope attached before guard checks")
 	for status in [StealthDirector.Status.SPOTTED, StealthDirector.Status.CHASE, StealthDirector.Status.CAUGHT]:

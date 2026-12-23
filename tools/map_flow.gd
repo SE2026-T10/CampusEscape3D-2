@@ -281,11 +281,7 @@ func _check_controls(level: Node, id: StringName) -> void:
 	elif id == LevelCatalog.EXPANDED:
 		_check(content.contains("K Nhiệm vụ") and content.contains("F Dùng"), "Library: K and F have distinct roles.")
 	elif id == LevelCatalog.INTELLIGENCE:
-		var hud := level.get_node("ObjectiveHud") as ObjectiveHud
-		var inventory_hint := hud.inventory_help_text(2)
-		_check(content.contains("M Bản đồ") and content.contains("F Ném chai")
-				and inventory_hint.contains("F Ném chai") and inventory_hint.contains("Nhật ký (2)")
-				and not inventory_hint.contains("F Dùng"), "K17: HUD and menu agree on F and the HUD formats its document count.")
+		_check(content.contains("M Bản đồ") and content.contains("F Ném chai"), "K17: item controls.")
 	elif id == LevelCatalog.GROCERY:
 		_check(content.contains("F Dùng") and not content.contains("K Nhiệm vụ"), "Grocery: item controls.")
 	tab.pressed = false

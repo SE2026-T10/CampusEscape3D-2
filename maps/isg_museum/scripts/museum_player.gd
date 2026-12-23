@@ -12,24 +12,26 @@ var keypad_active := false
 var modal_active := false
 
 enum Tool { NONE, KEY, ROPE }
-var selected_tool := Tool.NONE
-var tool_slots: Array[Tool] = []
+var tool_slots: Array[Tool] = [Tool.NONE, Tool.NONE]
+var selected_slot := 0
+var selected_tool: Tool:
+	get: return tool_slots[selected_slot]
 
 
 func sync_tool(id: StringName, state: ObjectiveManager.State) -> void:
 	var tool := Tool.KEY if id == &"take_key" else (Tool.ROPE if id == &"take_rope" else Tool.NONE)
 	if tool == Tool.NONE:
 		return
+	var index := tool_slots.find(tool)
 	if state == ObjectiveManager.State.COMPLETED:
-		if tool in tool_slots:
+		if index >= 0 or tool_used(tool):
 			return
-		tool_slots.append(tool)
-		if tool_slots.size() == 1:
-			selected_tool = tool
-	elif tool in tool_slots:
-		tool_slots.erase(tool)
-		if selected_tool == tool:
-			selected_tool = Tool.NONE
+		index = tool_slots.find(Tool.NONE)
+		if index < 0:
+			return
+		tool_slots[index] = tool
+	elif index >= 0:
+		tool_slots[index] = Tool.NONE
 	else:
 		return
 	tools_changed.emit()
@@ -40,11 +42,9 @@ func slot_number(tool: Tool) -> int:
 
 
 func select_slot(number: int) -> void:
-	if number < 1 or number > tool_slots.size():
-		_notice("Ô trống")
-		return
-	select_tool(tool_slots[number - 1])
-
+	if number >= 1 and number <= tool_slots.size() and selected_slot != number - 1:
+		selected_slot = number - 1
+		tools_changed.emit()
 
 
 @onready var gallery_door = get_node("../NavigationRegion3D/Doors/GalleryB")
@@ -65,13 +65,7 @@ func _notice(text: String) -> void:
 
 
 func select_tool(tool: Tool) -> void:
-	if not has_tool(tool):
-		_notice("Chưa có chìa khóa" if tool == Tool.KEY else "Chưa có dây")
-	elif tool_used(tool):
-		_notice("Phòng B đã mở khóa" if tool == Tool.KEY else "Dây đã buộc")
-	elif selected_tool != tool:
-		selected_tool = tool
-		tools_changed.emit()
+	select_slot(slot_number(tool))
 
 
 func use_tool() -> bool:
@@ -81,7 +75,7 @@ func use_tool() -> bool:
 		_notice("Q đặt tranh xuống hoặc E giao tranh trước")
 		return false
 	if not has_tool(selected_tool):
-		_notice("Chưa chọn vật phẩm")
+		_notice("Ô trống")
 		return false
 	var target = $Interactor.find_target()
 	var expected = gallery_door if selected_tool == Tool.KEY else escape_window
@@ -95,7 +89,7 @@ func use_tool() -> bool:
 		if not escape_window.attach_rope(self):
 			return false
 		_notice("Đã buộc dây")
-	selected_tool = Tool.NONE
+	tool_slots[selected_slot] = Tool.NONE
 	tools_changed.emit()
 	return true
 

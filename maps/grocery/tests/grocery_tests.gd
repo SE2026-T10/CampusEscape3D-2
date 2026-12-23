@@ -136,8 +136,6 @@ func _check_safe() -> void:
 	await _load(1)
 	var hud := _level.get_node("ObjectiveHud") as GroceryObjectiveHud
 	var inventory := _player.inventory
-	_expect(hud.inventory_help_text(2).contains("F Ném chai hoặc sách") and hud.inventory_help_text(2).contains("Nhật ký (2)"),
-		"The item controls name both distractions and the current document count.")
 	_use_item()
 	_expect(hud._message.text == "Ô 1 đang trống.", "F on an empty slot must identify the selected slot in Vietnamese.")
 	inventory.add(ItemCatalog.STAFF_CARD)

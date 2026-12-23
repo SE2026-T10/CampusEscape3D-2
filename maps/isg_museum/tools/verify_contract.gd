@@ -337,6 +337,29 @@ func _run() -> void:
 	contract.scan_ticket()
 	get_first_node_in_group("museum_service_ui").saved_map = true
 	for count in range(1, 4):
+		var key := level.get_node("Interactables/Key") as Node3D
+		var rope := level.get_node("Interactables/Rope") as Node3D
+		var door := player.gallery_door as Node3D
+		check(not door.unlocked and not door.is_open and not exit_for_level().rope_attached,
+			"Each attempt starts with Gallery B locked and the rope detached")
+		var storage = level.get_node("NavigationRegion3D/Doors/Storage")
+		player.position = Vector3(25.5, 0, 21)
+		storage.submit_code(storage.current_code(), player)
+		for tool_pickup in ([key, rope] if count % 2 == 1 else [rope, key]):
+			var feet := Vector3(34, 0, 10.2) if tool_pickup == key else Vector3(33.9, 0, 20.6)
+			await aim(tool_pickup, feet)
+			await press_e()
+		check(player.slot_number(player.Tool.KEY) == (1 if count % 2 == 1 else 2)
+			and player.slot_number(player.Tool.ROPE) == (2 if count % 2 == 1 else 1),
+			"Both physical pickups are available in pickup order")
+		await aim(door, Vector3(25.5, 4.5, 10))
+		player.camera.look_at(door.global_position + Vector3.UP * 1.4)
+		await frames(3)
+		player.select_tool(player.Tool.KEY)
+		check(player.use_tool() and door.unlocked, "Key unlocks Gallery B on this attempt")
+		await aim(exit_for_level(), Vector3(34.1, 4.5, 27))
+		player.select_tool(player.Tool.ROPE)
+		check(player.use_tool() and exit_for_level().rope_attached, "Rope attaches on this attempt")
 		var director := level.get_node("StealthDirector") as StealthDirector
 		var before: float = GameFlow.find(level).play_time
 		director._catch(level.get_node("Guard_G1"))
@@ -352,7 +375,7 @@ func _run() -> void:
 		level = current_scene
 		isolate()
 		check(contract.accepted and contract.contract_info.number == 4 and contract.ticket_number == ticket
-			and player.tool_slots.is_empty() and player.selected_tool == player.Tool.NONE
+			and player.tool_slots == [0, 0] and player.selected_slot == 0 and player.selected_tool == player.Tool.NONE
 			and not contract.has_ticket and not contract.ticket_scanned and contract.collected_ids().is_empty()
 			and get_first_node_in_group("museum_service_ui").saved_map and contract.report().catches == count
 			and GameFlow.find(level).play_time >= before,
