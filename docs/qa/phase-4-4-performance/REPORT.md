@@ -53,3 +53,11 @@ Expanded Library đạt `rebuild_level.py --check`. Scene lưu và navmesh khớ
 ### Tuyến camera Expanded Library trên Windows
 
 Một lượt render 38 giây sau 5 giây làm nóng, 1280 × 720, 7 bảo vệ. FPS trung bình 142,9. Thời gian khung hình p95 12,40 ms và p99 16,61 ms. Test headless vẫn chạy cùng thời điểm. Kết quả dùng để tham khảo, còn thiếu đo toàn tuyến bốn map Windows và năm map Web. Runner tích hợp chính vẫn chưa in kết quả cuối tại thời điểm cập nhật.
+
+## Tuyến ISG Museum và kết quả tích hợp cuối
+
+ISG Museum trên Windows, 1280 × 720, VSync tắt, 9 bảo vệ, 180 giây đo sau 3 giây làm nóng. Tuyến benchmark được xác nhận hợp lệ, có giao tranh lớn T2 và ghi nhận truy đuổi. Thu được 26.599 khung hình, trung bình 147,77 FPS, p50 6,30 ms, p95 11,90 ms và p99 16,77 ms. Bộ test headless chạy đồng thời nên số liệu là tham khảo.
+
+Runner chính kết thúc với mã 0 và in `All tests passed`. Rà log cuối không thấy dòng ERROR hoặc SCRIPT ERROR. Map Flow vẫn ghi cảnh báo 28 ObjectDB khi thoát, vì vậy chưa đủ điều kiện xác nhận toàn bộ runner CI có log sạch.
+
+Còn thiếu benchmark toàn tuyến của K17, Museum Heist và Morning Grocery trên Windows, cùng cả năm map trên Web.
