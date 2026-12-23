@@ -9,11 +9,11 @@ const WIDTH := 300.0
 const PAD := 16.0
 const PAPER := Color(0.985, 0.97, 0.925)
 const INK := Color(0.16, 0.18, 0.2)
-const SOFT := Color(0.43, 0.45, 0.46)
-const LINE := Color(0.16, 0.18, 0.2, 0.22)
-const GREEN := Color(0.12, 0.45, 0.29)
-const RED := Color(0.78, 0.17, 0.14)
-const AMBER := Color(0.86, 0.58, 0.08)
+const SOFT := Color("414d50")
+const LINE := Color(0.16, 0.18, 0.2, 0.36)
+const GREEN := Color("145534")
+const RED := Color("9e2421")
+const AMBER := Color("824a08")
 const HEADER := 34.0
 const FOOTER := 30.0
 
@@ -72,7 +72,7 @@ func _layout(paint: bool) -> float:
 	var y := HEADER + 12.0
 	y = _paragraph(font, y, _data.title, 20, INK, inner, paint)
 	if _data.hint != "":
-		y = _paragraph(font, y + 2.0, _data.hint, 13, SOFT, inner, paint)
+		y = _paragraph(font, y + 2.0, _data.hint, 14, SOFT, inner, paint)
 	if not _data.targets.is_empty():
 		y += 10.0
 		if paint:
@@ -92,7 +92,7 @@ func _layout(paint: bool) -> float:
 		_dashes(y)
 		var colour: Color = RED if _data.watched else GREEN
 		draw_circle(Vector2(PAD + 6, y + 16), 5.0, colour)
-		_write(font, Vector2(PAD + 18, y + 21), _data.watch_text, 13, colour)
+		_write(font, Vector2(PAD + 18, y + 21), _data.watch_text, 14, colour)
 	return y + FOOTER
 
 
@@ -115,7 +115,7 @@ func _target(font: Font, y: float, t: Dictionary, inner: float) -> void:
 	elif t.safe:
 		var tag := Rect2(WIDTH - PAD - 40, y + 3, 40, 17)
 		draw_rect(tag, AMBER)
-		draw_string(font, tag.position + Vector2(0, 13), "KÉT", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 11, Color.WHITE)
+		draw_string(font, tag.position + Vector2(0, 13), "KÉT", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 12, Color.WHITE)
 
 
 ## The safe's steps in a row of chips, filled once done.

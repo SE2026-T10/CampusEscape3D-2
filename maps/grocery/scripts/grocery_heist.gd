@@ -323,9 +323,6 @@ func get_status_lines() -> Array[String]:
 
 func get_result_lines() -> Array[String]:
 	var lines: Array[String] = []
-	if not items.is_empty():
-		var names: Array[String] = []
-		for entry in items:
-			names.append(entry.name)
-		lines.append("Đã lấy · %s" % ", ".join(names.map(func(item): return tr(item))))
+	for entry in items:
+		lines.append("✓  " + tr(entry.name))
 	return lines
