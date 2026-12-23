@@ -1,0 +1,24 @@
+﻿{
+    "pckBytesEach":  224180548,
+    "baseline":  "b91afb8",
+    "layoutsPerCase":  24,
+    "mapFlow":  {
+                    "loads":  48,
+                    "ciPassed":  false,
+                    "exitWarningObjects":  27,
+                    "checks":  282
+                },
+    "webPointerLockAfterRetry":  5,
+    "packScenes":  {
+                       "windows":  9,
+                       "web":  9
+                   },
+    "releaseReady":  false,
+    "menuLayouts":  96,
+    "resultCases":  19,
+    "verifiedStabilityCycles":  0,
+    "integration":  "passed",
+    "verifiedReleaseWins":  0,
+    "hudChecks":  1964,
+    "performance":  "pending"
+}
