@@ -53,7 +53,7 @@ func _ready() -> void:
 		add_child(p)
 		_sfx.append(p)
 	_ui = _player("UI", -4.0, Node.PROCESS_MODE_ALWAYS)
-	_ambience = _player("Ambience", -14.0, Node.PROCESS_MODE_ALWAYS)
+	_ambience = _player("Ambience", -80.0 if get_node("/root/SceneTransition").busy else -14.0, Node.PROCESS_MODE_ALWAYS)
 	_ambience.stream = SoundBank.pick("amb_room_tone")
 	_tension = _player("Music", -80.0, Node.PROCESS_MODE_PAUSABLE)
 	_tension.stream = SoundBank.pick("music_tension")
@@ -94,7 +94,10 @@ func _connect() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	var paused := get_tree().paused
-	_ambience.volume_db = move_toward(_ambience.volume_db, -22.0 if paused else -14.0, 30.0 * delta)
+	var transition_active: bool = get_node("/root/SceneTransition").busy
+	var ambience_target := -80.0 if transition_active else (-22.0 if paused else -14.0)
+	_ambience.volume_db = move_toward(_ambience.volume_db, ambience_target,
+		440.0 * delta if transition_active else 30.0 * delta)
 	if paused:
 		return
 	var target_tension := 0.0

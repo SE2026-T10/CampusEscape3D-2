@@ -96,6 +96,7 @@ func _remove_runtime_guards_for_editing() -> int:
 
 
 func _ready() -> void:
+	add_to_group("reloads_after_capture")
 	$ObjectiveManager.objective_changed.connect($Player.sync_tool)
 	preload("res://maps/isg_museum/scripts/museum_displays.gd").new().install(self)
 	$NavigationRegion3D/Doors/Storage.rejected.connect(_on_guard_notice)
@@ -158,7 +159,7 @@ func _reload_after_catch() -> void:
 	tree.scene_changed.connect(func():
 		if tree.has_meta(RECOVERY):
 			tree.remove_meta(RECOVERY), CONNECT_ONE_SHOT)
-	flow.restart()
+	flow.restart(true)
 
 
 func _restore_recovery() -> void:

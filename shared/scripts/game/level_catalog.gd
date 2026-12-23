@@ -56,7 +56,7 @@ static func test_scene_of(id: StringName) -> String:
 ## The id of the map whose scene is `path`, or &"" if it is not in the catalog.
 static func id_of_scene(path: String) -> StringName:
 	for level in LEVELS:
-		if level.scene == path:
+		if level.scene == path or (not path.is_empty() and level.get("test_scene", "") == path):
 			return level.id
 	return &""
 

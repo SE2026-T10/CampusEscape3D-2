@@ -180,8 +180,11 @@ func _menus() -> GameMenus:
 
 
 func _wait_for_level(previous_id := 0) -> Node:
-	for i in 600:
+	var deadline := Time.get_ticks_msec() + 120000
+	while Time.get_ticks_msec() < deadline:
 		await process_frame
+		if root.get_node("SceneTransition").busy:
+			continue
 		var scene := current_scene
 		if scene and scene.get_instance_id() != previous_id and scene.has_node("GameFlow"):
 			# Wait for navigation and the guards to start.

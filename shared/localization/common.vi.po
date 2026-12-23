@@ -2047,3 +2047,75 @@ msgstr "Chỉnh chế độ màn hình và chất lượng hình ảnh."
 
 msgid "Adjust volume and sound captions."
 msgstr "Chỉnh âm lượng và bật hoặc tắt phụ đề âm thanh."
+
+msgid "Click to begin"
+msgstr "Nhấp để bắt đầu"
+
+msgid "Retry loading"
+msgstr "Thử lại"
+
+msgid "Mission ready"
+msgstr "Sẵn sàng"
+
+msgid "Could not load the scene."
+msgstr "Không thể tải nhiệm vụ."
+
+msgid "Loading mission"
+msgstr "Đang tải nhiệm vụ…"
+
+msgid "Preparing mission"
+msgstr "Đang chuẩn bị nhiệm vụ…"
+
+msgid "Restarting mission"
+msgstr "Đang bắt đầu lại nhiệm vụ…"
+
+msgid "Restoring checkpoint"
+msgstr "Đang hồi sinh…"
+
+msgid "Returning to menu"
+msgstr "Đang về menu…"
+
+msgid "Review clues in your journal."
+msgstr "Kiểm tra manh mối trong nhật ký."
+
+msgid "The library has several exits."
+msgstr "Thư viện có nhiều đường thoát."
+
+msgid "Thrown objects can distract guards."
+msgstr "Ném vật phẩm để đánh lạc hướng bảo vệ."
+
+msgid "Watch where the guards are facing."
+msgstr "Quan sát hướng quay của lính gác."
+
+msgid "Disguises can help you reach restricted areas."
+msgstr "Đồng phục có thể giúp bạn vào khu vực hạn chế."
+
+msgid "Plan your escape before taking the documents."
+msgstr "Chuẩn bị đường rút trước khi lấy tài liệu."
+
+msgid "Meet your teammate outside the main entrance."
+msgstr "Gặp đồng đội trước cửa chính để nhận hợp đồng."
+
+msgid "Crouch behind low walls to stay out of sight."
+msgstr "Cúi sau tường thấp để tránh tầm nhìn của bảo vệ."
+
+msgid "Press J to review the plan."
+msgstr "Nhấn J để xem kế hoạch hành động."
+
+msgid "Watch patrols before entering restricted areas."
+msgstr "Quan sát tuần tra trước khi vào khu vực hạn chế."
+
+msgid "Large exhibits can provide cover."
+msgstr "Tận dụng vật trưng bày lớn để che tầm nhìn."
+
+msgid "Remember the route back to the entrance."
+msgstr "Ghi nhớ đường quay lại cửa chính."
+
+msgid "Shelves can block the staff's view."
+msgstr "Kệ hàng có thể che tầm nhìn của nhân viên."
+
+msgid "Watch out for staff and security cameras."
+msgstr "Chú ý nhân viên và camera giám sát."
+
+msgid "Check the shopping list before leaving."
+msgstr "Kiểm tra danh sách hàng hóa trước khi rời đi."

@@ -28,7 +28,10 @@ var scene_requests: Array[String] = []
 
 
 func _init() -> void:
-	change_scene = func(path: String): get_tree().change_scene_to_file.call_deferred(path)
+	change_scene = func(path: String):
+		var transition = get_node("/root/SceneTransition")
+		if not transition.request(path, transition.Mode.START_MISSION):
+			scene_requests.clear()
 	quit_game = func(): get_tree().quit()
 
 
@@ -164,6 +167,9 @@ func _show_home() -> void:
 
 
 func open_missions() -> void:
+	var previous: StringName = get_node("/root/SceneTransition").last_mission
+	if level_buttons.has(previous):
+		_selected = previous
 	_home.hide()
 	_missions.show()
 	_select_mission(_selected)
@@ -198,6 +204,8 @@ func _preview(id: StringName) -> Texture2D:
 
 
 func _input(event: InputEvent) -> void:
+	if not scene_requests.is_empty():
+		return
 	if _missions and _missions.visible and event.is_action_pressed("ui_accept") and not event.is_echo():
 		if level_buttons.values().has(get_viewport().gui_get_focus_owner()):
 			start_level(_selected)

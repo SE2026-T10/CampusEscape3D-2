@@ -345,8 +345,11 @@ func _check(ok: bool, what: String) -> void:
 ## Waits for the current scene to become a new instance (a level with GameFlow,
 ## or the menu), then lets it settle.
 func _wait_for_scene(previous_id: int, level: bool) -> Node:
-	for i in 600:
+	var deadline := Time.get_ticks_msec() + 120000
+	while Time.get_ticks_msec() < deadline:
 		await process_frame
+		if root.get_node("SceneTransition").busy:
+			continue
 		var scene := current_scene
 		if scene and scene.get_instance_id() != previous_id and (scene.has_node("GameFlow") if level else scene is MainMenu):
 			for k in 30:
