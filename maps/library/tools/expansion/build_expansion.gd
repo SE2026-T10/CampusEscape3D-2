@@ -69,6 +69,7 @@ var _shapes := {}
 var _bodies := 0
 var _pump: Node3D
 var _tiles := 0
+var _visual_box_holders: Array[Node3D] = []
 
 
 func _init() -> void:
@@ -275,11 +276,16 @@ func _build() -> void:
 
 	_assign_layers(_root)
 	_batch_static_meshes()
-	# The decor's holders are empty once their boxes are batched.
-	for holder in _root.get_node("Dressing/Decor").get_children():
-		if holder.name != "Batched" and holder.get_child_count() == 0:
-			holder.get_parent().remove_child(holder)
-			holder.free()
+	# Batching has copied each tile's world transform. Drop only the now-empty
+	# visual wrappers, never general-purpose markers, bodies or model roots.
+	for holder in _visual_box_holders:
+		if holder.get_child_count() != 0:
+			continue
+		# Clearance checks use the part centres in these three assemblies.
+		if holder.get_parent().name in [&"S2Stair", &"StormDrain", &"FrontDoors"]:
+			continue
+		holder.free()
+	_visual_box_holders.clear()
 	var packed := PackedScene.new()
 	var err := packed.pack(_root)
 	if err != OK:
@@ -351,6 +357,7 @@ func _add_tiles(parent: Node3D, size: Vector3, look: String, name_prefix := "Mes
 ## `layers` > 0 fixes the render layers (else _assign_layers picks them by height).
 func _add_visual_box(parent: Node, node_name: String, centre: Vector3, size: Vector3, look: String, layers := 0) -> void:
 	var holder := Node3D.new()
+	_visual_box_holders.append(holder)
 	holder.name = node_name
 	holder.position = centre
 	_add(parent, holder)
