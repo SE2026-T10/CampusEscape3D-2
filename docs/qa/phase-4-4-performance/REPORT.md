@@ -35,3 +35,21 @@ Godot 4.7.2 Compatibility, RTX 3050 Laptop, 1280 × 720, tắt VSync. Mỗi map 
 | grocery_morning | 182.9 | 9.62 |
 
 Chưa có benchmark Web trong trình duyệt hoặc kết quả toàn tuyến. Chưa xác nhận kết quả cuối của bộ test tích hợp chính và bước dựng lại Expanded Library.
+
+## Ảnh trong game và kiểm tra dựng lại
+
+Ba cặp ảnh render trực tiếp từ PCK Windows 2K và PCK Windows cuối, cùng camera, seed và độ phân giải 1280 × 720. Camera kiểm thử đứng yên và dùng đèn sẵn có của scene.
+
+| Góc Museum Heist | Trước | Sau |
+|---|---|---|
+| Bàn và chậu cây | [2K](images/game-before-desk.png) | [1K](images/game-after-desk.png) |
+| Cạnh kệ trưng bày | [2K](images/game-before-shelf.png) | [1K](images/game-after-shelf.png) |
+| Đèn trần | [2K](images/game-before-lamp.png) | [1K](images/game-after-lamp.png) |
+
+Ảnh bàn và chậu cho thấy màu và các chi tiết lớn tương đương. Góc kệ chỉ thấy mặt bên. Hộp điện và các góc nhìn khi di chuyển chưa có ảnh đối chiếu.
+
+Expanded Library đạt `rebuild_level.py --check`. Scene lưu và navmesh khớp kết quả dựng từ nguồn.
+
+### Tuyến camera Expanded Library trên Windows
+
+Một lượt render 38 giây sau 5 giây làm nóng, 1280 × 720, 7 bảo vệ. FPS trung bình 142,9. Thời gian khung hình p95 12,40 ms và p99 16,61 ms. Test headless vẫn chạy cùng thời điểm. Kết quả dùng để tham khảo, còn thiếu đo toàn tuyến bốn map Windows và năm map Web. Runner tích hợp chính vẫn chưa in kết quả cuối tại thời điểm cập nhật.
