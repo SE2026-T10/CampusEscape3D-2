@@ -131,12 +131,20 @@ func restart_real() -> bool:
 		ui.restart_button.pressed.emit()
 	elif not level.get_node("GameFlow").restart():
 		return false
-	for i in 80:
+	if await wait_for_transition(old_id):
+		level = current_scene as Node3D
+		isolate()
+		await frames(20)
+		return true
+	return false
+
+
+func wait_for_transition(old_id: int) -> bool:
+	var deadline := Time.get_ticks_msec() + 120000
+	var transition = root.get_node("SceneTransition")
+	while Time.get_ticks_msec() < deadline:
 		await process_frame
-		if current_scene != null and current_scene.get_instance_id() != old_id:
-			level = current_scene as Node3D
-			isolate()
-			await frames(20)
+		if not transition.busy and current_scene != null and current_scene.get_instance_id() != old_id:
 			return true
 	return false
 
@@ -371,7 +379,11 @@ func _run() -> void:
 			"Catch shows shared countdown and increments once")
 		var old_level := level.get_instance_id()
 		await frames(180)
-		check(current_scene.get_instance_id() != old_level, "Countdown reloads the museum")
+		if not await wait_for_transition(old_level):
+			check(false, "Countdown reloads the museum")
+			quit(1)
+			return
+		check(true, "Countdown reloads the museum")
 		level = current_scene
 		isolate()
 		check(contract.accepted and contract.contract_info.number == 4 and contract.ticket_number == ticket
@@ -383,11 +395,9 @@ func _run() -> void:
 	objectives.complete(&"take_rope")
 	check(await escape(GameStateMachine.State.FAILED), "Second incomplete attempt ends in failure")
 	ui = get_first_node_in_group("museum_contract_ui")
+	var old_level_id := level.get_instance_id()
 	ui._buttons.get_child(1).pressed.emit()
-	for tick in 120:
-		await process_frame
-		if current_scene and current_scene != level:
-			break
+	await wait_for_transition(old_level_id)
 	# Allow the menu's focus/scroll callbacks to settle before unloading the scene.
 	for tick in 5:
 		await process_frame
