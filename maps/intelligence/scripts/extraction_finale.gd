@@ -62,7 +62,7 @@ func _ready() -> void:
 	add_child(_flash)
 	_sound = AudioStreamPlayer3D.new()
 	_sound.stream = preload("res://maps/intelligence/assets/audio/sabotage_blast.wav")
-	_sound.bus = &"Master"
+	_sound.bus = &"SFX"
 	_sound.position = C.SMOKE
 	_sound.max_distance = 90
 	_sound.unit_size = 12

@@ -97,6 +97,7 @@ func _ready() -> void:
 		add_to_group("k17_projection_post")
 		hearing.noise_reported.connect(_bottle_heard)
 	_terminal_audio=AudioStreamPlayer3D.new()
+	_terminal_audio.bus = &"SFX"
 	_terminal_audio.stream=SoundBank.pick("reader_beep")
 	_terminal_audio.volume_db=-18
 	_terminal_audio.max_distance=30
