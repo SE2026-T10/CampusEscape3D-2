@@ -8,6 +8,10 @@ extends Control
 
 signal closed
 
+const FIELD_WIDTH := 228
+const ROW_GAP := 12
+const PERCENT_WIDTH := 54
+
 var scale_button: OptionButton
 var volume_slider: HSlider
 var volume_label: Label
@@ -48,8 +52,16 @@ func _ready() -> void:
 	box.custom_minimum_size.x = 540
 	tabs = TabContainer.new()
 	tabs.tabs_visible = false
-	tabs.custom_minimum_size.y = 190
+	tabs.custom_minimum_size.y = 200
+	var content := StyleBoxFlat.new()
+	content.bg_color = Color("#101a25")
+	content.set_corner_radius_all(8)
+	content.set_content_margin_all(16)
+	content.content_margin_left = 22
+	content.content_margin_right = 22
+	tabs.add_theme_stylebox_override("panel", content)
 	var tab_bar := HBoxContainer.new()
+	tab_bar.add_theme_constant_override("separation", 8)
 	box.add_child(tab_bar)
 	box.add_child(tabs)
 	var controls := _tab("Controls")
@@ -94,6 +106,7 @@ func _ready() -> void:
 	status.hide()
 	box.add_child(status)
 	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 8)
 	box.add_child(footer)
 	var reset := MenuStyle.button(tr("Restore defaults"))
 	reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -172,20 +185,42 @@ func _tab(title: String) -> VBoxContainer:
 	tabs.add_child(scroll)
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows.add_theme_constant_override("separation", 12)
+	rows.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rows.alignment = BoxContainer.ALIGNMENT_CENTER
+	rows.add_theme_constant_override("separation", ROW_GAP)
 	scroll.add_child(rows)
 	return rows
 
 
 func _row(parent: VBoxContainer, title: String, widget: Control) -> HBoxContainer:
 	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = 32
+	row.add_theme_constant_override("separation", ROW_GAP)
 	parent.add_child(row)
 	var label := _row_label(title)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
+	if widget is OptionButton:
+		_style_option(widget)
 	row.add_child(widget)
 	return row
+
+
+func _style_option(button: OptionButton) -> void:
+	button.custom_minimum_size = Vector2(FIELD_WIDTH, 38)
+	button.add_theme_constant_override("arrow_margin", 12)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var background := StyleBoxFlat.new()
+		background.set_corner_radius_all(6)
+		background.content_margin_left = 14
+		background.content_margin_right = 14
+		background.bg_color = Color("#263444") if state == "normal" else Color("#34465a")
+		if state == "focus":
+			background.draw_center = false
+			background.border_color = MenuStyle.ACCENT
+			background.set_border_width_all(2)
+		button.add_theme_stylebox_override(state, background)
 
 
 func _options(parent: VBoxContainer, title: String, key: StringName, labels: Array, values: Array) -> OptionButton:
@@ -209,10 +244,11 @@ func _slider(parent: VBoxContainer, title: String, key: StringName, minimum: int
 	fill.content_margin_bottom = 3
 	slider.add_theme_stylebox_override("grabber_area", fill)
 	slider.add_theme_stylebox_override("grabber_area_highlight", fill)
-	slider.custom_minimum_size = Vector2(180, 28)
+	slider.custom_minimum_size = Vector2(FIELD_WIDTH - PERCENT_WIDTH - ROW_GAP, 28)
 	var row := _row(parent, title, slider)
 	var value_label := _row_label("")
-	value_label.custom_minimum_size.x = 52
+	value_label.custom_minimum_size.x = PERCENT_WIDTH
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(value_label)
 	if key == &"master_volume":
 		volume_label = value_label
@@ -350,5 +386,5 @@ func _confirm_display() -> void:
 
 func _row_label(text: String) -> Label:
 	var l := MenuStyle.label(text, 18)
-	l.modulate = Color(1, 1, 1, 0.85)
+	l.add_theme_constant_override("outline_size", 0)
 	return l
