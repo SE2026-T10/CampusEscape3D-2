@@ -67,6 +67,7 @@ func _build_alert() -> void:
 	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_banner.position = Vector2(10, 8)
 	_alert.add_child(_banner)
+	_banner.resized.connect(_layout_alert_meter, CONNECT_DEFERRED)
 	_meter = _bar(10)
 	_alert.add_child(_meter)
 	_alert.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -83,7 +84,13 @@ func _layout_alert() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var width := clampf(view.x - 800.0, 210.0, 348.0)
 	_banner.size = Vector2(width - 20, 0)
-	var bottom := _banner.position.y + _banner.get_combined_minimum_size().y
+	_layout_alert_meter()
+
+
+func _layout_alert_meter() -> void:
+	var view := get_viewport().get_visible_rect().size
+	var width := _banner.size.x + 20
+	var bottom := _banner.position.y + maxf(_banner.size.y, _banner.get_combined_minimum_size().y)
 	var track := minf(280.0, width - 24.0)
 	_meter.position = Vector2((width - track) * 0.5, bottom + 6)
 	_meter.size = Vector2(track, 10)

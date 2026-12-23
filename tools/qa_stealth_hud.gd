@@ -147,6 +147,7 @@ func _check_layout(hud: StealthHud, objectives: ObjectiveHud) -> void:
 			var alert := hud._alert.get_global_rect()
 			var card := hud._card.get_global_rect()
 			_check(alert.size.y < 110 and alert.encloses(hud._meter.get_global_rect()), "Compact alert and visible meter")
+			_check(not hud._banner.get_global_rect().intersects(hud._meter.get_global_rect()), "Alert text clears the meter")
 			_check(view.encloses(alert) and view.encloses(card), "Status fits %s at %s" % [size, factor])
 			for control in [objectives._panel, objectives._status_panel, objectives._slots]:
 				if control and control.is_visible_in_tree():
