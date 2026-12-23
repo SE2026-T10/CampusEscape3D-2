@@ -77,12 +77,6 @@ func _ready() -> void:
 	var home := _page_content(_home)
 	home.add_child(MenuStyle.title("CAMPUS ESCAPE 3D", 42, MenuStyle.ACCENT))
 	play_button = _button(home, tr("Chơi ngay"), open_missions)
-	for state in ["normal", "hover", "pressed"]:
-		var style := play_button.get_theme_stylebox(state).duplicate() as StyleBoxFlat
-		style.bg_color = MenuStyle.ACCENT.lightened(0.12) if state == "hover" else MenuStyle.ACCENT
-		play_button.add_theme_stylebox_override(state, style)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		play_button.add_theme_color_override(state, Color("#182331"))
 	guide_button = _button(home, tr("Hướng dẫn"), open_guide)
 	settings_button = _button(home, tr("Settings"), open_settings)
 	quit_button = _button(home, tr("Quit"), quit)
@@ -116,7 +110,11 @@ func _ready() -> void:
 	preview_box.add_child(aspect)
 	aspect.add_child(_preview_image)
 	get_viewport().size_changed.connect(func():
-		preview_box.custom_minimum_size.x = clampf(get_viewport_rect().size.x - 420.0, 310.0, 480.0))
+		var width := clampf(get_viewport_rect().size.x - 420.0, 310.0, 480.0)
+		preview_box.custom_minimum_size.x = width
+		aspect.custom_minimum_size = Vector2(width, width * 9.0 / 16.0))
+	aspect.custom_minimum_size = Vector2(preview_box.custom_minimum_size.x,
+		preview_box.custom_minimum_size.x * 9.0 / 16.0)
 	_preview_title = MenuStyle.title("", 24, MenuStyle.ACCENT)
 	preview_box.add_child(_preview_title)
 	_preview_description = MenuStyle.label("", 16)
