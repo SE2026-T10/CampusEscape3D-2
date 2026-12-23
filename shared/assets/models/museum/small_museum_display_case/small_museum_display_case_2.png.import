@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2nqvjj818i66"
-path.s3tc="res://.godot/imported/small_museum_display_case_2.png-bf9ee5ea82b3868c532a90b914a6db2d.s3tc.ctex"
+uid="uid://cmgir2qtcc2gu"
+path.s3tc="res://.godot/imported/small_museum_display_case_2.png-f5523daac677164ddec41c810404cf77.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://maps/museum/assets/models/exhibits/small_museum_display_case/small_museum_display_case_2.png"
-dest_files=["res://.godot/imported/small_museum_display_case_2.png-bf9ee5ea82b3868c532a90b914a6db2d.s3tc.ctex"]
+source_file="res://shared/assets/models/museum/small_museum_display_case/small_museum_display_case_2.png"
+dest_files=["res://.godot/imported/small_museum_display_case_2.png-f5523daac677164ddec41c810404cf77.s3tc.ctex"]
 
 [params]
 
@@ -30,7 +30,7 @@ compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=1
-roughness/src_normal="res://maps/museum/assets/models/exhibits/small_museum_display_case/small_museum_display_case_2.png"
+roughness/src_normal="res://shared/assets/models/museum/small_museum_display_case/small_museum_display_case_2.png"
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2

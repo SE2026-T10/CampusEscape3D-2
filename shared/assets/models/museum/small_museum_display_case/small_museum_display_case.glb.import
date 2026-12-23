@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://irclvlnk72hp"
-path="res://.godot/imported/small_museum_display_case.glb-0ca9b085c7b7b4712ad7c5ad9d77435c.scn"
+uid="uid://c807caps7g28y"
+path="res://.godot/imported/small_museum_display_case.glb-63f381edd61f03baf7a546696cc3eb02.scn"
 
 [deps]
 
-source_file="res://maps/museum/assets/models/exhibits/small_museum_display_case/small_museum_display_case.glb"
-dest_files=["res://.godot/imported/small_museum_display_case.glb-0ca9b085c7b7b4712ad7c5ad9d77435c.scn"]
+source_file="res://shared/assets/models/museum/small_museum_display_case/small_museum_display_case.glb"
+dest_files=["res://.godot/imported/small_museum_display_case.glb-63f381edd61f03baf7a546696cc3eb02.scn"]
 
 [params]
 

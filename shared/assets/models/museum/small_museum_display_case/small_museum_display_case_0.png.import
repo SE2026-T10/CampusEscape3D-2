@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu2uv28kqksic"
-path.s3tc="res://.godot/imported/small_museum_display_case_0.png-7001cb4d7973ea7b5b7925759ec82e69.s3tc.ctex"
+path.s3tc="res://.godot/imported/small_museum_display_case_0.png-ceef31275f98e37b4fd7b3082b69db59.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://maps/isg_museum/assets/models/exhibits/small_museum_display_case/small_museum_display_case_0.png"
-dest_files=["res://.godot/imported/small_museum_display_case_0.png-7001cb4d7973ea7b5b7925759ec82e69.s3tc.ctex"]
+source_file="res://shared/assets/models/museum/small_museum_display_case/small_museum_display_case_0.png"
+dest_files=["res://.godot/imported/small_museum_display_case_0.png-ceef31275f98e37b4fd7b3082b69db59.s3tc.ctex"]
 
 [params]
 

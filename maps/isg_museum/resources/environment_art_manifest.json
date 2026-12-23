@@ -458,10 +458,10 @@
 				}
 			}
 		},
-		"exhibits/small_museum_display_case/small_museum_display_case.glb": {
+		"res://shared/assets/models/museum/small_museum_display_case/small_museum_display_case.glb": {
 			"instances": 2,
 			"selected_triangles_total": 32,
-			"source_metadata": "res://maps/isg_museum/assets/models/exhibits/small_museum_display_case/source.json",
+			"source_metadata": "res://shared/assets/models/museum/small_museum_display_case/source.json",
 			"variants": {
 				"16:derived/display_case_base.scn": {
 					"instances": 2,
