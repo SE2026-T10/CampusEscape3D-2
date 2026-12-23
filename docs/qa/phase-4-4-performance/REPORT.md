@@ -1,4 +1,8 @@
-# Giai đoạn 4.4 — Thử giảm dung lượng texture
+# Giai đoạn 4.4 — Dung lượng và hiệu năng năm nhiệm vụ
+
+Kết quả cập nhật ngày 23/12/2026 nằm ở [bảng đo theo tuyến](#benchmark-theo-tuyến). Các phần trước bảng ghi lại từng đợt thử theo thứ tự thời gian.
+
+## Thử giảm dung lượng texture
 
 Đã giới hạn độ phân giải import ở 1024 cho bản đồ màu, normal và roughness hoặc ARM của bàn làm việc, đèn trần, hộp điện, kệ trưng bày và phần chậu cây trong Museum Heist. Giữ ảnh nguồn, mipmap và cấu hình kênh hiện có.
 
@@ -60,4 +64,38 @@ ISG Museum trên Windows, 1280 × 720, VSync tắt, 9 bảo vệ, 180 giây đo 
 
 Runner chính kết thúc với mã 0 và in `All tests passed`. Rà log cuối không thấy dòng ERROR hoặc SCRIPT ERROR. Map Flow vẫn ghi cảnh báo 28 ObjectDB khi thoát, vì vậy chưa đủ điều kiện xác nhận toàn bộ runner CI có log sạch.
 
-Còn thiếu benchmark toàn tuyến của K17, Museum Heist và Morning Grocery trên Windows, cùng cả năm map trên Web.
+## Benchmark theo tuyến
+
+Đo ở 1280 × 720. Mỗi dòng là một lượt hợp lệ. FPS là trung bình toàn lượt, p95 và p99 là thời gian khung hình tính bằng mili giây. Các lượt bị bắt, gián đoạn hoặc dùng lại bản ghi lỗi không được tính vào hai kết quả thắng Museum Heist và Morning Grocery.
+
+### Windows
+
+Godot 4.7.2, GL Compatibility, RTX 3050 Laptop, tắt VSync. Cả năm mẫu có p95 dưới 16,67 ms. Expanded Library và ISG có tác vụ headless chạy cùng lúc như đã ghi ở trên.
+
+| Nhiệm vụ | Tuyến đo | FPS TB | p95 | p99 |
+|---|---|---:|---:|---:|
+| Expanded Library | Camera, 7 bảo vệ | 142,92 | 12,395 | 16,613 |
+| K17 | Bảo trì, 137 điểm, thắng | 209,12 | 7,535 | 10,011 |
+| ISG Museum | 180 giây, giao T2, truy đuổi | 147,77 | 11,899 | 16,765 |
+| Museum Heist | 5 bảo vệ, lấy thẻ và thoát, thắng | 331,82 | 5,204 | 7,272 |
+| Morning Grocery | Lấy 3 món và ra cửa sau, thắng | 245,96 | 7,020 | 10,498 |
+
+Các log dưới `.local/phase-4-4-performance/` được giữ cục bộ.
+
+- `dash-18.log` ghi 22.639 khung hình khi chơi, lấy thẻ, vị trí năm bảo vệ, qua vùng thoát và kết thúc ở trạng thái 3 (WIN). Công cụ điều khiển di chuyển theo tuyến mới và gọi tương tác trực tiếp ở cửa, thẻ và chỗ nấp. Lượt này kiểm tra luồng nhiệm vụ, chưa kiểm tra thao tác ngắm bằng chuột và bấm E tại từng điểm.
+- `live-adaptive-grocery_morning.log` ghi 20.462 khung hình và WIN với seed 2, forced_vault=0, nhặt đồ bằng E. Dùng lại kết quả lượt thắng hợp lệ đã chạy trước Museum Heist.
+- `k17-maintenance.log` ghi 80.540 khung hình, không bị bắt, có 4 tiếp viện và cảnh báo 3 ObjectDB khi thoát.
+
+### Web
+
+Chrome WebGL chạy tuần tự từng tuyến camera theo navmesh. ISG mở cửa và bật các liên kết điều hướng để camera đi hết tuyến. Các lượt này đo tải dựng hình, chưa xác nhận chơi thắng trên Web. Khác biệt về tuyến và cách điều khiển giới hạn khả năng so sánh trực tiếp với Windows.
+
+| Nhiệm vụ | Mét | Khung hình | FPS TB | p95 | p99 |
+|---|---:|---:|---:|---:|---:|
+| Expanded Library | 172,80 | 2.470 | 49,61 | 31,055 | 43,850 |
+| K17 | 234,77 | 2.127 | 30,91 | 48,865 | 79,505 |
+| ISG Museum | 149,68 | 1.088 | 13,68 | 83,880 | 135,780 |
+| Museum Heist | 131,48 | 2.668 | 51,06 | 21,635 | 28,085 |
+| Morning Grocery | 114,53 | 1.579 | 50,81 | 28,690 | 34,560 |
+
+Nguồn đo là `web-course-results.log` và `web-course-final-results.log`. Ba trong năm tuyến đạt p95 ≤ 33,33 ms. Ưu tiên tối ưu ISG Museum, sau đó là K17. K17 vượt 30 FPS trung bình nhưng vẫn có nhiều khung hình chậm. Cần đo lặp ba lượt cùng điều kiện trước khi kết luận hiệu năng ổn định.
