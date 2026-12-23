@@ -41,6 +41,8 @@ var _home: ScrollContainer
 var _missions: ScrollContainer
 var _guide_page: ScrollContainer
 var _preview_image: TextureRect
+var _preview_box: VBoxContainer
+var _preview_heading: HBoxContainer
 var _preview_title: Label
 var _preview_description: Label
 var _background_index := 0
@@ -97,6 +99,7 @@ func _ready() -> void:
 	list.add_theme_constant_override("separation", 8)
 	columns.add_child(list)
 	var preview_box := VBoxContainer.new()
+	_preview_box = preview_box
 	preview_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(preview_box)
 	_preview_image = TextureRect.new()
@@ -109,16 +112,25 @@ func _ready() -> void:
 	preview_box.custom_minimum_size.x = clampf(get_viewport_rect().size.x - 420.0, 310.0, 480.0)
 	preview_box.add_child(aspect)
 	aspect.add_child(_preview_image)
-	_build_rating()
 	get_viewport().size_changed.connect(func():
 		var width := clampf(get_viewport_rect().size.x - 420.0, 310.0, 480.0)
 		preview_box.custom_minimum_size.x = width
 		aspect.custom_minimum_size = Vector2(width, width * 9.0 / 16.0))
 	aspect.custom_minimum_size = Vector2(preview_box.custom_minimum_size.x,
 		preview_box.custom_minimum_size.x * 9.0 / 16.0)
-	_preview_title = MenuStyle.title("", 24, MenuStyle.ACCENT)
-	preview_box.add_child(_preview_title)
-	_preview_description = MenuStyle.label("", 16)
+	_preview_heading = HBoxContainer.new()
+	_preview_heading.add_theme_constant_override("separation", 12)
+	preview_box.add_child(_preview_heading)
+	_preview_title = MenuStyle.title("", 22, MenuStyle.ACCENT)
+	_preview_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_preview_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_preview_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_preview_heading.add_child(_preview_title)
+	_build_rating()
+	_preview_image.resized.connect(_layout_rating)
+	_preview_description = MenuStyle.title("", 16, Color("#c9d0db"))
+	_preview_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_preview_description.add_theme_constant_override("outline_size", 0)
 	_preview_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_preview_description.custom_minimum_size.y = 52
 	preview_box.add_child(_preview_description)
@@ -243,46 +255,56 @@ func _close_guide() -> void:
 	guide_button.grab_focus()
 
 
-var _rating: PanelContainer
+var _rating: HBoxContainer
 var _rating_text: Label
-var _segments: Array[ColorRect] = []
+var _segments: Array[StyleBoxFlat] = []
 
 
 func _build_rating() -> void:
-	_rating = PanelContainer.new()
-	_preview_image.add_child(_rating)
-	_rating.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_rating.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_rating.offset_right = -12
-	_rating.offset_top = 12
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#101722", 0.88)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(8)
-	_rating.add_theme_stylebox_override("panel", style)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 3)
-	_rating.add_child(row)
-	for i in 5:
-		var bar := ColorRect.new()
-		bar.custom_minimum_size = Vector2(12, 7)
-		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(bar)
-		_segments.append(bar)
-	_rating_text = MenuStyle.label("", 15)
-	row.add_child(_rating_text)
-
+	_rating = HBoxContainer.new()
+	_rating.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_rating.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_rating.add_theme_constant_override("separation", 8)
+	_preview_heading.add_child(_rating)
+	var bars := HBoxContainer.new()
+	bars.add_theme_constant_override("separation", 3)
+	bars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_rating.add_child(bars)
+	for height in [5, 8, 11, 14, 17]:
+		var bar := Panel.new()
+		bar.custom_minimum_size = Vector2(5, height)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_END
+		var style := StyleBoxFlat.new()
+		style.corner_radius_top_left = 2
+		style.corner_radius_top_right = 2
+		bar.add_theme_stylebox_override("panel", style)
+		bars.add_child(bar)
+		_segments.append(style)
+	_rating_text = MenuStyle.title("", 15, Color("#f4efe3"))
+	_rating_text.add_theme_constant_override("outline_size", 0)
+	_rating_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_rating.add_child(_rating_text)
 
 func _show_rating(value: int) -> void:
 	var labels := [tr("Chưa đánh giá"), tr("Rất dễ"), tr("Dễ"), tr("Trung bình"), tr("Khó"), tr("Rất khó")]
-	var colors := ["#8994a0", "#40d783", "#a2dc76", "#f4cf5a", "#ffa34d", "#ff6363"]
+	var colors := ["#485464", "#40d783", "#59cbb2", "#ebc15a", "#ffa34d", "#ff6363"]
 	var level := value if value >= 1 and value <= 5 else 0
 	for i in 5:
-		_segments[i].color = Color(colors[level] if i < level else colors[0])
+		_segments[i].bg_color = Color(colors[level] if i < level else colors[0])
 	_rating_text.text = labels[level]
-	_rating.reset_size()
-	_rating.position = Vector2(_preview_image.size.x - _rating.size.x - 12, 12)
+	_layout_rating()
 
+
+func _layout_rating() -> void:
+	var font := _preview_title.get_theme_font("font")
+	var title_width := font.get_string_size(_preview_title.text, HORIZONTAL_ALIGNMENT_LEFT,
+		-1, _preview_title.get_theme_font_size("font_size")).x
+	var fits := title_width + _rating.get_combined_minimum_size().x + 12 <= _preview_image.size.x
+	var parent: Container = _preview_heading if fits else _preview_box
+	if _rating.get_parent() != parent:
+		_rating.reparent(parent, false)
+		if not fits:
+			_preview_box.move_child(_rating, _preview_heading.get_index() + 1)
 
 func _select_mission(id: StringName) -> void:
 	_selected = id
@@ -290,8 +312,8 @@ func _select_mission(id: StringName) -> void:
 		(level_buttons[key] as Button).set_pressed_no_signal(key == id)
 	var entry := LevelCatalog.get_level(id)
 	_preview_image.texture = _preview(id)
-	_show_rating(entry.get("difficulty", 0))
 	_preview_title.text = tr(entry.subtitle)
+	_show_rating(entry.get("difficulty", 0))
 	_preview_description.text = tr(entry.description)
 
 

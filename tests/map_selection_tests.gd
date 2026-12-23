@@ -108,16 +108,16 @@ func _check_menu() -> void:
 			_expect(menu._preview_description.text == level.description and menu._preview_image.texture != null,
 				"The selected mission has the matching description and a preview.")
 			_expect(level.difficulty >= 1 and level.difficulty <= 5, "Difficulty in range")
-			_expect(menu._rating.get_parent() == menu._preview_image, "Rating belongs to preview")
+			_expect(not menu._preview_image.is_ancestor_of(menu._rating), "Rating is outside the image")
 			for value in range(1, 6):
 				menu._show_rating(value)
 				await _frames(2)
 				var filled := 0
 				for segment in menu._segments:
-					if segment.color != Color("#8994a0"):
+					if segment.bg_color != Color("#485464"):
 						filled += 1
 				_expect(filled == value and menu._segments.size() == 5, "Difficulty segments match rating")
-				_expect(menu._preview_image.get_global_rect().encloses(menu._rating.get_global_rect()), "Badge fits inside preview")
+				_expect(menu._rating.get_global_rect().position.y >= menu._preview_image.get_global_rect().end.y, "Rating is below the image")
 			menu._show_rating(level.difficulty)
 			_expect(requests.is_empty(), "Selecting a preview does not launch the mission.")
 			menu.launch_button.pressed.emit()
