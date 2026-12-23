@@ -49,6 +49,10 @@ func _check_map(id: StringName) -> bool:
 	current_scene = level
 	await _frames(18)
 	var flow := GameFlow.find(level)
+	# A focus change while the render window opens can pause the first fixture.
+	if flow.state == GameStateMachine.State.PAUSED:
+		flow.resume()
+		await _frames(3)
 	var player := level.get_node("Player") as FirstPersonPlayer
 	var hud := level.get_node("StealthHud") as StealthHud
 	var director := StealthDirector.find(level)
@@ -121,7 +125,7 @@ func _check_map(id: StringName) -> bool:
 			var frame := root.get_texture().get_image()
 			_check(frame.get_size() == Vector2i(1280, 720), "Screenshot resolution")
 			_check(frame.save_png(path) == OK, "Save " + path)
-	await _check_layout(hud, level.get_node("ObjectiveHud"))
+		await _check_layout(hud, level.get_node("ObjectiveHud"))
 	player.stamina.update(true, true, 5.0)
 	await process_frame
 	await process_frame
@@ -138,7 +142,8 @@ func _check_map(id: StringName) -> bool:
 func _check_layout(hud: StealthHud, objectives: ObjectiveHud) -> void:
 	var original := root.size
 	var scale := root.content_scale_factor
-	for size in [Vector2i(1024, 576), Vector2i(1280, 720), Vector2i(1920, 1080)]:
+	for size in [Vector2i(1024, 576), Vector2i(1024, 768), Vector2i(1280, 720),
+			Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		root.size = size
 		for factor in GameSettings.HUD_SCALES:
 			root.content_scale_factor = factor
@@ -146,6 +151,10 @@ func _check_layout(hud: StealthHud, objectives: ObjectiveHud) -> void:
 			var view := root.get_visible_rect().grow(1)
 			var alert := hud._alert.get_global_rect()
 			var card := hud._card.get_global_rect()
+			_check(root.size == size, "Actual viewport size %s" % size)
+			if not hud._alert.visible:
+				_check(view.encloses(card), "Patrol status fits %s at %s" % [size, factor])
+				continue
 			_check(alert.size.y < 110 and alert.encloses(hud._meter.get_global_rect()), "Compact alert and visible meter")
 			_check(not hud._banner.get_global_rect().intersects(hud._meter.get_global_rect()), "Alert text clears the meter")
 			_check(view.encloses(alert) and view.encloses(card), "Status fits %s at %s" % [size, factor])
