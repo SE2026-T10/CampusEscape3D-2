@@ -181,7 +181,7 @@ func _check_preparation_and_starting_door() -> void:
 		and hud._prompt_box.visible and hud._prompt_key.text == "E" and hud._prompt.text == "Mở cửa",
 		"The visible HUD prompt should identify E and the Open Door action.")
 
-	player.global_position = Vector3(-22.2, 0.05, 4)
+	player.global_position = player.get_spawn_transform().origin + Vector3(0, 0, 4)
 	player.velocity = Vector3.ZERO
 	_aim_at_starting_door(player, door)
 	await _physics_frames(3)
@@ -194,7 +194,7 @@ func _check_preparation_and_starting_door() -> void:
 	_expect(not door.is_opening and not door.is_open,
 		"Pressing E outside interaction range must not open the entrance.")
 
-	player.global_position = Vector3(-22.2, 0.05, 0)
+	player.global_position = player.get_spawn_transform().origin
 	player.velocity = Vector3.ZERO
 	_aim_at_starting_door(player, door)
 	await _physics_frames(3)
@@ -239,7 +239,7 @@ func _check_preparation_and_starting_door() -> void:
 		_expect(guard.can_process() and guard.vision.can_process(),
 			"Guard movement and vision processing must be enabled after mission start.")
 
-	player.global_position = Vector3(-22.2, 0.05, 0)
+	player.global_position = player.get_spawn_transform().origin
 	player.velocity = Vector3.ZERO
 	player.rotation.y = -PI / 2.0
 	Input.action_press("move_forward")
@@ -254,6 +254,7 @@ func _check_preparation_and_starting_door() -> void:
 	_expect(player.global_position.x > -19.0,
 		"The player must be able to walk through the opened StartingDoor into the museum (x=%.2f, blocker=%s)." % [
 			player.global_position.x, blocker_name])
+	await _check_wayfinding_alerts(level)
 
 	var restart_requests: Array[String] = []
 	flow.change_scene = func(path: String): restart_requests.append(path)
@@ -273,6 +274,7 @@ func _check_preparation_and_starting_door() -> void:
 		and not restarted_door.is_open and is_zero_approx(restarted_door._hinge.rotation.y)
 		and not restarted_objectives.active and restarted_objectives.get_ids().is_empty(),
 		"Reloading the map must reset the entrance to closed and return to preparation.")
+	_check_welcome_sign(restarted, restarted.get_node("Player"))
 	restarted.queue_free()
 	await _physics_frames(2)
 
@@ -285,15 +287,64 @@ func _check_welcome_sign(level: Node3D, player: FirstPersonPlayer) -> void:
 		and subtitle.text == "Good luck with completing the task.",
 		"The entrance welcome sign must display both requested lines exactly.")
 	_expect(sign.global_position == Vector3(-20.37, 2.95, 0)
-		and sign.global_basis.z.dot(Vector3.LEFT) > 0.99,
+		and sign.global_basis.z.normalized().dot(Vector3.LEFT) > 0.99,
 		"The welcome sign must sit above the entrance and face the exterior player spawn.")
-	for label in [title, subtitle]:
-		var screen_position := player.camera.unproject_position(label.global_position)
-		_expect(not player.camera.is_position_behind(label.global_position)
-			and player.camera.get_viewport().get_visible_rect().has_point(screen_position),
-			"Both welcome lines must be visible from the player's initial camera view.")
+	# Leave the whole frame inside the viewport and above the Web pointer hint.
+	var view := player.camera.get_viewport().get_visible_rect()
+	var safe_area := view.grow(-view.size.y * 0.015)
+	safe_area.end.y = view.size.y * 0.28
+	for part in sign.get_children():
+		if not (part is MeshInstance3D or part is Label3D):
+			continue
+		var bounds: AABB = part.get_aabb()
+		for i in 8:
+			var point: Vector3 = part.to_global(bounds.get_endpoint(i))
+			_expect(not player.camera.is_position_behind(point)
+				and safe_area.has_point(player.camera.unproject_position(point)),
+				"WelcomeSign/%s must fit entirely above the mouse prompt." % part.name)
+	var interactor := player.get_node("Interactor") as PlayerInteractor
+	_expect(interactor.focused == level.get_node("StartingDoor")
+		and interactor.get_prompt_text() == "[E] Open Door",
+		"The entrance should accept E from the saved spawn without aiming or walking.")
 	_expect(sign.find_children("*", "CollisionObject3D", true, false).is_empty(),
 		"The welcome sign must not add collision or obstruct the entrance path.")
+
+
+func _check_wayfinding_alerts(level: Node3D) -> void:
+	var objectives := ObjectiveManager.find(level)
+	var director := StealthDirector.find(level)
+	var guard := level.get_node("Guards/LobbyGuard") as Guard
+	var hud := level.get_node("StealthHud") as StealthHud
+	var mission := level.get_node("ObjectiveHud") as ObjectiveHud
+	var window := level.get_window()
+	var previous_scale := window.content_scale_factor
+	# Hold the detection meter steady while exercising both live waypoint panels.
+	director.set_physics_process(false)
+	guard.set_physics_process(false)
+	guard.vision.max_rise_rate = 0
+	guard.vision.min_rise_rate = 0
+	guard.vision.decay_rate = 0
+	objectives.complete(ObjectiveManager.ENTER_LIBRARY)
+	for name in ["RestrictedAreaIndicator", "MainExitIndicator"]:
+		var panel := mission.get_node(name + "/Panel") as Control
+		for status in [StealthDirector.Status.INVESTIGATING, StealthDirector.Status.CHASE]:
+			director.status = status
+			guard.vision.detection = 100.0 if status == StealthDirector.Status.CHASE else 48.0
+			for scale in GameSettings.HUD_SCALES:
+				window.content_scale_factor = scale
+				await _physics_frames(3)
+				var area := panel.get_global_rect()
+				_expect(panel.is_visible_in_tree() and hud._alert.is_visible_in_tree()
+					and hud._meter.is_visible_in_tree() and mission._panel.is_visible_in_tree()
+					and window.get_visible_rect().encloses(area)
+					and not area.intersects(hud._alert.get_global_rect())
+					and not area.intersects(mission._panel.get_global_rect()),
+					"%s must fit alongside the alert and objectives at scale %s, status %s." % [name, scale, status])
+		if objectives.current() == ObjectiveManager.REACH_RESTRICTED:
+			objectives.complete(ObjectiveManager.REACH_RESTRICTED)
+			objectives.complete(ObjectiveManager.TAKE_CARD)
+			objectives.complete(ObjectiveManager.REACH_EXIT)
+	window.content_scale_factor = previous_scale
 
 
 func _check_capture_resets_mission() -> void:
@@ -362,10 +413,6 @@ func _check_capture_resets_mission() -> void:
 	_expect(noise.get_active_events().is_empty(),
 		"Noise from the previous attempt must not remain active after capture.")
 
-	player.global_position = spawn.origin
-	player.velocity = Vector3.ZERO
-	_aim_at_starting_door(player, door)
-	await _physics_frames(3)
 	await _press_physical_e()
 	_expect(door.is_opening and flow.state == GameStateMachine.State.PREPARATION,
 		"The reset StartingDoor should animate before restarting the mission.")
@@ -383,10 +430,6 @@ func _check_capture_resets_mission() -> void:
 	await _physics_frames(3)
 	_assert_museum_preparation_reset(level, spawn, card_spawn, closed_hinge_transform, start_positions)
 
-	player.global_position = spawn.origin
-	player.velocity = Vector3.ZERO
-	_aim_at_starting_door(player, door)
-	await _physics_frames(3)
 	await _press_physical_e()
 	_expect(await _wait_until(func(): return flow.state == GameStateMachine.State.PLAYING, 3.0)
 		and objectives.current() == ObjectiveManager.ENTER_LIBRARY,
@@ -419,6 +462,7 @@ func _assert_museum_preparation_reset(
 			Vector2(spawn.origin.x, spawn.origin.z))
 		and player.is_on_floor() and not player.is_crouching and not player.is_hiding,
 		"Capture should restore the saved exterior spawn, ground the player, and clear crouch/hiding.")
+	_check_welcome_sign(level, player)
 	_expect(door.enabled and not door.is_opening and not door.is_open
 		and door._hinge.transform.is_equal_approx(closed_hinge_transform)
 		and not collision.disabled and panel.collision_layer == 1,
@@ -601,12 +645,9 @@ func _check_preparation_area(player: FirstPersonPlayer, level: Node3D) -> void:
 		_expect(wall_mesh.size == wall_shape.size,
 			"Every visible preparation boundary must have a matching physical collider.")
 
-	player.global_position = Vector3(-22.2, 0.05, 0)
-	player.velocity = Vector3.ZERO
-	player.rotation.y = -PI / 2.0
-	await _physics_frames(4)
-	_expect(player.is_on_floor(),
-		"The player must settle onto the exterior landing after spawning.")
+	var spawn := player.get_spawn_transform().origin
+	_expect(is_equal_approx(spawn.y, landing.global_position.y + floor_shape.size.y * 0.5)
+		and player.is_on_floor(), "The saved spawn must start on top of the exterior landing.")
 
 	var remained_grounded := true
 	Input.action_press("move_right")
@@ -628,7 +669,7 @@ func _check_preparation_area(player: FirstPersonPlayer, level: Node3D) -> void:
 		and player.global_position.z > -8.5,
 		"Moving left must keep the player grounded and stop at the left boundary (z=%.2f)." % player.global_position.z)
 
-	player.global_position = Vector3(-22.2, 0.05, 0)
+	player.global_position = spawn
 	player.velocity = Vector3.ZERO
 	await _physics_frames(4)
 	remained_grounded = true
@@ -641,7 +682,7 @@ func _check_preparation_area(player: FirstPersonPlayer, level: Node3D) -> void:
 		and player.global_position.x < -25.5,
 		"Moving away from the door must remain grounded and stop at the visible rear boundary (x=%.2f)." % player.global_position.x)
 
-	player.global_position = Vector3(-22.2, 0.05, 0)
+	player.global_position = spawn
 	player.velocity = Vector3.ZERO
 	await _physics_frames(4)
 
@@ -1012,9 +1053,6 @@ func _walk_to(player: FirstPersonPlayer, map: RID, target: Vector3) -> bool:
 func _start_museum_mission(level: Node3D) -> void:
 	var player := level.get_node("Player") as FirstPersonPlayer
 	var door := level.get_node("StartingDoor") as StartingDoor
-	player.global_position = Vector3(-22.2, 0.05, 0)
-	player.velocity = Vector3.ZERO
-	_aim_at_starting_door(player, door)
 	await _physics_frames(3)
 	await _press_physical_e()
 	await _wait_until(func(): return door.is_open, 3.0)

@@ -45,17 +45,16 @@ func _refresh_visibility() -> void:
 func _build_indicator() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "Panel"
-	panel.anchor_left = 0.5
-	panel.anchor_right = 0.5
-	panel.offset_left = -176.0
-	panel.offset_right = 176.0
-	panel.offset_top = 26.0
-	panel.offset_bottom = 78.0
+	# This map leaves the upper-left corner free. The alert and objective list
+	# stay visible in the centre and on the right, including at 125% HUD scale.
+	panel.position = Vector2(20, 20)
+	panel.custom_minimum_size = Vector2(272, 48)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035, 0.045, 0.055, 0.9)
-	style.border_color = Color(0.68, 0.49, 0.23, 0.95)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(5)
+	style.bg_color = Color(0.03, 0.04, 0.06, 0.82)
+	style.border_color = Color(0.72, 0.62, 0.42, 0.65)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
 	style.content_margin_left = 12.0
 	style.content_margin_right = 12.0
 	panel.add_theme_stylebox_override("panel", style)
@@ -74,6 +73,7 @@ func _build_indicator() -> void:
 	_arrow.custom_minimum_size = Vector2(34, 0)
 	_arrow.add_theme_font_size_override("font_size", 25)
 	_arrow.add_theme_color_override("font_color", Color(0.94, 0.78, 0.42))
+	_arrow.resized.connect(func(): _arrow.pivot_offset = _arrow.size * 0.5)
 	row.add_child(_arrow)
 
 	var title := Label.new()
