@@ -145,8 +145,8 @@ func _check_preparation_and_starting_door() -> void:
 	var hud := level.get_node("ObjectiveHud") as ObjectiveHud
 	var interactor := player.get_node("Interactor") as PlayerInteractor
 
-	_expect(flow.state == GameStateMachine.State.PREPARATION and flow.play_time == 0.0,
-		"Museum Heist must load in PREPARATION without advancing mission time.")
+	_expect(flow.state == GameStateMachine.State.PREPARATION and flow.play_time > 0.0,
+		"Museum Heist counts time in PREPARATION before the entrance opens.")
 	_expect(not door.is_opening and not door.is_open and is_zero_approx(door._hinge.rotation.y),
 		"The StartingDoor must be visibly closed when the scene loads.")
 	_expect(not objectives.active and objectives.get_ids().is_empty(),
@@ -399,16 +399,21 @@ func _check_capture_resets_mission() -> void:
 	noise.emit_noise(player.global_position, NoiseEvent.Type.INTERACTION)
 	director.reset_delay = 0.1
 	var catches_before := director.catches
+	var time_before_catch := flow.play_time
 	director._catch(target_guard)
 	_expect(flow.state == GameStateMachine.State.CAUGHT,
 		"Guard capture should enter the caught state before the reset delay.")
 	director._catch(target_guard)
+	await _physics_frames(2)
+	_expect(flow.play_time == time_before_catch, "Caught countdown does not advance the clock.")
 	_expect(director.catches == catches_before + 1,
 		"Multiple capture notifications must not start overlapping resets.")
 	_expect(await _wait_until(
 		func(): return flow.state == GameStateMachine.State.PREPARATION, 2.0),
 		"Capture should return Museum Heist to PREPARATION.")
 	await _physics_frames(3)
+	_expect(flow.play_time >= time_before_catch and director.catches == catches_before + 1,
+		"Recovery preserves time and the first capture.")
 	_assert_museum_preparation_reset(level, spawn, card_spawn, closed_hinge_transform, start_positions)
 	_expect(noise.get_active_events().is_empty(),
 		"Noise from the previous attempt must not remain active after capture.")
@@ -422,12 +427,15 @@ func _check_capture_resets_mission() -> void:
 	_expect(await _wait_until(func(): return flow.state == GameStateMachine.State.PLAYING, 3.0),
 		"The mission should restart after the reset door finishes opening.")
 
+	time_before_catch = flow.play_time
 	player.set_crouching(true)
 	director._catch(target_guard)
 	_expect(await _wait_until(
 		func(): return flow.state == GameStateMachine.State.PREPARATION, 2.0),
 		"A second capture should complete another full reset cycle.")
 	await _physics_frames(3)
+	_expect(flow.play_time >= time_before_catch and director.catches == catches_before + 2,
+		"The second capture also preserves cumulative time and captures.")
 	_assert_museum_preparation_reset(level, spawn, card_spawn, closed_hinge_transform, start_positions)
 
 	await _press_physical_e()
@@ -455,8 +463,8 @@ func _assert_museum_preparation_reset(
 	var hud := level.get_node("ObjectiveHud") as ObjectiveHud
 	var panel := door.get_node("Hinge/DoorLeaf/DoorPanel") as StaticBody3D
 	var collision := panel.get_node("CollisionShape3D") as CollisionShape3D
-	_expect(flow.state == GameStateMachine.State.PREPARATION and flow.play_time == 0.0,
-		"Complete reset must clear mission state and time.")
+	_expect(flow.state == GameStateMachine.State.PREPARATION,
+		"Recovery returns to preparation.")
 	_expect(player.get_spawn_transform().is_equal_approx(spawn)
 		and Vector2(player.global_position.x, player.global_position.z).is_equal_approx(
 			Vector2(spawn.origin.x, spawn.origin.z))

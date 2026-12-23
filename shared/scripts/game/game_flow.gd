@@ -24,7 +24,7 @@ const MAIN_MENU_SCENE := "res://shared/scenes/ui/main_menu.tscn"
 @export var caught_reset_state: GameStateMachine.State = GameStateMachine.State.PLAYING
 
 var machine := GameStateMachine.new()
-## Seconds spent in PLAYING (not paused, not on the caught screen).
+## Active seconds in the current run, including preparation and recovered attempts.
 var play_time := 0.0
 ## A map may end an attempt without pretending that a guard caught the player.
 var failure_reason := ""
@@ -74,7 +74,7 @@ func _connect_systems() -> void:
 
 
 func _process(delta: float) -> void:
-	if state == GameStateMachine.State.PLAYING:
+	if state in [GameStateMachine.State.PREPARATION, GameStateMachine.State.PLAYING] and not is_leaving():
 		play_time += delta
 
 
@@ -166,7 +166,6 @@ func _on_level_reset() -> void:
 			push_error("Caught reset state must be PLAYING or PREPARATION.")
 			return
 		if caught_reset_state == GameStateMachine.State.PREPARATION:
-			play_time = 0.0
 			failure_reason = ""
 		machine.request(caught_reset_state)
 	elif state == GameStateMachine.State.FAILED:

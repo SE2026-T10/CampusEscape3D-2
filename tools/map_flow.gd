@@ -218,11 +218,11 @@ func _mission_is_clean(level: Node) -> bool:
 		var stealth := StealthDirector.find(level)
 		var guards := level.get_node("Guards") as Node3D
 		var hud := level.get_node("ObjectiveHud") as ObjectiveHud
-		return flow != null and flow.state == G.PREPARATION and flow.play_time == 0.0 \
+		return flow != null and flow.state == G.PREPARATION and stealth != null and stealth.catches == 0 \
 			and not objectives.active and objectives.get_ids().is_empty() \
 			and not door.is_opening and not door.is_open and is_zero_approx(door._hinge.rotation.y) \
 			and guards.process_mode == Node.PROCESS_MODE_DISABLED \
-			and stealth != null and not stealth.can_process() \
+			and not stealth.can_process() \
 			and not hud.mission_visible and not hud._panel.visible \
 			and not (level.get_node("StealthHud") as CanvasLayer).visible
 	if SceneChecks.is_museum(level):

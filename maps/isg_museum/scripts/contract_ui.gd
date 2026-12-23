@@ -341,8 +341,7 @@ func show_result(summary: Dictionary) -> void:
 			var missing_label := MissionResultPanel.text("\n".join(missing), 16)
 			missing_label.name = "MissingItems"
 			content.add_child(missing_label)
-	var seconds := int(summary.time)
-	MissionResultPanel.stat(content, tr("Time played"), "%02d:%02d" % [seconds / 60, seconds % 60])
+	MissionResultPanel.stat(content, tr("Time played"), GameMenus.format_time(summary.time))
 	MissionResultPanel.stat(content, tr("Bị bắt"), tr("%d times") % summary.catches)
 	if not summary.required.is_empty():
 		MissionResultPanel.stat(content, tr("Hiện vật theo hợp đồng"),
