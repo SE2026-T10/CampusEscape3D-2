@@ -39,3 +39,7 @@ Kiểm tra cấu trúc đạt 1.145 tham chiếu. Xem .local/phase-3/ để lấ
 | Tải scene từ PCK Web | 9/9 |
 
 Builder đã loại 12.773 node trang trí trống, giữ nguyên mesh, material và các marker dùng trong bài kiểm tra. Trong thử nghiệm headless riêng phần mở rộng, trung vị tải scene nhị phân giảm từ 277,1 xuống 142,0 ms. Đây là số đo tải dữ liệu riêng của phần mở rộng. Chưa xác nhận benchmark toàn tuyến có render và còn cách mục tiêu 210 MiB 41,92 MiB.
+
+## Kiểm tra bản phát hành
+
+Bản cuối mở được 5/5 nhiệm vụ từ menu Windows và Chrome qua HTTP. Hai lượt Windows cần thử lại sau timeout khi nhiều tiến trình chạy đồng thời. Chrome có ảnh xác nhận từng nhiệm vụ và không ghi lỗi JavaScript trong lượt hoàn tất. Map Flow đạt 282/282 với 48 lượt tải. Bộ test tích hợp dài được chạy trong lúc các thay đổi đang được hoàn thiện. Dùng bài kiểm tra riêng đã ghi ở trên để đối chiếu các thay đổi cuối, và chạy lại bộ tích hợp từ một mốc cố định trước khi duyệt phát hành.
