@@ -130,6 +130,7 @@ func _run() -> void:
 	var old_id := level.get_instance_id()
 	flow.pause()
 	level.get_node("GameMenus").restart_button.pressed.emit()
+	level.get_node("GameMenus").confirm_button.pressed.emit()
 	await _wait_reload(old_id, "Pause menu Restart")
 	var contract = get_first_node_in_group("museum_contract")
 	var manager := level.get_node("ObjectiveManager") as ObjectiveManager

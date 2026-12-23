@@ -97,6 +97,7 @@ func _run() -> void:
 			await _wait(0.2)
 			_check(GameFlow.find(level).state==G.PAUSED and paused,"Cycle %d: %s — pause again before Restart." % [cycle+1,title])
 			(level.get_node("GameMenus") as GameMenus).restart_button.pressed.emit()
+			(level.get_node("GameMenus") as GameMenus).confirm_button.pressed.emit()
 			level = await _wait_for_scene(before_id, true)
 			_check_level(level, path, before, "Cycle %d: %s restarted (Pause → Restart level)" % [cycle + 1, title])
 			_check(_mission_is_clean(level), "Cycle %d: %s restarted with a clean mission (no progress, every access door closed, no checkpoint)." % [cycle + 1, title])
@@ -106,6 +107,7 @@ func _run() -> void:
 			_press("pause")
 			await _wait(0.2)
 			(level.get_node("GameMenus") as GameMenus).pause_menu_button.pressed.emit()
+			(level.get_node("GameMenus") as GameMenus).confirm_button.pressed.emit()
 			var back: Node = await _wait_for_scene(before_id, false)
 			await _wait(0.3)
 			_check(back is MainMenu and before.get_ref() == null,

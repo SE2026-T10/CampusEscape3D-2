@@ -80,10 +80,11 @@ func _run() -> void:
 	tab.pressed = true
 	root.push_input(tab)
 	await _wait(0.1)
-	_check(not _menus().controls_preview.visible and _menus().restart_button.has_focus(), "Tab navigates the paused menu (focus: %s)." % root.gui_get_focus_owner())
+	_check(not _menus().controls_preview.visible and _menus().pause_guide_button.has_focus(), "Tab navigates the paused menu (focus: %s)." % root.gui_get_focus_owner())
 	tab.pressed = false
 	root.push_input(tab)
 	_menus().restart_button.pressed.emit()
+	_menus().confirm_button.pressed.emit()
 	level = await _wait_for_level(first_id)
 	_check(level != null and level.get_instance_id() != first_id and _flow().state == G.PLAYING and not paused,
 		"Restart reloads the level and plays (unpaused).")
@@ -107,6 +108,7 @@ func _run() -> void:
 	_press("pause")
 	await _wait(0.3)
 	_menus().pause_menu_button.pressed.emit()
+	_menus().confirm_button.pressed.emit()
 	await _wait(0.6)
 	menu = current_scene as MainMenu
 	_check(menu != null and not paused, "Main menu from the pause menu returns to the title screen, unpaused.")
@@ -143,6 +145,7 @@ func _run() -> void:
 	_press("pause")
 	await _wait(0.3)
 	_menus().pause_menu_button.pressed.emit()
+	_menus().confirm_button.pressed.emit()
 	await _wait(0.6)
 	menu = current_scene as MainMenu
 	_check(menu != null, "Back at the main menu.")

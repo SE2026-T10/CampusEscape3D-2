@@ -270,6 +270,7 @@ func _run() -> void:
 	var old_id := level.get_instance_id()
 	level.get_node("GameFlow").pause()
 	level.get_node("GameMenus").restart_button.pressed.emit()
+	level.get_node("GameMenus").confirm_button.pressed.emit()
 	var reloaded := false
 	for tick in 60:
 		await process_frame

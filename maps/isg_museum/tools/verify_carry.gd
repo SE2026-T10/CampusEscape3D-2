@@ -151,6 +151,7 @@ func restart_real_scene() -> void:
 	else:
 		level.get_node("GameFlow").pause()
 		level.get_node("GameMenus").restart_button.pressed.emit()
+		level.get_node("GameMenus").confirm_button.pressed.emit()
 	var reloaded := false
 	for tick in 90:
 		await process_frame

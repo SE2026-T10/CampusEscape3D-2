@@ -69,6 +69,7 @@ func _run() -> void:
 		previous_id = level.get_instance_id()
 		before = weakref(level)
 		(level.get_node("GameMenus") as GameMenus).restart_button.pressed.emit()
+		(level.get_node("GameMenus") as GameMenus).confirm_button.pressed.emit()
 		level = await _wait_for_scene(previous_id,true)
 		if GameFlow.find(level).state==G.PAUSED: GameFlow.find(level).resume()
 		_check_level(level,path,before,"GUI Restart preserves museum "+mode)
@@ -80,6 +81,7 @@ func _run() -> void:
 		_press("pause")
 		await _wait(.1)
 		(level.get_node("GameMenus") as GameMenus).pause_menu_button.pressed.emit()
+		(level.get_node("GameMenus") as GameMenus).confirm_button.pressed.emit()
 		menu = await _wait_for_scene(previous_id,false) as MainMenu
 		_check(menu!=null and before.get_ref()==null and not paused,"GUI Main menu frees museum "+mode)
 	var file := FileAccess.open(ReportPaths.artifact(REPORT,"capture.json"),FileAccess.WRITE)

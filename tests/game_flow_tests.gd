@@ -256,17 +256,28 @@ func _check_simulation_frozen_while_paused() -> void:
 func _check_restart_and_menu_from_pause() -> void:
 	_flow.pause()
 	await _frames(1)
+	_menus.pause_guide_button.pressed.emit()
+	_expect(_host.get_tree().paused and _scene_requests.is_empty(), "Opening controls keeps the mission paused.")
+	_menus._close_pause_child()
+	_expect(_menus.pause_guide_button.has_focus(), "Closing controls restores focus to Guide.")
 	_menus.restart_button.pressed.emit()
+	_expect(_menus.cancel_button.has_focus(), "Cancel is focused on restart confirmation.")
+	_menus.cancel_button.pressed.emit()
+	_expect(_host.get_tree().paused and _scene_requests.is_empty(), "Cancel keeps the current paused mission.")
+	_menus.restart_button.pressed.emit()
+	_menus.confirm_button.pressed.emit()
 	_expect(_scene_requests == [LIBRARY_SCENE], "Restart should reload the library (got %s)." % [_scene_requests])
 	_expect(not _host.get_tree().paused, "Leaving the level must unpause the tree.")
 	_expect(_flow.applied_mouse_mode == Input.MOUSE_MODE_VISIBLE, "Leaving the level frees the mouse.")
 	_menus.pause_menu_button.pressed.emit()
+	_menus.confirm_button.pressed.emit()
 	_expect(not _flow.restart() and _scene_requests.size() == 1, "Only one scene change may be requested.")
 	# Main menu from a fresh pause.
 	await _load_level(true)
 	_flow.pause()
 	await _frames(1)
 	_menus.pause_menu_button.pressed.emit()
+	_menus.confirm_button.pressed.emit()
 	_expect(_scene_requests == [MAIN_MENU_SCENE] and not _host.get_tree().paused, "Main menu from the pause menu should go to the main menu, unpaused.")
 
 

@@ -15,12 +15,18 @@ var _controls_card: PanelContainer
 var _control_columns: HBoxContainer
 static var _hint_shown := {}
 var _hint_level: StringName
-var _hint_remaining := 4.0
+var _hint_remaining := 5.0
 var _instruction_hint: Label
 var controls_held := false
 var _capture_hint: Label
 var _hidden_hud: Array[CanvasLayer] = []
 var pause_panel: Control
+var pause_guide_button: Button
+var confirm_button: Button
+var cancel_button: Button
+var _pause_child: Control
+var _pause_return_focus: Button
+var _pause_box: VBoxContainer
 ## The line under the title on the win screen (the Expanded Library sets its own).
 @export var win_message := "Bạn đã hoàn thành nhiệm vụ và thoát an toàn."
 
@@ -57,14 +63,16 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel = _overlay(Color(0, 0, 0, 0.55))
 	var box := MenuStyle.centred_panel(pause_panel)
+	_pause_box = box
 	box.add_child(MenuStyle.title(tr("PAUSED"), 36, MenuStyle.ACCENT))
 	box.add_child(MenuStyle.label(MissionResultPanel.map_title(self), 18))
 	_pause_time = MenuStyle.label("", 16)
 	box.add_child(_pause_time)
 	resume_button = _add_button(box, tr("Resume"), func(): _flow().resume())
-	restart_button = _add_button(box, tr("Restart level"), func(): _flow().restart())
+	pause_guide_button = _add_button(box, tr("Hướng dẫn"), _open_pause_guide)
 	settings_button = _add_button(box, tr("Settings"), open_settings)
-	pause_menu_button = _add_button(box, tr("Main menu"), func(): _flow().go_to_main_menu())
+	restart_button = _add_button(box, tr("Restart level"), func(): _confirm_leave(true))
+	pause_menu_button = _add_button(box, tr("Main menu"), func(): _confirm_leave(false))
 	box.add_child(MenuStyle.label(tr("Esc / P · Tiếp tục"), 14))
 
 	win_panel = _overlay(Color(0.02, 0.04, 0.07, 0.65))
@@ -95,7 +103,9 @@ func _ready() -> void:
 	MissionResultPanel.action(failure_actions, tr("Main menu"), func(): _flow().go_to_main_menu())
 	settings_panel = SettingsPanel.new()
 	add_child(settings_panel)
-	settings_panel.closed.connect(func(): settings_button.grab_focus())
+	settings_panel.closed.connect(func():
+		_pause_box.show()
+		settings_button.grab_focus())
 	_controls_card = PanelContainer.new()
 	_controls_card.theme = preload("res://shared/resources/ui/campus_theme.tres")
 	_controls_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -137,6 +147,13 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if settings_panel and settings_panel.visible and event.is_action_pressed("pause") and not event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		return
+	if is_instance_valid(_pause_child) and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		_close_pause_child()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_released("show_controls") and controls_held:
 		_hide_controls()
 	elif event.is_action_pressed("show_controls") and not event.is_echo() and _can_show_controls():
@@ -147,6 +164,50 @@ func _input(event: InputEvent) -> void:
 		_controls_card.show()
 		_position_controls_card.call_deferred()
 		get_viewport().set_input_as_handled()
+
+
+func _open_pause_guide() -> void:
+	var box := _open_pause_child(pause_guide_button, tr("Hướng dẫn"))
+	var bindings := get_controls_text()
+	load("res://shared/scripts/ui/guide_panel.gd").add_tabs(box, bindings, bindings.contains("1–"), false)
+	_add_button(box, tr("Back"), _close_pause_child).grab_focus()
+
+
+func _open_pause_child(source: Button, title: String) -> VBoxContainer:
+	_pause_return_focus = source
+	_pause_box.hide()
+	_pause_child = _overlay(Color(0, 0, 0, 0.55))
+	_pause_child.show()
+	var box := MenuStyle.centred_panel(_pause_child)
+	box.add_child(MenuStyle.title(title, 30, MenuStyle.ACCENT))
+	return box
+
+
+func _close_pause_child() -> void:
+	_pause_child.hide()
+	_pause_child.queue_free()
+	_pause_child = null
+	_pause_box.show()
+	_pause_return_focus.grab_focus()
+
+
+func _confirm_leave(restart: bool) -> void:
+	if is_instance_valid(_pause_child):
+		return
+	var box := _open_pause_child(restart_button if restart else pause_menu_button,
+		tr("Chơi lại từ đầu?" if restart else "Về menu chính?"))
+	box.add_child(MenuStyle.label(tr("Tiến trình hiện tại sẽ bị mất."), 16))
+	var actions := MissionResultPanel.actions(box)
+	cancel_button = MissionResultPanel.action(actions, tr("Cancel"), _close_pause_child)
+	confirm_button = MissionResultPanel.action(actions, tr("Chơi lại" if restart else "Main menu"), func():
+		if not is_instance_valid(_pause_child):
+			return
+		_close_pause_child()
+		if restart:
+			_flow().restart()
+		else:
+			_flow().go_to_main_menu())
+	cancel_button.grab_focus()
 
 
 func _build_controls_card() -> void:
@@ -223,13 +284,16 @@ func _update_instruction_hint(delta: float) -> void:
 	if controls_held:
 		_hint_shown[_hint_level] = true
 		_hint_remaining = 0.0
-	var show_hint := _hint_remaining > 0.0 and _can_show_controls() \
+	var director := StealthDirector.find(self)
+	var show_hint: bool = _hint_remaining > 0.0 and _can_show_controls() \
+			and not get_node("/root/SceneTransition").busy \
+			and (director == null or director.status != StealthDirector.Status.CHASE) \
 			and not Input.is_action_pressed("interact")
 	_instruction_hint.visible = show_hint
 	if show_hint:
 		_hint_shown[_hint_level] = true
 		_hint_remaining -= delta
-		_instruction_hint.modulate.a = clampf(_hint_remaining / 0.65, 0.0, 1.0)
+		_instruction_hint.modulate.a = clampf(_hint_remaining / 0.5, 0.0, 1.0)
 
 
 func _setup_instruction_hint() -> void:
@@ -240,7 +304,7 @@ func _setup_instruction_hint() -> void:
 			break
 	if _hint_level.is_empty() or _hint_shown.has(_hint_level):
 		return
-	_instruction_hint = MenuStyle.label(tr("Giữ Tab để xem điều khiển"), 16)
+	_instruction_hint = MenuStyle.label(tr("[Tab] Giữ để xem điều khiển\n[Esc] Tạm dừng"), 16)
 	_instruction_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_instruction_hint)
 	_instruction_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -444,6 +508,7 @@ static func format_time(seconds: float) -> String:
 
 
 func open_settings() -> void:
+	_pause_box.hide()
 	settings_panel.open()
 
 
