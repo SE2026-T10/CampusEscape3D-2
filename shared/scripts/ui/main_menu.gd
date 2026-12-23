@@ -43,6 +43,7 @@ var _guide_page: ScrollContainer
 var _preview_image: TextureRect
 var _preview_title: Label
 var _preview_description: Label
+var _background_index := 0
 var _selected := LevelCatalog.EXPANDED
 var _mission_group := ButtonGroup.new()
 
@@ -57,21 +58,40 @@ func _ready() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	var cover := TextureRect.new()
-	cover.texture = _preview(LevelCatalog.EXPANDED)
+	var ids := LevelCatalog.ids().slice(1)
+	var previous: StringName = get_node("/root/SceneTransition").last_mission
+	_background_index = maxi(0, ids.find(previous))
+	cover.texture = _preview(ids[_background_index])
 	cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	cover.modulate.a = 0.27
+	cover.modulate.a = 0.4
 	background.add_child(cover)
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	var rotation := Timer.new()
+	rotation.wait_time = 9.0
+	add_child(rotation)
+	rotation.timeout.connect(func(): _rotate_background(background, cover, ids))
+	rotation.start()
 	_home = _page("Home")
 	var home := _page_content(_home)
 	home.add_child(MenuStyle.title("CAMPUS ESCAPE 3D", 42, MenuStyle.ACCENT))
 	play_button = _button(home, tr("Chơi ngay"), open_missions)
+	for state in ["normal", "hover", "pressed"]:
+		var style := play_button.get_theme_stylebox(state).duplicate() as StyleBoxFlat
+		style.bg_color = MenuStyle.ACCENT.lightened(0.12) if state == "hover" else MenuStyle.ACCENT
+		play_button.add_theme_stylebox_override(state, style)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		play_button.add_theme_color_override(state, Color("#182331"))
 	guide_button = _button(home, tr("Hướng dẫn"), open_guide)
 	settings_button = _button(home, tr("Settings"), open_settings)
 	quit_button = _button(home, tr("Quit"), quit)
-	home.add_child(MenuStyle.label(str(ProjectSettings.get_setting("application/config/version", "")), 14))
+	quit_button.visible = not OS.has_feature("web")
+	var version := MenuStyle.label("v" + str(ProjectSettings.get_setting("application/config/version", "")), 14)
+	version.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(version)
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	_home.visibility_changed.connect(func(): version.visible = _home.visible)
 
 	_missions = _page("MapScroll")
 	var missions := _page_content(_missions)
@@ -88,8 +108,15 @@ func _ready() -> void:
 	_preview_image = TextureRect.new()
 	_preview_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_preview_image.custom_minimum_size = Vector2(350, 197)
-	preview_box.add_child(_preview_image)
+	_preview_image.custom_minimum_size = Vector2(0, 0)
+	var aspect := AspectRatioContainer.new()
+	aspect.ratio = 16.0 / 9.0
+	aspect.custom_minimum_size = Vector2(310, 175)
+	preview_box.custom_minimum_size.x = clampf(get_viewport_rect().size.x - 420.0, 310.0, 480.0)
+	preview_box.add_child(aspect)
+	aspect.add_child(_preview_image)
+	get_viewport().size_changed.connect(func():
+		preview_box.custom_minimum_size.x = clampf(get_viewport_rect().size.x - 420.0, 310.0, 480.0))
 	_preview_title = MenuStyle.title("", 24, MenuStyle.ACCENT)
 	preview_box.add_child(_preview_title)
 	_preview_description = MenuStyle.label("", 16)
@@ -101,7 +128,7 @@ func _ready() -> void:
 		var id: StringName = entry.id
 		if id == LevelCatalog.TUTORIAL:
 			continue
-		var button := _button(list, tr(entry.title), func(): _select_mission(id))
+		var button := _button(list, tr(entry.get("short_title", entry.title)), func(): _select_mission(id))
 		button.toggle_mode = true
 		button.button_group = _mission_group
 		button.focus_entered.connect(func(): _select_mission(id))
@@ -112,7 +139,7 @@ func _ready() -> void:
 	_guide_page = _page("Guide")
 	var guide := _page_content(_guide_page)
 	guide.add_child(MenuStyle.title(tr("HƯỚNG DẪN"), 32, MenuStyle.ACCENT))
-	GameMenus.add_binding_rows(guide, GameMenus.split_bindings(GameMenus.base_controls_text()).slice(0, 6), 16)
+	load("res://shared/scripts/ui/guide_panel.gd").add_tabs(guide, GameMenus.base_controls_text(), true, true)
 	var hint := PanelContainer.new()
 	var hint_style := StyleBoxFlat.new()
 	hint_style.bg_color = Color("#524524")
@@ -131,6 +158,34 @@ func _ready() -> void:
 		_home.show()
 		settings_button.grab_focus())
 	_show_home()
+
+
+func _rotate_background(background: ColorRect, cover: TextureRect, ids: Array) -> void:
+	if not _home.visible or not scene_requests.is_empty():
+		return
+	_background_index = (_background_index + 1) % ids.size()
+	var next := _preview(ids[_background_index])
+	if next == null:
+		return
+	var incoming := TextureRect.new()
+	incoming.texture = next
+	incoming.expand_mode = cover.expand_mode
+	incoming.stretch_mode = cover.stretch_mode
+	incoming.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	incoming.modulate.a = 0.0
+	background.add_child(incoming)
+	incoming.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fade := create_tween().set_parallel()
+	fade.tween_property(incoming, "modulate:a", 0.4, 1.0)
+	fade.tween_property(cover, "modulate:a", 0.0, 1.0)
+	await fade.finished
+	cover.texture = next
+	cover.modulate.a = 0.4
+	incoming.queue_free()
+	cover.scale = Vector2.ONE
+	if GameSettings.graphics_quality != "low":
+		cover.pivot_offset = cover.size / 2.0
+		create_tween().tween_property(cover, "scale", Vector2(1.03, 1.03), 8.0)
 
 
 func _page(page_name: String) -> ScrollContainer:
@@ -191,7 +246,8 @@ func _close_guide() -> void:
 
 func _select_mission(id: StringName) -> void:
 	_selected = id
-	(level_buttons[id] as Button).set_pressed_no_signal(true)
+	for key in level_buttons:
+		(level_buttons[key] as Button).set_pressed_no_signal(key == id)
 	var entry := LevelCatalog.get_level(id)
 	_preview_image.texture = _preview(id)
 	_preview_title.text = tr(entry.subtitle)

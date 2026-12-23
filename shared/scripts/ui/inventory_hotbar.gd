@@ -6,12 +6,17 @@ const GAP := 8.0
 
 var slots: Array[Label] = []
 var selected := 0
+var inline_preview := false
 
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	set_anchors_preset(PRESET_CENTER_BOTTOM)
-	get_viewport().size_changed.connect(_layout)
+	if not inline_preview:
+		set_anchors_preset(PRESET_CENTER_BOTTOM)
+	if inline_preview:
+		resized.connect(_layout)
+	else:
+		get_viewport().size_changed.connect(_layout)
 	_layout()
 
 
@@ -32,13 +37,14 @@ func _layout() -> void:
 	if slots.is_empty():
 		return
 	var gaps := GAP * (slots.size() - 1)
-	var available := (get_viewport_rect().size.x - gaps) - 480.0
-	var width := clampf(available / slots.size(), 60.0, SLOT_WIDTH)
+	var available := size.x - gaps if inline_preview else get_viewport_rect().size.x - gaps - 480.0
+	var width := maxf(60.0, available / slots.size()) if inline_preview else clampf(available / slots.size(), 60.0, SLOT_WIDTH)
 	var total_width := width * slots.size() + gaps
-	offset_left = -total_width / 2.0
-	offset_right = total_width / 2.0
-	offset_top = -20.0 - SLOT_HEIGHT
-	offset_bottom = -20.0
+	if not inline_preview:
+		offset_left = -total_width / 2.0
+		offset_right = total_width / 2.0
+		offset_top = -20.0 - SLOT_HEIGHT
+		offset_bottom = -20.0
 	var font := ThemeDB.fallback_font
 	for i in slots.size():
 		var label := slots[i]
