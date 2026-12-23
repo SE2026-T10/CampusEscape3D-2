@@ -91,7 +91,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		capture_mouse()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and is_mouse_captured():
-		apply_look(event.screen_relative * mouse_sensitivity)
+		apply_look(event.screen_relative * mouse_sensitivity * GameSettings.mouse_sensitivity_multiplier)
 
 
 func _physics_process(delta: float) -> void:

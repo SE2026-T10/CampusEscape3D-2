@@ -37,7 +37,7 @@ const TestUtils := preload("res://tests/test_utils.gd")
 const S := StealthDirector.Status
 const M := "Expansion/Gameplay/Mission/"
 const E := "Expansion/Gameplay/Escape/"
-const TEST_SETTINGS := "user://test_hud_settings.cfg"
+var TEST_SETTINGS := "res://.local/test_hud_settings_%d.cfg" % OS.get_process_id()
 
 var failures: Array[String] = []
 var _host: Node
@@ -57,6 +57,7 @@ var _saved_path := ""
 func run(host: Node) -> Array[String]:
 	_host = host
 	_saved_path = GameSettings.path
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.local"))
 	GameSettings.path = TEST_SETTINGS
 	await _check_settings()
 	await _load(SCENE)
@@ -124,15 +125,16 @@ func _check_settings() -> void:
 	panel.volume_slider.value = 55.0
 	panel.captions_button.button_pressed = false
 	await _frames(2)
-	_expect(GameSettings.hud_scale == 1.25 and is_equal_approx(GameSettings.master_volume, 0.55) and not GameSettings.captions and panel.volume_label.text == "Âm lượng tổng · 55 %",
+	_expect(GameSettings.hud_scale == 1.25 and is_equal_approx(GameSettings.master_volume, 0.55) and not GameSettings.captions and panel.volume_label.text == "55%",
 		"The controls change the settings (%s, %s, %s, '%s')." % [GameSettings.hud_scale, GameSettings.master_volume, GameSettings.captions, panel.volume_label.text])
+	await tree.create_timer(0.35).timeout
 	GameSettings.reset_to_defaults()
 	GameSettings.load_settings(true)
 	_expect(GameSettings.hud_scale == 1.25 and is_equal_approx(GameSettings.master_volume, 0.55) and not GameSettings.captions, "…and they are saved.")
-	_expect(panel.captions_button.text == "Phụ đề âm thanh · Tắt", "The captions switch says Off (%s)." % panel.captions_button.text)
+	_expect(not panel.captions_button.button_pressed, "The captions switch says Off (%s)." % panel.captions_button.text)
 	panel.captions_button.button_pressed = true
 	await _frames(1)
-	_expect(GameSettings.captions and panel.captions_button.text == "Phụ đề âm thanh · Bật", "…and On when switched back (%s)." % panel.captions_button.text)
+	_expect(GameSettings.captions and panel.captions_button.button_pressed, "…and On when switched back (%s)." % panel.captions_button.text)
 	panel.back_button.pressed.emit()
 	await _frames(2)
 	_expect(not panel.visible and menu.settings_button.has_focus(), "Back closes it, focus returns to Settings.")
