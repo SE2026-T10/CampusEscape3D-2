@@ -28,3 +28,14 @@ Bản đo PCK ở trên chỉ đo phần loại lightmap. Dùng chung texture ha
 Hai bản xuất sau hợp nhất đều có 265.255.144 byte (252,97 MiB) và đạt 9/9 scene trong kiểm tra PCK. Riêng ba ảnh import dùng chung giảm 2.796.412 byte mỗi gói. Các cấu hình import khác biệt được giữ riêng. Dung lượng còn cao hơn mục tiêu 210 MiB khoảng 42,97 MiB.
 
 Kiểm tra cấu trúc đạt 1.145 tham chiếu. Xem .local/phase-3/ để lấy log, gói đối chứng và ảnh kiểm thử theo map.
+
+## Gói sau khi giảm node Expanded Library
+
+| Hạng mục | Kết quả |
+| --- | ---: |
+| PCK Windows và Web, mỗi gói | 264.159.800 byte (251,92 MiB) |
+| Giảm so với đối chứng | 22.006.856 byte (20,99 MiB) |
+| Tải scene từ PCK Windows | 9/9 |
+| Tải scene từ PCK Web | 9/9 |
+
+Builder đã loại 12.773 node trang trí trống, giữ nguyên mesh, material và các marker dùng trong bài kiểm tra. Trong thử nghiệm headless riêng phần mở rộng, trung vị tải scene nhị phân giảm từ 277,1 xuống 142,0 ms. Đây là số đo tải dữ liệu riêng của phần mở rộng. Chưa xác nhận benchmark toàn tuyến có render và còn cách mục tiêu 210 MiB 41,92 MiB.
