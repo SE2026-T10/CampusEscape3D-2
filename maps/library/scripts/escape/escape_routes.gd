@@ -145,7 +145,7 @@ func get_known_routes() -> Array[Dictionary]:
 		if knows(CLUE_DOCK_RELEASE):
 			reqs.append({"text": "free the release (tool kit)", "met": release != null and release.is_operated})
 		if knows(CLUE_DOCK_CONTROL):
-			reqs.append({"text": "OPEN on the shutter control", "met": dock.unlocked})
+			reqs.append({"text": "OPEN on the shutter control", "met": dock.is_open()})
 		routes.append({"id": &"loading_dock", "name": "Loading dock", "exit": dock, "requirements": reqs})
 	var drain := get_node_or_null(drain_exit_path) as ExitDoor
 	if drain and knows(PASSAGE_DOCUMENT):
@@ -154,7 +154,9 @@ func get_known_routes() -> Array[Dictionary]:
 			{"text": "open the false panel (tunnel)", "met": panel != null and panel.is_open},
 			{"text": "drain the culvert (pump room)", "met": objectives != null and objectives.is_completed(&"drain_culvert")}]})
 	for r in routes:
-		r.open = r.requirements.all(func(q): return q.met)
+		# The journal can omit undiscovered steps. Only show an escape as
+		# available when the actual exit would also admit the player.
+		r.open = r.requirements.all(func(q): return q.met) and r.exit.is_unlocked()
 	return routes
 
 

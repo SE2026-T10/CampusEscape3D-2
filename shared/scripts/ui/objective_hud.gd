@@ -92,7 +92,8 @@ const SLOT_SIZE := Vector2(184, 44)
 func _ready() -> void:
 	layer = 6
 	_build_panel()
-	_panel.visible = mission_visible
+	mission_open = not paper_note
+	_panel.visible = mission_visible and mission_open
 	_build_prompt()
 
 	_message = _make_label(26, HORIZONTAL_ALIGNMENT_CENTER)
@@ -176,7 +177,8 @@ func _process(delta: float) -> void:
 	_panel.visible = mission_visible and not finished and (mission_open or _paper == null)
 	if _folded:
 		_folded.visible = mission_visible and not finished and not mission_open
-		_folded.set_progress(get_header_text().trim_prefix("NHIỆM VỤ "))
+		if _folded.visible:
+			_folded.show_mission(get_header_text().trim_prefix("NHIỆM VỤ "), get_current_text())
 	_prompt_box.visible = not finished
 	_message.visible = not finished
 	var inventory := get_inventory()
@@ -510,9 +512,9 @@ func _draw_status_card(c: Control) -> void:
 	while y < c.size.y + 4.0:
 		c.draw_line(Vector2(x0, y), Vector2(x0 + w, y), PaperNote.RULE, 1.0)
 		y += 19.0
-	# The clip, over the top left corner.
+	# Keep the clip clear of the first line of text.
 	var clip := Color(0.58, 0.6, 0.65)
-	var at := Vector2(14, -30)
+	var at := Vector2(c.size.x - 24, -30)
 	var loop := PackedVector2Array([at + Vector2(0, 40), at + Vector2(0, 6), at + Vector2(7, -1), at + Vector2(14, 6), at + Vector2(14, 34), at + Vector2(9, 39), at + Vector2(4, 34), at + Vector2(4, 12)])
 	c.draw_polyline(loop, Color(0, 0, 0, 0.25), 3.0, true)
 	c.draw_polyline(loop, clip, 2.2, true)
@@ -713,13 +715,15 @@ func _update_panel(objectives: ObjectiveManager) -> void:
 			_flash = 0.8
 		_last_objective = id
 	if _paper:
+		_update_status(objectives)
+		if not mission_open:
+			return
 		var rows := []
 		for list_id in get_listed_ids():
 			var state := objectives.get_state(list_id)
 			var mark := PaperNote.Mark.DONE if state == ObjectiveManager.State.COMPLETED else (PaperNote.Mark.CURRENT if state == ObjectiveManager.State.ACTIVE else PaperNote.Mark.TODO)
 			rows.append([tr(objectives.get_title(list_id)), mark, objectives.is_optional(list_id)])
 		_paper.show_mission(get_header_text(), tr(objectives.get_title(id)), tr(objectives.get_hint(id)), rows)
-		_update_status(objectives)
 		return
 	# Expansion Phase 9: labels are only reassigned when their text changes (a
 	# RichTextLabel re-parses and re-lays out its BBCode on every assignment).

@@ -1443,6 +1443,160 @@ msgstr "SẢNH"
 msgid "READING HALL"
 msgstr "SẢNH ĐỌC"
 
+# Expanded Library wayfinding and controls
+msgid "LIBRARY HOURS"
+msgstr "GIỜ MỞ CỬA"
+
+msgid "BOOK RETURN"
+msgstr "TRẢ SÁCH"
+
+msgid "CAMPUS LIBRARY\nFOUNDED A.D. 1962"
+msgstr "THƯ VIỆN\nTHÀNH LẬP NĂM 1962"
+
+msgid "Knowledge kept, knowledge shared"
+msgstr "Gìn giữ và chia sẻ tri thức"
+
+msgid "RETURNS"
+msgstr "TRẢ SÁCH"
+
+msgid "RETURNS · SORT A–X"
+msgstr "SÁCH TRẢ · XẾP A–X"
+
+msgid "STAFF NOTICES"
+msgstr "TIN NỘI BỘ"
+
+msgid "CATALOGUING"
+msgstr "BIÊN MỤC"
+
+msgid "500–599 · SCIENCE"
+msgstr "500–599 · KHOA HỌC"
+
+msgid "800–899 · LITERATURE"
+msgstr "800–899 · VĂN HỌC"
+
+msgid "900–999 · HISTORY"
+msgstr "900–999 · LỊCH SỬ"
+
+msgid "NEWSPAPERS"
+msgstr "BÁO"
+
+msgid "NEW BOOKS"
+msgstr "SÁCH MỚI"
+
+msgid "NEW ARRIVALS"
+msgstr "SÁCH MỚI VỀ"
+
+msgid "BOOKS · FRAGILE"
+msgstr "SÁCH · NHẸ TAY"
+
+msgid "SORTING"
+msgstr "PHÂN LOẠI"
+
+msgid "SECURITY"
+msgstr "BẢO VỆ"
+
+msgid "DISPATCH"
+msgstr "GỬI HÀNG"
+
+msgid "STORE"
+msgstr "KHO"
+
+msgid "DANGER · HIGH VOLTAGE\nAUTHORISED STAFF ONLY"
+msgstr "ĐIỆN CAO THẾ\nCẤM VÀO"
+
+msgid "DANGER\n400 V"
+msgstr "NGUY HIỂM\n400 V"
+
+msgid "CAMPUS LIBRARY · GROUND FLOOR"
+msgstr "THƯ VIỆN · TẦNG TRỆT"
+
+msgid "YOU ARE HERE"
+msgstr "BẠN Ở ĐÂY"
+
+msgid "Upper floor (staff wing, archive): main stair, west of the lobby"
+msgstr "Lên khu nhân viên và kho lưu trữ bằng cầu thang phía tây sảnh"
+
+msgid "BROWSING HALL"
+msgstr "KHU TRA CỨU"
+
+msgid "STACKS · BROWSING HALL"
+msgstr "KỆ TRA CỨU"
+
+msgid "BROWSING HALL · STACKS"
+msgstr "TRA CỨU · KỆ SÁCH"
+
+msgid "UPPER FLOOR · STAFF WING"
+msgstr "TẦNG TRÊN · NHÂN VIÊN"
+
+msgid "SERVICE"
+msgstr "DỊCH VỤ"
+
+msgid "STACKS · BACK STAIR"
+msgstr "KỆ SÁCH · THANG SAU"
+
+msgid "STAFF OFFICES · UPSTAIRS"
+msgstr "VĂN PHÒNG · TẦNG TRÊN"
+
+msgid "RESTRICTED · STAFF CARD"
+msgstr "CẦN THẺ NHÂN VIÊN"
+
+msgid "RESTRICTED ARCHIVE · STAFF CARD"
+msgstr "KHO LƯU TRỮ · CẦN THẺ"
+
+msgid "BACK GATE · OPENS FROM INSIDE"
+msgstr "CỔNG SAU · MỞ TỪ BÊN TRONG"
+
+msgid "BACK GATE · STAFF STAIR"
+msgstr "CỔNG SAU · THANG NỘI BỘ"
+
+msgid "STAFF STAIR ↓ LOADING DOCK"
+msgstr "THANG NỘI BỘ ↓ BẾN HÀNG"
+
+msgid "DOCK SHUTTER"
+msgstr "CỬA CUỐN"
+
+msgid "LOADING BAY 1"
+msgstr "BẾN HÀNG 1"
+
+msgid "MANUAL RELEASE"
+msgstr "CHỐT MỞ TAY"
+
+msgid "JAMMED"
+msgstr "KẸT"
+
+msgid "PULL DOWN TO FREE SHUTTER"
+msgstr "KÉO XUỐNG ĐỂ NHẢ CHỐT"
+
+msgid "KEEP CLEAR"
+msgstr "ĐỂ TRỐNG"
+
+msgid "MAINTENANCE"
+msgstr "BẢO TRÌ"
+
+msgid "PUMP P-1 STARTER"
+msgstr "KHỞI ĐỘNG BƠM P-1"
+
+msgid "SUMP PUMP  P-1"
+msgstr "BƠM NƯỚC P-1"
+
+msgid "SEIZED"
+msgstr "KẸT"
+
+msgid "STOP"
+msgstr "DỪNG"
+
+msgid "CLOSE"
+msgstr "ĐÓNG"
+
+msgid "CULVERT  C-2"
+msgstr "CỐNG C-2"
+
+msgid "CULVERT ACCESS · KEEP CLEAR"
+msgstr "LỐI XUỐNG CỐNG · ĐỂ TRỐNG"
+
+msgid "STORM DRAIN · NO ENTRY"
+msgstr "CỐNG THOÁT NƯỚC · CẤM VÀO"
+
 msgid "STAFF CARD"
 msgstr "THẺ NHÂN VIÊN"
 

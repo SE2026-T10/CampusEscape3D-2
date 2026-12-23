@@ -181,8 +181,15 @@ func _check_hud_reads_game() -> void:
 	# under "Optional".
 	await _frames(2)
 	_hud._process(0.0)   # read what the HUD shows now, whatever the pause state
+	var folded := _hud.get_layout_controls().mission_folded as FoldedNote
 	var note := _hud.get_layout_controls().objectives as PaperNote
-	_expect(note != null and note.visible, "Expanded Library: the mission is a paper note.")
+	_expect(not _hud.mission_open and folded.visible and not note.visible
+		and folded.title == _hud.get_current_text() and not folded.title.is_empty()
+		and folded.progress == _hud.get_header_text().trim_prefix("NHIỆM VỤ "),
+		"Expanded Library starts with the current objective and progress on the compact note.")
+	await _press_key("toggle_mission")
+	_hud._process(0.0)
+	_expect(_hud.mission_open and note.visible and not folded.visible, "K opens the full mission checklist.")
 	if note:
 		var shown := note.get_shown()
 		_expect(shown.header == _hud.get_header_text() and shown.title == _hud.get_current_text() and shown.hint == tr(_objectives.get_hint(_objectives.current())),
@@ -198,8 +205,6 @@ func _check_hud_reads_game() -> void:
 			want.append([tr(_objectives.get_title(id)), mark])
 		_expect(str(shown.rows) == str(want), "The note's rows follow the objectives: done crossed out, current arrowed (%s)." % [shown.rows])
 		# K folds it into the small folded sheet (the progress on it) and opens it again.
-		var folded := _hud.get_layout_controls().mission_folded as FoldedNote
-		_expect(_hud.mission_open and not folded.visible, "The note starts open.")
 		await _press_key("toggle_mission")
 		_hud._process(0.0)
 		_expect(not _hud.mission_open and not note.visible and folded.visible and folded.progress == _hud.get_header_text().trim_prefix("NHIỆM VỤ "),
@@ -321,6 +326,10 @@ func _check_exit_messages() -> void:
 	reason = dock.rejection_reason()
 	_expect(reason == "The loading dock won't open yet. Look around it for a way." and not reason.contains("release") and not reason.contains("OPEN"),
 		"Powered but nothing else known: a hint, no names (%s)." % reason)
+	var route: Dictionary = _routes.get_known_routes().filter(func(r): return r.id == &"loading_dock")[0]
+	_expect(route.requirements.all(func(q): return q.met) and not dock.is_unlocked()
+		and not route.open and not _joined().contains("Loading dock (open)"),
+		"The powered dock stays closed when all known requirements are met but its control is undiscovered.")
 	dock.interact(_player)   # E at the door: the control beside it becomes known
 	reason = dock.rejection_reason()
 	_expect(reason == "Loading dock: OPEN on the shutter control needed.", "After trying the door: the control (%s)." % reason)
@@ -355,6 +364,9 @@ func _check_after_capture() -> void:
 	_expect(_joined().contains("[ ] SERVICE EXIT power") and _joined().contains("POWER Archive OFF · Cameras ON · Service exit OFF") and _joined().contains("Hidden maintenance passage"),
 		"After the capture: the power shows restored (off), the passage stays known (%s)." % _joined())
 	_expect(_hud.get_header_text() == "NHIỆM VỤ 1/8" and _hud.get_lines()[0] == "[x] Vào thư viện", "Objectives as at the checkpoint.")
+	var folded := _hud.get_layout_controls().mission_folded as FoldedNote
+	_expect(folded.visible and folded.progress == "1/8" and folded.title == _hud.get_current_text(),
+		"After capture the compact note reflects the checkpoint.")
 	print("  [expanded-hud] after a capture: journal and clues kept (%d), ways out and power recomputed from the restored state, objectives as stored" % docs)
 
 
@@ -438,6 +450,8 @@ func _check_layout() -> void:
 		NoiseSystem.find(_level).emit_noise(_player.global_position + Vector3(k, 0, -3), NoiseEvent.Type.INTERACTION, "environment", 0.6, 9.0, -1.0, "Caption %d is a fairly long one" % k)
 	var window := _host.get_window()
 	var original_size := window.size
+	_hud.toggle_mission(true)
+	await _process_frames(14)
 	var checked := 0
 	var max_pages := 0
 	var problems: Array[String] = []
@@ -449,6 +463,9 @@ func _check_layout() -> void:
 			await _process_frames(3)
 			var visible := _hud.get_viewport().get_visible_rect()
 			var c: Dictionary = _hud.get_layout_controls()
+			var compact: Rect2 = c.mission_folded.get_global_rect()
+			if not visible.encloses(compact) or compact.intersects(c.status.get_global_rect()) or compact.intersects(_stealth._alert.get_global_rect()):
+				problems.append("%s @%d%%: compact mission note overlaps or clips" % [res, int(s * 100)])
 			var rects := {"objectives": c.objectives.get_global_rect(), "status": c.status.get_global_rect(), "slots": c.slots.get_global_rect(),
 				"captions": _captions.get_global_rect(), "stamina": _stealth._stamina_bar.get_global_rect(), "stance": _stealth._stance.get_global_rect()}
 			for key in rects:

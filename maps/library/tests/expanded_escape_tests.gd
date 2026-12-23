@@ -189,9 +189,32 @@ func _check_route_dock() -> void:
 	await _get_manuscript()
 	# Turning the service power off closes it again; on again opens it (recoverable).
 	service.interact(_player)
-	_expect(not _dock.is_open(), "Service power off closes the open shutter.")
+	await _frames(2)
+	_expect(_dock.unlocked and not _dock.is_open() and not _shutter.is_solved
+		and _shutter.get_display_text() == "SHUTTER · NO POWER",
+		"With power off, the motor remembers OPEN but the shutter display reports the outage.")
+	_shutter.button.interact(_player)
+	_expect(not _dock.is_open() and _hud.get_message_text().contains("no power")
+		and not _hud.get_status_lines().any(func(line): return line.begins_with("Loading dock (open)")),
+		"The control and known routes must both report that the dock is closed.")
 	service.interact(_player)
-	_expect(_dock.is_open(), "Service power on again: open (it stays unlocked).")
+	await _frames(2)
+	_expect(_dock.is_unlocked() and _shutter.is_solved and _shutter.get_display_text() == "SHUTTER · OPEN"
+		and _hud.get_status_lines().any(func(line): return line.begins_with("Loading dock (open)")),
+		"Restoring service power automatically reopens the shutter and the HUD route.")
+	# The key can also operate the same shutter after the motor loses power.
+	service.interact(_player)
+	_inventory.add(ItemCatalog.DOCK_KEY)
+	await _frames(2)
+	_expect(_shutter.get_display_text() == "SHUTTER · NO POWER\nMANUAL KEY READY"
+		and not _dock.is_open() and not _dock.hand_opened
+		and not _hud.get_status_lines().any(func(line): return line.begins_with("Loading dock (open)")),
+		"Carrying a key is insufficient until the control has been operated.")
+	_shutter.button.interact(_player)
+	await _frames(2)
+	_expect(_dock.hand_opened and _dock.is_unlocked() and not _shutter.has_power() and _shutter.is_solved
+		and _hud.get_status_lines().any(func(line): return line.begins_with("Loading dock (open)")),
+		"The manual key must work even if the shutter was already unlocked before the outage.")
 	await _walk_to(Vector3(34.6, 0, 24), Vector3(39, 0, 24), 2.0)
 	await _expect_escaped(&"loading_dock", "Loading dock")
 	print("  [expanded-escape] route B (loading dock): control refuses without power, then with the release jammed; release refuses without the tool kit; tool kit → freed; OPEN → shutter open; no manuscript → refused; power off/on closes/reopens; with the manuscript → escaped, route recorded")
