@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://maps/museum/assets/models/characters/security_guard/derived/guard_rig.tscn" id="1_rig"]
-[ext_resource type="AnimationLibrary" path="res://maps/museum/assets/animations/security_guard/guard_animations.res" id="2_anim"]
+[ext_resource type="AnimationLibrary" path="res://maps/isg_museum/assets/animations/mixamo/derived/guard_animations.res" id="2_anim"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNode_idle"]
 animation = &"idle"
