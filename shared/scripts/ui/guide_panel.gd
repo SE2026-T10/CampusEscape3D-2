@@ -44,7 +44,8 @@ static func add_tabs(box: VBoxContainer, bindings: String, inventory: bool, gene
 	if inventory:
 		var items := _page(tabs, "Vật phẩm")
 		var is_isg := bindings.contains("1–2")
-		var captions: Array[String] = [TranslationServer.translate("Chìa khóa"), TranslationServer.translate("Dây thoát hiểm")] if is_isg else [TranslationServer.translate("Chai rỗng"), "—", "—"]
+		var captions: Array[String] = []
+		captions.assign([TranslationServer.translate("Chìa khóa"), TranslationServer.translate("Dây thoát hiểm")] if is_isg else [TranslationServer.translate("Chai rỗng"), "—", "—"])
 		var hotbar = preload("res://shared/scripts/ui/inventory_hotbar.gd").new()
 		hotbar.inline_preview = true
 		hotbar.custom_minimum_size = Vector2(0, 44)
