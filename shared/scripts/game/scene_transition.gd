@@ -22,6 +22,7 @@ var _loading := false
 var _started_at: int
 var _resource_ms: int
 var _first_paint_ms: int
+var _active_mission: PackedScene
 
 
 func _ready() -> void:
@@ -119,7 +120,9 @@ func _run() -> void:
 		await get_tree().process_frame
 		_first_paint_ms = Time.get_ticks_msec() - _started_at
 	var packed: PackedScene
-	if OS.has_feature("web"):
+	if _mode in [Mode.RESTART, Mode.RESPAWN] and _active_mission != null and _active_mission.resource_path == _path:
+		packed = _active_mission
+	elif OS.has_feature("web"):
 		packed = load(_path) as PackedScene
 	else:
 		var error := ResourceLoader.load_threaded_request(_path, "PackedScene")
@@ -133,8 +136,6 @@ func _run() -> void:
 			amount = maxf(amount, float(samples[0]) * 85.0) if not samples.is_empty() else amount
 			if _mode == Mode.START_MISSION:
 				_view.show_progress(tr("Loading mission"), amount)
-			elif Time.get_ticks_msec() - _started_at > 500:
-				_view.show_progress(_short_status())
 			await get_tree().process_frame
 			state = ResourceLoader.load_threaded_get_status(_path, samples)
 		if state == ResourceLoader.THREAD_LOAD_LOADED:
@@ -150,6 +151,7 @@ func _run() -> void:
 		_failed(swap_error)
 		return
 	await get_tree().scene_changed
+	_active_mission = null if _mode == Mode.RETURN_MENU else packed
 	# New scenes initialize their normal state and input mode in _ready().
 	get_tree().paused = true
 	for i in 2:
@@ -162,13 +164,6 @@ func _run() -> void:
 		if _mode == Mode.START_MISSION:
 			_view.show_progress(tr("Mission ready"), 100.0 if not OS.has_feature("web") else -1.0)
 		await _finish()
-
-
-func _short_status() -> String:
-	match _mode:
-		Mode.RESTART: return tr("Restarting mission")
-		Mode.RESPAWN: return tr("Restoring checkpoint")
-		_: return tr("Returning to menu")
 
 
 func _confirm() -> void:
