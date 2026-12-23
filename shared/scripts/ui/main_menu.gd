@@ -109,6 +109,7 @@ func _ready() -> void:
 	preview_box.custom_minimum_size.x = clampf(get_viewport_rect().size.x - 420.0, 310.0, 480.0)
 	preview_box.add_child(aspect)
 	aspect.add_child(_preview_image)
+	_build_rating()
 	get_viewport().size_changed.connect(func():
 		var width := clampf(get_viewport_rect().size.x - 420.0, 310.0, 480.0)
 		preview_box.custom_minimum_size.x = width
@@ -242,12 +243,54 @@ func _close_guide() -> void:
 	guide_button.grab_focus()
 
 
+var _rating: PanelContainer
+var _rating_text: Label
+var _segments: Array[ColorRect] = []
+
+
+func _build_rating() -> void:
+	_rating = PanelContainer.new()
+	_preview_image.add_child(_rating)
+	_rating.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_rating.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_rating.offset_right = -12
+	_rating.offset_top = 12
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#101722", 0.88)
+	style.set_corner_radius_all(6)
+	style.set_content_margin_all(8)
+	_rating.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	_rating.add_child(row)
+	for i in 5:
+		var bar := ColorRect.new()
+		bar.custom_minimum_size = Vector2(12, 7)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(bar)
+		_segments.append(bar)
+	_rating_text = MenuStyle.label("", 15)
+	row.add_child(_rating_text)
+
+
+func _show_rating(value: int) -> void:
+	var labels := [tr("Chưa đánh giá"), tr("Rất dễ"), tr("Dễ"), tr("Trung bình"), tr("Khó"), tr("Rất khó")]
+	var colors := ["#8994a0", "#40d783", "#a2dc76", "#f4cf5a", "#ffa34d", "#ff6363"]
+	var level := value if value >= 1 and value <= 5 else 0
+	for i in 5:
+		_segments[i].color = Color(colors[level] if i < level else colors[0])
+	_rating_text.text = labels[level]
+	_rating.reset_size()
+	_rating.position = Vector2(_preview_image.size.x - _rating.size.x - 12, 12)
+
+
 func _select_mission(id: StringName) -> void:
 	_selected = id
 	for key in level_buttons:
 		(level_buttons[key] as Button).set_pressed_no_signal(key == id)
 	var entry := LevelCatalog.get_level(id)
 	_preview_image.texture = _preview(id)
+	_show_rating(entry.get("difficulty", 0))
 	_preview_title.text = tr(entry.subtitle)
 	_preview_description.text = tr(entry.description)
 
