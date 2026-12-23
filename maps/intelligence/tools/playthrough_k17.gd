@@ -86,7 +86,10 @@ func _run() -> void:
 		if OS.get_cmdline_user_args().has("--trace-guard"):
 			var traced:=level.get_node("Guards/Guard3") as Guard
 			traced.ai_state_changed.connect(func(from,to,why): print("[K17 Guard3] ",from," -> ",to," ",why," guard=",traced.position," player=",player.position))
-		StealthDirector.find(level).player_caught.connect(func(by): print("[K17 caught] ",by.name," player=",player.global_position))
+		StealthDirector.find(level).player_caught.connect(_on_caught)
+		level.get_node("Disguise").body_discovered.connect(_on_body_discovered)
+		player.stamina.exhausted.connect(_trace_route.bind("stamina depleted"))
+		_trace_route("start route=%s flank=%s sabotage=%s" % [route, yard_flank, sabotage])
 		if live_guards:
 			for guard_name in ["Guard4","Guard6"]:
 				var b1_guard:=level.get_node("Guards/"+guard_name) as Guard
@@ -116,6 +119,7 @@ func _run() -> void:
 		await _keypad()
 		await _disguise_infiltration()
 		await _use("Gameplay/IntelligenceFile")
+		_trace_route("dossier acquired=%s" % mission.has_file)
 		await _shot(route+"_02_file")
 		var disguise := level.get_node("Disguise")
 		var expected_knocks := 1 if live_guards else 0
@@ -135,6 +139,9 @@ func _run() -> void:
 				await _frames(1)
 		await _frames(10)
 		var director:=StealthDirector.find(level)
+		var clean: bool = disguise.knocks == expected_knocks and not disguise.local_alarm and not disguise.bodies_found and director.catches == 0
+		_trace_route("end route=%s win=%s clean=%s knocks=%d alarm=%s body_found=%s catches=%d" % [
+			route, flow.state == GameStateMachine.State.WIN, clean, disguise.knocks, disguise.local_alarm, disguise.bodies_found, director.catches])
 		if director.catches != 0: failures.append("Player was caught during route: " + route)
 		if flow.state!=GameStateMachine.State.WIN: failures.append("Extraction failed: "+route)
 		var objectives := ObjectiveManager.find(level)
@@ -152,6 +159,23 @@ func _run() -> void:
 	for failure in failures: printerr(failure)
 	print("K17 WALKING PASSED (%d waypoints, %d routes; NPC active=%s; minimap=%d samples)"%[waypoints,routes.size(),str(live_guards),minimap_checks] if failures.is_empty() else "K17 WALKING FAILED")
 	quit(0 if failures.is_empty() else 1)
+
+
+func _trace_route(event: String) -> void:
+	var stamina := player.stamina
+	print("[K17 route] ", event, " elapsed=", snappedf(flow.play_time, .01),
+		" remaining=", snappedf(mission.time_left, .01) if mission.has_file else "pre-file",
+		" player=", player.global_position, " stamina=", snappedf(stamina.stamina, .1),
+		" sprinting=", stamina.is_sprinting, " sprint_seconds=", snappedf(stamina.sprint_time, .01))
+
+
+func _on_caught(guard: Guard) -> void:
+	_trace_route("caught by=%s guard_position=%s" % [guard.name, guard.global_position])
+
+
+func _on_body_discovered(body: Guard, witness: Guard) -> void:
+	_trace_route("body=%s body_position=%s witness=%s witness_position=%s" % [
+		body.name, body.global_position, witness.name, witness.global_position])
 
 
 func _approach() -> void:
@@ -446,6 +470,7 @@ func _walk(target: Vector3) -> bool:
 	await _frames(3 if sprint_exfil and mission.has_file else 6)
 	if not _check_minimap(): return false
 	if not arrived and flow.state != GameStateMachine.State.WIN:
+		_trace_route("blocked target=%s" % target)
 		for c in player.get_slide_collision_count():
 			var collision:=player.get_slide_collision(c)
 			print("[K17 blocked collider] ",collision.get_collider().get_path()," normal=",collision.get_normal())

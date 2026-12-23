@@ -76,7 +76,7 @@ func run(parent: Node) -> Array[String]:
 	await _load(NORMAL_SCENE)
 	_expect(level.get_node("Guards").get_child_count() == 6 and host.get_tree().get_nodes_in_group("guards").size() == 6, "A subsequent normal map still has all six guards.")
 	_expect(level.get_node("Guards").get_children().all(func(g): return g.can_process()), "The six guards in the normal map remain active.")
-	_expect(not mission.is_test_mode() and not mission.get_status_lines()[0].contains("BẢN THỬ"), "Test mode never leaks into a normal mission.")
+	_expect(not mission.is_test_mode() and not mission.get_status_lines().has("KHÔNG LÍNH GÁC"), "Test mode never leaks into a normal mission.")
 	requests.clear()
 	flow = GameFlow.find(level)
 	flow.change_scene = func(path: String): requests.append(path)

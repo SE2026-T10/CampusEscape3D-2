@@ -10,7 +10,7 @@ Bản V4 giữ khuôn viên **96 × 108 m**, tám khu chức năng, kho mật **
 
 **V5 — Phá hoại tùy chọn:** sau khi lấy hồ sơ, có thể đặt thiết bị tại tủ tình báo dự phòng trong xưởng phía đông, cạnh bàn dụng cụ. Giữ E **5 giây** ở mặt tủ rồi rút trong cùng **120 giây**. Khi đã tới tập kết an toàn, cảnh phá hủy chạy khoảng bốn giây rồi hiện kết quả; Enter bỏ qua cảnh, Esc/P tạm dừng. Bỏ qua phá hoại vẫn thắng bình thường. Xem [kế hoạch](docs/sabotage-v5/PLAN.md) và [kết quả kiểm thử V5](docs/sabotage-v5/VALIDATION.md).
 
-**Keypad và minimap:** cụm nhập mã B1 gắn liền vỏ trên tường bên phải cửa, các phím có mặt đỡ; cánh cửa vẫn hiển thị khi mở. Minimap bên dưới nhiệm vụ lấy vị trí/hướng thật của người chơi, tự chuyển giữa tầng trệt và B1; phím **M** bật/tắt. Cả bản thường và bản không lính dùng cùng tính năng. Xem [kiểm tra và ảnh](docs/keypad-minimap/VALIDATION.md).
+**Bàn phím và bản đồ nhỏ**. Bàn phím B1 gắn trên tường bên phải cửa. Bản đồ nhỏ ở góc trên bên phải hiển thị vị trí và hướng nhìn của người chơi, tự chuyển giữa tầng trệt và B1. Nhấn **M** để bật hoặc tắt bản đồ ở cả hai chế độ. Nhật ký thay chỗ bản đồ khi mở. Xem [kiểm tra và ảnh phiên bản cũ](docs/keypad-minimap/VALIDATION.md).
 
 **V6 — Màn chiếu đánh lừa thị giác:** B1 có nhánh hành lang mới, một người giữ chốt, tuần tra bên hông, hai hốc đỗ dạng chữ L và phòng hồ sơ riêng. Màn dựng hình hành lang trống từ mắt người giữ chốt; mặt sau/khung lộ hoặc hình lệch khiến lính tới kiểm tra. Cơ thể nhô ra vẫn bị phát hiện bằng AI chung. Giữ sáu lính thường trực: bốn trên mặt đất, hai ở B1; tối đa bốn tiếp viện. Xem [kế hoạch V6](docs/gameplay-v6/PLAN.md) và [kiểm tra V6](docs/gameplay-v6/VALIDATION.md).
 
@@ -22,7 +22,7 @@ Bản V4 giữ khuôn viên **96 × 108 m**, tám khu chức năng, kho mật **
 
 **Mật lệnh 04.** Đọc dấu **A · Sân** và **B · Bảo trì** trên biển, HUD và minimap khi rút.
 
-Trạng thái cải trang, cảm biến và lời Lam dùng chung bảng trạng thái nhiệm vụ. Khi lấy hồ sơ, bảng nhường chỗ cho đồng hồ rút và trạng thái hai cửa.
+Góc trên bên trái hiển thị mục tiêu, trạng thái cải trang, cảm biến gần nhất và lời Lam. Sau khi lấy hồ sơ, đồng hồ rút lui nằm ở đầu bảng và đổi màu trong 30 giây cuối. Thời gian đóng cổng A hiển thị riêng trên dòng A. Cảnh báo camera và truy đuổi nằm ở giữa phía trên. Khi bị bắt, màn hình hồi sinh thay bảng nhiệm vụ và bản đồ.
 
 **V8 — Bản đính chính 04-B:** Sổ bàn giao cạnh giấy thông hành cho biết tuyến chính của đoàn sơ tán bị phong tỏa sớm hơn **20 phút**. Sau khi lấy Mật lệnh 04, ngăn mở niêm phong và hiện lời nhắc **giữ E 3 giây** để lấy 04-B. Bàn giao 04-B giúp đoàn chuyển sang đường dự phòng. Nếu rút với bản chính, đoàn chờ xác minh giờ phong tỏa. Có thể thu hồi phụ lục và thực hiện V5 trong cùng lượt. Xem [kiểm thử hai kết quả tập kết](docs/annex-handoff-2026-11-27/VALIDATION.md).
 
@@ -40,7 +40,7 @@ Mở `project.godot` bằng **Godot 4.7.2 official**, nhấn F5 rồi chọn **K
 godot --path . res://maps/intelligence/scenes/intelligence_k17.tscn
 ```
 
-WASD di chuyển, chuột nhìn, Shift chạy, C/Ctrl cúi, E/giữ E tương tác, **1–3 chọn ô đồ, F ném chai, J xem nhật ký, M bật/tắt minimap**, Esc/P tạm dừng, F3 bật thông tin gỡ lỗi. Stamina chưa bật.
+WASD di chuyển, chuột nhìn, Shift chạy, C/Ctrl cúi, E/giữ E tương tác, **1–3 chọn ô đồ, F ném chai, J xem nhật ký, M bật/tắt bản đồ**, Esc/P tạm dừng, F3 bật thông tin gỡ lỗi. Khi đầy thể lực, An có thể chạy liên tục 5 giây. Sau 1 giây nghỉ, thể lực hồi 15 điểm mỗi giây. Khi cạn, thả Shift và chờ hồi ít nhất 15 điểm để chạy lại.
 
 **Test không lính:** chọn **K17 — Test map không lính gác** trong menu hoặc chạy `scenes/intelligence_k17_test.tscn`. Cùng bản đồ và nhiệm vụ; camera, cảm biến, mã kho, nguồn điện, checkpoint và đồng hồ vẫn chạy. Cả lính thường trực lẫn tiếp viện đều tắt. Restart/thử lại giữ đúng chế độ; về menu chọn bản thường để chơi có lính.
 
@@ -126,8 +126,7 @@ godot --headless --path . --script res://maps/intelligence/tools/build_k17.gd
 godot --headless --path . --script res://maps/intelligence/tools/check_k17.gd
 godot --headless --path . --script res://maps/intelligence/tools/check_art.gd
 godot --headless --path . --script res://maps/intelligence/tools/check_attachments.gd
-godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/playthrough_k17.gd -- --live-guards --crouch --prepare --camera-off --radio --wait-radio --watch-patrol --utilities-north --sprint-exfil --route=maintenance --disguise=safe
-godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/playthrough_k17.gd -- --live-guards --crouch --prepare --camera-off --radio --wait-radio --watch-patrol --utilities-north --sprint-exfil --route=maintenance --disguise=found
+godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/check_v7.gd
 godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/check_v8.gd
 godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/check_navigation.gd
 godot --headless --path . --fixed-fps 60 --max-fps 600 --script res://maps/intelligence/tools/check_sabotage.gd
@@ -142,6 +141,10 @@ godot --path . --script res://maps/intelligence/tools/benchmark_v4.gd
 ```
 
 Tool đi bộ dùng điều khiển và giữ E thật, không dịch chuyển giữa waypoint. Mặc định chạy scene không lính để kiểm tra hình học; `--live-guards` giữ nhận thức/AI và tiếp viện thật. `--entry=maintenance` kiểm tra hướng vào hậu cần; `--route=courtyard|maintenance` chọn đường rút; bỏ `--prepare` để kiểm tra mở cửa hậu tám giây. `--yard-flank` chọn đường vòng sân và dùng radio trước lúc lấy hồ sơ. Soak tiếp viện kiểm tra riêng tuyến đường với nhận thức nhìn tạm dừng; E2E có lính kiểm tra đầy đủ nhìn/nghe/truy đuổi.
+
+Để đối chiếu các đường rút qua sân, chạy lệnh `--route=courtyard` ở trên lần lượt với `--yard-flank`, bỏ cờ này để đi thẳng, rồi thêm `--sabotage` để đi qua xưởng. Mặc định kịch bản lấy đồng phục Guard1. Dùng `--disguise=other` để thử Guard2. Các dòng `[K17 route]` ghi vị trí, thời gian, thể lực và tổng số giây đã chạy khi cạn sức, khi bị bắt hoặc khi lính phát hiện người bất tỉnh. Trường `witness` cho biết ai phát hiện. `win` cho biết kết quả trong game. `clean` kiểm tra số lính bị hạ, báo động cải trang, phát hiện người bất tỉnh và số lần bị bắt. Các lỗi lén lút vẫn làm kịch bản trả mã lỗi dù đã về đích.
+
+Trong lượt kiểm tra ở 60 Hz, Reinforcement0 bắt An trên đường thẳng khi còn 77,65 giây. Reinforcement1 bắt An trên đường vòng khi còn 80,63 giây. Thể lực đều bằng 0 khi bị bắt. Chưa có đối chứng để kết luận nguyên nhân. Giữ nguyên AI, lịch tiếp viện và thời hạn rút lui khi kiểm tra lại.
 
 Dùng `--annex` để lấy phụ lục và đo thời gian đã dùng. `--handover` thử riêng việc đọc sổ bàn giao và ghi vào nhật ký. Các cờ này có thể kết hợp với `--sabotage`.
 

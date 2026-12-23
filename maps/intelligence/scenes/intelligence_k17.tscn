@@ -1498,11 +1498,11 @@ objectives = Array[Dictionary]([{
 "requires": [&"enter_k17"],
 "title": "Đọc chỉ dẫn kho mật"
 }, {
-"done": "Đã lưu checkpoint trước kho mật",
+"done": "Đã lưu tiến độ trước kho mật",
 "hint": "Qua cửa hồ sơ, đi hành lang phải đến điểm chuẩn bị.",
 "id": &"reach_archive",
 "requires": [&"take_pass", &"take_vault_code"],
-"title": "Đến checkpoint khu mật"
+"title": "Đến điểm lưu khu mật"
 }, {
 "done": "Đã mở kho mật B1",
 "hint": "Đối chiếu bảng ca trực tại checkpoint với chỉ dẫn trong nhật ký. E đổi chữ số và xác nhận.",

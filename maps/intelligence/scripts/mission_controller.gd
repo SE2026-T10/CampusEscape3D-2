@@ -21,7 +21,7 @@ const OBJECTIVES := [
 	{"id": UNIFORM, "requires": [ENTER], "title": "Lấy và mặc đồng phục", "hint": "Tiếp cận từ chỗ khuất. Nhấn E khi lính quay lưng, rồi lấy đồng phục.", "done": "Đã thay đồng phục"},
 	{"id": PASS, "requires": [ENTER], "title": "Lấy giấy thông hành", "hint": "Trên bàn phòng trực phía tây. Có thể tìm chỉ dẫn trước.", "done": "Đã mang giấy thông hành"},
 	{"id": CODE, "requires": [ENTER], "title": "Đọc chỉ dẫn kho mật", "hint": "Bàn vô tuyến ở khối chỉ huy. J xem lại tài liệu đã đọc.", "done": "Đã lưu chỉ dẫn kho B1"},
-	{"id": ARCHIVE, "requires": [PASS,CODE], "title": "Đến checkpoint khu mật", "hint": "Qua cửa hồ sơ, đi hành lang phải đến điểm chuẩn bị.", "done": "Đã lưu checkpoint trước kho mật"},
+	{"id": ARCHIVE, "requires": [PASS,CODE], "title": "Đến điểm lưu khu mật", "hint": "Qua cửa hồ sơ, đi hành lang phải đến điểm chuẩn bị.", "done": "Đã lưu tiến độ trước kho mật"},
 	{"id": VAULT, "requires": [ARCHIVE], "title": "Giải mã cửa kho B1", "hint": "Đối chiếu bảng ca trực tại checkpoint với chỉ dẫn trong nhật ký. E đổi chữ số và xác nhận.", "done": "Đã mở kho mật B1"},
 	{"id": FILE, "requires": [VAULT,UNIFORM], "title": "Thu hồi Mật lệnh 04", "hint": "Qua lính gác khi hắn quay đi. Dùng F ném chai để kéo chốt rời cửa kho.", "done": "Đã lấy Mật lệnh 04 — rút lui!"},
 	{"id": ESCAPE, "requires": [FILE], "title": "Đến điểm tập kết", "hint": "Rút qua cửa vừa vào. Theo biển A hoặc B tới đèn xanh.", "done": "Đã đưa hồ sơ ra khỏi K17"},
@@ -75,12 +75,12 @@ func _connect() -> void:
 func _on_objective_completed(id: StringName) -> void:
 	match id:
 		ENTER:
-			var entry_hint := "Phòng trực ở phía tây." if is_test_mode() else "Tránh mọi tầm nhìn. Lấy đồng phục ngay khi có cơ hội."
+			var entry_hint := "Phòng trực ở phía tây." if is_test_mode() else "Sau khi lấy đồng phục, giấu lính sau vật che."
 			queue_radio("Lam: " + entry_hint,2,"entered")
 		PASS:
 			queue_radio("Lam: Có thẻ rồi. Đọc chỉ dẫn kho ở bàn vô tuyến; có thể ngắt camera và chuẩn bị cửa hậu trước.",2,"pass")
 		CODE:
-			queue_radio("Lam: J xem lại chỉ dẫn. Tại checkpoint khu mật có bảng đối chiếu để suy ra mã cửa B1.",3,"code")
+			queue_radio("Lam: Nhấn J để xem chỉ dẫn. Tìm bảng đối chiếu tại điểm lưu khu mật.",3,"code")
 		ARCHIVE:
 			queue_radio("Lam: Đọc bảng ca trực bên cạnh, đối chiếu với chỉ dẫn rồi nhập mã tại cửa kho.",2,"archive")
 		VAULT:
@@ -94,7 +94,7 @@ func _on_objective_completed(id: StringName) -> void:
 			_dialogue_queue.clear()
 			_dialogue_left = 0.0
 			_dialogue_priority = -1
-			queue_radio("Lam: Còn %d giây. Rút qua cửa vừa vào, rồi chọn A hoặc B ở sảnh cảm biến."%ceili(time_left),6,"file")
+			queue_radio("Lam: Rút qua cửa vừa vào, rồi chọn A hoặc B ở sảnh cảm biến.",6,"file")
 			queue_radio("Lam: Tùy chọn: đặt thiết bị ở tủ tình báo trong xưởng phía đông. Đồng hồ vẫn chạy; chỉ kích hoạt khi đã về tập kết!",3,"sabotage_offer")
 			_set_alarm_lights(true)
 			var back_gate := get_security_node("MaintenanceGate")
@@ -122,7 +122,7 @@ func _physics_process(delta: float) -> void:
 	var elapsed := escape_duration - time_left
 	if elapsed >= courtyard_warning_at and not lockdown_warned:
 		lockdown_warned = true
-		queue_radio("Loa K17: Cổng A đóng sau %d giây. Lam: Chưa qua A thì theo biển B về phía đông."%ceili(courtyard_close_at-elapsed),7,"warning")
+		queue_radio("Lam: Nếu chưa qua cổng A, hãy theo biển B về phía đông.",7,"warning")
 		_play_cue("relay")
 	if elapsed >= courtyard_close_at and not lockdown_closed:
 		lockdown_closed = true
@@ -136,7 +136,7 @@ func _physics_process(delta: float) -> void:
 		var radio := get_security_node("Radio")
 		if noise and radio:
 			noise.emit_noise(radio.get_node("Static").global_position,NoiseEvent.Type.INTERACTION,&"lockdown",.9,16.0,-1.0,"Loa chốt cửa hậu")
-		queue_radio("Loa K17: Tăng kiểm soát chốt phía đông. Lam: Còn %d giây, tiếp tục về đèn tập kết!"%ceili(time_left),6,"reinforce")
+		queue_radio("Loa K17: Tăng kiểm soát chốt phía đông. Lam: Tiếp tục về đèn tập kết!",6,"reinforce")
 
 
 func try_extract(route: StringName, title: String) -> bool:
@@ -204,15 +204,17 @@ func _freeze_security(frozen: bool) -> void:
 
 
 func get_status_lines() -> Array[String]:
-	var lines: Array[String] = ["K17 · TEST KHÔNG LÍNH GÁC" if is_test_mode() else "K17 · CHIẾN DỊCH TÌNH BÁO"]
+	var lines: Array[String] = []
+	if is_test_mode():
+		lines.append("KHÔNG LÍNH GÁC")
 	if has_file:
-		var seconds := ceili(time_left)
-		lines.append("CÒN %02d:%02d%s" % [seconds / 60, seconds % 60, _reinforcement_status()])
-		lines.append("A · Sân  /  "+route_status(0))
-		lines.append("B · Bảo trì phía đông  /  "+route_status(1))
+		lines.append("A · Sân  /  " + route_status(0))
+		lines.append("B · Bảo trì phía đông  /  " + route_status(1))
+		var team := _reinforcement_status()
+		if not team.is_empty(): lines.append(team)
 		var sabotage := get_parent().get_node_or_null("Sabotage")
 		if sabotage and sabotage.armed and not sabotage.detonated:
-			lines.append("V5 · Thiết bị đã đặt")
+			lines.append("Đã đặt thiết bị")
 	else:
 		var power := get_parent().get_node_or_null("PowerNetwork")
 		if power and not power.is_powered(&"surveillance"):
@@ -262,7 +264,7 @@ func is_test_mode() -> bool:
 
 func _reinforcement_status() -> String:
 	var team:=get_parent().get_node_or_null("Reinforcements")
-	return " · tiếp viện %d/%d"%[team.spawned_count, team.capacity()] if team and not is_test_mode() and (has_file or team.exposure_time >= 0.0) else ""
+	return "Tiếp viện %d/%d" % [team.spawned_count, team.capacity()] if team and not is_test_mode() and team.spawned_count > 0 else ""
 
 func dispatch_capacity() -> int:
 	var team := get_parent().get_node_or_null("Reinforcements")

@@ -1,5 +1,7 @@
 extends Node3D
 ## K17 disguise, body discovery and the uniform security rule.
+signal body_discovered(body: Guard, witness: Guard)
+
 const REACH := 1.55
 const GREEN := Color("#99ecd2")
 const GOLD := Color("#ffd68f")
@@ -106,6 +108,7 @@ func _check_bodies() -> void:
 			if witness.vision.is_in_view(target) and visible_ray(witness.vision.global_position, target):
 				record.found = true
 				bodies_found = true
+				body_discovered.emit(body, witness)
 				raise_local_alarm("Tuần tra phát hiện lính bất tỉnh.", target, "BODY_FOUND_" + String(id))
 				break
 

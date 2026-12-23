@@ -48,6 +48,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _hud and _hud.visible:
 		update_marker()
+	else:
+		hide()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(ACTION) and not event.is_echo() and _can_show():
