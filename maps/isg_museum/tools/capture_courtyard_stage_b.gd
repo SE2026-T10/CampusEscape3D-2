@@ -183,7 +183,15 @@ func gameplay() -> void:
 	pose(Vector3(34,0,10.2),key.global_position)
 	results.append({"interaction":"key_K","ok":key.interact(player)})
 	await frames(30)
-	map.get_node("NavigationRegion3D/Doors/GalleryB").interact(player)
+	var gallery := map.get_node("NavigationRegion3D/Doors/GalleryB")
+	pose(Vector3(25.5,4.5,10), gallery.global_position + Vector3.UP * 1.4)
+	await frames(3)
+	player.select_slot(player.slot_number(player.Tool.KEY))
+	if not player.use_tool() or not gallery.is_open:
+		push_error("Could not unlock Gallery B before carrying T2")
+		quit(1)
+		return
+	results.append({"interaction":"gallery_b_key","ok":true})
 	var painting := map.get_node("Interactables/Painting_T2")
 	pose(Vector3(34.3,4.5,10),painting.global_position)
 	results.append({"interaction":"T2_pickup","ok":painting.interact(player)})

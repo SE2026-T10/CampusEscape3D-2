@@ -2,6 +2,7 @@ extends Control
 
 var player
 var slots: Array[Label] = []
+var _styles: Array[StyleBoxFlat] = []
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 		style.set_border_width_all(2)
 		style.border_color = Color("#ffffff33")
 		box.add_theme_stylebox_override("panel", style)
+		_styles.append(style)
 		add_child(box)
 		var number := Label.new()
 		number.text = str(i + 1)
@@ -34,23 +36,17 @@ func _ready() -> void:
 		item.add_theme_font_size_override("font_size", 16)
 		box.add_child(item)
 		slots.append(item)
+	player.tools_changed.connect(_refresh)
+	_refresh()
 
 
-func _process(_delta: float) -> void:
-	var flow := GameFlow.find(self)
-	visible = is_instance_valid(player) and flow != null and flow.state == GameStateMachine.State.PLAYING \
-		and not player.modal_active and not player.keypad_active and not flow.is_leaving()
-	if not visible:
-		return
+func _refresh() -> void:
 	for i in slots.size():
 		var item := slots[i]
 		var tool: int = player.tool_slots[i] if i < player.tool_slots.size() else player.Tool.NONE
 		var used: bool = tool != player.Tool.NONE and player.tool_used(tool)
-		var active: bool = player.selected_tool == tool if tool != player.Tool.NONE else i == 0
-		var style := item.get_parent().get_theme_stylebox("panel") as StyleBoxFlat
-		var border := Color("#ffdc72") if active else Color("#ffffff33")
-		if style.border_color != border:
-			style.border_color = border
+		var active: bool = tool != player.Tool.NONE and player.selected_tool == tool
+		_styles[i].border_color = Color("#ffdc72") if active else Color("#ffffff33")
 		if tool == player.Tool.NONE:
 			item.text = "—"
 		elif tool == player.Tool.KEY:

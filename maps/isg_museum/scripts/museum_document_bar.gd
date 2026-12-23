@@ -7,6 +7,13 @@ const KEYCAPS := ["V", "J", "K", "M"]
 var sheets: CanvasLayer
 var row: HBoxContainer
 var buttons: Array[Button] = []
+@onready var _hint := Label.new()
+var _hint_left := 0.0
+var _progress := ""
+var _complete := false
+var _active_index := -1
+var _map_saved := false
+var _dirty := true
 
 
 func _ready() -> void:
@@ -39,6 +46,19 @@ func _ready() -> void:
 		button.draw.connect(_draw_symbol.bind(button, index))
 		row.add_child(button)
 		buttons.append(button)
+	_hint.name = "UnlockHint"
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.add_theme_stylebox_override("normal", style)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.hide()
+	add_child(_hint)
+	_hint.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_hint.offset_left = -322
+	_hint.offset_right = -16
+	_hint.offset_top = 58
+	_hint.offset_bottom = 94
+	sheets._contract().changed.connect(_refresh_progress)
+	_refresh_progress()
 	_process(0)
 
 
@@ -118,21 +138,37 @@ func _can_use(service) -> bool:
 	return not player.keypad_active and (not player.modal_active or _active(service) >= 0)
 
 
-func _process(_delta: float) -> void:
+func _refresh_progress() -> void:
+	var report: Dictionary = sheets._contract().report()
+	var total: int = report.required.size()
+	_progress = "%d/%d" % [total - report.missing.size(), total] if total else ""
+	_complete = total > 0 and report.missing.is_empty()
+	_dirty = true
+
+
+func _process(delta: float) -> void:
 	var service = _service()
-	row.get_parent().visible = _can_use(service)
-	if not row.get_parent().visible:
+	visible = _can_use(service)
+	if not visible:
+		_hint.hide()
 		return
 	var active := _active(service)
+	if _hint.visible:
+		_hint_left -= delta
+		if _hint_left <= 0.0 or active != _active_index:
+			_hint.hide()
+	var saved: bool = service != null and service.saved_map
+	if not _dirty and active == _active_index and saved == _map_saved:
+		return
+	_active_index = active
+	_map_saved = saved
+	_dirty = false
 	var contract = sheets._contract()
-	var report: Dictionary = contract.report()
 	for index in buttons.size():
 		var button := buttons[index]
 		var available := _available(index, service)
-		var status := ""
-		if index == 2 and available:
-			status = "%d/%d" % [report.required.size() - report.missing.size(), report.required.size()]
-		var complete: bool = (index == 0 and contract.has_ticket) or (index == 2 and available and report.missing.is_empty())
+		var status := _progress if index == 2 else ""
+		var complete: bool = (index == 0 and contract.has_ticket) or (index == 2 and _complete)
 		var state := 2 if active == index else int(available)
 		button.mouse_filter = Control.MOUSE_FILTER_STOP if active >= 0 else Control.MOUSE_FILTER_IGNORE
 		if button.get_meta("paper_state", -1) == state and button.get_meta("progress", "") == status and button.get_meta("complete", false) == complete:
@@ -153,7 +189,9 @@ func _toggle(index: int) -> void:
 	if not _can_use(service):
 		return
 	if not _available(index, service):
-		sheets.get_parent().get_node("ObjectiveHud").show_message(tr(_unlock_hint(index)), Color("#ffdc99"))
+		_hint.text = tr(_unlock_hint(index))
+		_hint_left = 2.5
+		_hint.show()
 		return
 	var active := _active(service)
 	if active in [1, 2]:

@@ -74,6 +74,8 @@ func _ready() -> void:
 	close_button.text = tr("Đóng")
 	close_button.pressed.connect(close_panel)
 	column.add_child(close_button)
+	get_viewport().size_changed.connect(_fit)
+	column.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
 	hide()
 
 
@@ -125,7 +127,8 @@ func open_quiz(target: Node3D, by: Node3D) -> bool:
 		dialogue.say("Anh vui lòng mang vé tham dự sự kiện đến quầy. Đồng đội của anh đang đợi bên ngoài cửa chính.", false, "[E] Kết thúc")
 	elif contract.has_ticket:
 		mode = "notice"
-		dialogue.say("Vé thông hành của anh đã được xác thực. Anh có thể lên tầng 2 bằng cả hai cầu thang.", false, "[E] Kết thúc")
+		var notice := "Anh có thể lên tầng 2 bằng cả hai cầu thang." if contract.ticket_scanned else "Vé của anh đã được xác thực. Anh nhập 4 số trên vé vào bàn phím cạnh cửa cầu thang tầng 2 nhé."
+		dialogue.say(notice, false, "[E] Kết thúc")
 	elif cooldown_left > 0:
 		_wait_notice()
 	else:
@@ -212,7 +215,7 @@ func answer(index: int) -> void:
 		return
 	mode = "granted"
 	contract.grant_ticket()
-	dialogue.say("Thông tin của anh đã được xác nhận. Đây là vé thông hành lên tầng 2. Chúc anh có một buổi tham quan vui vẻ!", false, "Đã lưu vé  ·  [V] Xem lại khi rời quầy     [E] Kết thúc")
+	dialogue.say("Vé của anh đã được xác thực. Anh nhập 4 số trên vé vào bàn phím cạnh cửa cầu thang tầng 2 nhé.", false, "Đã lưu vé  ·  [V] Xem lại khi rời quầy     [E] Kết thúc")
 
 
 func open_ticket(by: Node3D) -> bool:
@@ -222,7 +225,12 @@ func open_ticket(by: Node3D) -> bool:
 	var info: Dictionary = contract.contract_info
 	message.show()
 	title.text = tr("VÉ THAM DỰ SỰ KIỆN")
-	message.text = tr("ĐÃ XÁC THỰC · Có hiệu lực tại cửa thang A và B.") if contract.has_ticket else tr("Chưa xác thực · Đến quầy dịch vụ để nhận quyền lên tầng 2.")
+	if contract.ticket_scanned:
+		message.text = tr("ĐÃ XÁC THỰC · Đã mở khóa cửa thang A và B.")
+	elif contract.has_ticket:
+		message.text = tr("ĐÃ XÁC THỰC · Nhập 4 số trên vé vào bàn phím cạnh cửa thang tầng 2.")
+	else:
+		message.text = tr("Chưa xác thực · Đến quầy dịch vụ để nhận quyền lên tầng 2.")
 	question.text = tr("Sự kiện    %s\nNgười đăng ký    %s\nSố vé    %s\nGiờ tham dự    %s") % [info.event, info.registrant, contract.ticket_number, info.appointment]
 	question.show()
 	map_buttons.hide()
@@ -317,11 +325,11 @@ func _process(delta: float) -> void:
 		_close_left -= delta
 		if _close_left <= 0:
 			close_panel()
-	elif panel.visible:
-		_fit()
 
 
 func _fit() -> void:
+	if not is_inside_tree() or not visible or not panel.visible:
+		return
 	var view := get_viewport().get_visible_rect().size
 	column.custom_minimum_size.x = minf(720 if mode == "map" else 650,view.x-72)
 	map_canvas.custom_minimum_size.x = column.custom_minimum_size.x

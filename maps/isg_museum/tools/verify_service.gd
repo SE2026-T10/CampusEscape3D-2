@@ -146,6 +146,8 @@ func run():
 	player.position = Vector3(10.5,4.5,27)
 	check(not door_a.interact(player) and not door_a.is_open,"Ticket gate refuses entry without ticket")
 	contract.has_ticket = true
+	check(door_a.get_prompt(player).contains("4 số") and door_a.get_prompt(player).contains("[V]"),
+		"Verified ticket directs player to use its four-digit number at the reader")
 	player.global_position = door_a.global_position + Vector3(-1.0, 0.0, 0.0)
 	check(not door_a.interact(player) and not door_a.submit_code("0000", player), "A verified ticket still requires the correct PIN")
 	var reader_a := door_a.get_node("WallReader") as Node3D
@@ -153,6 +155,9 @@ func run():
 	await frames(4)
 	check(player.get_node("Interactor").find_target() == reader_a, "Camera reaches wall reader before the wall collider")
 	check(reader_a.interact(player) and door_a.keypad.visible, "The wall reader opens the keypad")
+	await frames(2)
+	check(not level.get_node("CarryHud/ItemBar").is_visible_in_tree() and not level.get_node("ObjectiveHud")._prompt_box.visible
+		and not level.get_node("MuseumDocumentBar").visible, "Keypad hides gameplay prompts, item slots and document shortcuts")
 	for digit in contract.ticket_number:
 		door_a.keypad._button(digit)
 	door_a.keypad._button("✓")

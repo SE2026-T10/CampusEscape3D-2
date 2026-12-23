@@ -38,6 +38,15 @@ func _capture() -> void:
 	if level.get_node("GameFlow").state == GameStateMachine.State.PAUSED:
 		level.get_node("GameFlow").resume()
 	level.get_node("Interactables/Key").interact(player)
+	var gallery := level.get_node("NavigationRegion3D/Doors/GalleryB")
+	player.position = Vector3(25.5,4.5,10)
+	player.camera.look_at(gallery.global_position + Vector3.UP * 1.4)
+	await physics_frame
+	player.select_slot(player.slot_number(player.Tool.KEY))
+	if not player.use_tool() or not gallery.is_open:
+		push_error("Could not unlock Gallery B before carrying T2")
+		quit(1)
+		return
 	var painting := level.get_node("Interactables/Painting_T2")
 	player.position = Vector3(34.3,4.5,10)
 	player.camera.look_at(painting.global_position)
@@ -48,7 +57,6 @@ func _capture() -> void:
 	player.position = Vector3(32,4.5,16.5)
 	player.rotation = Vector3(0,PI,0)
 	player.camera.rotation = Vector3.ZERO
-	level.get_node("NavigationRegion3D/Doors/GalleryB").interact(player)
 	player.camera.look_at(Vector3(32,5.6,24))
 	level.get_node("ObjectiveHud").show_message("",Color.WHITE)
 	await save_view("t2-carry")

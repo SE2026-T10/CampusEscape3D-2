@@ -64,6 +64,9 @@ func fresh(quiet := true) -> void:
 
 func clean_start() -> bool:
 	var manager := level.get_node("ObjectiveManager") as ObjectiveManager
+	var player := level.get_node("Player")
+	if not player.tool_slots.is_empty() or player.selected_tool != player.Tool.NONE:
+		return false
 	if manager.completed_count() != 0 or manager.get_state(&"escape") != ObjectiveManager.State.ACTIVE:
 		return false
 	for i in IDS.size():
@@ -192,15 +195,40 @@ func _run() -> void:
 	await press_e()
 	var carrier = level.get_node("Player")
 	check(carrier.tool_slots == [2] and carrier.selected_tool == 2, "Rope first selects slot one")
+	var hud := level.get_node("ObjectiveHud")
+	var bar := level.get_node("CarryHud/ItemBar")
+	check(bar.slots[0].text == "Dây thoát hiểm" and bar.slots[1].text == "—" and hud.get_message_text().contains("Ô 1"),
+		"Rope-first HUD and pickup notice agree on the first slot")
+	await press_e(&"item_slot_2")
+	check(carrier.selected_tool == carrier.Tool.ROPE and hud.get_message_text() == "Ô trống",
+		"Selecting an empty slot leaves the current item selected")
 	check(manager.is_completed(&"take_rope") and not manager.is_completed(&"take_key")
 		and not level.get_node("NavigationRegion3D/Doors/GalleryB").is_open
 		and not level.get_node("NavigationRegion3D/Doors").has_node("RestorationShortcut"),
 		"Camera-ray E collects rope early while K is missing and both doors remain closed")
-	level.get_node("Interactables/Key").interact(carrier)
+	await aim_at(level.get_node("Interactables/Key"), POSITIONS[0])
+	await press_e()
+	var door := level.get_node("NavigationRegion3D/Doors/GalleryB")
+	await aim_at(door, Vector3(25.5,4.5,10))
+	carrier.camera.look_at(door.global_position + Vector3.UP * 1.4)
+	await frames(3)
+	check(bar.slots[1].text == "Chìa khóa B" and hud.get_prompt_text() == "[2] Chọn chìa khóa",
+		"Gallery B prompts for the actual key slot after rope-first pickup")
+	await press_e(&"use_item")
+	check(not door.unlocked, "F with the rope cannot unlock Gallery B")
 	await press_e(&"item_slot_2")
 	check(carrier.tool_slots == [2, 1] and carrier.selected_tool == 1, "Second slot selects key after rope")
+	check(hud.get_prompt_text() == "[F] Mở khóa", "Selecting the key offers F")
+	await press_e(&"use_item")
+	check(door.is_open and bar.slots[1].text == "Đã mở khóa" and carrier.selected_tool == carrier.Tool.NONE,
+		"Using the second-slot key opens B and marks only that slot as used")
+	await aim_at(level.get_node("Interactables/EscapeWindow"), Vector3(34.1,4.5,27))
+	check(hud.get_prompt_text() == "[1] Chọn dây", "Escape window prompts for first-slot rope")
 	await press_e(&"item_slot_1")
 	check(carrier.selected_tool == 2, "First slot reselects rope")
+	await press_e(&"use_item")
+	check(carrier.escape_window.rope_attached and bar.slots[0].text == "Đã buộc dây" and not manager.is_finished(),
+		"F attaches the first-slot rope without escaping")
 	await fresh()
 	manager = level.get_node("ObjectiveManager") as ObjectiveManager
 	var exit := level.get_node("Interactables/EscapeWindow") as Interactable
@@ -290,7 +318,7 @@ func _run() -> void:
 			await press_e(&"item_slot_1")
 			await press_e(&"use_item")
 			check(gallery_door.is_open and gallery_door.get_node("Panel").collision_layer == 0 and gallery_door.get_node("Passage").enabled,
-				"E with K removes solid door collision and enables navigation passage")
+				"F with selected key removes solid door collision and enables navigation passage")
 	check(not level.get_node("NavigationRegion3D/Doors").has_node("RestorationShortcut"),"B-to-restoration doorway removed" )
 	check(gallery_door.interact(player) and not gallery_door.is_open
 		and gallery_door.interact(player) and gallery_door.is_open,"Gallery door can close and reopen after key unlock")

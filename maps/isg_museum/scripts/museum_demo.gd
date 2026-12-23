@@ -96,7 +96,7 @@ func _remove_runtime_guards_for_editing() -> int:
 
 
 func _ready() -> void:
-	$ObjectiveManager.objective_completed.connect($Player.record_tool)
+	$ObjectiveManager.objective_changed.connect($Player.sync_tool)
 	preload("res://maps/isg_museum/scripts/museum_displays.gd").new().install(self)
 	$NavigationRegion3D/Doors/Storage.rejected.connect(_on_guard_notice)
 	$ObjectiveManager.level_completed.connect($StealthDirector.finish_level)

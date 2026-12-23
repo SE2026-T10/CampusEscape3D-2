@@ -2,6 +2,7 @@ extends FirstPersonPlayer
 
 ## Museum-only carrying rules. Other maps keep the shared player unchanged.
 signal carry_changed(painting: Node3D)
+signal tools_changed
 
 @export var carry_walk_speed := 2.0
 @export var carry_crouch_speed := 1.1
@@ -15,13 +16,27 @@ var selected_tool := Tool.NONE
 var tool_slots: Array[Tool] = []
 
 
-func record_tool(id: StringName) -> void:
+func sync_tool(id: StringName, state: ObjectiveManager.State) -> void:
 	var tool := Tool.KEY if id == &"take_key" else (Tool.ROPE if id == &"take_rope" else Tool.NONE)
-	if tool == Tool.NONE or tool in tool_slots:
+	if tool == Tool.NONE:
 		return
-	tool_slots.append(tool)
-	if tool_slots.size() == 1:
-		selected_tool = tool
+	if state == ObjectiveManager.State.COMPLETED:
+		if tool in tool_slots:
+			return
+		tool_slots.append(tool)
+		if tool_slots.size() == 1:
+			selected_tool = tool
+	elif tool in tool_slots:
+		tool_slots.erase(tool)
+		if selected_tool == tool:
+			selected_tool = Tool.NONE
+	else:
+		return
+	tools_changed.emit()
+
+
+func slot_number(tool: Tool) -> int:
+	return tool_slots.find(tool) + 1
 
 
 func select_slot(number: int) -> void:
@@ -54,8 +69,9 @@ func select_tool(tool: Tool) -> void:
 		_notice("Chưa có chìa khóa" if tool == Tool.KEY else "Chưa có dây")
 	elif tool_used(tool):
 		_notice("Phòng B đã mở khóa" if tool == Tool.KEY else "Dây đã buộc")
-	else:
+	elif selected_tool != tool:
 		selected_tool = tool
+		tools_changed.emit()
 
 
 func use_tool() -> bool:
@@ -80,6 +96,7 @@ func use_tool() -> bool:
 			return false
 		_notice("Đã buộc dây")
 	selected_tool = Tool.NONE
+	tools_changed.emit()
 	return true
 
 

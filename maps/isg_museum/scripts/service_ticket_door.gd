@@ -10,7 +10,12 @@ var alarm_count := 0
 var keypad: CanvasLayer
 
 func _blocked_reason(_by: Node) -> String:
-	return "" if unlocked else "Cần xác thực vé"
+	if unlocked:
+		return ""
+	var contract := get_tree().get_first_node_in_group("museum_contract")
+	if contract and contract.has_ticket:
+		return "Nhập 4 số trên vé [V] vào bàn phím cạnh cửa"
+	return "Xác thực vé tại quầy dịch vụ"
 
 func open_reader(by: Node) -> bool:
 	if unlocked:

@@ -34,6 +34,18 @@ func _run() -> void:
 		var selected_before: Array = contract.selected_ids.duplicate()
 		var ticket: String = contract.ticket_number
 		check(ticket.length()==4 and int(ticket)>=1000 and int(ticket)<=9999, "Event ticket has four digits")
+		var rope_first := variant % 2 == 0
+		objectives.complete(&"take_rope" if rope_first else &"take_key")
+		objectives.complete(&"take_key" if rope_first else &"take_rope")
+		var selected_tool: int = player.selected_tool
+		await press_key(KEY_J)
+		var plan := ""
+		for line in paper.content.get_children():
+			if line is Label:
+				plan += line.text + "\n"
+		check(plan.contains("[2] chọn chìa khóa" if rope_first else "[1] chọn chìa khóa")
+			and plan.contains("[1] chọn dây" if rope_first else "[2] chọn dây"),
+			"Action plan gives both slots in pickup order")
 		await press_key(KEY_K)
 		check(paper.visible and root.get_visible_rect().encloses(paper.panel.get_global_rect()), "Dossier fits viewport")
 		var ui := expansion.get_node("ServiceUi")
@@ -62,6 +74,7 @@ func _run() -> void:
 			answer_positions[question.correct] = true
 			await press_key(KEY_1 + int(question.correct))
 		check(contract.has_ticket and ui.mode == "granted" and ui.dialogue.visible, "All four answers grant the pass")
+		check(player.selected_tool == selected_tool, "Numbered quiz answers do not select an item")
 		await press_e()
 		await press_key(KEY_V)
 		check(ui.message.text.contains("ĐÃ XÁC THỰC"), "The event ticket is stamped")

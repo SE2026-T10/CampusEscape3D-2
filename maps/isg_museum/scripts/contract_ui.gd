@@ -112,6 +112,8 @@ func _ready() -> void:
 	outer.add_child(_buttons)
 	dialogue = Dialogue.instantiate()
 	add_child(dialogue)
+	get_viewport().size_changed.connect(_fit)
+	content.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
 	hide()
 	_connect.call_deferred()
 	var documents = preload("res://maps/isg_museum/scripts/museum_document_bar.gd").new()
@@ -280,11 +282,23 @@ func _draw_dossier() -> void:
 
 
 func _draw_plan() -> void:
-	var rope := ObjectiveManager.find(self).is_completed(&"take_rope")
+	var player := get_parent().get_node("Player")
+	var key_slot: int = player.slot_number(player.Tool.KEY)
+	var rope_slot: int = player.slot_number(player.Tool.ROPE)
+	var retreat := tr("Có một cuộn dây trong kho phụ tầng 1. Cần có dây để rời bảo tàng.")
+	if player.escape_window.rope_attached:
+		retreat = tr("Dây đã buộc ở cửa sổ phòng tập kết tầng 2. Cắt đuôi bảo vệ rồi nhấn E để thoát.")
+	elif rope_slot:
+		retreat = tr("Tại cửa sổ phòng tập kết tầng 2, nhấn [%d] chọn dây, F buộc dây rồi E để thoát.") % rope_slot
+	var key_hint := tr("Chìa khóa phòng B và manh mối về mật mã kho phụ nằm trong phòng nhân viên.")
+	if player.gallery_door.unlocked:
+		key_hint += " " + tr("Phòng B đã mở khóa.")
+	elif key_slot:
+		key_hint += " " + tr("Nhấn [%d] chọn chìa khóa rồi F để mở khóa phòng B.") % key_slot
 	var entries := [
-		["TIẾP CẬN", "Qua cửa chính, rẽ phải tới phòng dịch vụ. Xác thực vé để lên tầng 2."],
-		["CHUẨN BỊ RÚT LUI", "Tại cửa sổ phòng tập kết tầng 2, chọn ô chứa dây, F buộc dây rồi E để thoát." if rope else "Có một cuộn dây trong kho phụ tầng 1. Cần có dây để rời bảo tàng."],
-		["TIN CHƯA XÁC THỰC", "Nghe nói chìa khóa phòng B và manh mối về mật mã kho phụ đều nằm trong phòng nhân viên. Dùng 1 rồi F để mở khóa phòng B."],
+		["TIẾP CẬN", "Rẽ phải tới quầy dịch vụ để xác thực vé. Tại cửa cầu thang tầng 2, nhập 4 số trên vé [V] vào bàn phím cạnh cửa."],
+		["CHUẨN BỊ RÚT LUI", retreat],
+		["PHÒNG NHÂN VIÊN", key_hint],
 		["LƯU Ý", "Hạn chế gây chú ý. Một số hiện vật có thể được bảo vệ bằng báo động."],
 	]
 	if "t2" in _contract().selected_ids:
@@ -320,6 +334,13 @@ func show_result(summary: Dictionary) -> void:
 	MissionResultPanel.header(content, MissionResultPanel.map_title(self), success)
 	if not success:
 		content.add_child(MissionResultPanel.text(tr(summary.reason)))
+		if not summary.missing.is_empty():
+			var missing := PackedStringArray()
+			for id in summary.missing.slice(0, 3):
+				missing.append("• " + tr(_contract().catalog[id].name))
+			var missing_label := MissionResultPanel.text("\n".join(missing), 16)
+			missing_label.name = "MissingItems"
+			content.add_child(missing_label)
 	var seconds := int(summary.time)
 	MissionResultPanel.stat(content, tr("Time played"), "%02d:%02d" % [seconds / 60, seconds % 60])
 	MissionResultPanel.stat(content, tr("Bị bắt"), tr("%d times") % summary.catches)
@@ -377,7 +398,7 @@ func _exit_tree() -> void:
 
 
 func _fit() -> void:
-	if not panel.visible:
+	if not is_inside_tree() or not visible or not panel.visible:
 		return
 	var view := get_viewport().get_visible_rect().size
 	if _is_result:
@@ -402,8 +423,6 @@ func _process(delta: float) -> void:
 			_reply_left -= delta
 			if _reply_left <= 0:
 				close_sheet()
-	else:
-		_fit()
 
 
 func _input(event: InputEvent) -> void:

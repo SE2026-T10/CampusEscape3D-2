@@ -108,16 +108,18 @@ func press_key(code: Key) -> void:
 	await frames(4)
 
 
-func escape(expected := GameStateMachine.State.WIN) -> bool:
+func escape(expected := GameStateMachine.State.WIN, rope_slot := 1) -> bool:
 	var exit := level.get_node("Interactables/EscapeWindow") as Interactable
 	await aim(exit,Vector3(34.1,4.5,27))
 	if player.get_node("Interactor").find_target() != exit:
 		check(false,"Exit remains selectable by camera ray")
 		return false
 	check(not exit.interact(player), "E alone cannot attach the rope")
-	await press_key(KEY_2)
+	await press_key(KEY_1 if rope_slot == 1 else KEY_2)
+	check(player.slot_number(player.Tool.ROPE) == rope_slot and player.selected_tool == player.Tool.ROPE,
+		"Rope is selected in pickup slot %d" % rope_slot)
 	await press_key(KEY_F)
-	check(exit.rope_attached and not level.get_node("ObjectiveManager").is_finished(), "2 then F ties without ending the mission")
+	check(exit.rope_attached and not level.get_node("ObjectiveManager").is_finished(), "F ties without ending the mission")
 	await press_e()
 	return level.get_node("GameFlow").state == expected
 
@@ -182,6 +184,12 @@ func _run() -> void:
 	check(not marker.visible, "Accepted contract clears the mission marker")
 	await press_key(KEY_J)
 	check(ui.visible and ui.page == 1, "J opens the action plan")
+	var documents := level.get_node("MuseumDocumentBar")
+	await press_key(KEY_M)
+	check(ui.visible and ui.page == 1 and documents.get_node("UnlockHint").is_visible_in_tree(),
+		"Locked map shortcut explains how to unlock it over the active document")
+	check(not level.get_node("CarryHud/ItemBar").is_visible_in_tree() and not level.get_node("ObjectiveHud")._prompt_box.visible,
+		"Gameplay controls stay hidden behind the document")
 	await press_key(KEY_J)
 	await press_key(KEY_F)
 	check(not ui.visible, "F no longer opens the ISG dossier")
@@ -231,6 +239,10 @@ func _run() -> void:
 	ui = get_first_node_in_group("museum_contract_ui")
 	check(ui.visible and ui._is_result and not contract.last_report.success and not level.get_node("GameMenus").failure_panel.visible,
 		"Incomplete exit displays only the museum failure card")
+	var missing := ui.content.get_node("MissingItems") as Label
+	check(missing.is_visible_in_tree() and missing.text.split("\n").size() == 3
+		and missing.text.contains(contract.catalog.s1.name) and missing.text.contains(contract.catalog.h1.name)
+		and missing.text.contains(contract.catalog.t1.name), "All three missing names are visible without opening details")
 	check(await restart_real() and not paused and not contract.accepted and not contract.has_ticket
 		and not contract.ticket_scanned and contract.report().collected.is_empty()
 		and not objectives.is_completed(&"take_rope"),"Real scene restart clears contract, ticket, loot and rope together")
@@ -247,7 +259,7 @@ func _run() -> void:
 				for id in contract.catalog:
 					if id not in contract.selected_ids:
 						objectives.complete(StringName(contract.catalog[id].objective))
-			check(await escape() and contract.last_report.success and contract.last_report.missing.is_empty()
+			check(await escape(GameStateMachine.State.WIN, 2) and contract.last_report.success and contract.last_report.missing.is_empty()
 				and not level.get_node("GameMenus").win_panel.visible,
 				"Contract %d succeeds with all requested IDs, extras=%s" % [variant+1, extras])
 		await fresh()
@@ -262,17 +274,20 @@ func _run() -> void:
 		for id in contract.catalog:
 			if id not in contract.selected_ids and contract.collected_ids().size() < count:
 				objectives.complete(StringName(contract.catalog[id].objective))
-		check(await escape(GameStateMachine.State.FAILED) and not contract.last_report.success
+		check(await escape(GameStateMachine.State.FAILED, 2) and not contract.last_report.success
 			and contract.last_report.collected.size() == count and contract.last_report.missing == [omitted]
 			and contract.last_report.reason == "Chưa thu thập đủ hiện vật.",
 			"Contract %d fails with %d items and missing only %s" % [variant+1, count, omitted])
+		var summary := get_first_node_in_group("museum_contract_ui").content.get_node("MissingItems") as Label
+		check(summary.is_visible_in_tree() and summary.text == "• " + contract.catalog[omitted].name,
+			"Failure summary lists just the missing artwork")
 	fixture_contract_index = 0
 	# Live guard facts must block exit even before director aggregation updates.
 	await fresh()
 	objectives.complete(&"take_rope")
 	var guard: Guard = level.get_node("Guard_G1")
 	await aim(exit_for_level(),Vector3(34.1,4.5,27))
-	await press_key(KEY_2)
+	await press_key(KEY_1)
 	guard.vision.can_see_target = true
 	check(player.use_tool() and exit_for_level().rope_attached, "Can attach rope in guard sight")
 	check(not exit_for_level().interact(player),"Live guard sight prevents rope exit")
@@ -337,6 +352,7 @@ func _run() -> void:
 		level = current_scene
 		isolate()
 		check(contract.accepted and contract.contract_info.number == 4 and contract.ticket_number == ticket
+			and player.tool_slots.is_empty() and player.selected_tool == player.Tool.NONE
 			and not contract.has_ticket and not contract.ticket_scanned and contract.collected_ids().is_empty()
 			and get_first_node_in_group("museum_service_ui").saved_map and contract.report().catches == count
 			and GameFlow.find(level).play_time >= before,

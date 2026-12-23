@@ -64,6 +64,8 @@ func _ready() -> void:
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(close_panel)
 	column.add_child(close)
+	get_viewport().size_changed.connect(_fit)
+	panel.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
 	hide()
 
 
@@ -117,10 +119,11 @@ func _process(_delta: float) -> void:
 			or actor.global_position.distance_to(door.global_position) > 3.0:
 		close_panel()
 		return
-	_fit()
 
 
 func _fit() -> void:
+	if not is_inside_tree() or not visible:
+		return
 	panel.size = panel.get_combined_minimum_size()
 	panel.position = (get_viewport().get_visible_rect().size-panel.size)/2
 
