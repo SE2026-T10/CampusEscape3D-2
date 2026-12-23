@@ -1963,3 +1963,87 @@ msgstr "Khi ch?i, gi? Tab ?? xem th?m ph?m c?a t?ng nhi?m v?."
 
 msgid "Gi? Tab ?? xem ?i?u khi?n"
 msgstr "Gi? Tab ?? xem ?i?u khi?n"
+
+msgid "Controls"
+msgstr "Điều khiển"
+
+msgid "Display"
+msgstr "Hình ảnh"
+
+msgid "Audio"
+msgstr "Âm thanh"
+
+msgid "Mouse sensitivity"
+msgstr "Độ nhạy chuột"
+
+msgid "Windowed"
+msgstr "Cửa sổ"
+
+msgid "Fullscreen"
+msgstr "Toàn màn hình"
+
+msgid "Display mode"
+msgstr "Chế độ màn hình"
+
+msgid "Graphics quality"
+msgstr "Chất lượng đồ họa"
+
+msgid "Low"
+msgstr "Thấp"
+
+msgid "Medium"
+msgstr "Trung bình"
+
+msgid "High"
+msgstr "Cao"
+
+msgid "Frame rate limit"
+msgstr "Giới hạn FPS"
+
+msgid "Unlimited"
+msgstr "Không giới hạn"
+
+msgid "Music volume"
+msgstr "Nhạc nền"
+
+msgid "Effects volume"
+msgstr "Hiệu ứng âm thanh"
+
+msgid "Restore defaults"
+msgstr "Khôi phục mặc định"
+
+msgid "Restore settings?"
+msgstr "Khôi phục cài đặt?"
+
+msgid "All settings will return to their defaults."
+msgstr "Tất cả tùy chọn sẽ trở về mặc định."
+
+msgid "Restore"
+msgstr "Khôi phục"
+
+msgid "Cancel"
+msgstr "Hủy"
+
+msgid "Keep display changes?"
+msgstr "Giữ thay đổi màn hình?"
+
+msgid "Keep changes"
+msgstr "Giữ thay đổi"
+
+msgid "Revert"
+msgstr "Hoàn tác"
+
+msgid "Settings could not be saved for the next session."
+msgstr "Đang dùng cho phiên này. Không lưu được cài đặt."
+
+msgid "Reverting in %d seconds."
+msgstr "Tự động hoàn tác sau %d giây."
+
+msgid "Adjust camera speed and interface size."
+msgstr "Chỉnh tốc độ xoay góc nhìn và kích thước giao diện."
+
+msgid "Choose how the game appears on your screen."
+msgstr "Chỉnh chế độ màn hình và chất lượng hình ảnh."
+
+msgid "Adjust volume and sound captions."
+msgstr "Chỉnh âm lượng và bật hoặc tắt phụ đề âm thanh."

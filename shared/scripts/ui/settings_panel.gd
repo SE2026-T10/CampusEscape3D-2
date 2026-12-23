@@ -29,6 +29,8 @@ var seconds_left := 0
 static var windowed_size := Vector2i.ZERO
 static var windowed_position := Vector2i.ZERO
 var tabs: TabContainer
+var tab_buttons: Array[Button] = []
+var tab_description: Label
 
 
 func _ready() -> void:
@@ -45,38 +47,60 @@ func _ready() -> void:
 	GameSettings.load_settings()
 	box.custom_minimum_size.x = 540
 	tabs = TabContainer.new()
-	tabs.custom_minimum_size.y = 245
+	tabs.tabs_visible = false
+	tabs.custom_minimum_size.y = 190
+	var tab_bar := HBoxContainer.new()
+	box.add_child(tab_bar)
 	box.add_child(tabs)
-	var controls := _tab(tabs, "?i?u khi?n")
-	var graphics := _tab(tabs, "H?nh ?nh")
-	var audio := _tab(tabs, "?m thanh")
-	_slider(controls, "?? nh?y chu?t", &"mouse_sensitivity_multiplier", 25, 200)
-	scale_button = _options(controls, "K?ch th??c giao di?n", &"hud_scale",
+	var controls := _tab("Controls")
+	var graphics := _tab("Display")
+	var audio := _tab("Audio")
+	var tab_group := ButtonGroup.new()
+	for index in tabs.get_tab_count():
+		var tab_button := MenuStyle.button(tr(tabs.get_tab_title(index)))
+		tab_button.custom_minimum_size.x = 0
+		tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab_button.toggle_mode = true
+		tab_button.button_group = tab_group
+		tab_button.toggled.connect(func(selected: bool):
+			if selected:
+				tabs.current_tab = index)
+		tab_bar.add_child(tab_button)
+		tab_buttons.append(tab_button)
+	tab_description = _row_label("")
+	box.add_child(tab_description)
+	tabs.tab_changed.connect(_update_tab)
+	_update_tab(0)
+	_slider(controls, tr("Mouse sensitivity"), &"mouse_sensitivity_multiplier", 25, 200)
+	scale_button = _options(controls, tr("Interface size"), &"hud_scale",
 		["90%", "100%", "110%", "125%"], GameSettings.HUD_SCALES)
 	display_button = OptionButton.new()
-	display_button.add_item("C?a s?")
-	display_button.add_item("To?n m?n h?nh")
-	_row(graphics, "Ch? ?? m?n h?nh", display_button)
+	display_button.add_item(tr("Windowed"))
+	display_button.add_item(tr("Fullscreen"))
+	_row(graphics, tr("Display mode"), display_button)
 	display_button.item_selected.connect(_change_display)
-	_options(graphics, "Ch?t l??ng ?? h?a", &"graphics_quality",
-		["Th?p", "Trung b?nh", "Cao"], ["low", "medium", "high"])
+	_options(graphics, tr("Graphics quality"), &"graphics_quality",
+		[tr("Low"), tr("Medium"), tr("High")], ["low", "medium", "high"])
 	if not OS.has_feature("web"):
-		_options(graphics, "Gi?i h?n FPS", &"fps_limit",
-			["Kh?ng gi?i h?n", "30", "60", "120"], [0, 30, 60, 120])
-	volume_slider = _slider(audio, "?m l??ng t?ng", &"master_volume", 0, 100)
-	_slider(audio, "Nh?c n?n", &"music_volume", 0, 100)
-	_slider(audio, "Hi?u ?ng ?m thanh", &"effects_volume", 0, 100)
+		_options(graphics, tr("Frame rate limit"), &"fps_limit",
+			[tr("Unlimited"), "30", "60", "120"], [0, 30, 60, 120])
+	volume_slider = _slider(audio, tr("Master volume"), &"master_volume", 0, 100)
+	_slider(audio, tr("Music volume"), &"music_volume", 0, 100)
+	_slider(audio, tr("Effects volume"), &"effects_volume", 0, 100)
 	captions_button = CheckButton.new()
-	_row(audio, "Ph? ?? ?m thanh", captions_button)
+	_row(audio, tr("Sound captions"), captions_button)
 	captions_button.toggled.connect(func(on: bool): _change(&"captions", on))
 	status = _row_label("")
+	status.hide()
 	box.add_child(status)
 	var footer := HBoxContainer.new()
 	box.add_child(footer)
-	var reset := MenuStyle.button("Kh?i ph?c m?c ??nh")
+	var reset := MenuStyle.button(tr("Restore defaults"))
+	reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(reset)
 	reset.pressed.connect(func(): reset_dialog.popup_centered())
 	back_button = MenuStyle.button(tr("Back"))
+	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(back_button)
 	back_button.pressed.connect(close)
 
@@ -86,16 +110,16 @@ func _ready() -> void:
 	save_timer.timeout.connect(_flush)
 	add_child(save_timer)
 	reset_dialog = ConfirmationDialog.new()
-	reset_dialog.title = "Kh?i ph?c c?i ??t?"
-	reset_dialog.dialog_text = "T?t c? t?y ch?n s? tr? v? m?c ??nh."
-	reset_dialog.ok_button_text = "Kh?i ph?c"
-	reset_dialog.cancel_button_text = "H?y"
+	reset_dialog.title = tr("Restore settings?")
+	reset_dialog.dialog_text = tr("All settings will return to their defaults.")
+	reset_dialog.ok_button_text = tr("Restore")
+	reset_dialog.cancel_button_text = tr("Cancel")
 	add_child(reset_dialog)
 	reset_dialog.confirmed.connect(_reset)
 	display_dialog = ConfirmationDialog.new()
-	display_dialog.title = "Gi? thay ??i m?n h?nh?"
-	display_dialog.ok_button_text = "Gi? thay ??i"
-	display_dialog.cancel_button_text = "Ho?n t?c"
+	display_dialog.title = tr("Keep display changes?")
+	display_dialog.ok_button_text = tr("Keep changes")
+	display_dialog.cancel_button_text = tr("Revert")
 	add_child(display_dialog)
 	display_dialog.canceled.connect(_cancel_display)
 	display_dialog.confirmed.connect(_confirm_display)
@@ -128,7 +152,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _tab(tabs: TabContainer, title: String) -> VBoxContainer:
+func _update_tab(index: int) -> void:
+	var descriptions := [
+		tr("Adjust camera speed and interface size."),
+		tr("Choose how the game appears on your screen."),
+		tr("Adjust volume and sound captions."),
+	]
+	for i in tab_buttons.size():
+		tab_buttons[i].set_pressed_no_signal(i == index)
+		tab_buttons[i].add_theme_color_override("font_pressed_color", MenuStyle.ACCENT)
+	tab_description.text = descriptions[index]
+
+
+func _tab(title: String) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
 	scroll.name = title
 	scroll.follow_focus = true
@@ -145,6 +181,7 @@ func _row(parent: VBoxContainer, title: String, widget: Control) -> HBoxContaine
 	var row := HBoxContainer.new()
 	parent.add_child(row)
 	var label := _row_label(title)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 	row.add_child(widget)
@@ -166,6 +203,12 @@ func _slider(parent: VBoxContainer, title: String, key: StringName, minimum: int
 	slider.min_value = minimum
 	slider.max_value = maximum
 	slider.step = 5
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = MenuStyle.ACCENT
+	fill.content_margin_top = 3
+	fill.content_margin_bottom = 3
+	slider.add_theme_stylebox_override("grabber_area", fill)
+	slider.add_theme_stylebox_override("grabber_area_highlight", fill)
 	slider.custom_minimum_size = Vector2(180, 28)
 	var row := _row(parent, title, slider)
 	var value_label := _row_label("")
@@ -225,7 +268,8 @@ func _flush() -> void:
 		return
 	save_timer.stop()
 	save_pending = not GameSettings.save()
-	status.text = "?ang d?ng cho phi?n n?y. Kh?ng l?u ???c c?i ??t." if save_pending else ""
+	status.text = tr("Settings could not be saved for the next session.") if save_pending else ""
+	status.visible = save_pending
 
 
 func _reset() -> void:
@@ -281,7 +325,7 @@ func _change_display(index: int) -> void:
 
 func _countdown() -> void:
 	seconds_left -= 1
-	display_dialog.dialog_text = "T? ??ng ho?n t?c sau %d gi?y." % seconds_left
+	display_dialog.dialog_text = tr("Reverting in %d seconds.") % seconds_left
 	if seconds_left <= 0:
 		display_dialog.hide()
 		_cancel_display()

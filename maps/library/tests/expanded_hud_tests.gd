@@ -119,6 +119,20 @@ func _check_settings() -> void:
 	menu.settings_button.pressed.emit()
 	await _frames(2)
 	var panel := menu.settings_panel
+	var expected_labels := ["Điều khiển", "Hình ảnh", "Âm thanh", "Độ nhạy chuột", "Kích thước giao diện", "Chế độ màn hình", "Chất lượng đồ họa", "Giới hạn FPS", "Âm lượng tổng", "Nhạc nền", "Hiệu ứng âm thanh", "Phụ đề âm thanh", "Khôi phục mặc định", "Cửa sổ", "Toàn màn hình", "Khôi phục cài đặt?", "Giữ thay đổi màn hình?"]
+	var actual_labels: Array[String] = []
+	for node in panel.find_children("*", "", true, false):
+		if node is Label or node is Button:
+			actual_labels.append(node.text)
+		if node is OptionButton:
+			for index in node.item_count:
+				actual_labels.append(node.get_item_text(index))
+		if node is ConfirmationDialog:
+			actual_labels.append(node.title)
+	for label: String in expected_labels:
+		if OS.has_feature("web") and label == TranslationServer.translate("Frame rate limit"):
+			continue
+		_expect(label in actual_labels, "Vietnamese settings label: %s" % label)
 	_expect(panel.visible and panel.scale_button.has_focus(), "Settings opens with the first control focused.")
 	panel.scale_button.select(3)
 	panel.scale_button.item_selected.emit(3)
