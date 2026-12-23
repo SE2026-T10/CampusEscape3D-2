@@ -90,6 +90,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() \
+			and not get_node("/root/SceneTransition").busy \
 			and state in [GameStateMachine.State.PLAYING, GameStateMachine.State.PREPARATION]:
 		pause()
 
