@@ -122,7 +122,9 @@ func _run() -> void:
 	var packed: PackedScene
 	if _mode in [Mode.RESTART, Mode.RESPAWN] and _active_mission != null and _active_mission.resource_path == _path:
 		packed = _active_mission
-	elif OS.has_feature("web"):
+	# Headless runs have no loading animation to keep responsive. Loading on
+	# the main thread avoids leftover RefCounted objects on Godot 4.7.2.
+	elif OS.has_feature("web") or DisplayServer.get_name() == "headless":
 		packed = load(_path) as PackedScene
 	else:
 		var error := ResourceLoader.load_threaded_request(_path, "PackedScene")
