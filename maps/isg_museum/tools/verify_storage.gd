@@ -166,5 +166,5 @@ func _run() -> void:
 		sound.stream = null
 	current_scene = null
 	level.free()
-	await process_frame
+	await preload("res://tests/test_utils.gd").settle_async_audio(self)
 	quit(0 if failures == 0 else 1)
