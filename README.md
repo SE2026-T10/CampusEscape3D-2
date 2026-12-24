@@ -10,18 +10,17 @@ Ngày 26/10/2026, cấu trúc này được đồng bộ với `main` tại comm
 
 Campus Escape 3D là trò chơi hành động lén lút 3D góc nhìn thứ nhất. Bạn cần quan sát tuyến tuần tra, lấy vật phẩm và tìm đường thoát khỏi thư viện, cơ sở tình báo, bảo tàng hoặc siêu thị.
 
-Menu chính có sáu bản đồ.
+Chọn **Chơi ngay** để xem ảnh, độ khó và mục tiêu của năm nhiệm vụ.
 
-- **Library Tutorial** — thư viện hướng dẫn, thuộc phiên bản sản phẩm tối thiểu (MVP): một tầng, ba bảo vệ; lấy thẻ ra vào trong khu Restricted Stacks rồi trốn thoát.
 - **Expanded Library** — thư viện mở rộng: hai tầng và một tầng hầm, bảy bảo vệ, tám nhiệm vụ bắt buộc, ba nhiệm vụ tùy chọn và ba đường thoát. Mục tiêu về thời gian hoàn thành vẫn cần được xác nhận bằng người chơi thử.
 - **[K17 — 120 giây cuối](maps/intelligence/README.md)** — đột nhập kho mật B1, thu hồi Mật lệnh 04 và rút lui trong 120 giây khi lực lượng tiếp viện xuất hiện.
 - **[ISG Museum — Phi vụ bảo tàng](maps/isg_museum/README.md)** — nhận hợp đồng, lấy hiện vật và tìm dây thoát khỏi bảo tàng.
 - **[Museum Heist](maps/museum/README.md)** — lẻn vào khu vực hạn chế, lấy thẻ nhân viên rồi thoát qua cửa chính.
 - **[Morning Grocery](maps/grocery/README.md)** — lấy ba món đồ trong siêu thị buổi sáng và thoát ra trước khi bị nhân viên bắt.
 
-Hai chế độ phụ cho phép khám phá **K17** và **ISG Museum** khi không có lính gác. K17 vẫn giữ cảm biến, checkpoint và đồng hồ. ISG Museum vẫn có đồng đội và nhân viên tiếp đón.
+Library Tutorial và hai phiên bản không có bảo vệ của K17 và ISG Museum là các cảnh dành cho kiểm thử. Có thể mở trực tiếp trong Godot bằng **F6**.
 
-Trò chơi được phát triển bằng Godot và GDScript, dành cho máy tính Windows và trình duyệt trên máy tính. Phiên bản hiện tại là **2.0.0**, khai báo tại `application/config/version` trong `project.godot`. Tên bản đồ, nhãn giao diện và định danh kỹ thuật được giữ nguyên để đối chiếu với trò chơi và mã nguồn.
+Trò chơi được phát triển bằng Godot và GDScript, dành cho máy tính Windows và trình duyệt trên máy tính. Phiên bản hiện tại là **2.1.0**, khai báo tại `application/config/version` trong `project.godot`. Tên bản đồ, nhãn giao diện và định danh kỹ thuật được giữ nguyên để đối chiếu với trò chơi và mã nguồn.
 
 ## Cấu trúc thư mục và cách tổ chức tệp
 
@@ -59,7 +58,7 @@ CampusEscape3D-2/
 └── export_presets.cfg              # Cấu hình xuất bản trò chơi
 ```
 
-[LevelCatalog](shared/scripts/game/level_catalog.gd) liệt kê các bản đồ và chế độ phụ theo thứ tự trong menu. Bản hướng dẫn được giữ làm mẫu và dùng để kiểm thử.
+[LevelCatalog](shared/scripts/game/level_catalog.gd) liệt kê các nhiệm vụ và cảnh kiểm thử. Bản hướng dẫn được giữ làm mẫu và dùng để kiểm thử.
 
 ### Phân chia nội dung dùng chung và nội dung riêng
 
@@ -115,7 +114,7 @@ Bản Web được xuất tự động từ `main` sau khi kiểm thử thành c
 
 ## Cài đặt
 
-Tải `CampusEscape3D-2.0.0-windows-x64.zip` từ [GitHub Releases](https://github.com/SE2026-T10/CampusEscape3D-2/releases/tag/v2.0.0). Giải nén toàn bộ thư mục rồi chạy `CampusEscape3D.exe`. Giữ `CampusEscape3D.pck` cùng thư mục. Tệp thực thi chưa được ký số nên Windows SmartScreen có thể hiện cảnh báo trong lần chạy đầu.
+Tải `CampusEscape3D-2.1.0-windows-x64.zip` từ [GitHub Releases](https://github.com/SE2026-T10/CampusEscape3D-2/releases/tag/v2.1.0). Giải nén toàn bộ thư mục rồi chạy `CampusEscape3D.exe`. Giữ `CampusEscape3D.pck` cùng thư mục. Tệp thực thi chưa được ký số nên Windows SmartScreen có thể hiện cảnh báo trong lần chạy đầu.
 
 **Để phát triển:**
 
@@ -142,12 +141,13 @@ Tải `CampusEscape3D-2.0.0-windows-x64.zip` từ [GitHub Releases](https://gith
 | Thao tác | Phím |
 |---|---|
 | Di chuyển | **W A S D** |
-| Chạy nhanh | Giữ **Shift**; trong Expanded Library tiêu hao thể lực, chạy liên tục được 5 giây khi đầy và bắt đầu hồi sau khi dừng 1 giây |
+| Chạy nhanh, tiêu hao thể lực trong cả năm nhiệm vụ | Giữ **Shift** |
 | Ngồi thấp: yên tĩnh hơn, khó bị thấy hơn, di chuyển chậm hơn | Giữ **C** hoặc **Ctrl** |
 | Tương tác: lấy thẻ, dùng cửa và đồ vật | **E** |
 | Chọn vật phẩm đang mang trong Expanded Library | **1**, **2**, **3** |
 | Dùng vật phẩm đã chọn, ném đồ gây xao nhãng trong Expanded Library | **F** |
 | Mở nhật ký tài liệu và manh mối trong Expanded Library | **J** |
+| Xem phím điều khiển của nhiệm vụ | Giữ **Tab** |
 | Nhìn xung quanh | Chuột |
 | Tạm dừng/tiếp tục, hiển thị con trỏ và menu tạm dừng | **Escape** hoặc **P** |
 | Hiển thị gỡ lỗi: điều hướng, đường đi, tầm nhìn, phát hiện, trạng thái AI, vùng tiếng động và ước lượng thính giác | **F3**, trong bản có hỗ trợ gỡ lỗi |
@@ -192,7 +192,7 @@ GitHub Actions, khai báo tại `.github/workflows/build.yml`, chạy khi:
 
 **Thông tin xác thực:** quy trình không dùng hay lưu thông tin bí mật riêng; bước phát hành sử dụng `GITHUB_TOKEN` do GitHub cấp cho lần chạy.
 
-Để phát hành từ `main`, cập nhật phiên bản và [ghi chú phát hành](docs/release-notes/v2.0.0.md) trong PR. Sau khi nhóm duyệt và hợp nhất, chờ CI trên `main` hoàn tất cả hai bản xuất và triển khai Pages. Gắn thẻ `vX.Y.Z` vào đúng commit đã kiểm tra rồi đẩy thẻ để công bố ZIP Windows. Xem [quy trình chi tiết](docs/BUILD.md#release-process).
+Để phát hành từ `main`, cập nhật phiên bản và [ghi chú phát hành](docs/release-notes/v2.1.0.md) trong PR. Sau khi nhóm duyệt và hợp nhất, chờ CI trên `main` hoàn tất cả hai bản xuất và triển khai Pages. Gắn thẻ `vX.Y.Z` vào đúng commit đã kiểm tra rồi đẩy thẻ để công bố ZIP Windows. Xem [quy trình chi tiết](docs/BUILD.md#release-process).
 
 ## Kiến trúc hệ thống
 
@@ -541,9 +541,9 @@ Bản đồ hướng dẫn trải qua năm phiên bản có số đo, mỗi phi�
 
 **Phạm vi:**
 
-- Bản v2.0.0 dùng kiểm thử tự động trên CI. Chưa có xác nhận qua chơi thử thủ công về hình ảnh, âm thanh và điều khiển của bản phát hành trên Windows và trình duyệt.
+- Xem [phạm vi kiểm thử và kết quả đo hiệu năng](docs/qa/phase-4-5/REPORT.md) của các bản thử trước v2.1.0.
 - Chưa có lưu tiến trình lượt chơi ra đĩa.
-- Menu đã có cỡ giao diện, âm lượng và phụ đề âm thanh; chưa có đầy đủ tùy chỉnh độ nhạy chuột hoặc độ phân giải.
+- Menu hỗ trợ chỉnh độ nhạy chuột, cỡ giao diện, âm lượng, phụ đề âm thanh và chất lượng đồ họa.
 - Thoát ứng dụng từ menu chính.
 
 **Kiểm thử:**
