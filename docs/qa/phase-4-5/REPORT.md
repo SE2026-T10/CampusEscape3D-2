@@ -1,12 +1,12 @@
 ﻿# Giai đoạn 4.5 · Kiểm thử cục bộ
 
-**Chưa đủ điều kiện phát hành.** Mốc b91afb8, Godot 4.7.2 official. Commit dcc6e8d chỉ thay đổi công cụ HUD. Xem [lỗi](BUGS.md), [19 ảnh kết quả](IMAGES.md) và [kiểm thử trực tiếp](CHECKLIST.md).
+**Chưa đủ điều kiện phát hành.** Bản phát hành kiểm thử `555a882` trên Godot 4.7.2 official. Kết quả bố cục và ảnh màn hình kết quả kế thừa từ đợt trước (`b91afb8`, công cụ HUD `dcc6e8d`). Xem [lỗi](BUGS.md), [19 ảnh kết quả](IMAGES.md) và [kiểm thử trực tiếp](CHECKLIST.md).
 
 | Kiểm tra | Kết quả |
 |---|---|
 | Layout, script, Map Contract | 1.151 tham chiếu, 428 script, contract đạt |
 | QA Flow | 20 kiểm tra, 4 lượt tải |
-| Map Flow | 282 kiểm tra, 48 lượt tải, **không đạt tiêu chí log sạch** |
+| Map Flow | 3 lượt liên tiếp, mỗi lượt đạt 282/282, tải 48 scene, log sạch |
 | Expanded Library | CHECK PASSED, scene và navmesh khớp, đã khôi phục tệp |
 | HUD dựng sẵn | 1.964 kiểm tra, 0 lỗi, 5 map × 3 trạng thái × 24 cấu hình |
 | Menu | 96 cấu hình, kiểm tra giới hạn nút ở trang chính, chọn map, hướng dẫn và cài đặt |
@@ -17,12 +17,37 @@
 
 Các lượt dựng màn kết quả điều khiển trạng thái nhiệm vụ và tạm dừng hồi sinh để kiểm tra bố cục. Thời gian và tiến độ hiển thị trong ảnh là dữ liệu thử. Chưa xác nhận bằng mắt mọi dòng chữ, giao diện tạm dừng và màn tải ở mọi kích thước.
 
-Trên Chrome headless qua localhost, đã vào được năm map và xác nhận khóa chuột. ISG và Grocery lần đầu báo lỗi promise khi chạy SwiftShader. Thử riêng với Chrome mặc định và tăng thời gian chờ từ 14 lên 32 giây thì cả hai đạt. Hai biến đã thay đổi nên chưa xác định nguyên nhân. Ảnh sau nhấp theo thứ tự [Library](screenshots/web-0.jpg), [K17](screenshots/web-1.jpg), [ISG](screenshots/web-2.jpg), [Museum Heist](screenshots/web-3.jpg), [Grocery](screenshots/web-4.jpg).
+### Kết quả kiểm tra ngày 24/12/2026
 
-Chưa có lượt thắng được xác nhận trên bản xuất bằng phím và chuột. Chưa chốt kiểm thử độ bền, kiểm thử thao tác Windows, hiệu năng ba lượt, mức đồ họa Web, các trường hợp đặc thù và kiểm tra tương tác trong checklist. Không dùng lại FPS hoặc chiến thắng giả lập từ đợt trước. Log và công cụ thử cục bộ ở .local/phase-4-5/.
+| Hạng mục | Windows | Web |
+|---|---|---|
+| [Thử bằng phím và chuột](gameplay/README.md) | Đã vào 5/5 map, [thắng Museum Heist](gameplay/museum-win-result.png) | Đã vào và khóa chuột 5/5 map, [thắng Museum Heist](gameplay/museum-web-result.png) |
+| [Thử bắt, hồi sinh, chơi lại và về menu](stability/README.md) | 25/25 chu kỳ | 25/25 chu kỳ |
+| ISG đứng yên, chín bảo vệ hoạt động | 1.800 giây | 1.802 giây |
+| [Đo theo tuyến](performance/README.md) | 15 lượt, 5/5 đạt p95 ≤ 16,67 ms | 39 lượt, 1/5 đạt p95 ≤ 33,33 ms |
 
-## Bộ tích hợp
+Windows đạt ngưỡng ở mức Cao trên RTX 3050. Trên Chrome dùng GPU Intel, chỉ Expanded Library đạt ở mức Cao. K17, ISG Museum, Museum Heist và Morning Grocery chưa đạt cả ở Trung bình và Thấp. Không thể quy chênh lệch chỉ cho nền tảng do hai GPU khác nhau.
+
+Sau năm vòng qua đủ năm map, số node và resource tại menu ổn định. Bộ nhớ riêng tăng 49,8 MiB trên Windows và 87,3 MiB trên Web so với vòng đầu. Cần theo dõi thêm vì có cả lúc tăng lẫn giảm. Các chu kỳ và phép đo render sử dụng bản QA riêng. Phép thử 30 phút tại điểm xuất phát chỉ đánh giá độ bền khi đứng yên.
+
+Đã [lấy đủ ba món ở Morning Grocery trên Web](gameplay/grocery-three.png) nhưng chưa thoát ở lượt này. Còn thiếu 8 lượt thắng kèm thống kê cuối lượt và các thao tác ở [checklist](CHECKLIST.md), đặc biệt là đường rút qua sân K17. Chưa đủ căn cứ xếp lỗi gameplay khi nhân vật đi lệch tuyến hoặc bị bắt. Log, bản xuất và công cụ thử ở `.local/phase-4-5/`.
+
+### Mốc trước khi sửa CI
+
+Ở lượt cũ qua localhost, ISG và Grocery báo lỗi promise khi dùng SwiftShader. Chạy lại bằng Chrome mặc định và tăng thời gian chờ từ 14 lên 32 giây thì cả hai vào được. Chưa tách riêng ảnh hưởng của hai thay đổi. Ảnh cũ sau nhấp [Library](screenshots/web-0.jpg), [K17](screenshots/web-1.jpg), [ISG](screenshots/web-2.jpg), [Museum Heist](screenshots/web-3.jpg), [Grocery](screenshots/web-4.jpg).
+
+## Lịch sử kiểm tra tích hợp
 
 Lượt đầu báo 4 lỗi. Việc chạy kiểm tra dựng lại thư viện song song khiến ba kiểm tra đọc trúng scene trung gian. Sau khi khôi phục scene, kiểm tra riêng Expanded Graybox đạt và navmesh lưu sẵn khớp 4.777,2 m². Chỉ chạy dựng lại sau khi runner kết thúc.
 
-K17 kiểm tra hộp thoại bộ đàm bằng nhịp vật lý dù HUD cập nhật ở nhịp hiển thị. Commit ae0a593 chờ HUD cập nhật trước cả hai lần đối chiếu. K17 Security đạt 57/57 ba lượt liên tiếp. Bộ tích hợp chạy lại độc lập in All tests passed, mã 0, không có SCRIPT ERROR hoặc ERROR trong integration-final.log. Map Flow chạy riêng vẫn chặn CI.
+K17 kiểm tra hộp thoại bộ đàm bằng nhịp vật lý dù HUD cập nhật ở nhịp hiển thị. Commit ae0a593 chờ HUD cập nhật trước cả hai lần đối chiếu. K17 Security đạt 57/57 ba lượt liên tiếp. Bộ tích hợp chạy lại độc lập in All tests passed, mã 0, không có SCRIPT ERROR hoặc ERROR trong integration-final.log.
+
+## Kiểm tra lại trên 555a882
+
+Đã chạy lại kiểm tra cấu trúc, script, hợp đồng map, ba lượt Map Flow, bộ tích hợp, QA Flow và kiểm tra dựng lại thư viện. Bộ tích hợp kết thúc với `All tests passed`, không có `SCRIPT ERROR` hoặc `ERROR`. Dựng lại thư viện sau khi bộ tích hợp kết thúc. Xem [QA45-01](BUGS.md) và [CI cho PR #81](https://github.com/SE2026-T10/CampusEscape3D-2/actions/runs/51526006542). GitHub xác nhận đạt cả ba bước kiểm tra, xuất Windows và xuất Web. Các bước triển khai và phát hành được bỏ qua.
+
+Hai PCK phát hành Windows và Web đã kiểm tra từ thư mục trống bằng `tools/ci/check_pack.gd`. Cả hai đạt 9/9 và có SHA-256 `7301c8c4cce09ec6ab7718a9b0611bc2ef9ea12a32f88b6caa9bb3277ac8bb67`. Sau CI, commit cục bộ `b3dbfed` chỉ sửa bước dọn dẹp bài thử kho ISG. Đã kiểm tra lại 428 script và chạy riêng bài thử kho ba lần. Bộ tích hợp toàn dự án bên trên ứng với `555a882`.
+
+## Kiểm tra sau khi sửa hội thoại ISG
+
+Bản cục bộ `b2547ea` xử lý [hộp thoại che phụ đề và thể lực](BUGS.md#qa45-05). Layout đạt 1.152 tham chiếu, Map Contract và 428 script đạt. Bài dịch vụ đạt 49/49, hợp đồng 134/134. HUD có render trên năm nhiệm vụ đạt 1.934 kiểm tra khi chạy không xuất ảnh. Mốc 1.964 ở đầu báo cáo thuộc lượt có xuất ảnh trước đó. Bản sửa này chưa có trong hai gói phát hành đo ở trên.
