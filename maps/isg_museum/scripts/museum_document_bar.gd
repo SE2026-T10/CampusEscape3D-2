@@ -129,6 +129,8 @@ func _available(index: int, service) -> bool:
 
 
 func _can_use(service) -> bool:
+	if get_tree().paused or get_node("/root/SceneTransition").busy:
+		return false
 	if not is_instance_valid(sheets) or not sheets.is_inside_tree():
 		return false
 	var flow := GameFlow.find(self)

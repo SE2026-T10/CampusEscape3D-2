@@ -122,3 +122,11 @@ func show_action(ready_to_play: bool) -> void:
 		start_button.grab_focus()
 	else:
 		retry_button.grab_focus()
+
+
+func show_capture_error() -> void:
+	status.text = tr("Could not lock the mouse. Allow pointer lock and try again.")
+	start_button.text = tr("Retry pointer lock")
+	start_button.disabled = false
+	menu_button.show()
+	start_button.grab_focus()

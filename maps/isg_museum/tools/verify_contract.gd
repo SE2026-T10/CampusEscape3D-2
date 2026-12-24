@@ -392,6 +392,18 @@ func _run() -> void:
 			and get_first_node_in_group("museum_service_ui").saved_map and contract.report().catches == count
 			and GameFlow.find(level).play_time >= before,
 			"Recovery restores contract and cumulative stats while clearing access and loot")
+		if count == 1:
+			var transition := root.get_node("SceneTransition")
+			transition.busy = true
+			paused = true
+			for shortcut in [KEY_K, KEY_V, KEY_J, KEY_M]:
+				await press_key(shortcut)
+				check(not player.modal_active, "Document shortcut %s is blocked during recovery" % OS.get_keycode_string(shortcut))
+			paused = false
+			transition.busy = false
+			await press_key(KEY_K)
+			check(player.modal_active, "The dossier opens again after recovery")
+			await press_key(KEY_K)
 	objectives.complete(&"take_rope")
 	check(await escape(GameStateMachine.State.FAILED), "Second incomplete attempt ends in failure")
 	ui = get_first_node_in_group("museum_contract_ui")

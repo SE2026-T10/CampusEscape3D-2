@@ -149,6 +149,9 @@ func _run() -> void:
 	await _wait(0.6)
 	menu = current_scene as MainMenu
 	_check(menu != null, "Back at the main menu.")
+	if DisplayServer.get_name() == "headless":
+		await _check_pointer_lock_failure(menu)
+		menu = current_scene as MainMenu
 	var quit_called := {"yes": false}
 	menu.quit_game = func(): quit_called.yes = true
 	menu.quit_button.pressed.emit()
@@ -165,6 +168,33 @@ func _run() -> void:
 		OS.delay_msec(5)
 		await process_frame
 	quit(0 if _failures.is_empty() else 1)
+
+
+func _check_pointer_lock_failure(menu: MainMenu) -> void:
+	menu.start_game()
+	await _wait_for_level()
+	# Reproduce the Web handoff after the scene is ready, before the first click.
+	var transition := root.get_node("SceneTransition")
+	transition.busy = true
+	paused = true
+	transition._ensure_view()
+	transition._wait_for_click()
+	var before := _flow().play_time
+	await _wait(0.1)
+	_check(_flow().play_time == before, "Waiting for pointer lock does not count as play time.")
+	var view = transition._view
+	view.start_button.disabled = true
+	transition._capture_deadline = Time.get_ticks_msec()
+	await process_frame
+	await process_frame
+	_check(view.start_button.visible and not view.start_button.disabled and view.menu_button.visible,
+		"Pointer lock failure offers retry and a way back to the menu.")
+	view.menu_button.pressed.emit()
+	var deadline := Time.get_ticks_msec() + 5000
+	while transition.busy and Time.get_ticks_msec() < deadline:
+		await process_frame
+	_check(current_scene is MainMenu and not paused and not transition.busy,
+		"Returning after pointer lock failure releases the transition.")
 
 
 func _check(ok: bool, what: String) -> void:
