@@ -12,7 +12,7 @@ The current directory layout is documented in [Working on a map](architecture/MA
 | Godot download | `Godot_v4.7.2-stable_linux.x86_64.zip` from `github.com/godotengine/godot-builds` releases, checked against the release's `SHA512-SUMS.txt` | `tools/ci/setup_godot.sh` |
 | Export templates | `Godot_v4.7.2-stable_export_templates.tpz` from the same release, same checksum check; the requested Windows x64 or single-threaded Web templates are kept | `tools/ci/setup_godot.sh` |
 | Export preset | "Windows Desktop": x86_64, release, `.pck` next to the `.exe`; root/map tests and tools, map docs, templates and CI logs excluded | `export_presets.cfg` |
-| Game version | `application/config/version` (now `2.0.0`), with the preset's file and product versions at `2.0.0.0` | `project.godot`, `export_presets.cfg`; checked by `tools/ci/validate.sh` |
+| Game version | `application/config/version` (now `2.1.0`), with the preset's file and product versions at `2.1.0.0` | `project.godot`, `export_presets.cfg`; checked by `tools/ci/validate.sh` |
 | CI runner | `ubuntu-24.04` | workflow |
 
 No secrets are needed or stored. The release step uses the workflow's own short-lived `GITHUB_TOKEN`.
@@ -71,21 +71,21 @@ In GitHub, a maintainer or admin sets **Settings → Pages → Build and deploym
 
 ## Release process
 
-For **v2.0.0**, release testing is automated only. Headless tests and pack checks do not confirm graphics, audio or controls on a Windows desktop or in a browser.
+For **v2.1.0**, see the [QA report](qa/phase-4-5/REPORT.md) for the builds tested and the remaining gameplay checks. Verify the packaged game on the target platform alongside the automated checks.
 
 1. Create a release branch from the approved `origin/main` commit. Check that the tag and release do not already exist.
-2. Set `config/version="2.0.0"` in `project.godot`. Set both `application/file_version` and `application/product_version` to `2.0.0.0` in `export_presets.cfg`.
-3. Add [the release notes](release-notes/v2.0.0.md) and the Pages link. Open a pull request into `main`. Wait for review and passing Windows and Web checks before merging.
+2. Set `config/version="2.1.0"` in `project.godot`. Set both `application/file_version` and `application/product_version` to `2.1.0.0` in `export_presets.cfg`.
+3. Add [the release notes](release-notes/v2.1.0.md) and the Pages link. Open a pull request into `main`. Wait for review and passing Windows and Web checks before merging.
 4. Record the full commit SHA after merge. Wait for all required jobs on that exact `main` commit, including the Pages deployment. Match the deployment URL to the link in the notes. If the branch advances, review the additional changes before selecting a new commit.
 5. Set `RELEASE_SHA` to the full SHA from step 4. Push only the annotated release tag.
 
    ```sh
-   git tag -a v2.0.0 "${RELEASE_SHA:?Set RELEASE_SHA to the verified main commit}" -m "Campus Escape 3D v2.0.0"
-   git push origin refs/tags/v2.0.0
+   git tag -a v2.1.0 "${RELEASE_SHA:?Set RELEASE_SHA to the verified main commit}" -m "Campus Escape 3D v2.1.0"
+   git push origin refs/tags/v2.1.0
    ```
 
 6. Wait for the tag workflow. It verifies the version, reruns tests, exports Windows and publishes the release automatically. Check the tag target, release notes and Pages link.
-7. Inspect `CampusEscape3D-2.0.0-windows-x64.zip`. It must contain `CampusEscape3D.exe`, `CampusEscape3D.pck` and `README.txt` in the same directory. Match the version and commit in `README.txt` to the tag. Record the PR, CI runs, release and Pages URLs.
+7. Inspect `CampusEscape3D-2.1.0-windows-x64.zip`. It must contain `CampusEscape3D.exe`, `CampusEscape3D.pck` and `README.txt` in the same directory. Match the version and commit in `README.txt` to the tag. Record the PR, CI runs, release and Pages URLs.
 
 The release is reproducible from the tag:
 - the same Godot build and templates (checked by checksum);
