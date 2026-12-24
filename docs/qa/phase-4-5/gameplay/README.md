@@ -10,7 +10,7 @@ Ngày 24/12/2026, mở từng nhiệm vụ chính từ menu với bảo vệ ho�
 | Museum Heist | [Thắng qua cửa chính, 01:38, bị bắt 0 lần, 5/5](museum-win-result.png) | [Thắng qua cửa chính, 01:47, bị bắt 0 lần, 5/5](museum-web-result.png) |
 | Morning Grocery | [Vào cửa hàng, ba món chưa lấy](grocery-win.png) | [Đến dãy hàng, hiển thị chỉ dẫn và danh sách](grocery-web.png) |
 
-**Đã xác nhận 4/10 lượt thắng.** Bảng trên ghi các mốc lần đầu. Chưa đi đến pha rút lui qua sân K17 để so sánh ba cách dùng thể lực. Chưa xác nhận đủ bốn hợp đồng ISG và mọi đường thoát của thư viện, cửa hàng.
+**Đã xác nhận 5/10 lượt thắng.** Bảng trên ghi các mốc lần đầu. Chưa thử rút lui qua sân K17 để so sánh ba cách dùng thể lực. Chưa xác nhận đủ bốn hợp đồng ISG và mọi đường thoát của thư viện, cửa hàng.
 
 ## Chơi lại tám trường hợp còn thiếu
 
@@ -23,11 +23,13 @@ Vẫn dùng hai gói `555a882` để giữ nguyên điều kiện của lượt 
 | ISG Museum | [Xác thực thành công](isg-verified-win.png), sau đó [trở về lối vào, giữ hợp đồng](isg-reset-win.png) | [Vé 1235](isg-initial-web.png) cho sự kiện *Kiệt tác trở về*. Sau khi đã xác thực và bị bắt, [vé giữ nguyên số và mất quyền lên tầng 2](isg-reset-web.png). [Xác thực lại thành công](isg-verified-web.png) |
 | Morning Grocery | [Đã lấy đủ ba món](grocery-list-win.png). Công cụ bỏ sót dấu tích cuối khi bảng dài ra và dừng trước lối thoát | [Lấy được hai món](grocery-list-web.png). Một [lượt khác bị bắt](grocery-caught-web.png) trước khi thoát |
 
-Bảng trên ghi tiến độ các lượt chưa thoát. Hai lượt thắng Morning Grocery tiếp theo có ảnh kết quả bên dưới. Ở ISG, việc trả lời bốn câu dùng chữ và số hiển thị trên ảnh vé chụp trước khi nói chuyện. Trên Web, một đợt thử trước đã đọc 26 danh sách và đi ba tuyến ngắn không có két. Số danh sách đã xem không đại diện cho số lượt chơi trọn vẹn.
+Bảng trên ghi tiến độ các lượt chưa thoát. Các lượt thắng tiếp theo có ảnh kết quả bên dưới. Ở ISG, việc trả lời bốn câu dùng chữ và số hiển thị trên ảnh vé chụp trước khi nói chuyện. Trên Web, một đợt thử trước đã đọc 26 danh sách và đi ba tuyến ngắn không có két. Số danh sách đã xem không đại diện cho số lượt chơi trọn vẹn.
 
 **Morning Grocery trên Windows · 00:49** Sau khi sửa công cụ đọc bảng, chơi lại từ menu, lấy [whisky, trứng cá muối và sữa bột](grocery-three-win.png). Chạy qua [cửa kho ở tường phía bắc](grocery-exit-win.png) khi bị truy đuổi. Không dùng két ở lượt này. [Màn thắng, 4/4 mục tiêu, 0 lần bị bắt](grocery-win-result.png).
 
 **Morning Grocery trên Web · 00:35** Trong lượt mới từ menu, lấy [đủ ba món](grocery-all-web.png) rồi chạy qua [cửa sau phía đông](grocery-exit-web.png). Trình duyệt nhả chuột ở màn kết quả. Lượt này cũng không cần mở két. [Màn thắng, 4/4 mục tiêu, 0 lần bị bắt](grocery-web-result.png).
+
+**K17 trên Web · 04:54** Sau khi qua B1, dùng hai chai làm nghi binh và giữ E để [lấy Mật lệnh 04](k17-orders-web.png). Rút qua [cổng bảo trì phía đông](k17-maintenance-web.png). Chrome nhả khóa chuột khi hiện kết quả. Công cụ dừng vì không thể tiếp tục điều khiển, ảnh xác nhận đã hoàn thành trước khi dừng. [Màn thắng, 8/8 mục tiêu, 0 lần bị bắt](k17-web-result.png).
 
 **Museum Heist trên Windows** · Qua sảnh, đi khom theo hành lang phía bắc, đợi lính đi qua trước khi rẽ vào khu hạn chế. Lấy thẻ bằng E, quay lại theo lối cũ, đi qua [vùng thoát phía tây nam](museum-win-exit.png), chạy ra cửa chính rồi nhấn E từ bên ngoài.
 
@@ -35,7 +37,7 @@ Một lượt khác trên Windows, sau khi [lấy thẻ](museum-win.png), nhân 
 
 **Museum Heist trên Web** · [Vào sảnh](museum-web.png), đi qua hành lang phía bắc, chỉnh hướng nhìn theo vị trí thẻ trong ảnh chụp. [Lấy thẻ](museum-web-card.png) bằng E, đi khom về gần lối ra rồi chạy qua cửa chính. Chrome ghi nhận khóa chuột, không ghi lỗi JavaScript trong lượt thắng.
 
-**K17 trên Windows** · Lượt đầu [bị bắt khi tiếp cận](k17-win.png). Lượt sau [mặc đồng phục và mang lính](k17-disguise.png), sau đó lấy giấy thông hành vào ô 1. Chưa đi qua bước liên lạc bộ đàm.
+**K17 trên Windows** · Lượt đầu [bị bắt khi tiếp cận](k17-win.png). Lượt sau [mặc đồng phục và mang lính](k17-disguise.png), sau đó lấy giấy thông hành vào ô 1. Ở lượt mới, đã [đến điểm lưu B1 ở bước 6/8](k17-b1-win.png). Công cụ nhả E quá sớm nên không lấy được Mật lệnh 04. Sau khi chỉnh thời gian giữ phím, chưa xác nhận được lượt thắng trên Windows vì cửa sổ game mất tiêu điểm.
 
 **ISG trên Windows** · [V không mở vé giữa bài xác thực](isg-quiz-ticket.png). [Sai ba lần](isg-rejected.png) bị khóa 30 giây, [thời gian giảm xuống 29 giây](isg-lockout.png). Đọc bảng tại quầy bằng E rồi dùng [M mở lại bản đồ](isg-map.png). Phát hiện [hội thoại che phụ đề](../BUGS.md#qa45-05).
 
@@ -45,7 +47,7 @@ Một lượt Web khác đã [đánh dấu đủ ba món](grocery-three.png) và
 
 Ở lượt lấy sữa bột, hũ trứng cá muối và hộp nhụy hoa nghệ tây, nhân vật [bị truy đuổi gần dãy tủ đông](grocery-chase.png) dù đã lấy đủ hàng. Sau đó xuất hiện [màn báo bị bắt và hồi sinh](grocery-caught.png). Không tính những lượt chỉ hoàn thành bước lấy đủ ba món là thắng.
 
-**Giới hạn thao tác Windows** · Các lượt thử lại cuối trên Grocery không có focus tại cửa sổ game nên không gửi phím. Một lượt kiểm tra HUD cục bộ ở ISG cũng dừng khi cửa sổ mất focus. Không dùng các lượt gián đoạn để kết luận lỗi gameplay.
+**Giới hạn thao tác Windows** · Một số lượt thử trên Grocery không có focus tại cửa sổ game nên không gửi phím. Một lượt kiểm tra HUD cục bộ ở ISG cũng dừng khi cửa sổ mất focus. Không dùng các lượt gián đoạn để kết luận lỗi gameplay.
 
 ## Phạm vi kiểm tra tự động
 

@@ -1,4 +1,8 @@
-# Hiệu năng theo tuyến · 555a882
+# Hiệu năng theo tuyến
+
+Xem [kết quả sau khi điều chỉnh bóng đổ](#đo-lại-bóng-đổ-trên-web) cho bốn nhiệm vụ Web.
+
+## Mốc đối chứng `555a882`
 
 Đo trên máy kiểm thử ngày 24/12/2026. Windows dùng NVIDIA GeForce RTX 3050 6GB Laptop GPU, Chrome dùng ANGLE Intel Graphics D3D11. Chênh lệch giữa hai cột còn phụ thuộc GPU và trình duyệt.
 
@@ -38,3 +42,45 @@ Mỗi dòng lấy trung vị của ba lượt. FPS TB tính bằng số khung h�
 **Windows** · Expanded Library (Cao), K17 (Cao), ISG Museum (Cao), Museum Heist (Cao), Morning Grocery (Cao).
 
 **Web** · Expanded Library (Cao), K17 (chưa đạt), ISG Museum (chưa đạt), Museum Heist (chưa đạt), Morning Grocery (chưa đạt).
+
+## Đo lại bóng đổ trên Web
+
+Bản QA có cùng tuyến, hạt giống, độ phân giải và GPU với mốc trên. Chạy riêng từng phiên Chrome, ba lần ở mức Cao cho bốn map. Khi trung vị p95 vượt 33,33 ms, đo thêm ba lần cho mỗi mức còn lại. Mỗi dòng dưới đây là trung vị ba lần, tính riêng từng chỉ số. Để đánh giá gần 60 FPS trên Windows và 30 FPS trên Web, cho phép lệch 5% theo thời gian khung hình. Trung vị p95 tối đa 17,5 ms trên Windows (khoảng 57,1 FPS) và 35 ms trên Web (khoảng 28,6 FPS). Giữ số đo gốc và ghi riêng các trường hợp chỉ đạt trong sai số. Cột phần trăm âm nghĩa là thời gian khung hình giảm. Xem [30 lượt thử](web-shadow-runs.csv).
+
+| Map | Mức | p95 cũ (ms) | p95 thử (ms) | Thay đổi | FPS TB | p99 thử (ms) | Lệnh vẽ cũ → thử | Phân loại |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| K17 | Cao | 69,08 | 44,73 | -35,2% | 39,41 | 68,43 | 778 → 592 | Chưa |
+| K17 | Trung bình | 79,08 | 38,59 | -51,2% | 35,86 | 46,73 | 919 → 648 | Chưa |
+| K17 | Thấp | 77,38 | 34,51 | -55,4% | 37,19 | 44,43 | 912 → 577 | Trong sai số |
+| ISG Museum | Cao | 84,15 | 92,98 | +10,5% | 9,19 | 122,66 | 709 → 526 | Chưa |
+| ISG Museum | Trung bình | 88,67 | 58,53 | -34,0% | 17,36 | 73,03 | 769 → 562 | Chưa |
+| ISG Museum | Thấp | 80,38 | 65,97 | -17,9% | 14,73 | 76,00 | 752 → 566 | Chưa |
+| Museum Heist | Cao | 47,69 | 36,02 | -24,5% | 38,34 | 45,10 | 357 → 253 | Chưa |
+| Museum Heist | Trung bình | 69,28 | 33,34 | -51,9% | 35,95 | 42,59 | 454 → 329 | Trong sai số |
+| Museum Heist | Thấp | 68,71 | 40,38 | -41,2% | 29,12 | 44,68 | 463 → 319 | Chưa |
+| Morning Grocery | Cao | 35,99 | 21,18 | -41,2% | 65,51 | 32,45 | 805 → 670 | Đạt |
+
+Ba cấu hình đạt ở K17 (Thấp), Museum Heist (Trung bình) và Morning Grocery (Cao) vẫn có một lượt vượt 35 ms trong ba lần đo, lần lượt là 56,73 ms, 43,73 ms và 35,98 ms. Cần thử thêm trên các GPU khác trước khi kết luận game giữ ổn định 30 FPS. Morning Grocery đã đạt ở mức Cao nên chưa đo lại hai mức còn lại.
+
+### Đối chứng khi chậm hơn
+
+Đo lại luân phiên bản gốc và bản thử, đổi thứ tự trong cặp thứ hai. Giữ cả lượt chậm trong [dữ liệu đối chứng](web-shadow-retest.csv). Không dùng FPS trung bình để thay tiêu chí p95.
+
+| Map | Mức | p95 gốc (ms) | p95 thử (ms) | Thay đổi |
+|---|---|---:|---:|---:|
+| ISG Museum | Cao | 90,75 | 75,33 | -16,99 % |
+
+Ở ISG mức Cao, trung vị p95 ban đầu tăng 10,5% với một lượt 226,89 ms. Đo lại xen kẽ cho trung vị 90,76 → 75,34 ms, hai cặp nhanh hơn và một cặp chậm hơn 0,35 ms. Giữ thay đổi. Trên Intel, ISG chạy tốt nhất ở Trung bình (58,53 ms) nhưng chưa đạt 35 ms.
+
+### Cấu hình giữ trong `99b6625`
+
+| Map | Mức áp dụng giới hạn mới | Mức cao nhất đạt |
+|---|---|---|
+| K17 | Cao, Trung bình, Thấp | Thấp |
+| ISG Museum | Cao, Trung bình, Thấp | Chưa đạt |
+| Museum Heist | Cao, Trung bình, Thấp | Trung bình |
+| Morning Grocery | Cao, Trung bình, Thấp | Cao |
+
+Ở các mức giữ thay đổi, Web vẽ bóng của nguồn sáng chính trong một lượt với giới hạn 45, 32 hoặc 24 m. Bóng đèn rọi ở K17 và Museum Heist mờ dần từ 23, 16 hoặc 10 m. Giữ cường độ và phạm vi chiếu sáng. Đánh đổi là bóng xa có thể mờ sớm hơn. Windows và Expanded Library giữ nguyên. K17 vốn giới hạn bóng ở sân theo vị trí nhân vật. Camera thử di chuyển độc lập trong khi nhân vật đứng tại điểm xuất phát, nên mức cải thiện trên tuyến không đại diện riêng cho lúc chạy qua sân.
+
+Gói QA có camera đo riêng và dùng cùng tham số bóng với bản xuất cuối. Bản phát hành cục bộ áp dụng các cấu hình được giữ và xử lý đổi chất lượng khi tạm dừng cảnh rút lui K17. Các lượt đo không đi qua cảnh kết thúc này. Chưa đánh giá bằng mắt toàn bộ thay đổi bóng ở từng góc chơi.

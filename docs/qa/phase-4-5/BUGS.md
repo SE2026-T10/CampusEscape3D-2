@@ -18,7 +18,7 @@ Lượt đầu ghi 12 lỗi trên Expanded Library. Bổ sung khôi phục khi f
 
 ## QA45-04 · Còn mở · Thời gian khung hình Web
 
-Trên Chrome dùng ANGLE Intel Graphics, bốn nhiệm vụ vượt 33,33 ms ở cả ba mức. Xem [số liệu theo tuyến](performance/README.md). Cần tách chi phí CPU, GPU và trình duyệt khi đo lại. Một lượt chờ mở ISG trên Web vượt giới hạn 120 giây của công cụ đo độ bền. Lượt mới với giới hạn 360 giây hoàn thành. Chưa xác định lỗi tải trong game.
+Trên Chrome dùng ANGLE Intel Graphics, bản gốc có bốn nhiệm vụ vượt 33,33 ms ở cả ba mức. Sau [kiểm tra theo tuyến](performance/README.md), 1/5 nhiệm vụ vẫn chưa đạt. Ở ISG mức Cao, trung vị p95 ban đầu tăng 10,5% với một lượt 226,89 ms. Đo lại xen kẽ cho trung vị 90,76 → 75,34 ms, hai cặp nhanh hơn và một cặp chậm hơn 0,35 ms. Giữ thay đổi. Trên Intel, ISG chạy tốt nhất ở Trung bình (58,53 ms) nhưng chưa đạt 35 ms. Một lượt chờ mở ISG trên Web vượt giới hạn 120 giây của công cụ đo độ bền. Lượt mới với giới hạn 360 giây hoàn thành. Chưa xác định lỗi tải trong game.
 
 <a id="qa45-05"></a>
 
