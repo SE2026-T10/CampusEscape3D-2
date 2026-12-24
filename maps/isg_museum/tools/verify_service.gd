@@ -70,6 +70,9 @@ func run():
 	await frames(15)
 	var npc := expansion.get_node("Receptionist")
 	var ui := expansion.get_node("ServiceUi")
+	var captions := get_first_node_in_group("sound_captions") as Control
+	var caption_bottom := captions.offset_bottom
+	var status := captions.get_parent().get_node("PlayerStatus") as Control
 	player.position = Vector3(31.1,0,27)
 	player.camera.look_at(npc.global_position)
 	await frames(5)
@@ -86,6 +89,8 @@ func run():
 	await press_e()
 	check(ui.mode == "quiz" and player.modal_active and not paused, "Quiz locks movement but does not pause")
 	check(root.get_visible_rect().encloses(ui.dialogue.get_global_rect()) and not ui.panel.visible, "Lower panel stays in view")
+	check(not ui.dialogue.get_global_rect().intersects(captions.get_global_rect()), "Quiz leaves room for sound captions")
+	check(not ui.dialogue.get_global_rect().intersects(status.get_global_rect()), "Quiz clears the player status card")
 	ui.answers.get_child((ui.questions[0].correct+1)%4).pressed.emit()
 	check(ui.wrong_count == 1 and ui.question_index == 0 and not contract.has_ticket, "Incorrect answer leaves the current question open")
 	ui.answer(ui.questions[0].correct)
@@ -98,6 +103,7 @@ func run():
 	Input.parse_input_event(f)
 	check(ui.mode=="quiz" and ui.question_index == 1 and not level.get_node("ContractUI").visible, "V never reveals answers during the quiz")
 	ui.close_panel()
+	check(is_equal_approx(captions.offset_bottom, caption_bottom), "Leaving the quiz restores the caption position")
 	check(ui.open_ticket(player), "Guest can inspect ticket away from quiz")
 	ui.close_panel()
 	await press_e()

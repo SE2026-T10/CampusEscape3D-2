@@ -14,6 +14,8 @@ var _tag: Label3D
 var _tag_visible := false
 var _name := ""
 var _speech_left := 0.0
+var _captions: Control
+var _caption_bottom: float
 
 
 func _ready() -> void:
@@ -41,6 +43,10 @@ func begin(npc: Node3D, tag: Label3D, npc_name: String) -> void:
 	_tag = tag
 	_tag_visible = tag.visible
 	tag.hide()
+	if not is_instance_valid(_captions):
+		_captions = get_tree().get_first_node_in_group("sound_captions") as Control
+		if _captions:
+			_caption_bottom = _captions.offset_bottom
 	show()
 
 
@@ -73,14 +79,36 @@ func finish() -> void:
 	_tag = null
 	_speech_left = 0.0
 	hide()
+	_restore_captions()
+
+
+func _exit_tree() -> void:
+	_restore_captions()
+
+
+func _restore_captions() -> void:
+	if is_instance_valid(_captions):
+		_captions.position.y += _caption_bottom - _captions.offset_bottom
+	_captions = null
 
 
 func _fit() -> void:
 	if not visible:
 		return
 	var view := get_viewport_rect().size
-	size = Vector2(minf(900, view.x - 48), get_combined_minimum_size().y)
-	position = Vector2((view.x - size.x) * 0.5, view.y - size.y - 52).round()
+	var left := 24.0
+	if is_instance_valid(_captions):
+		var status := _captions.get_parent().get_node_or_null("PlayerStatus") as Control
+		if status:
+			left = status.get_global_rect().end.x + 12.0
+	size = Vector2(minf(900, view.x - left - 24), get_combined_minimum_size().y)
+	position = Vector2(maxf(left, (view.x - size.x) * 0.5), view.y - size.y - 52).round()
+	if is_instance_valid(_captions):
+		# Reserve space above the dialogue only when the two columns overlap.
+		var bottom := view.y + _caption_bottom
+		if _captions.get_global_rect().end.x > position.x:
+			bottom = minf(bottom, position.y - 10.0)
+		_captions.position.y = maxf(0, bottom - _captions.size.y)
 
 
 func _process(delta: float) -> void:
