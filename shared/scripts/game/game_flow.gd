@@ -75,6 +75,9 @@ func _connect_systems() -> void:
 
 
 func _process(delta: float) -> void:
+	# The new mission is already PLAYING while the loading screen owns input.
+	if get_tree().paused or get_node("/root/SceneTransition").busy:
+		return
 	if state in [GameStateMachine.State.PREPARATION, GameStateMachine.State.PLAYING] and not is_leaving():
 		play_time += delta
 

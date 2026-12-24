@@ -3,6 +3,7 @@ extends Node
 enum Mode { START_MISSION, RESTART, RETURN_MENU, RESPAWN }
 const SCREEN := preload("res://shared/scenes/ui/loading_screen.tscn")
 const MENU := "res://shared/scenes/ui/main_menu.tscn"
+const POINTER_LOCK_TIMEOUT_MS := 2000
 const TIPS := {
 	&"expanded_library": ["Review clues in your journal.", "The library has several exits.", "Thrown objects can distract guards."],
 	&"intelligence_k17": ["Watch where the guards are facing.", "Disguises can help you reach restricted areas.", "Plan your escape before taking the documents."],
@@ -18,6 +19,8 @@ var _view
 var _path: String
 var _mode: Mode
 var _waiting_for_click := false
+var _capture_deadline := 0
+var _capture_error: JavaScriptObject
 var _loading := false
 var _started_at: int
 var _resource_ms: int
@@ -43,6 +46,10 @@ func request(path: String, mode: Mode) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if _waiting_for_click and _view.menu_button.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_return_after_error()
+		return
 	if busy and (not is_instance_valid(_view) or not _view.actions.visible
 			or event.is_action_pressed("pause") or event.is_action_pressed("show_controls")):
 		get_viewport().set_input_as_handled()
@@ -160,29 +167,53 @@ func _run() -> void:
 		await get_tree().physics_frame
 	await get_tree().process_frame
 	if OS.has_feature("web") and _mode != Mode.RETURN_MENU and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		_waiting_for_click = true
-		_view.show_action(true)
+		_wait_for_click()
 	else:
 		if _mode == Mode.START_MISSION:
 			_view.show_progress(tr("Mission ready"), 100.0 if not OS.has_feature("web") else -1.0)
 		await _finish()
 
 
+func _wait_for_click() -> void:
+	_loading = false
+	_waiting_for_click = true
+	_view.show_action(true)
+
+
 func _confirm() -> void:
+	if not _waiting_for_click or _capture_deadline != 0:
+		return
+	_view.show_action(true)
+	_view.start_button.disabled = true
+	_capture_deadline = Time.get_ticks_msec() + POINTER_LOCK_TIMEOUT_MS
+	# Godot 4.7's Web wrapper drops the promise returned by requestPointerLock.
+	# Handle rejection here, and poll the actual lock for older browsers.
+	var canvas = JavaScriptBridge.get_interface("document").getElementById("canvas")
+	if canvas == null or canvas.requestPointerLock == null:
+		_capture_failed()
+		return
+	var request = canvas.requestPointerLock()
+	if request != null:
+		_capture_error = JavaScriptBridge.create_callback(func(_args): _capture_failed())
+		request.catch(_capture_error)
+
+
+func _process(_delta: float) -> void:
 	if not _waiting_for_click:
 		return
-	_view.start_button.disabled = true
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	# The browser may complete the request asynchronously.
-	for i in 20:
-		await get_tree().process_frame
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			if _waiting_for_click:
-				_waiting_for_click = false
-				await _finish()
-			return
-	_view.start_button.disabled = false
-	_view.start_button.grab_focus()
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_waiting_for_click = false
+		_capture_deadline = 0
+		_capture_error = null
+		_finish()
+	elif _capture_deadline != 0 and Time.get_ticks_msec() >= _capture_deadline:
+		_capture_failed()
+
+
+func _capture_failed() -> void:
+	_capture_deadline = 0
+	_capture_error = null
+	_view.show_capture_error()
 
 
 func _finish() -> void:
@@ -223,6 +254,7 @@ func _failed(error: Error) -> void:
 
 
 func _return_after_error() -> void:
+	_waiting_for_click = false
 	get_tree().remove_meta(&"isg_catch_recovery")
 	_path = MENU
 	_mode = Mode.RETURN_MENU

@@ -2051,6 +2051,12 @@ msgstr "Chỉnh âm lượng và bật hoặc tắt phụ đề âm thanh."
 msgid "Click to begin"
 msgstr "Nhấp để bắt đầu"
 
+msgid "Could not lock the mouse. Allow pointer lock and try again."
+msgstr "Không thể khóa chuột. Hãy cho phép khóa chuột rồi thử lại."
+
+msgid "Retry pointer lock"
+msgstr "Thử khóa chuột lại"
+
 msgid "Retry loading"
 msgstr "Thử lại"
 
