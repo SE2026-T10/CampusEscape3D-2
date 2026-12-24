@@ -9,6 +9,9 @@ const DEFAULT_PATH := "user://settings.cfg"
 const SECTION := "settings"
 const HUD_SCALES := [0.9, 1.0, 1.1, 1.25]
 const DEFAULTS := {"hud_scale": 1.0, "master_volume": 1.0, "captions": true}
+const _SHADOW_RESTORE := &"_gameplay_shadow_distance"
+const _WEB_SUN_RANGE := {"high": 45.0, "medium": 32.0, "low": 24.0}
+const _WEB_SPOT_RANGE := {"high": 23.0, "medium": 16.0, "low": 10.0}
 
 ## The file in use (tests point it elsewhere).
 static var path := DEFAULT_PATH
@@ -102,6 +105,10 @@ static func apply(tree: SceneTree) -> void:
 	if tree and tree.root:
 		tree.root.content_scale_factor = hud_scale
 		tree.root.scaling_3d_scale = {"low": 0.70, "medium": 0.85, "high": 1.0}[graphics_quality]
+		if OS.has_feature("web"):
+			var flow := tree.get_first_node_in_group(&"game_flow")
+			if flow:
+				_apply_web_shadows(flow.get_parent(), graphics_quality)
 	Engine.max_fps = fps_limit
 	if not _display_initialized:
 		_display_initialized = true
@@ -115,6 +122,54 @@ static func apply(tree: SceneTree) -> void:
 	if master >= 0:
 		AudioServer.set_bus_mute(master, master_volume <= 0.001)
 		AudioServer.set_bus_volume_db(master, linear_to_db(maxf(master_volume, 0.001)))
+
+
+## A cutscene may temporarily cap the sun while pause settings are still editable.
+static func limit_shot_shadows(sun: DirectionalLight3D, distance: float) -> void:
+	if not sun.has_meta(_SHADOW_RESTORE):
+		sun.set_meta(_SHADOW_RESTORE, sun.directional_shadow_max_distance)
+	sun.directional_shadow_max_distance = minf(sun.directional_shadow_max_distance, distance)
+
+
+static func restore_shot_shadows(sun: DirectionalLight3D) -> void:
+	if sun.has_meta(_SHADOW_RESTORE):
+		sun.directional_shadow_max_distance = sun.get_meta(_SHADOW_RESTORE)
+		sun.remove_meta(_SHADOW_RESTORE)
+
+
+## Limit shadow passes on WebGL. Keep the authored lights, shadow casters and
+## light energy intact. Only touch the active level, never the menu viewport.
+static func _apply_web_shadows(level: Node, quality: String) -> void:
+	const SUN_PATHS := {
+		LevelCatalog.INTELLIGENCE: ^"K17Environment/Moon",
+		LevelCatalog.MUSEUM: ^"DirectionalLight3D",
+		LevelCatalog.MUSEUM_HEIST: ^"KeyLight",
+		LevelCatalog.GROCERY: ^"Sun",
+	}
+	var mission := LevelCatalog.id_of_scene(level.scene_file_path)
+	if not SUN_PATHS.has(mission):
+		return
+	var sun := level.get_node_or_null(SUN_PATHS[mission]) as DirectionalLight3D
+	if not sun or not sun.shadow_enabled:
+		return
+	# One directional pass, with a bounded frustum to preserve nearby detail.
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	if sun.has_meta(_SHADOW_RESTORE):
+		# The workshop shot is capped at the shortest available gameplay range.
+		sun.set_meta(_SHADOW_RESTORE, _WEB_SUN_RANGE[quality])
+	else:
+		sun.directional_shadow_max_distance = _WEB_SUN_RANGE[quality]
+	if mission != LevelCatalog.INTELLIGENCE and mission != LevelCatalog.MUSEUM_HEIST:
+		return
+	var lamps := level.get_node_or_null("K17Environment" if mission == LevelCatalog.INTELLIGENCE else "MuseumLighting")
+	if lamps:
+		for lamp in lamps.get_children():
+			if lamp is SpotLight3D and lamp.shadow_enabled:
+				# Fade only distant spot shadows. K17 already fades its yard lights.
+				lamp.distance_fade_enabled = true
+				lamp.distance_fade_begin = 150.0
+				lamp.distance_fade_length = 6.0
+				lamp.distance_fade_shadow = _WEB_SPOT_RANGE[quality]
 
 
 static func _apply_bus(bus_name: StringName, gain: float, base_db: float) -> void:
