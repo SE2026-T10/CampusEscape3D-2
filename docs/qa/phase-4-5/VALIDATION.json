@@ -19,7 +19,7 @@
   "resultCases": 19,
   "verifiedStabilityCycles": 50,
   "integration": "passed",
-  "verifiedReleaseWins": 2,
+  "verifiedReleaseWins": 4,
   "hudChecks": 1964,
   "performance": {
     "runs": 54,
@@ -109,6 +109,24 @@
         "catches": 0,
         "objectives": "5/5",
         "proof": "gameplay/museum-web-result.png"
+      },
+      {
+        "platform": "windows",
+        "mission": "grocery_morning",
+        "exit": "stock_room_north",
+        "playSeconds": 49,
+        "catches": 0,
+        "objectives": "4/4",
+        "proof": "gameplay/grocery-win-result.png"
+      },
+      {
+        "platform": "web",
+        "mission": "grocery_morning",
+        "exit": "back_door_east",
+        "playSeconds": 35,
+        "catches": 0,
+        "objectives": "4/4",
+        "proof": "gameplay/grocery-web-result.png"
       }
     ]
   },

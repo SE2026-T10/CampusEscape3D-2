@@ -8,13 +8,13 @@ Mở checklist HTML cục bộ trong .local/phase-4-5, chọn nền tảng, ch�
 | K17 | Chưa xác nhận | Chưa xác nhận | Sân chạy liên tục, hồi sức, vật che. Tuyến bảo trì, camera, phá hoại, hết giờ và thử lại |
 | ISG Museum | Chưa xác nhận | Chưa xác nhận | Bốn hợp đồng, vé, T1/T2, báo động, kiểm tra khóa và dây sau hồi sinh |
 | Museum Heist | [01:38 · 0 lần bị bắt](gameplay/museum-win-result.png) | [01:47 · 0 lần bị bắt](gameplay/museum-web-result.png) | Nhắm E vào thẻ cạnh tủ, ẩn nấp, trở về cửa chính |
-| Morning Grocery | Chưa xác nhận | Chưa xác nhận | Có và không có két, báo động, thẻ, cửa sau và cửa kho |
+| Morning Grocery | [00:49 · 0 lần bị bắt](gameplay/grocery-win-result.png) | [00:35 · 0 lần bị bắt](gameplay/grocery-web-result.png) | Có và không có két, báo động, thẻ, cửa sau và cửa kho |
 
 ## Đã đo trên bản QA
 
 - [x] [Độ bền](stability/README.md) đạt 25 chu kỳ mỗi nền tảng, kèm 30 phút đứng tại cửa ISG. Còn thiếu kiểm tra di chuyển liên tục.
 - [x] [Hiệu năng](performance/README.md) đã đo ba lượt mỗi cấu hình. Bốn map Web còn vượt ngưỡng.
-- [x] [Thao tác từ menu](gameplay/README.md) đã vào đủ năm map trên cả hai bản phát hành. Đạt 2/10 lượt thắng, còn tám lượt.
+- [x] [Thao tác từ menu](gameplay/README.md) đã vào đủ năm map trên cả hai bản phát hành. Đạt 4/10 lượt thắng, còn sáu lượt.
 
 ## Cần kiểm tra thêm trên mỗi nền tảng
 

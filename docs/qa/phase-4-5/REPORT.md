@@ -30,7 +30,7 @@ Windows đạt ngưỡng ở mức Cao trên RTX 3050. Trên Chrome dùng GPU In
 
 Sau năm vòng qua đủ năm map, số node và resource tại menu ổn định. Bộ nhớ riêng tăng 49,8 MiB trên Windows và 87,3 MiB trên Web so với vòng đầu. Cần theo dõi thêm vì có cả lúc tăng lẫn giảm. Các chu kỳ và phép đo render sử dụng bản QA riêng. Phép thử 30 phút tại điểm xuất phát chỉ đánh giá độ bền khi đứng yên.
 
-Đã [lấy đủ ba món ở Morning Grocery trên Web](gameplay/grocery-three.png) nhưng chưa thoát ở lượt này. Còn thiếu 8 lượt thắng kèm thống kê cuối lượt và các thao tác ở [checklist](CHECKLIST.md), đặc biệt là đường rút qua sân K17. Chưa đủ căn cứ xếp lỗi gameplay khi nhân vật đi lệch tuyến hoặc bị bắt. Log, bản xuất và công cụ thử ở `.local/phase-4-5/`.
+Đã [lấy đủ ba món ở Morning Grocery trên Web](gameplay/grocery-three.png) nhưng chưa thoát ở lượt này. Các lượt sau đã xác nhận [thắng Morning Grocery trên Windows](gameplay/grocery-win-result.png) và [trên Web](gameplay/grocery-web-result.png). Còn thiếu 6 lượt thắng kèm thống kê cuối lượt và các thao tác ở [checklist](CHECKLIST.md), đặc biệt là đường rút qua sân K17. Chưa đủ căn cứ xếp lỗi gameplay khi nhân vật đi lệch tuyến hoặc bị bắt. Log, bản xuất và công cụ thử ở `.local/phase-4-5/`.
 
 ### Mốc trước khi sửa CI
 
