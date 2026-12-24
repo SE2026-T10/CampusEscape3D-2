@@ -38,6 +38,13 @@ func _run() -> void:
 		var objectives := ObjectiveManager.find(level)
 		var suffix := "test" if test_mode else "normal"
 		player.set_physics_process(false)
+		_expect(hud._panel.position.x == hud._status_panel.position.x and
+			not hud._panel.get_global_rect().intersects(hud._status_panel.get_global_rect()) and
+			hud._panel.get_global_rect().end.x < root.get_visible_rect().size.x * .5,
+			"Objective and status share one left column / " + suffix)
+		_expect(hud._status_text.text.contains("KHÔNG LÍNH GÁC") == test_mode and
+			hud._status_text.text.contains("Thường phục") != test_mode, "Disguise and guardless HUD / " + suffix)
+		await _shot("entry_" + suffix)
 		for id in [M.ENTER,M.PASS,M.CODE,M.ARCHIVE,M.VAULT]:
 			objectives.complete(id)
 		if not test_mode:
@@ -60,7 +67,8 @@ func _run() -> void:
 		_expect(mission.has_file and is_equal_approx(mission.time_left,120.0),"Pickup starts 120 seconds without a cutscene")
 		await _frames(25)
 		_expect(audio._ambience.volume_db > -22.0 and audio.played.has("alarm"),"Alarm cues pickup and the ambient mix returns")
-		_expect(not level.get_node("StealthHud")._banner.text.contains("guards"),"Lockdown has no misleading English guard banner")
+		_expect(hud._header.text.contains("02:00") and not hud._status_text.text.contains("02:00")
+			and not level.get_node("StealthHud")._alert.visible, "Lockdown uses one countdown and no duplicate alert")
 
 		await _check_routes(level,player,mission,hud,suffix)
 		current_scene=null
@@ -85,7 +93,7 @@ func _check_b1(level: Node, player: FirstPersonPlayer, mission: K17MissionContro
 		"B1 signs distinguish the safe and warning phases / " + suffix)
 
 	var menus := level.get_node("GameMenus") as GameMenus
-	_expect(menus.get_controls_text().contains("F ném chai") and not menus.get_controls_text().contains("V camera B1"),
+	_expect(menus.get_controls_text().contains("F Ném chai") and not menus.get_controls_text().contains("V Đổi hoặc ẩn camera B1"),
 		"The pause menu lists the current B1 control / " + suffix)
 	for lane: K17SensorLane in [s1, s2]:
 		player.global_position = lane.global_position + Vector3(0, -1.15, 1.0)
@@ -118,6 +126,8 @@ func _check_routes(level: Node,player: FirstPersonPlayer,mission: K17MissionCont
 	await _frames(5)
 	_expect(mission.route_state(0)==M.RouteState.WARNING and board.get_node("Yard").text.contains("20 giây"),"Board shows the actual scheduled warning")
 	_expect(hud.get("minimap").get("_route_marks").x==M.RouteState.WARNING,"Minimap consumes the same warning")
+	_expect(hud._header.text.contains("00:50") and hud._status_text.text.contains("Đóng sau 20 giây"),
+		"The extraction deadline stays distinct from the gate warning")
 	_expect(ObjectiveManager.find(level).get_hint(M.ESCAPE).contains("Theo biển A hoặc B"),"The shipped objective directs players to the new signs")
 	await _shot("b1_fork_"+suffix)
 	await _check_fork_service(level,player,mission,service,"t70_"+suffix)
@@ -126,13 +136,15 @@ func _check_routes(level: Node,player: FirstPersonPlayer,mission: K17MissionCont
 	player.camera.look_at(yard_split.global_position)
 	await _frames(5)
 	_expect(yard_split.get_node("Yard").text.contains("VÒNG MÉP NAM") and yard_split.get_node("Yard").text.contains("20 giây"),"The signed yard bypass shows its real closing time")
-	_expect(yard_split.get_node("Service").text.begins_with("←") and mission.get_status_lines()[3].contains("phía đông"),"The sign and HUD point to eastern maintenance")
+	_expect(yard_split.get_node("Service").text.begins_with("←") and hud._status_text.text.contains("B · Bảo trì phía đông"),"The sign and HUD point to eastern maintenance")
 	await _shot("yard_split_"+suffix)
 	player.position=Layout.GATES[0]-Vector3.UP*1.1
 	await _frames(3)
 	mission.time_left=30.0
 	mission._physics_process(0.0)
 	await _frames(5)
+	_expect(hud._header.text.contains("00:30") and hud._header.get_theme_color("font_color") != MenuStyle.ACCENT,
+		"The final 30 seconds keep the countdown visible in the warning colour")
 	_expect(yard.closing_pending and not yard.is_closed and board.get_node("Yard").text.contains("Đang đóng"),"Occupied gate has a pending state distinct from locked")
 	player.position=Vector3(4,0,5.7)
 	player.camera.look_at(Vector3(4,2.48,8.9))

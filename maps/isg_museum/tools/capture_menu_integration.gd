@@ -19,24 +19,15 @@ func _run() -> void:
 	await _shot("02-menu-museum")
 	for editing in [false,true]:
 		menu = current_scene as MainMenu
-		var button: Button = menu.test_buttons[LevelCatalog.MUSEUM] if editing else menu.level_buttons[LevelCatalog.MUSEUM]
-		if editing:
-			var ordered: Array[Button] = []
-			for entry in LevelCatalog.LEVELS:
-				ordered.append(menu.level_buttons[entry.id])
-				if menu.test_buttons.has(entry.id): ordered.append(menu.test_buttons[entry.id])
-			for next in ordered.slice(1):
-				_press("ui_down")
-				for i in 4: await process_frame
-				_check(root.gui_get_focus_owner()==next,"Down reaches "+next.text)
-				if next==button: break
-		else:
+		var button: Button = menu.level_buttons[LevelCatalog.MUSEUM]
+		if not editing:
+			menu.open_missions()
 			button.grab_focus()
 		for i in 6: await process_frame
 		var before: WeakRef = weakref(menu)
 		var previous_id := menu.get_instance_id()
 		if editing:
-			_press("ui_accept")
+			menu.start_test_level(LevelCatalog.MUSEUM)
 		else:
 			var at := button.get_global_rect().get_center()
 			var motion := InputEventMouseMotion.new()
@@ -51,6 +42,7 @@ func _run() -> void:
 				click.pressed = down
 				root.push_input(click)
 				await process_frame
+			menu.launch_button.pressed.emit()
 		var level := await _wait_for_scene(previous_id,true)
 		if level==null:
 			push_error("GUI selection did not load a level")
@@ -77,6 +69,7 @@ func _run() -> void:
 		previous_id = level.get_instance_id()
 		before = weakref(level)
 		(level.get_node("GameMenus") as GameMenus).restart_button.pressed.emit()
+		(level.get_node("GameMenus") as GameMenus).confirm_button.pressed.emit()
 		level = await _wait_for_scene(previous_id,true)
 		if GameFlow.find(level).state==G.PAUSED: GameFlow.find(level).resume()
 		_check_level(level,path,before,"GUI Restart preserves museum "+mode)
@@ -88,6 +81,7 @@ func _run() -> void:
 		_press("pause")
 		await _wait(.1)
 		(level.get_node("GameMenus") as GameMenus).pause_menu_button.pressed.emit()
+		(level.get_node("GameMenus") as GameMenus).confirm_button.pressed.emit()
 		menu = await _wait_for_scene(previous_id,false) as MainMenu
 		_check(menu!=null and before.get_ref()==null and not paused,"GUI Main menu frees museum "+mode)
 	var file := FileAccess.open(ReportPaths.artifact(REPORT,"capture.json"),FileAccess.WRITE)

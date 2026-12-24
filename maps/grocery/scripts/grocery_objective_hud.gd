@@ -20,6 +20,13 @@ func _ready() -> void:
 	_message.offset_bottom = -115.0
 
 
+func show_message(text: String, colour := Color.WHITE) -> void:
+	super(text, colour)
+	# The staff card opens the manager's office, not the exit or the safe.
+	if text == "%s: walk up to a staff door and press E." % ItemCatalog.item_name(ItemCatalog.STAFF_CARD):
+		_message.text = "Thẻ nhân viên · Đến cửa phòng quản lý và nhấn E."
+
+
 func _build_panel() -> void:
 	_shopping_list = GroceryListPanel.new()
 	_panel = _shopping_list
@@ -38,9 +45,17 @@ func _update_panel(objectives: ObjectiveManager) -> void:
 			_flash = 0.8
 		_last_objective = id
 	var heist := GroceryHeist.find(self)
+	var title := tr(objectives.get_title(id))
+	var hint := tr(objectives.get_hint(id))
+	if id == GroceryHeist.STEAL and heist:
+		title = "Lấy %d món hàng" % heist.items.size()
+		hint = "Tìm dấu ! màu vàng trên kệ."
+		for target in heist.get_targets():
+			if target.safe:
+				hint += " %s nằm trong két. Tìm thẻ và mã theo dấu ! màu xanh." % tr(target.name)
 	_shopping_list.show_list({
 		"step": objectives.completed_count(), "steps": objectives.get_ids().size(),
 		# "Steal 3 items: a, b, c": the list below names them.
-		"title": objectives.get_title(id).get_slice(":", 0), "hint": objectives.get_hint(id),
+		"title": title, "hint": hint,
 		"targets": heist.get_targets() if heist else [], "safe": heist.get_safe_steps() if heist else [],
-		"watched": heist != null and heist.has_loot(), "watch_text": heist.get_watch_text() if heist else ""})
+		"watched": heist != null and heist.has_loot(), "watch_text": tr(heist.get_watch_text()) if heist else ""})

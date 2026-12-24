@@ -36,7 +36,6 @@ var _workshop_intro_ready := false
 var _previous_disable_3d := false
 var _warm_frames := 0
 var _shot_moon: DirectionalLight3D
-var _previous_shadow_distance: float
 
 func _ready() -> void:
 	_camera = Camera3D.new()
@@ -62,7 +61,7 @@ func _ready() -> void:
 	add_child(_flash)
 	_sound = AudioStreamPlayer3D.new()
 	_sound.stream = preload("res://maps/intelligence/assets/audio/sabotage_blast.wav")
-	_sound.bus = &"Master"
+	_sound.bus = &"SFX"
 	_sound.position = C.SMOKE
 	_sound.max_distance = 90
 	_sound.unit_size = 12
@@ -311,12 +310,11 @@ func _apply_workshop_shadows() -> void:
 	if yard != null:
 		yard.restore_yard_moon()
 	_shot_moon = environment.get_node("Moon")
-	_previous_shadow_distance = _shot_moon.directional_shadow_max_distance
-	_shot_moon.directional_shadow_max_distance = minf(_previous_shadow_distance, WORKSHOP_SHADOW_DISTANCE)
+	GameSettings.limit_shot_shadows(_shot_moon, WORKSHOP_SHADOW_DISTANCE)
 
 func _restore_workshop_shadows() -> void:
 	if _shot_moon:
-		_shot_moon.directional_shadow_max_distance = _previous_shadow_distance
+		GameSettings.restore_shot_shadows(_shot_moon)
 		_shot_moon = null
 
 func start(route: StringName, token: int) -> bool:

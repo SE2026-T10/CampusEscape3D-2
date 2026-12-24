@@ -194,7 +194,7 @@ func _finale_and_pause() -> void:
 	_expect(flow.state==G.PLAYING and finale.active and mission.finale_pending,"WIN waits for the finale")
 	if finale._workshop_effects:
 		_expect(not finale._workshop_effect_image.visible,"B starts with the cached workshop backdrop")
-	_expect(moon.directional_shadow_max_distance < original_distance and flood.distance_fade_shadow == original_fade,"B limits the moon shadow distance and preserves the gameplay light settings")
+	_expect(moon.directional_shadow_max_distance == minf(original_distance, 24.0) and flood.distance_fade_shadow == original_fade,"B caps the moon shadow distance at 24 m and preserves the gameplay light settings")
 	_expect(not mission.try_extract(&"courtyard","Sân") and finale.starts==1,"Repeated extraction creates one finale")
 	var team := level.get_node("Gameplay/Reinforcements")
 	team.wave_times=Vector2.ZERO

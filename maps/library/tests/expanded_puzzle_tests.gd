@@ -255,21 +255,21 @@ func _check_route_dock() -> void:
 	await _use(_doc("ArchivistMemo"), AT_MEMO)
 	await _use(_g2, G2_WEST)
 	_expect(_g2.is_open and _objectives.get_state(&"open_vault") == ACTIVE, "The archive is open and the vault comes up.")
-	_expect(_keypad.has_power() and _keypad.get_display_text().contains("ENTER CODE"), "The keypad has power (%s)." % _keypad.get_display_text())
+	_expect(_keypad.has_power() and _keypad.get_display_text().contains("NHẬP MÃ"), "The keypad has power (%s)." % _keypad.get_display_text())
 	await _enter_code(_keypad, VAULT_CODE, AT_KEYPAD)
 	_expect(_keypad.is_solved and _vault_door.is_open and _objectives.is_completed(&"open_vault"), "The code opens the vault.")
 	log.append("vault")
 	await _use(_manuscript, IN_VAULT)
 	_expect(_objectives.is_completed(&"take_manuscript") and _objectives.get_state(&"escape") == ACTIVE and _dock_exit.is_unlocked(), "Manuscript taken; the dock is open.")
 	_expect(not _drain_exit.is_unlocked(), "The storm drain stays shut (culvert not drained).")
-	_expect(_hud.get_header_text() == "MISSION 7/8", "HUD header %s." % _hud.get_header_text())
+	_expect(_hud.get_header_text() == "NHIỆM VỤ 7/8", "HUD header %s." % _hud.get_header_text())
 	await _walk(AT_DOCK, Vector3(39, 0, 24))   # Phase 6: walked through
 	var flow := GameFlow.find(_level)
 	_expect(_objectives.is_finished() and _director.status == S.ESCAPED and flow.state == GameStateMachine.State.WIN,
 		"Escaping through the dock wins (state %s)." % flow.state)
 	_expect(OPTIONAL.all(func(id): return not _objectives.is_completed(id)), "The mission is won with no optional objective done.")
 	var menus: GameMenus = _level.get_node("GameMenus")
-	_expect(menus.get_objectives_text() == "Mission objectives 8/8 complete · optional 0/4\nEscape route: Loading dock", "Win text: %s." % menus.get_objectives_text())
+	_expect(menus.get_objectives_text() == "Mục tiêu chính 8/8 · Tùy chọn 0/4\nĐường thoát · Bến hàng", "Win text: %s." % menus.get_objectives_text())
 	print("  [expansion-puzzles] route 1 (real input): plaque → tool kit → notice → %s → card → memo → G2 → code → manuscript → walk out of the loading dock: WIN, 0/3 optional" % " → ".join(log))
 
 
@@ -283,9 +283,9 @@ func _check_route_drain() -> void:
 	_expect(_hud.get_prompt_text().contains("no power"), "The unpowered keypad says so (%s)." % _hud.get_prompt_text())
 	await _use(_level.get_node("Expansion/Gameplay/Items/ToolKit"), AT_TOOLKIT)
 	# The optional pump: discovered by its log.
-	_expect(not _objectives.is_visible(&"drain_culvert") and not _hud.get_lines().any(func(l): return l.contains("culvert")), "The pump objective is hidden at first.")
+	_expect(not _objectives.is_visible(&"drain_culvert") and not _hud.get_lines().any(func(l): return l.contains("cống thoát mưa")), "The pump objective is hidden at first.")
 	await _use(_doc("PumpRoomLog"), AT_PUMP_LOG)
-	_expect(_objectives.is_visible(&"drain_culvert") and _hud.get_lines().any(func(l): return l.contains("(optional) Drain the storm culvert")), "Reading the log reveals it, as optional.")
+	_expect(_objectives.is_visible(&"drain_culvert") and _hud.get_lines().any(func(l): return l.contains("(phụ) Xả nước trong cống thoát mưa")), "Reading the log reveals it, as optional.")
 	await _use(_crank, AT_PUMP + Vector3(-3.4, 0, 0))
 	for i in [0, 2]:
 		await _use(_pump.valves[i], AT_PUMP + Vector3(_pump.valves[i].global_position.x, 0, 0))
@@ -331,7 +331,7 @@ func _check_invalid_sequences() -> void:
 	await _enter_code(_keypad, VAULT_CODE, AT_KEYPAD, false)
 	_keypad.set_entry(VAULT_CODE)
 	await _use(_keypad.enter, AT_KEYPAD)
-	_expect(not _keypad.is_solved and not _vault_door.is_open and _keypad.get_display_text().contains("NO POWER"), "No power: even the right code does nothing.")
+	_expect(not _keypad.is_solved and not _vault_door.is_open and _keypad.get_display_text().contains("MẤT ĐIỆN"), "No power: even the right code does nothing.")
 	_expect(_hud.get_message_text().contains("no power"), "No-power feedback (%s)." % _hud.get_message_text())
 	# The breakers behind the cover; the cover without the tool kit.
 	await _stand_and_look(AT_PANEL, _breakers.breakers[0].global_position)
@@ -354,7 +354,7 @@ func _check_invalid_sequences() -> void:
 	_expect(_alarm.alarms_raised == alarms + 1 and _alarm.is_active(), "A trip sounds the alarm.")
 	var stealth: StealthHud = _level.get_node("StealthHud")
 	await _frames(2)
-	_expect(stealth._banner.text.begins_with("ALARM"), "The HUD shows the alarm (%s)." % stealth._banner.text)
+	_expect(stealth._banner.text == "Báo động an ninh", "The HUD shows the alarm (%s)." % stealth._banner.text)
 	_expect(_hud.get_message_text().contains("tripped") and not _hud.get_message_text().contains("A1"), "Trip feedback, no answer: %s." % _hud.get_message_text())
 	var investigated := await _until_true(func(): return _guard.machine.current == GuardStateMachine.INVESTIGATE, 120)
 	_expect(investigated, "A guard in the room investigates the trip.")
@@ -369,7 +369,7 @@ func _check_invalid_sequences() -> void:
 	for k in 3:
 		await _enter_code(_keypad, "1234", AT_KEYPAD)
 	_expect(not _keypad.is_solved and _keypad.wrong_attempts == 3 and _alarm.alarms_raised == alarms + 3, "Three wrong codes: three alarms.")
-	_expect(_keypad.lockout_left > 0.0 and _keypad.get_display_text().contains("LOCKED OUT"), "Locked out after three (%s)." % _keypad.get_display_text())
+	_expect(_keypad.lockout_left > 0.0 and _keypad.get_display_text().contains("TẠM KHÓA"), "Locked out after three (%s)." % _keypad.get_display_text())
 	_expect(_hud.get_message_text().contains("Locked out") and not _hud.get_message_text().contains(VAULT_CODE), "Lockout feedback: %s." % _hud.get_message_text())
 	_keypad.set_entry(VAULT_CODE)
 	_keypad.submit()
@@ -429,9 +429,9 @@ func _check_optional_locker() -> void:
 	await _press("journal")   # opened with J: pages through the documents
 	var text := _hud.get_journal_text()
 	# Expansion Phase 7: the journal holds only clues and documents; the objectives are in the panel.
-	_expect(not text.contains("MISSION") and not text.contains("OPTIONAL") and text.contains("DOCUMENTS") and text.contains("Patrol notes"),
+	_expect(not text.contains("NHIỆM VỤ") and not text.contains("TÙY CHỌN") and text.contains("TÀI LIỆU") and text.contains("Ghi chú tuần tra"),
 		"The journal lists only clues and documents (%s)." % text.left(200))
-	_expect(_hud.get_lines().has("[x] (optional) Open the security locker"), "The objective panel lists the optional objective done.")
+	_expect(_hud.get_lines().has("[x] (phụ) Mở tủ bảo vệ"), "The objective panel lists the optional objective done.")
 	await _page_journal_shut()
 	print("  [expansion-puzzles] optional locker: hidden until the rota, wrong combination refused (no alarm), right one → bottle + patrol notes; mission unaffected")
 

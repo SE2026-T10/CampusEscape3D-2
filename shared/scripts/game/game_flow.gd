@@ -24,7 +24,7 @@ const MAIN_MENU_SCENE := "res://shared/scenes/ui/main_menu.tscn"
 @export var caught_reset_state: GameStateMachine.State = GameStateMachine.State.PLAYING
 
 var machine := GameStateMachine.new()
-## Seconds spent in PLAYING (not paused, not on the caught screen).
+## Active seconds in the current run, including preparation and recovered attempts.
 var play_time := 0.0
 ## A map may end an attempt without pretending that a guard caught the player.
 var failure_reason := ""
@@ -34,6 +34,7 @@ var applied_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var change_scene: Callable
 ## Scene changes requested so far (at most one: the level is being left after it).
 var scene_requests: Array[String] = []
+var _respawning := false
 var _resume_state := GameStateMachine.State.PLAYING
 
 var state: GameStateMachine.State:
@@ -74,7 +75,10 @@ func _connect_systems() -> void:
 
 
 func _process(delta: float) -> void:
-	if state == GameStateMachine.State.PLAYING:
+	# The new mission is already PLAYING while the loading screen owns input.
+	if get_tree().paused or get_node("/root/SceneTransition").busy:
+		return
+	if state in [GameStateMachine.State.PREPARATION, GameStateMachine.State.PLAYING] and not is_leaving():
 		play_time += delta
 
 
@@ -89,6 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() \
+			and not get_node("/root/SceneTransition").busy \
 			and state in [GameStateMachine.State.PLAYING, GameStateMachine.State.PREPARATION]:
 		pause()
 
@@ -118,8 +123,7 @@ func retry_checkpoint() -> bool:
 		return false
 	failure_reason = ""
 	# The same reset path restores actor positions, mission state and objectives.
-	director.reset_level()
-	return state == GameStateMachine.State.PLAYING
+	return director.recover_at_checkpoint()
 
 
 func resume() -> bool:
@@ -141,8 +145,9 @@ func toggle_pause() -> bool:
 
 
 ## Loads the level again from the start. Returns false if a scene change is already under way.
-func restart() -> bool:
+func restart(after_capture := false) -> bool:
 	var path := owner.scene_file_path if owner and owner.scene_file_path != "" else fallback_level_scene
+	_respawning = after_capture
 	return _leave_to(path)
 
 
@@ -166,7 +171,6 @@ func _on_level_reset() -> void:
 			push_error("Caught reset state must be PLAYING or PREPARATION.")
 			return
 		if caught_reset_state == GameStateMachine.State.PREPARATION:
-			play_time = 0.0
 			failure_reason = ""
 		machine.request(caught_reset_state)
 	elif state == GameStateMachine.State.FAILED:
@@ -191,6 +195,10 @@ static func mouse_mode_for(game_state: GameStateMachine.State) -> Input.MouseMod
 
 func _apply_mouse(mode: Input.MouseMode) -> void:
 	applied_mouse_mode = mode
+	# Browsers require a click in the active canvas. FirstPersonPlayer handles
+	# that click; requesting a lock while loading a scene can reject the promise.
+	if OS.has_feature("web") and mode == Input.MOUSE_MODE_CAPTURED:
+		return
 	Input.mouse_mode = mode
 
 
@@ -205,4 +213,11 @@ func _leave_to(path: String) -> bool:
 
 
 func _change_scene(path: String) -> void:
-	get_tree().change_scene_to_file.call_deferred(path)
+	var transition = get_node("/root/SceneTransition")
+	var mode: int = transition.Mode.RESTART
+	if path == MAIN_MENU_SCENE:
+		mode = transition.Mode.RETURN_MENU
+	elif _respawning:
+		mode = transition.Mode.RESPAWN
+	if not transition.request(path, mode):
+		scene_requests.clear()

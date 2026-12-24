@@ -96,6 +96,13 @@ func _directional_cover(player: FirstPersonPlayer) -> void:
 	_expect(radio.is_concealing() and camera.can_see(player),"Camera looking through an open side is never blinded by a hiding area")
 	var flags:=StealthDirector.find(level).gather_flags(player,[])
 	_expect(flags.seen and not flags.hidden,"HUD never says HIDDEN while a powered camera has a clear view")
+	var director := StealthDirector.find(level)
+	var old_status := director.status
+	director.status = StealthDirector.status_from(flags)
+	var hud := level.get_node("StealthHud") as StealthHud
+	hud._process(0)
+	_expect(hud._alert.visible and hud._banner.text.contains("Camera mặt đất"),"Camera sight names its source in the single alert")
+	director.status = old_status
 	camera.transform=camera_pose
 	camera._head.rotation_degrees=Vector3(-camera.pitch_degrees,0,0)
 	guard.transform=saved
@@ -135,6 +142,9 @@ func _power_and_camera(player: FirstPersonPlayer,mission: K17MissionController) 
 	player.global_position=Vector3(6.5,0,3)
 	await _frames(4)
 	_expect(not camera.can_see(player),"Wall between communications rooms blocks the camera")
+	var hud := level.get_node("StealthHud") as StealthHud
+	_expect(hud._alert.visible and hud._banner.text == hud.tr("ALARM — guards are on their way"),
+		"The active security alarm remains visible after breaking camera sight")
 	_expect(control.interact(player) and not power.is_powered(&"surveillance"),"Actual circuit switch turns cameras off")
 	for c in cameras:
 		c._physics_process(1)

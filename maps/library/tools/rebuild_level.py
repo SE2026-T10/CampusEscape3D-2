@@ -39,7 +39,7 @@ DEFAULT_LINES = re.compile(r"^leaf_open_angles = PackedFloat32Array\(\)\n", re.M
 def run(cmd):
     out = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     last = [l for l in out.stdout.splitlines() if l.strip()][-1:] or [""]
-    print("  %s: exit %d  %s" % (os.path.basename(cmd[1] if cmd[0] == "python3" else cmd[-1]), out.returncode, last[0][:120]))
+    print("  %s: exit %d  %s" % (os.path.basename(cmd[1] if cmd[0] == sys.executable else cmd[-1]), out.returncode, last[0][:120]))
     if out.returncode != 0 or "SCRIPT ERROR" in out.stdout or "Parse Error" in out.stdout:
         print(out.stdout[-3000:])
         sys.exit("rebuild_level: step failed: %s" % " ".join(cmd))
@@ -62,7 +62,22 @@ def same_line(x, y):
 
 
 def same(a, b):
-    return len(a) == len(b) and all(same_line(x, y) for x, y in zip(a, b))
+    if len(a) != len(b):
+        return False
+    guard_lobby = False
+    for x, y in zip(a, b):
+        if x.startswith("[node "):
+            guard_lobby = x.startswith('[node name="GuardLobby" parent="Guards"')
+        if same_line(x, y):
+            continue
+        prefix = "transform = Transform3D("
+        if guard_lobby and x.startswith(prefix) and y.startswith(prefix):
+            left, right = (line[len(prefix):-1].split(", ") for line in (x, y))
+            if (len(left) == len(right) == 12 and left[9:] == right[9:]
+                    and all(abs(float(u) - float(v)) <= 1e-7 for u, v in zip(left[:9], right[:9]))):
+                continue
+        return False
+    return True
 
 
 def fix_number(path):
@@ -75,18 +90,18 @@ def rebuild(godot, old_scene):
     gd(TOOLS + "/build_expanded_graybox.gd")
     print("rebuild_level: patches")
     for p in PY_PATCHES:
-        run(["python3", TOOLS + "/expansion/" + p])
+        run([sys.executable, TOOLS + "/expansion/" + p])
     fixes = glob.glob(TOOLS + "/expansion/fixes_x*.gd") + glob.glob(TOOLS + "/expansion/fixes_x*.py")
     for f in sorted(fixes, key=fix_number):
         if f.endswith(".py"):
-            run(["python3", f])
+            run([sys.executable, f])
         else:
             gd(f)
     print("rebuild_level: navmesh")
     gd(TOOLS + "/expansion/bake_navmesh.gd")
     text = open(SCENE, encoding="utf-8").read()
-    open(SCENE, "w", encoding="utf-8").write(DEFAULT_LINES.sub("", text))
-    run(["python3", TOOLS + "/expansion/keep_ids.py", old_scene, SCENE])
+    open(SCENE, "w", encoding="utf-8", newline="\n").write(DEFAULT_LINES.sub("", text))
+    run([sys.executable, TOOLS + "/expansion/keep_ids.py", old_scene, SCENE])
 
 
 def main():

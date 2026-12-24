@@ -10,8 +10,9 @@
 [ext_resource type="Script" path="res://shared/scripts/npc/patrol_point.gd" id="7_point"]
 [ext_resource type="Script" path="res://maps/isg_museum/scripts/contract_teammate.gd" id="8_e2m2s"]
 [ext_resource type="Script" path="res://shared/scripts/noise/noise_system.gd" id="8_noise"]
+[ext_resource type="Script" path="res://shared/scripts/presentation/audio_director.gd" id="9_audio"]
 [ext_resource type="Script" path="res://maps/isg_museum/scripts/museum_stealth_director.gd" id="9_stealth"]
-[ext_resource type="Script" path="res://maps/isg_museum/scripts/museum_stealth_hud.gd" id="10_hud"]
+[ext_resource type="Script" path="res://shared/scripts/ui/stealth_hud.gd" id="10_hud"]
 [ext_resource type="Script" path="res://maps/isg_museum/scripts/museum_demo.gd" id="11_demo"]
 [ext_resource type="Script" path="res://maps/isg_museum/scripts/museum_door.gd" id="12_ks0v8"]
 [ext_resource type="Script" path="res://features/objectives/objective_manager.gd" id="12_objectives"]
@@ -1185,6 +1186,7 @@ collision_layer = 2
 collision_mask = 5
 platform_floor_layers = 1
 script = ExtResource("24_player")
+use_stamina = true
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1237713027]
 transform = Transform3D(0.8829473, 0.3488854, -0.3141378, 0, 0.66913056, 0.74314487, 0.46947142, -0.656158, 0.5908072, 0, 0, 0)
@@ -1696,6 +1698,10 @@ script = ExtResource("8_noise")
 
 [node name="StealthDirector" type="Node" parent="." unique_id=1449962047]
 script = ExtResource("9_stealth")
+
+[node name="AudioDirector" type="Node" parent="." unique_id=180621769]
+script = ExtResource("9_audio")
+door_open_volume_db = -18.0
 
 [node name="StealthHud" type="CanvasLayer" parent="." unique_id=597250678]
 script = ExtResource("10_hud")

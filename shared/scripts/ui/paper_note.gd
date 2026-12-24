@@ -31,6 +31,15 @@ var _paper: Control
 var _rows_key := ""
 
 
+# Kalam lacks some Vietnamese glyphs. The engine font is bundled on Web
+# too, where system fallback fonts are unavailable. The journal reuses
+# these same cached FontFiles through its BBCode font tags.
+static func _static_init() -> void:
+	for face: Font in [FONT, FONT_BOLD]:
+		if not face.fallbacks.has(ThemeDB.fallback_font):
+			face.fallbacks = [ThemeDB.fallback_font]
+
+
 func _init() -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = PAPER
@@ -91,7 +100,7 @@ func show_mission(header: String, title: String, hint: String, rows: Array) -> v
 		if r[2] and not optional_shown:
 			optional_shown = true
 			var heading := _label(15, true, INK_RED)
-			heading.text = "Optional"
+			heading.text = "Tùy chọn"
 			_rows.add_child(_indented(heading, 6.0))
 		_rows.add_child(_row(r[0], r[1]))
 	_paper.queue_redraw.call_deferred()

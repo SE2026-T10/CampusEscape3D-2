@@ -2,11 +2,25 @@ extends Interactable
 
 ## ObjectiveHud automatically displays feedback from this signal.
 signal rejected(reason: String)
+var rope_attached := false
+
+
+func attach_rope(by: Node) -> bool:
+	if rope_attached or not can_interact(by) or not ObjectiveManager.find(self).is_completed(&"take_rope"):
+		return false
+	rope_attached = true
+	return true
 
 
 func get_prompt(_by: Node) -> String:
 	var reason := _blocked_reason()
-	return reason if reason != "" else prompt
+	if not reason.is_empty():
+		return reason
+	var contract = get_tree().get_first_node_in_group("museum_contract")
+	if not contract.accepted:
+		return "Thoát khi chưa nhận nhiệm vụ"
+	var missing: int = contract.report().missing.size()
+	return "Thoát khi thiếu %d món" % missing if missing else prompt
 
 
 func _on_interact(_by: Node) -> bool:
@@ -32,6 +46,8 @@ func _blocked_reason() -> String:
 		return "Lối thoát chưa sẵn sàng"
 	if not objectives.is_completed(&"take_rope"):
 		return "Cần dây"
+	if not rope_attached:
+		return "Buộc dây bằng F"
 	var director := StealthDirector.find(self)
 	if director != null and director.status in [StealthDirector.Status.SPOTTED,
 			StealthDirector.Status.CHASE, StealthDirector.Status.CAUGHT]:

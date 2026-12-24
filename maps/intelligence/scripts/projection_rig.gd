@@ -291,6 +291,7 @@ func _build_audio() -> void:
 	_wheel_audio=_audio_3d("WheelAudio","shutter_rattle",-31.0,1.2,10.0)
 	_bump_audio=_audio_3d("BumpAudio","mech_clunk",-17.0,1.0,16.0)
 	_signal_audio=AudioStreamPlayer.new()
+	_signal_audio.bus = &"SFX"
 	_signal_audio.name="HeadsetSignal"
 	_signal_audio.volume_db=-24
 	_signal_audio.process_mode=Node.PROCESS_MODE_PAUSABLE
@@ -298,6 +299,7 @@ func _build_audio() -> void:
 
 func _audio_3d(title: String,sound: String,volume: float,pitch: float,range_: float) -> AudioStreamPlayer3D:
 	var audio := AudioStreamPlayer3D.new()
+	audio.bus = &"SFX"
 	audio.name=title
 	audio.position=Vector3(0,.2,.1)
 	audio.stream=SoundBank.pick(sound)

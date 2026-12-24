@@ -9,11 +9,11 @@ const WIDTH := 300.0
 const PAD := 16.0
 const PAPER := Color(0.985, 0.97, 0.925)
 const INK := Color(0.16, 0.18, 0.2)
-const SOFT := Color(0.43, 0.45, 0.46)
-const LINE := Color(0.16, 0.18, 0.2, 0.22)
-const GREEN := Color(0.12, 0.45, 0.29)
-const RED := Color(0.78, 0.17, 0.14)
-const AMBER := Color(0.86, 0.58, 0.08)
+const SOFT := Color("414d50")
+const LINE := Color(0.16, 0.18, 0.2, 0.36)
+const GREEN := Color("145534")
+const RED := Color("9e2421")
+const AMBER := Color("824a08")
 const HEADER := 34.0
 const FOOTER := 30.0
 
@@ -60,7 +60,7 @@ func _layout(paint: bool) -> float:
 	var inner := WIDTH - PAD * 2.0
 	if paint:
 		draw_rect(Rect2(0, 0, WIDTH, HEADER), GREEN)
-		_write(font, Vector2(PAD, 23), "SHOPPING LIST", 15, Color.WHITE)
+		_write(font, Vector2(PAD, 23), "DANH SÁCH", 15, Color.WHITE)
 		for i in int(_data.steps):   # one dot per step
 			var at := Vector2(WIDTH - PAD - 5.0 - (_data.steps - 1 - i) * 17.0, HEADER / 2.0)
 			if i < _data.step:
@@ -72,7 +72,7 @@ func _layout(paint: bool) -> float:
 	var y := HEADER + 12.0
 	y = _paragraph(font, y, _data.title, 20, INK, inner, paint)
 	if _data.hint != "":
-		y = _paragraph(font, y + 2.0, _data.hint, 13, SOFT, inner, paint)
+		y = _paragraph(font, y + 2.0, _data.hint, 14, SOFT, inner, paint)
 	if not _data.targets.is_empty():
 		y += 10.0
 		if paint:
@@ -92,7 +92,7 @@ func _layout(paint: bool) -> float:
 		_dashes(y)
 		var colour: Color = RED if _data.watched else GREEN
 		draw_circle(Vector2(PAD + 6, y + 16), 5.0, colour)
-		_write(font, Vector2(PAD + 18, y + 21), _data.watch_text, 13, colour)
+		_write(font, Vector2(PAD + 18, y + 21), _data.watch_text, 14, colour)
 	return y + FOOTER
 
 
@@ -106,16 +106,16 @@ func _target(font: Font, y: float, t: Dictionary, inner: float) -> void:
 	draw_rect(Rect2(PAD + 25, y + 5, 7, 13), Color(INK, 0.5), false, 1.0)
 	var room := inner - 39.0 - (46.0 if t.safe else 0.0)
 	var font_size := 15
-	while font_size > 11 and font.get_string_size(t.name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
+	while font_size > 11 and font.get_string_size(tr(t.name), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
 		font_size -= 1
-	_write(font, Vector2(PAD + 39, y + 17), t.name, font_size, SOFT if t.taken else INK)
+	_write(font, Vector2(PAD + 39, y + 17), tr(t.name), font_size, SOFT if t.taken else INK)
 	if t.taken:
-		var w := font.get_string_size(t.name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var w := font.get_string_size(tr(t.name), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		draw_line(Vector2(PAD + 37, y + 12), Vector2(PAD + 41 + w, y + 12), SOFT, 1.5)
 	elif t.safe:
 		var tag := Rect2(WIDTH - PAD - 40, y + 3, 40, 17)
 		draw_rect(tag, AMBER)
-		draw_string(font, tag.position + Vector2(0, 13), "SAFE", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 11, Color.WHITE)
+		draw_string(font, tag.position + Vector2(0, 13), "KÉT", HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 12, Color.WHITE)
 
 
 ## The safe's steps in a row of chips, filled once done.
@@ -126,7 +126,7 @@ func _safe(font: Font, y: float, inner: float) -> void:
 		var done: bool = _data.safe[i][1]
 		draw_rect(chip, Color(GREEN, 0.16) if done else Color(AMBER, 0.12))
 		draw_rect(chip, GREEN if done else AMBER, false, 1.0)
-		draw_string(font, chip.position + Vector2(0, 15), _data.safe[i][0], HORIZONTAL_ALIGNMENT_CENTER, w, 12, GREEN if done else INK)
+		draw_string(font, chip.position + Vector2(0, 15), tr(_data.safe[i][0]), HORIZONTAL_ALIGNMENT_CENTER, w, 12, GREEN if done else INK)
 
 
 func _paragraph(font: Font, y: float, text: String, font_size: int, colour: Color, width: float, paint: bool) -> float:

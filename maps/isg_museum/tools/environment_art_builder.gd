@@ -4,6 +4,7 @@ extends RefCounted
 ## Imported geometry is flattened with ALL ancestor transforms before fitting.
 const BASE := "res://maps/isg_museum/"
 const MODELS := BASE + "assets/models/"
+const DISPLAY_CASE := "res://shared/assets/models/museum/small_museum_display_case/small_museum_display_case.glb"
 const LAYOUT := BASE + "resources/environment_art_layout.json"
 const STONE := preload("res://maps/isg_museum/assets/materials/presets/marble.tres")
 const COURTYARD_STONE := preload("res://maps/isg_museum/assets/materials/presets/courtyard_stone_cream.tres")
@@ -96,7 +97,8 @@ func relative_transform(root: Node3D, child: Node3D) -> Transform3D:
 	return result
 
 func extract_visual_parts(source: String, selectors: Array = [], use_derived := true) -> Node3D:
-	var imported := (load(MODELS + (DERIVED.get(source,source) if use_derived else source)) as PackedScene).instantiate()
+	var path: String = DERIVED.get(source,source) if use_derived else source
+	var imported := (load(path if path.begins_with("res://") else MODELS + path) as PackedScene).instantiate()
 	var result := Node3D.new()
 	for original in imported.find_children("*", "MeshInstance3D", true, false):
 		var surface_selection := not selectors.is_empty() and str(selectors[0]).begins_with("material:")
@@ -1294,7 +1296,7 @@ func validate_clearances(geometry: Node3D) -> Array[String]:
 	return errors
 
 func _record_source(source: String, pivot: Node3D) -> void:
-	var canonical: String = {"derived/display_case_base.scn":"exhibits/small_museum_display_case/small_museum_display_case.glb"}.get(source,source)
+	var canonical := DISPLAY_CASE if source == "derived/display_case_base.scn" else source
 	if source.begins_with("derived/tree_small_02_"):
 		canonical = "vegetation/tree_small_02/tree_small_02_2k.gltf"
 	var triangles := 0
@@ -1303,8 +1305,9 @@ func _record_source(source: String, pivot: Node3D) -> void:
 			var count: int = instance.mesh.surface_get_array_index_len(i)
 			triangles += (count if count > 0 else instance.mesh.surface_get_array_len(i))/3
 	if not sources.has(canonical):
+		var path := canonical if canonical.begins_with("res://") else MODELS + canonical
 		sources[canonical] = {"selected_triangles_total":0, "instances":0,"variants":{},
-			"source_metadata": MODELS+canonical.get_base_dir()+"/source.json"}
+			"source_metadata": path.get_base_dir()+"/source.json"}
 	var key := str(triangles)+":"+str(DERIVED.get(source,source))
 	if not sources[canonical].variants.has(key):
 		sources[canonical].variants[key] = {"triangles":triangles,"instances":0,

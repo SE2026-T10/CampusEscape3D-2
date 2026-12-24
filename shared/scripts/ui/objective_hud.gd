@@ -7,11 +7,11 @@ extends CanvasLayer
 ##   - Interaction prompt under the crosshair, e.g. "[E] Take the access card",
 ##     drawn as a key cap and the action; it fades in and out
 ##   - Short messages: objective done, checkpoint reached, exit locked
-##   - The panel header counts progress ("OBJECTIVE 2/5") and the panel flashes
+##   - The panel header counts progress ("NHIỆM VỤ 2/5") and the panel flashes
 ##     when a new objective starts
 ##   - Levels whose objectives form a graph (prerequisites, optional ones; the
 ##     Expanded Library): the header counts mandatory objectives done
-##     ("MISSION 3/8"), several may be current ([>]), and discovered optional
+##     ("NHIỆM VỤ 3/8"), several may be current ([>]), and discovered optional
 ##     objectives are listed apart, under OPTIONAL
 ##   - In levels with an inventory (PlayerInventory enabled): the carried slots
 ##     (bottom centre, the selected one highlighted), item messages, and the
@@ -53,11 +53,16 @@ var _prompt_key: Label
 var _hold_bar: ProgressBar
 var _prompt_alpha := 0.0
 var _header: Label
+const GameplayText := preload("res://shared/scripts/ui/gameplay_text.gd")
+var _prompt_source := ""
+var _notice_source := ""
 var _message: Label
 var _message_left := 0.0
 var _flash := 0.0
 var _last_objective := &""
-var _slots: Control
+const InventoryHotbar = preload("res://shared/scripts/ui/inventory_hotbar.gd")
+var _slots: InventoryHotbar
+var _slot_inventory: PlayerInventory
 var _journal: PanelContainer
 ## Expansion Phase 7: WAYS OUT / POWER / checkpoint (top left).
 var _status_panel: PanelContainer
@@ -79,9 +84,7 @@ var _prompt_colour := Color(0, 0, 0, 0)
 ## Space kept free under the journal (captions, stamina, stance), in pixels.
 const JOURNAL_BOTTOM_CLEARANCE := 250.0
 ## Carried slot size, in pixels.
-const SLOT_SIZE := Vector2(184, 44)
 ## Scene-local wording; other maps keep the default controls hint.
-@export var inventory_hint_format := "1–3 select  ·  F use / throw  ·  J journal (%d)"
 ## Keeps the interaction prompt available while hiding the mission panel during preparation.
 @export var mission_visible := true
 
@@ -89,7 +92,8 @@ const SLOT_SIZE := Vector2(184, 44)
 func _ready() -> void:
 	layer = 6
 	_build_panel()
-	_panel.visible = mission_visible
+	mission_open = not paper_note
+	_panel.visible = mission_visible and mission_open
 	_build_prompt()
 
 	_message = _make_label(26, HORIZONTAL_ALIGNMENT_CENTER)
@@ -113,7 +117,7 @@ func _connect_signals() -> void:
 	if objectives:
 		objectives.objective_completed.connect(_on_objective_completed)
 		objectives.objective_discovered.connect(func(id: StringName):
-			show_message("New optional objective: %s" % objectives.get_title(id), COLOUR_GOOD))
+			show_message(tr("New optional objective: %s") % tr(objectives.get_title(id)), COLOUR_GOOD))
 	var checkpoints := CheckpointManager.find(self)
 	if checkpoints:
 		checkpoints.checkpoint_activated.connect(func(cp: Checkpoint): show_message("Checkpoint reached: %s" % cp.checkpoint_name, COLOUR_GOOD))
@@ -147,6 +151,7 @@ func toggle_mission(open := not mission_open) -> void:
 
 
 func clear_mission_messages() -> void:
+	_notice_source = ""
 	_message.text = ""
 	_message_left = 0.0
 	_flash = 0.0
@@ -167,17 +172,19 @@ func _process(delta: float) -> void:
 		_message_left -= delta
 		_message.modulate.a = clampf(_message_left, 0.0, 1.0)
 		if _message_left <= 0.0:
+			_notice_source = ""
 			_message.text = ""
 	_panel.visible = mission_visible and not finished and (mission_open or _paper == null)
 	if _folded:
 		_folded.visible = mission_visible and not finished and not mission_open
-		_folded.set_progress(get_header_text().trim_prefix("MISSION "))
+		if _folded.visible:
+			_folded.show_mission(get_header_text().trim_prefix("NHIỆM VỤ "), get_current_text())
 	_prompt_box.visible = not finished
 	_message.visible = not finished
 	var inventory := get_inventory()
 	_slots.visible = inventory != null and not finished
-	if _slots.visible:
-		_slots.queue_redraw()
+	if inventory != _slot_inventory:
+		_bind_slot_inventory(inventory)
 	if _journal.visible and (inventory == null or finished):
 		_journal.visible = false
 	if _journal.visible and get_viewport().get_visible_rect().size != _journal_view:
@@ -304,28 +311,28 @@ func _show_journal_page() -> void:
 ## `shown` clues from _clue_start.
 func _journal_page_text(docs: Array, clues: Array, shown: int) -> String:
 	var rest := clues.size() - _clue_start - shown
-	var more := "J: close"
+	var more := "J để đóng"
 	if rest > 0:
-		more = "J: more clues"
+		more = "J xem tiếp manh mối"
 	elif _journal_page < docs.size() - 1 and not _journal_from_read:
-		more = "J: next document (%d/%d)" % [_journal_page + 2, docs.size()]
+		more = "J xem tiếp (%d/%d)" % [_journal_page + 2, docs.size()]
 	if _journal is JournalClipboard:
 		return _journal_clipboard_text(docs, clues, shown, more, rest)
-	var text := "[b]JOURNAL[/b]  [color=#9aa3ad]%s[/color]\n" % more
+	var text := "[b]NHẬT KÝ[/b]  [color=#9aa3ad]%s[/color]\n" % more
 	if not _clues_only:
-		text += "\n[color=#ffd36b]DOCUMENTS (%d)[/color]\n" % docs.size()
+		text += "\n[color=#ffd36b]TÀI LIỆU (%d)[/color]\n" % docs.size()
 		if docs.is_empty():
-			text += "[color=#9aa3ad]None yet. Read notes and notices to collect them here.[/color]\n"
+			text += "[color=#9aa3ad]Chưa có tài liệu. Đọc ghi chú để lưu vào đây.[/color]\n"
 		else:
 			var d: Dictionary = docs[clampi(_journal_page, 0, docs.size() - 1)]
-			text += "[b]%s[/b]\n%s\n" % [d.title, d.text]
+			text += "[b]%s[/b]\n%s\n" % [tr(d.title), tr(d.text)]
 	if not clues.is_empty() and (shown > 0 or _clues_only):
-		text += "\n[color=#ffd36b]CLUES (%d)%s[/color]\n" % [clues.size(), ", continued" if _clue_start > 0 else ""]
+		text += "\n[color=#ffd36b]MANH MỐI (%d)%s[/color]\n" % [clues.size(), ", tiếp" if _clue_start > 0 else ""]
 		for i in shown:
 			var c: Dictionary = clues[_clue_start + i]
-			text += "· %s: %s\n" % [c.title, c.text]
+			text += "· %s: %s\n" % [tr(c.title), tr(c.text)]
 	if rest > 0:
-		text += "[color=#9aa3ad]… %d more clue%s: press J[/color]\n" % [rest, "" if rest == 1 else "s"]
+		text += "[color=#9aa3ad]… Còn %d manh mối · Nhấn J[/color]\n" % rest
 	return text.strip_edges()
 
 
@@ -338,21 +345,21 @@ func _journal_clipboard_text(docs: Array, clues: Array, shown: int, more: String
 	var soft := Color(0.45, 0.46, 0.52).to_html(false)
 	var blue := PaperNote.INK.to_html(false)
 	var heading := func(t: String) -> String: return "[font=%s][font_size=18][color=#%s]%s[/color][/font_size][/font]" % [hand_bold, red, t]
-	var text := "%s  [color=#%s]%s[/color]\n" % [heading.call("JOURNAL"), soft, more]
+	var text := "%s  [color=#%s]%s[/color]\n" % [heading.call("NHẬT KÝ"), soft, more]
 	if not _clues_only:
-		text += "%s\n" % heading.call("DOCUMENTS (%d)" % docs.size())
+		text += "%s\n" % heading.call("TÀI LIỆU (%d)" % docs.size())
 		if docs.is_empty():
-			text += "[color=#%s]None yet. Read notes and notices to collect them here.[/color]\n" % soft
+			text += "[color=#%s]Chưa có tài liệu. Đọc ghi chú để lưu vào đây.[/color]\n" % soft
 		else:
 			var d: Dictionary = docs[clampi(_journal_page, 0, docs.size() - 1)]
-			text += "[b]%s[/b]\n%s\n" % [d.title, d.text]
+			text += "[b]%s[/b]\n%s\n" % [tr(d.title), tr(d.text)]
 	if not clues.is_empty() and (shown > 0 or _clues_only):
-		text += "\n%s\n" % heading.call("CLUES (%d)%s" % [clues.size(), ", continued" if _clue_start > 0 else ""])
+		text += "\n%s\n" % heading.call("MANH MỐI (%d)%s" % [clues.size(), ", tiếp" if _clue_start > 0 else ""])
 		for i in shown:
 			var c: Dictionary = clues[_clue_start + i]
-			text += "[font_size=16][color=#%s][font=%s]· %s:[/font] [font=%s]%s[/font][/color][/font_size]\n" % [blue, hand_bold, c.title, hand, c.text]
+			text += "[font_size=16][color=#%s][font=%s]· %s:[/font] [font=%s]%s[/font][/color][/font_size]\n" % [blue, hand_bold, tr(c.title), hand, tr(c.text)]
 	if rest > 0:
-		text += "[color=#%s]… %d more clue%s: press J[/color]\n" % [soft, rest, "" if rest == 1 else "s"]
+		text += "[color=#%s]… Còn %d manh mối · Nhấn J[/color]\n" % [soft, rest]
 	return text.strip_edges()
 
 
@@ -403,46 +410,28 @@ func close_journal() -> void:
 
 
 func _build_slots() -> void:
-	_slots = Control.new()
-	_slots.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_slots.position = Vector2(-(SLOT_SIZE.x * 3 + 16) / 2.0, -96)
-	_slots.size = Vector2(SLOT_SIZE.x * 3 + 16, SLOT_SIZE.y + 26)
-	_slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_slots.visible = false
-	_slots.draw.connect(_draw_slots)
+	_slots = InventoryHotbar.new()
+	_slots.hide()
 	add_child(_slots)
 
 
-func _draw_slots() -> void:
-	var inventory := get_inventory()
-	if inventory == null:
-		return
-	var font := ThemeDB.fallback_font
+func _bind_slot_inventory(inventory: PlayerInventory) -> void:
+	if is_instance_valid(_slot_inventory):
+		_slot_inventory.changed.disconnect(_refresh_slots)
+		_slot_inventory.selected_changed.disconnect(_refresh_slots)
+	_slot_inventory = inventory
+	if inventory != null:
+		inventory.changed.connect(_refresh_slots)
+		inventory.selected_changed.connect(_refresh_slots)
+		_refresh_slots()
+
+
+func _refresh_slots(_selected: int = 0) -> void:
+	var names: Array[String] = []
 	var texts := get_slot_texts()
-	if paper_note:
-		_draw_slot_tags(inventory, texts)
-	for i in (0 if paper_note else texts.size()):
-		var rect := Rect2(Vector2(i * (SLOT_SIZE.x + 8), 0), SLOT_SIZE)
-		var chosen := i == inventory.selected
-		_slots.draw_rect(rect, Color(0.03, 0.04, 0.06, 0.72 if chosen else 0.55))
-		_slots.draw_rect(rect, Color(1.0, 0.82, 0.3) if chosen else Color(1, 1, 1, 0.25), false, 2.0 if chosen else 1.0)
-		var id := inventory.get_item(i)
-		if id != &"":
-			var info: Dictionary = ItemCatalog.ITEMS[id]
-			_slots.draw_rect(Rect2(rect.position + Vector2(8, 14), Vector2(14, 14)), info.colour)
-		# Expansion Phase 7: a long name gets a smaller font instead of being cut.
-		var label := texts[i].substr(2)
-		var font_size := 15
-		while font_size > 11 and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > SLOT_SIZE.x - 36:
-			font_size -= 1
-		_slots.draw_string(font, rect.position + Vector2(30, 27), label, HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE.x - 36, font_size,
-			Color.WHITE if id != &"" else Color(1, 1, 1, 0.4))
-		_slots.draw_string(font, rect.position + Vector2(4, 12), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.6))
-	var hint := "1–3 select  ·  F use / throw  ·  J journal (%d)" % inventory.documents.size()
-	if _paper:
-		hint += "  ·  K mission"
-	_slots.draw_string_outline(font, Vector2(0, SLOT_SIZE.y + 20), hint, HORIZONTAL_ALIGNMENT_CENTER, _slots.size.x, 13, 4, Color.BLACK)
-	_slots.draw_string(font, Vector2(0, SLOT_SIZE.y + 20), hint, HORIZONTAL_ALIGNMENT_CENTER, _slots.size.x, 13, Color(1, 1, 1, 0.75))
+	for i in texts.size():
+		names.append("—" if _slot_inventory.get_item(i) == &"" else tr(texts[i].substr(str(i + 1).length() + 1)))
+	_slots.show_items(names, _slot_inventory.selected)
 
 
 func _build_status_panel() -> void:
@@ -500,9 +489,9 @@ func _draw_status_card(c: Control) -> void:
 	while y < c.size.y + 4.0:
 		c.draw_line(Vector2(x0, y), Vector2(x0 + w, y), PaperNote.RULE, 1.0)
 		y += 19.0
-	# The clip, over the top left corner.
+	# Keep the clip clear of the first line of text.
 	var clip := Color(0.58, 0.6, 0.65)
-	var at := Vector2(14, -30)
+	var at := Vector2(c.size.x - 24, -30)
 	var loop := PackedVector2Array([at + Vector2(0, 40), at + Vector2(0, 6), at + Vector2(7, -1), at + Vector2(14, 6), at + Vector2(14, 34), at + Vector2(9, 39), at + Vector2(4, 34), at + Vector2(4, 12)])
 	c.draw_polyline(loop, Color(0, 0, 0, 0.25), 3.0, true)
 	c.draw_polyline(loop, clip, 2.2, true)
@@ -510,39 +499,6 @@ func _draw_status_card(c: Control) -> void:
 
 ## The paper-note levels' slots (2026-11-03): three luggage tags on strings, the chosen one
 ## lifted and ringed in red ink; its number in red, the item's colour and its name in ink.
-func _draw_slot_tags(inventory: PlayerInventory, texts: Array[String]) -> void:
-	for i in texts.size():
-		var chosen := i == inventory.selected
-		var r := Rect2(Vector2(i * (SLOT_SIZE.x + 8), -4.0 if chosen else 0.0), SLOT_SIZE)
-		var id := inventory.get_item(i)
-		var tag := PackedVector2Array([r.position + Vector2(16, 0), Vector2(r.end.x, r.position.y), r.end,
-			Vector2(r.position.x + 16, r.end.y), Vector2(r.position.x, r.end.y - 12), r.position + Vector2(0, 12)])
-		var shadow := PackedVector2Array()
-		for p in tag:
-			shadow.append(p + Vector2(2, 3))
-		_slots.draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
-		_slots.draw_colored_polygon(tag, PaperNote.PAPER if id != &"" else PaperNote.PAPER.darkened(0.08))
-		var outline := tag.duplicate()
-		outline.append(tag[0])
-		_slots.draw_polyline(outline, PaperNote.INK_RED if chosen else PaperNote.INK_SOFT, 2.0 if chosen else 1.0, true)
-		var hole := r.position + Vector2(10, r.size.y / 2.0)
-		_slots.draw_circle(hole, 5.0, Color(0.55, 0.48, 0.3))
-		_slots.draw_circle(hole, 3.2, Color(0.12, 0.1, 0.08))
-		_slots.draw_line(hole, hole + Vector2(-14, -16), Color(0.85, 0.82, 0.72), 1.5, true)
-		_slots.draw_string(PaperNote.FONT_BOLD, r.position + Vector2(22, 17), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, PaperNote.INK_RED)
-		if id != &"":
-			var info: Dictionary = ItemCatalog.ITEMS[id]
-			_slots.draw_rect(Rect2(r.position + Vector2(24, 24), Vector2(10, 10)), info.colour)
-			_slots.draw_rect(Rect2(r.position + Vector2(24, 24), Vector2(10, 10)), PaperNote.INK_SOFT, false, 1.0)
-		var label := texts[i].substr(2)
-		var font_size := 17
-		while font_size > 11 and PaperNote.FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > SLOT_SIZE.x - 48:
-			font_size -= 1
-		_slots.draw_string(PaperNote.FONT, r.position + Vector2(40, 29), label, HORIZONTAL_ALIGNMENT_LEFT, SLOT_SIZE.x - 44, font_size,
-			PaperNote.INK if id != &"" else PaperNote.INK_DONE)
-
-
-## The status panel (WAYS OUT, POWER, checkpoint) and the objective panel, for layout tests.
 func get_layout_controls() -> Dictionary:
 	return {"objectives": _panel, "status": _status_panel, "journal": _journal, "slots": _slots, "prompt": _prompt_box, "message": _message,
 		"mission_folded": _folded}
@@ -605,7 +561,7 @@ func get_current_text() -> String:
 	var objectives := ObjectiveManager.find(self)
 	if objectives == null or objectives.current() == &"":
 		return ""
-	return objectives.get_title(objectives.current())
+	return tr(objectives.get_title(objectives.current()))
 
 
 ## The checklist, one line per objective: "[x] …" done, "[>] …" current, "[ ] …" locked.
@@ -617,7 +573,7 @@ func get_lines() -> Array[String]:
 	if objectives == null:
 		return lines
 	for id in get_listed_ids():
-		lines.append("%s %s%s" % [_mark(objectives, id), "(optional) " if objectives.is_optional(id) else "", objectives.get_title(id)])
+		lines.append("%s %s%s" % [_mark(objectives, id), tr("(optional) ") if objectives.is_optional(id) else "", tr(objectives.get_title(id))])
 	return lines
 
 
@@ -660,26 +616,28 @@ static func split_prompt(text: String) -> PackedStringArray:
 	return PackedStringArray(["", text])
 
 
-## "OBJECTIVE 2/5": the current objective's number out of all of them.
+## "NHIỆM VỤ 2/5": the current objective's number out of all of them.
 func get_header_text() -> String:
 	var objectives := ObjectiveManager.find(self)
 	if objectives == null or objectives.get_ids().is_empty():
-		return "OBJECTIVE"
+		return "NHIỆM VỤ"
 	if objectives.is_graph():
 		var mandatory := objectives.get_mandatory_ids()
 		var done := mandatory.filter(func(id): return objectives.is_completed(id)).size()
-		return "MISSION %d/%d" % [done, mandatory.size()]
+		return "NHIỆM VỤ %d/%d" % [done, mandatory.size()]
 	var ids := objectives.get_ids()
 	var index := ids.find(objectives.current())
-	return "OBJECTIVE %d/%d" % [(index + 1) if index >= 0 else ids.size(), ids.size()]
+	return "NHIỆM VỤ %d/%d" % [(index + 1) if index >= 0 else ids.size(), ids.size()]
 
 
+## Original notice for gameplay diagnostics. The label shows its localized text.
 func get_message_text() -> String:
-	return _message.text
+	return _notice_source
 
 
 func show_message(text: String, colour := Color.WHITE) -> void:
-	_message.text = text
+	_notice_source = text
+	_message.text = GameplayText.render(text)
 	_message.add_theme_color_override("font_color", colour)
 	_message.modulate.a = 1.0
 	_message_left = MESSAGE_TIME
@@ -701,19 +659,21 @@ func _update_panel(objectives: ObjectiveManager) -> void:
 			_flash = 0.8
 		_last_objective = id
 	if _paper:
+		_update_status(objectives)
+		if not mission_open:
+			return
 		var rows := []
 		for list_id in get_listed_ids():
 			var state := objectives.get_state(list_id)
 			var mark := PaperNote.Mark.DONE if state == ObjectiveManager.State.COMPLETED else (PaperNote.Mark.CURRENT if state == ObjectiveManager.State.ACTIVE else PaperNote.Mark.TODO)
-			rows.append([objectives.get_title(list_id), mark, objectives.is_optional(list_id)])
-		_paper.show_mission(get_header_text(), objectives.get_title(id), objectives.get_hint(id), rows)
-		_update_status(objectives)
+			rows.append([tr(objectives.get_title(list_id)), mark, objectives.is_optional(list_id)])
+		_paper.show_mission(get_header_text(), tr(objectives.get_title(id)), tr(objectives.get_hint(id)), rows)
 		return
 	# Expansion Phase 9: labels are only reassigned when their text changes (a
 	# RichTextLabel re-parses and re-lays out its BBCode on every assignment).
 	_set_text(_header, get_header_text())
-	_set_text(_current, objectives.get_title(id))
-	_set_text(_hint, objectives.get_hint(id))
+	_set_text(_current, tr(objectives.get_title(id)))
+	_set_text(_hint, tr(objectives.get_hint(id)))
 	var colours := {ObjectiveManager.State.COMPLETED: COLOUR_DONE, ObjectiveManager.State.ACTIVE: COLOUR_CURRENT,
 		ObjectiveManager.State.LOCKED: COLOUR_LOCKED}
 	var lines := get_lines()
@@ -723,7 +683,7 @@ func _update_panel(objectives: ObjectiveManager) -> void:
 	for i in ids.size():
 		if objectives.is_optional(ids[i]) and not optional_header:
 			optional_header = true
-			text += "[color=#%s]OPTIONAL[/color]\n" % Color(1.0, 0.82, 0.3).to_html(false)
+			text += "[color=#%s]TÙY CHỌN[/color]\n" % Color(1.0, 0.82, 0.3).to_html(false)
 		text += "[color=#%s]%s[/color]\n" % [colours[objectives.get_state(ids[i])].to_html(false), lines[i]]
 	_set_text(_list, text.strip_edges())
 	_update_status(objectives)
@@ -768,7 +728,7 @@ func _status_bbcode() -> String:
 			text += "\n"
 	var checkpoints := CheckpointManager.find(self)
 	if checkpoints:
-		text += "[color=#%s]Checkpoint:[/color] %s\n" % [accent.to_html(false), checkpoints.get_respawn_name()]
+		text += "[color=#%s]Điểm lưu[/color] %s\n" % [accent.to_html(false), tr(checkpoints.get_respawn_name())]
 	return text
 
 
@@ -804,7 +764,7 @@ func _build_panel() -> void:
 	box.add_theme_constant_override("separation", 4)
 	_panel.add_child(box)
 	_header = _make_label(14, HORIZONTAL_ALIGNMENT_LEFT)
-	_header.text = "OBJECTIVE"
+	_header.text = "NHIỆM VỤ"
 	_header.add_theme_color_override("font_color", Color(1.0, 0.82, 0.3))
 	box.add_child(_header)
 	_current = _make_label(23, HORIZONTAL_ALIGNMENT_LEFT)
@@ -836,7 +796,9 @@ func _update_prompt(delta: float) -> void:
 		var parts := split_prompt(text)
 		_set_text(_prompt_key, parts[0])
 		_prompt_key.get_parent().visible = parts[0] != ""
-		_set_text(_prompt, parts[1])
+		if _prompt_source != parts[1]:
+			_prompt_source = parts[1]
+			_set_text(_prompt, GameplayText.render(_prompt_source))
 		var colour := COLOUR_WARNING if text.contains("locked") or text.contains("not yet") or text.contains("hands full") else Color.WHITE
 		if colour != _prompt_colour:
 			# Every override call sends a theme change through the control: only on change.
@@ -893,7 +855,7 @@ func _build_prompt() -> void:
 	_prompt_key.add_theme_color_override("font_color", Color(0.08, 0.08, 0.1))
 	_prompt_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap.add_child(_prompt_key)
-	_prompt = _make_label(20, HORIZONTAL_ALIGNMENT_LEFT)
+	_prompt = _make_label(18, HORIZONTAL_ALIGNMENT_LEFT)
 	row.add_child(_prompt)
 
 

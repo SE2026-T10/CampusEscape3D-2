@@ -70,6 +70,9 @@ func run():
 	await frames(15)
 	var npc := expansion.get_node("Receptionist")
 	var ui := expansion.get_node("ServiceUi")
+	var captions := get_first_node_in_group("sound_captions") as Control
+	var caption_bottom := captions.offset_bottom
+	var status := captions.get_parent().get_node("PlayerStatus") as Control
 	player.position = Vector3(31.1,0,27)
 	player.camera.look_at(npc.global_position)
 	await frames(5)
@@ -86,20 +89,23 @@ func run():
 	await press_e()
 	check(ui.mode == "quiz" and player.modal_active and not paused, "Quiz locks movement but does not pause")
 	check(root.get_visible_rect().encloses(ui.dialogue.get_global_rect()) and not ui.panel.visible, "Lower panel stays in view")
+	check(not ui.dialogue.get_global_rect().intersects(captions.get_global_rect()), "Quiz leaves room for sound captions")
+	check(not ui.dialogue.get_global_rect().intersects(status.get_global_rect()), "Quiz clears the player status card")
 	ui.answers.get_child((ui.questions[0].correct+1)%4).pressed.emit()
 	check(ui.wrong_count == 1 and ui.question_index == 0 and not contract.has_ticket, "Incorrect answer leaves the current question open")
 	ui.answer(ui.questions[0].correct)
 	var f := InputEventKey.new()
-	f.physical_keycode = KEY_F
+	f.physical_keycode = KEY_V
 	f.pressed = true
 	Input.parse_input_event(f)
 	await frames(4)
 	f.pressed = false
 	Input.parse_input_event(f)
-	check(ui.mode=="quiz" and ui.question_index == 1 and not level.get_node("ContractUI").visible, "F never reveals answers during the quiz")
+	check(ui.mode=="quiz" and ui.question_index == 1 and not level.get_node("ContractUI").visible, "V never reveals answers during the quiz")
 	ui.close_panel()
-	check(level.get_node("ContractUI").open_contract(), "Guest can inspect ticket away from quiz")
-	level.get_node("ContractUI").close_sheet()
+	check(is_equal_approx(captions.offset_bottom, caption_bottom), "Leaving the quiz restores the caption position")
+	check(ui.open_ticket(player), "Guest can inspect ticket away from quiz")
+	ui.close_panel()
 	await press_e()
 	await press_e()
 	await press_e()
@@ -146,6 +152,8 @@ func run():
 	player.position = Vector3(10.5,4.5,27)
 	check(not door_a.interact(player) and not door_a.is_open,"Ticket gate refuses entry without ticket")
 	contract.has_ticket = true
+	check(door_a.get_prompt(player).contains("4 số") and door_a.get_prompt(player).contains("[V]"),
+		"Verified ticket directs player to use its four-digit number at the reader")
 	player.global_position = door_a.global_position + Vector3(-1.0, 0.0, 0.0)
 	check(not door_a.interact(player) and not door_a.submit_code("0000", player), "A verified ticket still requires the correct PIN")
 	var reader_a := door_a.get_node("WallReader") as Node3D
@@ -153,6 +161,9 @@ func run():
 	await frames(4)
 	check(player.get_node("Interactor").find_target() == reader_a, "Camera reaches wall reader before the wall collider")
 	check(reader_a.interact(player) and door_a.keypad.visible, "The wall reader opens the keypad")
+	await frames(2)
+	check(not level.get_node("CarryHud/ItemBar").is_visible_in_tree() and not level.get_node("ObjectiveHud")._prompt_box.visible
+		and not level.get_node("MuseumDocumentBar").visible, "Keypad hides gameplay prompts, item slots and document shortcuts")
 	for digit in contract.ticket_number:
 		door_a.keypad._button(digit)
 	door_a.keypad._button("✓")

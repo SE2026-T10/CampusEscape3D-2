@@ -270,13 +270,13 @@ func _refresh() -> void:
 	_set_lamps()
 	_set_door(not _restoring)
 	if is_solved:
-		_set_display("%s\nACCEPTED" % puzzle_name.to_upper(), Color(0.4, 1.0, 0.55))
+		_set_display("%s\nMÃ ĐÚNG" % tr(puzzle_name).to_upper(), Color(0.4, 1.0, 0.55))
 	elif not has_power():
-		_set_display("%s\nNO POWER" % puzzle_name.to_upper(), Color(0.6, 0.6, 0.65))
+		_set_display("%s\nMẤT ĐIỆN" % tr(puzzle_name).to_upper(), Color(0.6, 0.6, 0.65))
 	elif lockout_left > 0.0:
-		_set_display("%s\nLOCKED OUT %d s" % [puzzle_name.to_upper(), ceili(lockout_left)], Color(1.0, 0.35, 0.3))
+		_set_display("%s\nTẠM KHÓA %d s" % [tr(puzzle_name).to_upper(), ceili(lockout_left)], Color(1.0, 0.35, 0.3))
 	else:
-		_set_display("%s\nENTER CODE · %d %s" % [puzzle_name.to_upper(), attempts_left, "TRY" if attempts_left == 1 else "TRIES"], Color(0.85, 0.95, 1.0))
+		_set_display("%s\nNHẬP MÃ · %d LƯỢT" % [tr(puzzle_name).to_upper(), attempts_left], Color(0.85, 0.95, 1.0))
 
 
 func get_checkpoint_state() -> Dictionary:

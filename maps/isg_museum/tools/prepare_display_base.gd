@@ -3,7 +3,7 @@ extends "res://maps/isg_museum/tools/prepare_tree_lod.gd"
 ## Separate the opaque lower part of the single-mesh display case offline.
 func run() -> void:
 	var art := Art.new()
-	var source := art.extract_visual_parts("exhibits/small_museum_display_case/small_museum_display_case.glb",[],false)
+	var source := art.extract_visual_parts(Art.DISPLAY_CASE,[],false)
 	var bounds := art.compute_visual_bounds(source)
 	var cut := bounds.position.y+bounds.size.y*.48
 	var count := 0

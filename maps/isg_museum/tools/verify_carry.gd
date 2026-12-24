@@ -151,6 +151,7 @@ func restart_real_scene() -> void:
 	else:
 		level.get_node("GameFlow").pause()
 		level.get_node("GameMenus").restart_button.pressed.emit()
+		level.get_node("GameMenus").confirm_button.pressed.emit()
 	var reloaded := false
 	for tick in 90:
 		await process_frame
@@ -247,13 +248,13 @@ func _run() -> void:
 	check(walked > 0.7 and walked < 1.1 and absf(walked-sprinted) < 0.04,
 		"Actual W/Shift movement covers the same short distance while carrying")
 	check(not player.stamina.is_sprinting, "Carrying never reports sprinting in the stamina state")
-	player.stamina.enabled = true
+	check(player.stamina.enabled, "ISG enables sprint stamina in the authored scene")
 	player.stamina.stamina = 55.0
 	var sprint_time: float = player.stamina.sprint_time
 	await move_for_half_second(true)
 	check(player.stamina.stamina >= 55.0 and is_equal_approx(player.stamina.sprint_time,sprint_time) \
 		and not player.stamina.is_sprinting, "Holding Shift with enabled stamina cannot consume sprint energy while carrying")
-	player.stamina.enabled = false
+	player.stamina.refill()
 	await pose(Vector3(32,4.5,16))
 	await press_q(true)
 	check(painting.state == CARRIED, "Repeated keyboard Q events cannot accidentally drop the painting")
@@ -330,9 +331,11 @@ func _run() -> void:
 	for name in ["Painting_T1","Painting_T3","Rope"]:
 		level.get_node("Interactables/"+name).interact(player)
 	var exit = level.get_node("Interactables/EscapeWindow")
-	check(exit._blocked_reason().is_empty() and not objectives.is_finished() and not objectives.is_completed(&"take_t2")
+	await aim_at(exit, Vector3(34.1,4.5,27))
+	player.select_tool(2)
+	check(not player.use_tool() and not exit.rope_attached and not objectives.is_finished() and not objectives.is_completed(&"take_t2")
 		and not get_first_node_in_group("museum_contract").collected_ids().has("t2"),
-		"Rope permits retreat with T2 in hand, but report never credits undelivered T2")
+		"T2 occupies hands and remains uncredited")
 	check(level.get_node("Interactables/Painting_T1").is_artwork_missing() \
 		and not level.get_node("Interactables/Painting_T3").visible,
 		"T1 retains its empty frame and T3 remains an ordinary immediate pickup")
@@ -348,6 +351,8 @@ func _run() -> void:
 	await restart_real_scene()
 	# Keep the latch closed and transport through the longer ring-hall route.
 	await take_key()
+	level.get_node("NavigationRegion3D/Doors/GalleryB").unlock_with_key(player)
+	level.get_node("NavigationRegion3D/Doors/GalleryB").interact(player)
 	await take_t2()
 	var gallery_door = level.get_node("NavigationRegion3D/Doors/GalleryB")
 	check(await walk_to(Vector3(28.5,4.5,10)), "Carrying player walks across B to the gallery door")
@@ -389,13 +394,14 @@ func _run() -> void:
 			and not objectives.is_completed(&"take_t2") and not level.get_node("CarryHud/CarryStatus").visible,
 			"Transport and delivery are blocked and carry HUD hides in gameplay state " + str(blocked_state))
 		paused = false
-	# A natural catch preserves a result; explicit restart restores carry state.
+	# Leave room for a real chase. At 2.5 m G1 can catch the player during
+	# detection, going directly from SPOTTED to CAUGHT without a chase cue.
 	await fresh()
 	await take_key()
 	await take_t2()
 	await pose(Vector3(7,0,13))
 	var guard := level.get_node("Guard_G1")
-	guard.position = Vector3(7,0,10.5)
+	guard.position = Vector3(7,0,7)
 	guard.rotation.y = PI
 	guard.vision.reset()
 	guard.stop_moving()
@@ -407,20 +413,29 @@ func _run() -> void:
 	guard.vision.set_physics_process(true)
 	var director := level.get_node("StealthDirector")
 	director.set_physics_process(true)
+	var audio := AudioDirector.find(level)
 	var old_id := level.get_instance_id()
 	var caught := false
+	var heard_chase := false
 	for tick in 700:
 		await physics_frame
+		if is_instance_valid(audio) and audio.music_layer == "chase" and "alarm" in audio.played:
+			heard_chase = true
 		if is_instance_valid(director) and director.status == director.Status.CAUGHT:
 			caught = level.get_node("GameFlow").state == GameStateMachine.State.CAUGHT
 			break
 	check(caught, "Real guard sight, chase and capture still catch a player carrying T2")
+	check(heard_chase, "Real pursuit triggers the alarm and chase music")
+	check(is_instance_valid(audio) and audio.music_layer.is_empty() and "caught" in audio.played,
+		"Capture stops chase music and plays the caught cue")
 	await frames(180)
-	var result_ui := get_first_node_in_group("museum_contract_ui")
-	check(current_scene.get_instance_id() == old_id and result_ui.visible and result_ui._is_result
-		and get_first_node_in_group("museum_contract").last_report.reason == "Bạn đã bị bảo vệ bắt.",
-		"Caught T2 attempt remains on result screen beyond the former reset delay")
-	await restart_real_scene()
+	level = current_scene
+	var reloaded_audio := AudioDirector.find(level)
+	check(get_nodes_in_group("audio_director").size() == 1 and reloaded_audio != null
+		and reloaded_audio.music_layer.is_empty(), "Recovery starts with one quiet audio director")
+	check(level.get_instance_id() != old_id and not level.get_node("Player").is_carrying()
+		and level.get_node("Interactables/Painting_T2").state == 0,
+		"Automatic recovery returns the carried painting to its wall")
 	paused = false
 	current_scene = null
 	level.free()

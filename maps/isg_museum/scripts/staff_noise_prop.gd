@@ -11,6 +11,7 @@ func _ready() -> void:
 	collision_mask = 2
 	body_entered.connect(_bumped)
 	_audio = AudioStreamPlayer3D.new()
+	_audio.bus = &"SFX"
 	_audio.max_distance = 14
 	_audio.volume_db = -9
 	var clip := AudioStreamWAV.new()

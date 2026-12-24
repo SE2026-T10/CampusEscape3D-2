@@ -197,6 +197,7 @@ func _actors() -> void:
 	player.name = "Player"
 	player.position = Layout.SPAWN
 	player.collision_mask |= 16
+	player.use_stamina = true
 	player.use_inventory = true
 	player.get_node("Inventory").set_script(load(BASE+"scripts/inventory.gd"))
 	_add(level, player)
@@ -397,8 +398,6 @@ func _systems() -> void:
 		var node := _script(level, entry[0], entry[1], entry[2])
 		if node is GameMenus:
 			node.win_message = "An đã đưa Mật lệnh 04 ra khỏi cơ sở K17."
-		if node is ObjectiveHud:
-			node.inventory_hint_format="1–3 chọn ô · F ném chai · J nhật ký (%d)"
 
 	var debug := _script(level, "NavigationDebug", Node3D.new(), "res://shared/scripts/debug/navigation_debug.gd")
 	debug.set("region", level.get_node("NavigationRegion3D"))

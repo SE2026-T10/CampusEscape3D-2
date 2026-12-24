@@ -169,6 +169,7 @@ func _ui_states() -> void:
 	hud.open_journal(&"")
 	await _frames(2)
 	_expect(not minimap.visible,"Journal hides minimap")
+	_expect(not hud._journal.get_global_rect().intersects(hud._panel.get_global_rect()),"Journal leaves the mission visible")
 	hud.close_journal()
 	_push("k17_minimap",true)
 	_push("k17_minimap",false)
@@ -198,6 +199,7 @@ func _ui_states() -> void:
 	flow.machine.request(GameStateMachine.State.CAUGHT)
 	await _frames(2)
 	_expect(not minimap.visible,"Caught screen hides minimap")
+	_expect(not hud._panel.is_visible_in_tree() and not hud._status_panel.is_visible_in_tree(),"Caught screen hides the mission column")
 	flow.machine.request(GameStateMachine.State.PLAYING)
 	window.size=original_size
 	GameSettings.hud_scale=original_scale

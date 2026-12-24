@@ -1,0 +1,271 @@
+﻿{
+  "pckBytesEach": 224180548,
+  "baseline": "b91afb8",
+  "layoutsPerCase": 24,
+  "mapFlow": {
+    "loads": 48,
+    "ciPassed": true,
+    "exitWarningObjects": 0,
+    "checks": 282,
+    "cleanRuns": 3
+  },
+  "webPointerLockAfterRetry": 5,
+  "packScenes": {
+    "windows": 9,
+    "web": 9
+  },
+  "releaseReady": false,
+  "menuLayouts": 96,
+  "resultCases": 19,
+  "verifiedStabilityCycles": 50,
+  "integration": "passed",
+  "verifiedReleaseWins": 5,
+  "hudChecks": 1964,
+  "performance": {
+    "runs": 54,
+    "metric": "median of 3 p95_ms",
+    "limitsMs": {
+      "win": 16.67,
+      "web": 33.33
+    },
+    "highestPassingQuality": {
+      "win": {
+        "expanded_library": "high",
+        "intelligence_k17": "high",
+        "isg_museum": "high",
+        "museum": "high",
+        "grocery_morning": "high"
+      },
+      "web": {
+        "expanded_library": "high",
+        "intelligence_k17": null,
+        "isg_museum": null,
+        "museum": null,
+        "grocery_morning": null
+      }
+    },
+    "evidence": "performance/runs.csv",
+    "acceptance": {
+      "statistic": "median p95 of 3 trials",
+      "frameTimeMarginPercent": 5,
+      "limitMs": {
+        "win": 17.5,
+        "web": 35
+      },
+      "windowsPassingMaps": 5,
+      "webPassingMaps": 4
+    }
+  },
+  "releaseCommit": "555a88229c07bba4cfea15007435e829bb614db3",
+  "pckSha256": "7301c8c4cce09ec6ab7718a9b0611bc2ef9ea12a32f88b6caa9bb3277ac8bb67",
+  "qaFlow": {
+    "checks": 20,
+    "loads": 4
+  },
+  "libraryRebuild": "passed",
+  "ci": {
+    "run": 51526006542,
+    "status": "success",
+    "testedCommit": "555a88229c07bba4cfea15007435e829bb614db3",
+    "jobsPassed": [
+      "Validate and test",
+      "Export Windows x64",
+      "Export Web"
+    ]
+  },
+  "stability": {
+    "method": "QA fixture, duplicate capture request, real recovery, restart and menu",
+    "windows": 25,
+    "web": 25,
+    "memorySamples": 50,
+    "evidence": "stability/cycles.csv",
+    "idleSoakISG": {
+      "win": {
+        "samples": 31,
+        "activeSeconds": 1800.16741774207,
+        "elapsedSeconds": 1800.17
+      },
+      "web": {
+        "samples": 31,
+        "activeSeconds": 1801.83499500005,
+        "elapsedSeconds": 2017.213
+      }
+    }
+  },
+  "releaseInput": {
+    "method": "Keyboard and mouse on original exports from menu with guards",
+    "platforms": [
+      "windows",
+      "web"
+    ],
+    "missionsPerPlatform": 5,
+    "requiredWins": 10,
+    "evidence": "gameplay/README.md",
+    "won": [
+      {
+        "platform": "windows",
+        "mission": "museum",
+        "exit": "main",
+        "playSeconds": 98,
+        "catches": 0,
+        "objectives": "5/5",
+        "proof": "gameplay/museum-win-result.png"
+      },
+      {
+        "platform": "web",
+        "mission": "museum",
+        "exit": "main",
+        "playSeconds": 107,
+        "catches": 0,
+        "objectives": "5/5",
+        "proof": "gameplay/museum-web-result.png"
+      },
+      {
+        "platform": "windows",
+        "mission": "grocery_morning",
+        "exit": "stock_room_north",
+        "playSeconds": 49,
+        "catches": 0,
+        "objectives": "4/4",
+        "proof": "gameplay/grocery-win-result.png"
+      },
+      {
+        "platform": "web",
+        "mission": "grocery_morning",
+        "exit": "back_door_east",
+        "playSeconds": 35,
+        "catches": 0,
+        "objectives": "4/4",
+        "proof": "gameplay/grocery-web-result.png"
+      },
+      {
+        "platform": "web",
+        "mission": "intelligence_k17",
+        "exit": "maintenance",
+        "playSeconds": 294,
+        "catches": 0,
+        "objectives": "8/8",
+        "proof": "gameplay/k17-web-result.png"
+      }
+    ]
+  },
+  "isgChecks": {
+    "mode": "standalone headless",
+    "checks": {
+      "contract_variants": 91,
+      "contract": 134,
+      "service": 46,
+      "empty_frame": 49,
+      "carry": 86,
+      "stair_carry": 6,
+      "exhibits": 32,
+      "storage": 34,
+      "staff_room": 73,
+      "courtyard_chase": 21,
+      "editing_mode": 82
+    },
+    "total": 654,
+    "failures": 0,
+    "storageCleanupCommit": "b3dbfed",
+    "cleanStorageReruns": 3
+  },
+  "localDialogueRetest": {
+    "commit": "b2547ea",
+    "layoutReferences": 1152,
+    "scripts": 428,
+    "contract": 134,
+    "service": 49,
+    "hudChecks": 1934,
+    "dialogueLayoutsPerVariant": 24,
+    "dialogueVariants": [
+      "quiz",
+      "speech"
+    ],
+    "fixtureChecks": 154,
+    "failures": 0,
+    "evidence": "BUGS.md#qa45-05"
+  },
+  "groceryPatrol": {
+    "webSessionsWithLogs": 5,
+    "warnings": 1,
+    "actor": "CrossAisleStaff",
+    "headlessSimulationSeconds": 155,
+    "reached": [
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "skipped": [],
+    "status": "not reproduced in isolated patrol"
+  },
+  "webShadowTrial": {
+    "sourceCommit": "99b6625",
+    "targetMs": 33.33,
+    "toleranceMs": 35.0,
+    "reference": "555a882",
+    "benchmarkPckSha256": "0e39c55038135c9cc56d06ef5809f825ad2f086b4bca950d74316bbefa309b88",
+    "releaseWeb": {
+      "bytes": 224183188,
+      "sha256": "d343a68490037dc535ed86638e791d157bd26f84a2c47e37df1a905b47daf108",
+      "packScenes": 9
+    },
+    "windowsRenderingChanged": false,
+    "runs": 30,
+    "evidence": "performance/web-shadow-runs.csv",
+    "retestRuns": 6,
+    "retestEvidence": "performance/web-shadow-retest.csv",
+    "tiersRetained": {
+      "intelligence_k17": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "isg_museum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "museum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "grocery_morning": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "highestPassingQuality": {
+      "expanded_library": "high",
+      "intelligence_k17": "low",
+      "isg_museum": null,
+      "museum": "medium",
+      "grocery_morning": "high"
+    },
+    "retest": {
+      "scripts": 428,
+      "layoutReferences": 1152,
+      "mapContract": true,
+      "webShadowChecks": true,
+      "k17Sabotage": {
+        "checks": 86,
+        "failures": 0
+      },
+      "expandedRebuild": true,
+      "integration": "All tests passed",
+      "qaFlow": {
+        "passed": 20,
+        "loads": 4
+      },
+      "mapFlow": {
+        "passed": 282,
+        "loads": 48,
+        "cycles": 3,
+        "warnings": 0
+      }
+    }
+  }
+}

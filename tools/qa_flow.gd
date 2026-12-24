@@ -35,16 +35,35 @@ func _run() -> void:
 	change_scene_to_file(MAIN_MENU)
 	await _wait(0.5)
 	var menu := current_scene as MainMenu
-	_check(menu != null and menu.start_button.has_focus(), "The main menu opens with Start focused.")
+	_check(menu != null and menu.play_button.has_focus(), "The main menu opens with Play focused.")
 	await _shot("main_menu")
 
 	# Start.
-	menu.start_button.pressed.emit()
+	menu.start_game()
 	var level := await _wait_for_level()
 	_check(level != null and _flow().state == G.PLAYING and not paused, "Start loads the level, playing and unpaused.")
 	await _wait(1.0)
 	await _shot("playing")
 
+	_check(_menus().settings_button.text == "Cài đặt" and _menus().resume_button.text == "Tiếp tục",
+		"The Vietnamese menu catalog is active.")
+	var tab := InputEventKey.new()
+	tab.physical_keycode = KEY_TAB
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	root.push_input(tab)
+	await _wait(0.1)
+	_check(_menus().controls_preview.visible and not paused, "Holding Tab shows controls without pausing.")
+	tab.pressed = false
+	root.push_input(tab)
+	await _wait(0.1)
+	_check(not _menus().controls_preview.visible, "Releasing Tab hides the controls.")
+
+	var game_text = preload("res://shared/scripts/ui/gameplay_text.gd")
+	_check(game_text.render("Take the tool kit") == "Lấy bộ dụng cụ"
+		and game_text.render("Dial 2: 8 → 9") == "Số 2 · 8 → 9"
+		and game_text.render("Security locker: code rejected. 2 tries left.") == "Tủ bảo vệ · Sai mã, còn 2 lượt.",
+		"Prompts and feedback preserve item, code dial and attempt values.")
 	# Pause with Esc, resume with the button.
 	_press("pause")
 	await _wait(0.3)
@@ -58,7 +77,14 @@ func _run() -> void:
 	var first_id := current_scene.get_instance_id()
 	_press("pause")
 	await _wait(0.3)
+	tab.pressed = true
+	root.push_input(tab)
+	await _wait(0.1)
+	_check(not _menus().controls_preview.visible and _menus().pause_guide_button.has_focus(), "Tab navigates the paused menu (focus: %s)." % root.gui_get_focus_owner())
+	tab.pressed = false
+	root.push_input(tab)
 	_menus().restart_button.pressed.emit()
+	_menus().confirm_button.pressed.emit()
 	level = await _wait_for_level(first_id)
 	_check(level != null and level.get_instance_id() != first_id and _flow().state == G.PLAYING and not paused,
 		"Restart reloads the level and plays (unpaused).")
@@ -82,10 +108,11 @@ func _run() -> void:
 	_press("pause")
 	await _wait(0.3)
 	_menus().pause_menu_button.pressed.emit()
+	_menus().confirm_button.pressed.emit()
 	await _wait(0.6)
 	menu = current_scene as MainMenu
 	_check(menu != null and not paused, "Main menu from the pause menu returns to the title screen, unpaused.")
-	menu.start_button.pressed.emit()
+	menu.start_game()
 	level = await _wait_for_level()
 	_check(level != null and _flow().state == G.PLAYING, "Start works again after returning to the menu.")
 
@@ -118,9 +145,13 @@ func _run() -> void:
 	_press("pause")
 	await _wait(0.3)
 	_menus().pause_menu_button.pressed.emit()
+	_menus().confirm_button.pressed.emit()
 	await _wait(0.6)
 	menu = current_scene as MainMenu
 	_check(menu != null, "Back at the main menu.")
+	if DisplayServer.get_name() == "headless":
+		await _check_pointer_lock_failure(menu)
+		menu = current_scene as MainMenu
 	var quit_called := {"yes": false}
 	menu.quit_game = func(): quit_called.yes = true
 	menu.quit_button.pressed.emit()
@@ -139,6 +170,33 @@ func _run() -> void:
 	quit(0 if _failures.is_empty() else 1)
 
 
+func _check_pointer_lock_failure(menu: MainMenu) -> void:
+	menu.start_game()
+	await _wait_for_level()
+	# Reproduce the Web handoff after the scene is ready, before the first click.
+	var transition := root.get_node("SceneTransition")
+	transition.busy = true
+	paused = true
+	transition._ensure_view()
+	transition._wait_for_click()
+	var before := _flow().play_time
+	await _wait(0.1)
+	_check(_flow().play_time == before, "Waiting for pointer lock does not count as play time.")
+	var view = transition._view
+	view.start_button.disabled = true
+	transition._capture_deadline = Time.get_ticks_msec()
+	await process_frame
+	await process_frame
+	_check(view.start_button.visible and not view.start_button.disabled and view.menu_button.visible,
+		"Pointer lock failure offers retry and a way back to the menu.")
+	view.menu_button.pressed.emit()
+	var deadline := Time.get_ticks_msec() + 5000
+	while transition.busy and Time.get_ticks_msec() < deadline:
+		await process_frame
+	_check(current_scene is MainMenu and not paused and not transition.busy,
+		"Returning after pointer lock failure releases the transition.")
+
+
 func _check(ok: bool, what: String) -> void:
 	_step += 1
 	print("  [%s] %d. %s" % ["ok" if ok else "FAIL", _step, what])
@@ -155,8 +213,11 @@ func _menus() -> GameMenus:
 
 
 func _wait_for_level(previous_id := 0) -> Node:
-	for i in 600:
+	var deadline := Time.get_ticks_msec() + 120000
+	while Time.get_ticks_msec() < deadline:
 		await process_frame
+		if root.get_node("SceneTransition").busy:
+			continue
 		var scene := current_scene
 		if scene and scene.get_instance_id() != previous_id and scene.has_node("GameFlow"):
 			# Wait for navigation and the guards to start.

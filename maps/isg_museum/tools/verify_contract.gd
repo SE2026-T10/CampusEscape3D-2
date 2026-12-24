@@ -108,12 +108,18 @@ func press_key(code: Key) -> void:
 	await frames(4)
 
 
-func escape(expected := GameStateMachine.State.WIN) -> bool:
+func escape(expected := GameStateMachine.State.WIN, rope_slot := 1) -> bool:
 	var exit := level.get_node("Interactables/EscapeWindow") as Interactable
 	await aim(exit,Vector3(34.1,4.5,27))
 	if player.get_node("Interactor").find_target() != exit:
 		check(false,"Exit remains selectable by camera ray")
 		return false
+	check(not exit.interact(player), "E alone cannot attach the rope")
+	await press_key(KEY_1 if rope_slot == 1 else KEY_2)
+	check(player.slot_number(player.Tool.ROPE) == rope_slot and player.selected_tool == player.Tool.ROPE,
+		"Rope is selected in pickup slot %d" % rope_slot)
+	await press_key(KEY_F)
+	check(exit.rope_attached and not level.get_node("ObjectiveManager").is_finished(), "F ties without ending the mission")
 	await press_e()
 	return level.get_node("GameFlow").state == expected
 
@@ -125,12 +131,20 @@ func restart_real() -> bool:
 		ui.restart_button.pressed.emit()
 	elif not level.get_node("GameFlow").restart():
 		return false
-	for i in 80:
+	if await wait_for_transition(old_id):
+		level = current_scene as Node3D
+		isolate()
+		await frames(20)
+		return true
+	return false
+
+
+func wait_for_transition(old_id: int) -> bool:
+	var deadline := Time.get_ticks_msec() + 120000
+	var transition = root.get_node("SceneTransition")
+	while Time.get_ticks_msec() < deadline:
 		await process_frame
-		if current_scene != null and current_scene.get_instance_id() != old_id:
-			level = current_scene as Node3D
-			isolate()
-			await frames(20)
+		if not transition.busy and current_scene != null and current_scene.get_instance_id() != old_id:
 			return true
 	return false
 
@@ -177,17 +191,25 @@ func _run() -> void:
 	check(not ui.visible and not player.modal_active and teammate.get_node("Label").visible, "Reply restores movement and name")
 	check(not marker.visible, "Accepted contract clears the mission marker")
 	await press_key(KEY_J)
-	check(not ui.visible, "J does not open the mission in ISG")
+	check(ui.visible and ui.page == 1, "J opens the action plan")
+	var documents := level.get_node("MuseumDocumentBar")
+	await press_key(KEY_M)
+	check(ui.visible and ui.page == 1 and documents.get_node("UnlockHint").is_visible_in_tree(),
+		"Locked map shortcut explains how to unlock it over the active document")
+	check(not level.get_node("CarryHud/ItemBar").is_visible_in_tree() and not level.get_node("ObjectiveHud")._prompt_box.visible,
+		"Gameplay controls stay hidden behind the document")
+	await press_key(KEY_J)
 	await press_key(KEY_F)
-	check(ui.visible and ui.panel.visible and not ui._is_result and ui.page == 0, "F opens the dossier")
+	check(not ui.visible, "F no longer opens the ISG dossier")
+	await press_key(KEY_K)
+	check(ui.visible and ui.panel.visible and not ui._is_result and ui.page == 0, "K opens the dossier")
 	check(root.get_visible_rect().encloses(ui.panel.get_global_rect()), "Dossier stays within viewport")
-	check(ui.content.find_children("*","Label",true,false).any(func(node): return node.text.contains("21:30")), "Dossier includes event time")
-	await press_key(KEY_RIGHT)
-	check(ui.page == 1, "Right opens hints")
-	await press_key(KEY_LEFT)
-	check(ui.page == 0, "Left returns to the checklist")
-	await press_key(KEY_F)
-	check(not ui.visible and not player.modal_active,"F returns to play")
+	await press_key(KEY_J)
+	check(ui.visible and ui.page == 1, "J switches directly from objectives to the plan")
+	await press_key(KEY_K)
+	check(ui.visible and ui.page == 0, "K switches directly back to objectives")
+	await press_key(KEY_K)
+	check(not ui.visible and not player.modal_active,"K returns to play")
 	contract.grant_ticket()
 	check(contract.has_ticket and contract.scan_ticket() and contract.ticket_scanned, "One verified ticket can be scanned")
 	var report: Dictionary = contract.report()
@@ -225,6 +247,10 @@ func _run() -> void:
 	ui = get_first_node_in_group("museum_contract_ui")
 	check(ui.visible and ui._is_result and not contract.last_report.success and not level.get_node("GameMenus").failure_panel.visible,
 		"Incomplete exit displays only the museum failure card")
+	var missing := ui.content.get_node("MissingItems") as Label
+	check(missing.is_visible_in_tree() and missing.text.split("\n").size() == 3
+		and missing.text.contains(contract.catalog.s1.name) and missing.text.contains(contract.catalog.h1.name)
+		and missing.text.contains(contract.catalog.t1.name), "All three missing names are visible without opening details")
 	check(await restart_real() and not paused and not contract.accepted and not contract.has_ticket
 		and not contract.ticket_scanned and contract.report().collected.is_empty()
 		and not objectives.is_completed(&"take_rope"),"Real scene restart clears contract, ticket, loot and rope together")
@@ -241,7 +267,7 @@ func _run() -> void:
 				for id in contract.catalog:
 					if id not in contract.selected_ids:
 						objectives.complete(StringName(contract.catalog[id].objective))
-			check(await escape() and contract.last_report.success and contract.last_report.missing.is_empty()
+			check(await escape(GameStateMachine.State.WIN, 2) and contract.last_report.success and contract.last_report.missing.is_empty()
 				and not level.get_node("GameMenus").win_panel.visible,
 				"Contract %d succeeds with all requested IDs, extras=%s" % [variant+1, extras])
 		await fresh()
@@ -256,31 +282,30 @@ func _run() -> void:
 		for id in contract.catalog:
 			if id not in contract.selected_ids and contract.collected_ids().size() < count:
 				objectives.complete(StringName(contract.catalog[id].objective))
-		check(await escape(GameStateMachine.State.FAILED) and not contract.last_report.success
+		check(await escape(GameStateMachine.State.FAILED, 2) and not contract.last_report.success
 			and contract.last_report.collected.size() == count and contract.last_report.missing == [omitted]
 			and contract.last_report.reason == "Chưa thu thập đủ hiện vật.",
 			"Contract %d fails with %d items and missing only %s" % [variant+1, count, omitted])
+		var summary := get_first_node_in_group("museum_contract_ui").content.get_node("MissingItems") as Label
+		check(summary.is_visible_in_tree() and summary.text == "• " + contract.catalog[omitted].name,
+			"Failure summary lists just the missing artwork")
 	fixture_contract_index = 0
 	# Live guard facts must block exit even before director aggregation updates.
 	await fresh()
 	objectives.complete(&"take_rope")
 	var guard: Guard = level.get_node("Guard_G1")
+	await aim(exit_for_level(),Vector3(34.1,4.5,27))
+	await press_key(KEY_1)
 	guard.vision.can_see_target = true
+	check(player.use_tool() and exit_for_level().rope_attached, "Can attach rope in guard sight")
 	check(not exit_for_level().interact(player),"Live guard sight prevents rope exit")
 	guard.vision.can_see_target = false
 	guard.machine.request_transition(GuardStateMachine.INVESTIGATE, "suspicion", player.position)
-	check(contract.detections == 0, "Suspicion does not count as detection")
+	check(contract.report().catches == 0, "Suspicion does not count as a catch")
 	guard.machine.request_transition(GuardStateMachine.CHASE,"contract verification",player.position)
 	check(not exit_for_level().interact(player),"Live chase prevents rope exit")
 	await frames(8)
-	check(contract.report().detections == 1,"Detection statistic counts a chase encounter once rather than every frame")
-	var second: Guard = level.get_node("Guard_G2")
-	second.machine.request_transition(GuardStateMachine.CHASE, "joins", player.position)
-	check(contract.detections == 1, "Two overlapping pursuits count only once")
-	guard.machine.request_transition(GuardStateMachine.INVESTIGATE, "lost", player.position)
-	second.machine.request_transition(GuardStateMachine.INVESTIGATE, "lost", player.position)
-	guard.machine.request_transition(GuardStateMachine.CHASE, "new sighting", player.position)
-	check(contract.detections == 2, "New chase after all guards lose the player counts again")
+	check(contract.report().catches == 0, "Chase alone leaves the catch count at zero")
 	guard.reset_to_start()
 	guard.set_physics_process(false)
 	var clock: float = GameFlow.find(level).play_time
@@ -314,30 +339,77 @@ func _run() -> void:
 	await press_e()
 	check(objectives.is_completed(&"take_t2") and contract.report().collected.has("t2")
 		and contract.exit_failure().is_empty(),"Only E delivery at depot credits required T2")
-	# Real catch signal must snapshot and preserve the caught assessment.
-	var director := level.get_node("StealthDirector") as StealthDirector
-	director._catch(level.get_node("Guard_G1"))
-	await frames(5)
-	var caught_id := level.get_instance_id()
-	check(not contract.last_report.success and contract.last_report.missing.is_empty() and level.get_node("GameFlow").state == GameStateMachine.State.CAUGHT,
-		"Guard catch enters caught state with a report for that attempt")
-	ui = get_first_node_in_group("museum_contract_ui")
-	check(ui.visible and ui._is_result and contract.last_report.reason == "Bạn đã bị bảo vệ bắt."
-		and not level.get_node("StealthHud").visible and ui.restart_button.has_focus(),
-		"Caught attempt opens result sheet instead of generic victory")
-	await frames(180)
-	check(is_instance_valid(level) and current_scene != null and current_scene.get_instance_id() == caught_id,
-		"Caught result persists beyond the former automatic reset delay")
-	check(await restart_real() and not contract.accepted and contract.report().collected.is_empty(),
-		"Restart after caught report restores fresh contract and collection")
+	# Recovery keeps the contract, while a fresh scene restores all objects.
+	var ticket: String = contract.ticket_number
+	contract.grant_ticket()
+	contract.scan_ticket()
+	get_first_node_in_group("museum_service_ui").saved_map = true
+	for count in range(1, 4):
+		var key := level.get_node("Interactables/Key") as Node3D
+		var rope := level.get_node("Interactables/Rope") as Node3D
+		var door := player.gallery_door as Node3D
+		check(not door.unlocked and not door.is_open and not exit_for_level().rope_attached,
+			"Each attempt starts with Gallery B locked and the rope detached")
+		var storage = level.get_node("NavigationRegion3D/Doors/Storage")
+		player.position = Vector3(25.5, 0, 21)
+		storage.submit_code(storage.current_code(), player)
+		for tool_pickup in ([key, rope] if count % 2 == 1 else [rope, key]):
+			var feet := Vector3(34, 0, 10.2) if tool_pickup == key else Vector3(33.9, 0, 20.6)
+			await aim(tool_pickup, feet)
+			await press_e()
+		check(player.slot_number(player.Tool.KEY) == (1 if count % 2 == 1 else 2)
+			and player.slot_number(player.Tool.ROPE) == (2 if count % 2 == 1 else 1),
+			"Both physical pickups are available in pickup order")
+		await aim(door, Vector3(25.5, 4.5, 10))
+		player.camera.look_at(door.global_position + Vector3.UP * 1.4)
+		await frames(3)
+		player.select_tool(player.Tool.KEY)
+		check(player.use_tool() and door.unlocked, "Key unlocks Gallery B on this attempt")
+		await aim(exit_for_level(), Vector3(34.1, 4.5, 27))
+		player.select_tool(player.Tool.ROPE)
+		check(player.use_tool() and exit_for_level().rope_attached, "Rope attaches on this attempt")
+		var director := level.get_node("StealthDirector") as StealthDirector
+		var before: float = GameFlow.find(level).play_time
+		director._catch(level.get_node("Guard_G1"))
+		director._catch(level.get_node("Guard_G2"))
+		director.set_physics_process(true)
+		await frames(5)
+		check(director.catches == count and GameFlow.find(level).state == GameStateMachine.State.CAUGHT
+			and level.get_node("StealthHud")._caught.visible and not get_first_node_in_group("museum_contract_ui").visible,
+			"Catch shows shared countdown and increments once")
+		var old_level := level.get_instance_id()
+		await frames(180)
+		if not await wait_for_transition(old_level):
+			check(false, "Countdown reloads the museum")
+			quit(1)
+			return
+		check(true, "Countdown reloads the museum")
+		level = current_scene
+		isolate()
+		check(contract.accepted and contract.contract_info.number == 4 and contract.ticket_number == ticket
+			and player.tool_slots == [0, 0] and player.selected_slot == 0 and player.selected_tool == player.Tool.NONE
+			and not contract.has_ticket and not contract.ticket_scanned and contract.collected_ids().is_empty()
+			and get_first_node_in_group("museum_service_ui").saved_map and contract.report().catches == count
+			and GameFlow.find(level).play_time >= before,
+			"Recovery restores contract and cumulative stats while clearing access and loot")
+		if count == 1:
+			var transition := root.get_node("SceneTransition")
+			transition.busy = true
+			paused = true
+			for shortcut in [KEY_K, KEY_V, KEY_J, KEY_M]:
+				await press_key(shortcut)
+				check(not player.modal_active, "Document shortcut %s is blocked during recovery" % OS.get_keycode_string(shortcut))
+			paused = false
+			transition.busy = false
+			await press_key(KEY_K)
+			check(player.modal_active, "The dossier opens again after recovery")
+			await press_key(KEY_K)
 	objectives.complete(&"take_rope")
 	check(await escape(GameStateMachine.State.FAILED), "Second incomplete attempt ends in failure")
 	ui = get_first_node_in_group("museum_contract_ui")
+	var old_level_id := level.get_instance_id()
 	ui._buttons.get_child(1).pressed.emit()
-	for tick in 120:
-		await process_frame
-		if current_scene and current_scene != level:
-			break
+	await wait_for_transition(old_level_id)
 	# Allow the menu's focus/scroll callbacks to settle before unloading the scene.
 	for tick in 5:
 		await process_frame

@@ -13,7 +13,7 @@ assets/
 ├── materials/                  8 bộ vật liệu ambientCG đã thiết lập trước
 ├── models/
 │   ├── frames/                 Khung tranh treo và ảnh để bàn
-│   ├── exhibits/               Đồng hồ, tượng và tủ kính
+│   ├── exhibits/               Đồng hồ và tượng
 │   ├── furniture/              Bàn, ghế, tủ ngăn kéo và kệ gỗ
 │   ├── electronics/            Máy cassette
 │   ├── lighting/               Đèn bàn, đèn kho và đèn trần
@@ -40,7 +40,7 @@ Godot 4.7.2 cũng đã đọc thành công 10 tệp FBX Mixamo. Các clip có c�
 | [Standing Picture Frame 01](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/frames/standing_picture_frame_01/) | [standing_picture_frame_01_2k.gltf](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/frames/standing_picture_frame_01/standing_picture_frame_01_2k.gltf) | Ảnh để bàn nhân viên |
 | [Pocket Watch](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/exhibits/pocket_watch/) | [pocket_watch_2k.gltf](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/exhibits/pocket_watch/pocket_watch_2k.gltf) | Hiện vật H2 |
 | [Modern Abstract Bust](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/exhibits/modern_abstract_bust/) | [modern-abstract-bust.glb](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/exhibits/modern_abstract_bust/modern-abstract-bust.glb) | Hiện vật S2 |
-| [Small Museum Display Case](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/exhibits/small_museum_display_case/) | [small_museum_display_case.glb](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/exhibits/small_museum_display_case/small_museum_display_case.glb) | Tủ kính, cần tách phần kính khi triển khai |
+| [Small Museum Display Case](../../../shared/assets/models/museum/small_museum_display_case/) | [small_museum_display_case.glb](../../../shared/assets/models/museum/small_museum_display_case/small_museum_display_case.glb) | Hai bảo tàng dùng chung tủ kính và ba texture. ISG tách đế bằng `prepare_display_base.gd`. |
 | [Metal Office Desk](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/furniture/metal_office_desk/) | [metal_office_desk_2k.gltf](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/furniture/metal_office_desk/metal_office_desk_2k.gltf) | Bàn A trong phòng nhân viên |
 | [Dining Chair 02](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/furniture/dining_chair_02/) | [dining_chair_02_2k.gltf](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/furniture/dining_chair_02/dining_chair_02_2k.gltf) | Ghế G3 và nhân viên tiếp đón |
 | [Vintage Wooden Drawer 01](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/furniture/vintage_wooden_drawer_01/) | [vintage_wooden_drawer_01_2k.gltf](D:/IT/SE_GAME_3D/maps/isg_museum/assets/models/furniture/vintage_wooden_drawer_01/vintage_wooden_drawer_01_2k.gltf) | Tủ ngăn kéo phòng nhân viên |

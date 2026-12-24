@@ -145,7 +145,7 @@ func _update_screen() -> void:
 		_screen.text = "OPEN"
 		colour = Color(0.3, 0.9, 0.45)
 	elif overriding:
-		_screen.text = "OVERRIDE %d%%" % int(100.0 * (1.0 - override_left / maxf(hold_time, 0.01)))
+		_screen.text = "ĐANG MỞ %d%%" % int(100.0 * (1.0 - override_left / maxf(hold_time, 0.01)))
 		colour = Color(1.0, 0.8, 0.2)
 	else:
 		_screen.text = "LOCKDOWN"

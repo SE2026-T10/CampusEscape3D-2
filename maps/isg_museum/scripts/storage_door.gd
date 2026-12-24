@@ -13,6 +13,7 @@ func _ready() -> void:
 	keypad = preload("res://maps/isg_museum/scripts/storage_keypad.gd").new()
 	add_child(keypad)
 	audio = AudioStreamPlayer3D.new()
+	audio.bus = &"SFX"
 	audio.max_distance = 18
 	add_child(audio)
 	_indicator(Color(0.8,0.15,0.08))

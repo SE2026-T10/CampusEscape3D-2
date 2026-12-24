@@ -274,7 +274,7 @@ func _run() -> void:
 		"Unopened shortcut physically blocks entry from restoration")
 	level.get_node("ObjectiveManager").complete(&"take_key")
 	player.position = corridor
-	check(doors.get_node("GalleryB").interact(player), "Key opens gallery door")
+	check(doors.get_node("GalleryB").unlock_with_key(player), "Key opens gallery door")
 	await frames(5)
 	check(connected(corridor,gallery), "Opening gallery door enables traversable navigation link")
 	player.position = corridor

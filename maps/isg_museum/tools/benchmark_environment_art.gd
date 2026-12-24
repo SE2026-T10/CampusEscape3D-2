@@ -141,7 +141,7 @@ func run() -> void:
 		get_first_node_in_group("museum_contract_ui").close_sheet()
 		get_first_node_in_group("museum_contract").grant_ticket()
 		level.get_node("ObjectiveManager").complete(&"take_key")
-		summary["fixture"] = "V and K access granted; terminal catch disabled; actual input movement, T2 pickup/delivery; all actor collisions and perception unchanged"
+		summary["fixture"] = "Ticket verified at reception and key collected. Gate PIN and key used in reach. Terminal catch disabled. Actual input movement, T2 pickup/delivery. Actor collisions and perception unchanged."
 		player.camera.current = true
 		_drive.call_deferred()
 		await wait_seconds(3)
@@ -282,11 +282,18 @@ func _drive() -> void:
 		if Time.get_ticks_msec() >= next_trace:
 			print("Course progress: ",course[index][0]," at ",player.position," carrying=",player.is_carrying())
 			next_trace = Time.get_ticks_msec()+10000
-		for door in get_nodes_in_group("museum_doors")+get_nodes_in_group("museum_ticket_doors"):
+		for door in get_nodes_in_group("museum_doors"):
 			if door.name == &"Storage" or door.is_open or absf(door.global_position.y-player.position.y) > .6:
 				continue
 			if Vector2(door.global_position.x-player.position.x,door.global_position.z-player.position.z).length() < 1.9:
-				door.interact(player)
+				if not door.unlocked and door.is_in_group("museum_ticket_doors"):
+					door.submit_code(level.get_node("MuseumContract").ticket_number, player)
+				elif not door.unlocked and door.name == &"GalleryB":
+					player.camera.look_at(door.global_position + Vector3.UP * 1.4)
+					player.select_slot(player.slot_number(player.Tool.KEY))
+					player.use_tool()
+				else:
+					door.interact(player)
 		if Vector2(target.x-player.position.x,target.z-player.position.z).length() < .25 and absf(target.y-player.position.y) < .4:
 			var id: String = course[index][0]
 			if not id in visited:

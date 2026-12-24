@@ -140,10 +140,10 @@ func _check_level_setup() -> void:
 		"There should be triggers for entering, the restricted stacks and the exit area (got %s)." % [trigger_ids])
 	var checkpoints := _level.find_children("*", "Checkpoint", true, false)
 	_expect(checkpoints.size() >= 2, "The library should have at least two checkpoints (found %d)." % checkpoints.size())
-	_expect(_objectives.current() == ObjectiveManager.ENTER_LIBRARY and _hud.get_current_text() == "Enter the library",
+	_expect(_objectives.current() == ObjectiveManager.ENTER_LIBRARY and _hud.get_current_text() == "Vào thư viện",
 		"The level should start on 'Enter the library'.")
 	var lines := _hud.get_lines()
-	_expect(lines.size() == 5 and lines[0] == "[>] Enter the library" and lines[2] == "[ ] Take the access card",
+	_expect(lines.size() == 5 and lines[0] == "[>] Vào thư viện" and lines[2] == "[ ] Lấy thẻ ra vào",
 		"The checklist should mark the current objective and locked ones (got %s)." % [lines])
 	# Everything is on the navmesh and reachable in the order the player needs it.
 	var map := _level.get_world_3d().navigation_map
@@ -240,7 +240,7 @@ func _check_card_and_escape() -> void:
 		"Escaping should end the level and freeze the player.")
 	var flow: GameFlow = _level.get_node("GameFlow")
 	var menus: GameMenus = _level.get_node("GameMenus")
-	_expect(flow.state == GameStateMachine.State.WIN and menus.win_panel.visible and menus.get_win_text().begins_with("Time"),
+	_expect(flow.state == GameStateMachine.State.WIN and menus.win_panel.visible and menus.get_win_text().begins_with("Thời gian"),
 		"Escaping should switch the game to WIN and show the ESCAPED screen.")
 	var at := _player.global_position
 	await _frames(20)
@@ -271,7 +271,7 @@ func _check_checkpoint_keeps_progress_before_it() -> void:
 	# A guard catches the player in the back corridor.
 	await _catch_player_at(Vector3(3, 0.05, -22.5), Vector3(0.5, 0, -22.5))
 	_expect(_director.catches == 1, "The test guard should have caught the player.")
-	_expect(_hud_caught_text().contains("Staff Nook"), "The caught screen should name the checkpoint, got '%s'." % _hud_caught_text())
+	_expect(_hud_caught_text().contains("Góc trực"), "The caught screen should name the checkpoint, got '%s'." % _hud_caught_text())
 	await _until(func(): return _director.status != S.CAUGHT, int(_director.reset_delay * Engine.physics_ticks_per_second) + 30)
 	await _frames(5)
 	var spawn := nook.get_spawn_transform()

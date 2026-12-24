@@ -37,13 +37,17 @@ static func find(node: Node) -> StealthDirector:
 	return node.get_tree().get_first_node_in_group("stealth_director") as StealthDirector if node.is_inside_tree() else null
 
 
+func recovery_fraction() -> float:
+	return clampf(_reset_left / reset_delay, 0.0, 1.0) if reset_delay > 0.0 else 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if status == Status.ESCAPED:
 		return
 	if status == Status.CAUGHT:
 		_reset_left -= delta
 		if _reset_left <= 0.0:
-			reset_level()
+			recover_at_checkpoint()
 		return
 	var player := _player()
 	if player == null:
@@ -96,6 +100,16 @@ func is_catching(guard: Guard, player: Node3D) -> bool:
 		return false
 	var d := Vector2(guard.global_position.x - player.global_position.x, guard.global_position.z - player.global_position.z)
 	return d.length() <= catch_distance
+
+
+## Render a short fade around gameplay recovery. Direct reset calls remain synchronous.
+func recover_at_checkpoint() -> bool:
+	var scene := get_tree().current_scene
+	if scene != null and scene.is_ancestor_of(self) and DisplayServer.get_name() != "headless" \
+			and not scene.is_in_group("reloads_after_capture"):
+		return get_node("/root/SceneTransition").fade_reset(reset_level)
+	reset_level()
+	return true
 
 
 ## Puts the player back at their spawn point (the last checkpoint) and every

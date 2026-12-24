@@ -91,7 +91,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		capture_mouse()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and is_mouse_captured():
-		apply_look(event.screen_relative * mouse_sensitivity)
+		apply_look(event.screen_relative * mouse_sensitivity * GameSettings.mouse_sensitivity_multiplier)
 
 
 func _physics_process(delta: float) -> void:
@@ -109,7 +109,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_crouch(delta)
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
-	var sprinting := Input.is_action_pressed("sprint")
+	var sprinting := Input.is_action_pressed("sprint") and can_sprint()
 	if stamina:
 		# Only sprinting with movement input, standing up, costs stamina (crouched, sprint does nothing).
 		sprinting = stamina.update(sprinting, input_dir.length_squared() > 0.01 and not is_crouching, delta)
@@ -118,6 +118,11 @@ func _physics_process(delta: float) -> void:
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	move_and_slide()
+
+
+## Map-specific movement (e.g. pushing a rig) can suppress sprint before it drains stamina.
+func can_sprint() -> bool:
+	return true
 
 
 ## Converts 2D input (x = right, y = back) into a horizontal world velocity

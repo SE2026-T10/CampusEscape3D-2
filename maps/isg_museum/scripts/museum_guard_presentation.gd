@@ -7,7 +7,7 @@ var _phase: StringName = &""
 var _transition: StringName = &""
 var _seat_yaw := 0.0
 var playback_changes := 0
-var _speeds := {"walk":1.7,"run":5.62}
+static var _speeds: Dictionary
 
 func _ready() -> void:
 	bind_actor(get_parent() as Guard)
@@ -21,9 +21,11 @@ func bind_actor(actor: Guard) -> void:
 	_radio_wait = _rng.randf_range(6,18)
 	_steps = _make_player("Footsteps",Vector3(0,.05,0),5)
 	_gear = _make_player("Gear",Vector3(0,1,0),3)
-	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://maps/isg_museum/resources/guard_animation_manifest.json"))
-	for clip in manifest.clips:
-		if clip.name in _speeds: _speeds[clip.name] = clip.reference_speed
+	if _speeds.is_empty():
+		_speeds = {"walk":1.7, "run":5.62}
+		var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://maps/isg_museum/resources/guard_animation_manifest.json"))
+		for clip in manifest.clips:
+			if clip.name in _speeds: _speeds[clip.name] = clip.reference_speed
 	_seat_yaw = actor.rotation.y
 	reset_presentation()
 

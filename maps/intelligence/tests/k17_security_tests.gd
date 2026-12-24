@@ -46,14 +46,14 @@ func run(parent: Node) -> Array[String]:
 	_expect(event.position.distance_to(sensor.global_position) < .01,"Alarm noise originates at the sensor")
 	sensor._physics_process(0.0)
 	_expect(sensor.trips == 1,"Continuous contact is debounced")
-	await _frames(3)
+	await _hud_refresh()
 	var hud := level.get_node("ObjectiveHud")
 	var warning := mission.radio_message
 	_expect(hud._status_text.text.contains(warning) and warning.contains("S1"),
 		"Lam's live S1 warning uses the normal status column")
 	_expect(hud.get_node_or_null("B1Status") == null, "B1 uses a single status column")
 	mission._update_dialogue(5.0)
-	await _frames(3)
+	await _hud_refresh()
 	_expect(not hud._status_text.text.contains(warning), "The normal status column removes expired radio text")
 	var wall := StaticBody3D.new()
 	wall.position = Vector3(3.2,-3.4,-38)
@@ -215,6 +215,11 @@ func _use(target: Interactable,position: Vector3) -> void:
 	await _frames(ceili(duration*Engine.physics_ticks_per_second)+3)
 	Input.action_release("interact")
 	await _frames(2)
+
+func _hud_refresh() -> void:
+	# process_frame fires before HUD _process. Physics ticks alone may not refresh it.
+	await host.get_tree().process_frame
+	await host.get_tree().process_frame
 
 func _frames(count: int) -> void:
 	for i in count: await host.get_tree().physics_frame

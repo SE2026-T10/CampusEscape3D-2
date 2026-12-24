@@ -12,6 +12,7 @@ var sound: AudioStreamPlayer3D
 func _ready() -> void:
 	super()
 	sound = AudioStreamPlayer3D.new()
+	sound.bus = &"SFX"
 	sound.max_distance = 20
 	sound.volume_db = -8
 	add_child(sound)

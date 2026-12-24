@@ -17,7 +17,7 @@ var _host: Node
 
 func run(host: Node) -> Array[String]:
 	_host = host
-	await _check_win_title_pops()
+	await _check_win_title_is_stable()
 	_check_benchmark_start_slots()
 	return failures
 
@@ -27,7 +27,7 @@ func _expect(condition: bool, message: String) -> void:
 		failures.append("[qa-regression] " + message)
 
 
-func _check_win_title_pops() -> void:
+func _check_win_title_is_stable() -> void:
 	var level := (load(LIBRARY_SCENE) as PackedScene).instantiate() as Node3D
 	_expect(await TestUtils.add_level_and_wait_for_navigation(_host, level, Vector3(0, 0, 18)), "Library navigation never became ready.")
 	var menus := level.get_node("GameMenus") as GameMenus
@@ -39,15 +39,10 @@ func _check_win_title_pops() -> void:
 	await _host.get_tree().create_timer(0.12).timeout
 	var title := menus.win_title
 	_expect(flow.state == GameStateMachine.State.WIN and menus.win_panel.visible, "Completing every objective should show the win screen.")
-	_expect(title.scale.x > 1.05, "QA-1: the ESCAPED title should be popping in shortly after the win (scale %.2f)." % title.scale.x)
-	_expect(title.pivot_offset.distance_to(title.size / 2.0) < 1.0,
-		"QA-1: the title should pop from its centre (pivot %s, size %s)." % [title.pivot_offset, title.size])
-	await _host.get_tree().create_timer(0.7).timeout
-	_expect(is_equal_approx(title.scale.x, 1.0), "QA-1: the title should settle at full size (scale %.2f)." % title.scale.x)
-	var holder := title.get_parent() as Control
-	_expect(holder.size.y >= title.get_combined_minimum_size().y - 0.5,
-		"QA-1: the title's holder must be as tall as the title, or the title overlaps the line below (%.0f < %.0f)." % [
-		holder.size.y, title.get_combined_minimum_size().y])
+	_expect(title.scale.is_equal_approx(Vector2.ONE), "Result headings should keep a stable text size.")
+	await _host.get_tree().create_timer(0.3).timeout
+	_expect(is_equal_approx(menus.win_panel.modulate.a, 1.0), "The result card should finish fading in.")
+	_expect(menus.play_again_button.has_focus(), "The result card should focus the replay action.")
 	level.queue_free()
 	await _host.get_tree().create_timer(0.3).timeout
 

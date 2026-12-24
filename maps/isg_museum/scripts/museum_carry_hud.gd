@@ -4,11 +4,15 @@ extends CanvasLayer
 @export_node_path("CharacterBody3D") var player_path := NodePath("../Player")
 
 var _panel: PanelContainer
+@onready var items := preload("res://maps/isg_museum/scripts/museum_item_bar.gd").new()
 @onready var _player := get_node_or_null(player_path)
 
 
 func _ready() -> void:
 	layer = 6
+	items.name = "ItemBar"
+	items.player = _player
+	add_child(items)
 	# Keep updating visibility when Escape pauses the rest of the scene.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_panel = PanelContainer.new()
@@ -43,6 +47,7 @@ func _process(_delta: float) -> void:
 
 func _update_visibility() -> void:
 	var flow := GameFlow.find(self)
-	_panel.visible = is_instance_valid(_player) and _player.has_method("is_carrying") \
-		and _player.call("is_carrying") and flow != null \
-		and flow.state == GameStateMachine.State.PLAYING and not flow.is_leaving()
+	items.visible = is_instance_valid(_player) and flow != null \
+		and flow.state == GameStateMachine.State.PLAYING and not flow.is_leaving() \
+		and not _player.modal_active and not _player.keypad_active
+	_panel.visible = items.visible and _player.is_carrying()

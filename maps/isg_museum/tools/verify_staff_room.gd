@@ -175,8 +175,8 @@ func verify_fan() -> void:
 	check(fan_covers(doorway) and guard.vision.can_see_target, "After G3 moves, the fan follows his standing eyes")
 	door.interact(player)
 	await frames(8)
-	check(not guard.vision.can_see_target and not indicator.fan.visible and not indicator.meter.visible,
-		"Closing the door removes the floor and detection indicators")
+	check(not guard.vision.can_see_target and not indicator.fan.visible and not guard.alert_icon.visible,
+		"Closing the door removes the floor fan and reveals no overhead icon")
 
 
 func verify_hearing() -> void:
@@ -343,18 +343,11 @@ func _run() -> void:
 			caught = true
 			break
 	check(caught,"G3 pursuit can actually catch player")
-	# Contract mode keeps the caught summary until the player chooses Restart.
-	var result_ui := level.get_node("ContractUI")
-	var contract := get_first_node_in_group("museum_contract")
-	if caught and not contract.last_report.success:
-		result_ui.restart_button.pressed.emit()
-		for tick in 60:
-			await process_frame
-			if current_scene != null and current_scene.get_instance_id() != old_id:
-				level = current_scene
-				guard = level.get_node("Guard_G3")
-				reloaded = true
-				break
+	await frames(180)
+	if current_scene != null and current_scene.get_instance_id() != old_id:
+		level = current_scene
+		guard = level.get_node("Guard_G3")
+		reloaded = true
 	await frames(12)
 	check(reloaded and guard.phase == &"seated_watch" and level.get_node("Interactables/Key").visible
 		and not level.get_node("ObjectiveManager").is_completed(&"take_key"),"Caught reload restores seated watch, key and room state")

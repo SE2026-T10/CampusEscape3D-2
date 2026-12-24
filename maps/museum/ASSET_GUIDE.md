@@ -31,7 +31,7 @@ Museum Heist uses a mix of museum-specific assets from the existing ISG Museum m
 ### Models
 
 - `assets/models/exhibits/modern_abstract_bust/modern-abstract-bust.glb`
-- `assets/models/exhibits/small_museum_display_case/small_museum_display_case.glb`
+- [Small Museum Display Case](../../shared/assets/models/museum/small_museum_display_case/README.md) and its three textures are shared with ISG Museum. Keep the GLB, extracted PNGs, import settings, and attribution together.
 
 The model wrapper for the bust is `assets/props/real_modern_bust.tscn`. It keeps explicit sculpture collision and a navigation obstacle while the imported mesh supplies bronze-and-marble museum detail.
 
@@ -72,8 +72,7 @@ assets/
 │   │   ├── potted_plant/
 │   │   └── power_box/
 │   └── exhibits/
-│       ├── modern_abstract_bust/
-│       └── small_museum_display_case/
+│       └── modern_abstract_bust/
 ├── animations/security_guard/
 ├── materials/presets/
 ├── textures/

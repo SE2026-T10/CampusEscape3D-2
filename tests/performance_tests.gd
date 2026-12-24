@@ -13,6 +13,7 @@ var failures: Array[String] = []
 
 func run(_host: Node) -> Array[String]:
 	_check_shadow_settings()
+	_check_web_shadows()
 	_check_benchmark_tool()
 	return failures
 
@@ -32,6 +33,51 @@ func _check_shadow_settings() -> void:
 	_expect(int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")) == 2048,
 		"The directional shadow atlas should be 2048 (measured in docs/phase-13-performance.md).")
 	level.free()
+
+
+func _check_web_shadows() -> void:
+	for id in [LevelCatalog.INTELLIGENCE, LevelCatalog.MUSEUM, LevelCatalog.MUSEUM_HEIST,
+			LevelCatalog.GROCERY, LevelCatalog.EXPANDED]:
+		var level := (load(LevelCatalog.scene_of(id)) as PackedScene).instantiate()
+		var lights := level.find_children("*", "DirectionalLight3D", true, false)
+		_expect(not lights.is_empty(), "Missing sun for %s" % id)
+		if lights.is_empty():
+			level.free()
+			continue
+		var sun := lights[0] as DirectionalLight3D
+		var mode := sun.directional_shadow_mode
+		var distance := sun.directional_shadow_max_distance
+		var energy := sun.light_energy
+		var spot: SpotLight3D
+		if id == LevelCatalog.INTELLIGENCE:
+			spot = level.get_node("K17Environment/YardFlood4")
+		elif id == LevelCatalog.MUSEUM_HEIST:
+			spot = level.get_node("MuseumLighting/LobbySpot")
+		var spot_energy := spot.light_energy if spot else 0.0
+		for quality in ["high", "medium", "low", "high"]:
+			GameSettings._apply_web_shadows(level, quality)
+			if id == LevelCatalog.EXPANDED:
+				_expect(sun.directional_shadow_mode == mode and sun.directional_shadow_max_distance == distance,
+					"Expanded Library keeps its authored shadows.")
+				continue
+			_expect(sun.shadow_enabled and sun.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL,
+				"%s should use one Web directional shadow pass." % id)
+			_expect(sun.directional_shadow_max_distance == {"high": 45.0, "medium": 32.0, "low": 24.0}[quality]
+				and sun.light_energy == energy, "Check Web shadow distance and energy for %s." % id)
+			if spot:
+				_expect(spot.distance_fade_enabled and spot.shadow_enabled and spot.light_energy == spot_energy
+					and spot.distance_fade_shadow == {"high": 23.0, "medium": 16.0, "low": 10.0}[quality]
+					and spot.distance_fade_begin > spot.spot_range, "Only distant spot shadows fade for %s." % id)
+		if id == LevelCatalog.INTELLIGENCE:
+			GameSettings.limit_shot_shadows(sun, 24.0)
+			for quality in ["low", "high", "medium"]:
+				GameSettings._apply_web_shadows(level, quality)
+				_expect(sun.directional_shadow_max_distance == 24.0, "Keep K17's shot cap when paused.")
+			GameSettings.restore_shot_shadows(sun)
+			_expect(sun.directional_shadow_max_distance == 32.0, "Restore the latest gameplay quality.")
+			GameSettings._apply_web_shadows(level, "high")
+			_expect(sun.directional_shadow_max_distance == 45.0, "Release the shot override after the finale.")
+		level.free()
 
 
 func _check_benchmark_tool() -> void:

@@ -2,7 +2,7 @@ class_name SoundCaptions
 extends Control
 
 ## Captions for important sounds (expansion Phase 7, accessibility), built by
-## StealthHud on both maps; shown only while GameSettings.captions is on.
+## StealthHud for each map; shown only while GameSettings.captions is on.
 ## Bottom left, above the stamina bar, newest last, up to MAX_LINES, each for LINE_TIME seconds, e.g.
 ##   ← Footsteps (close)      → ALARM ringing      ↓ Glass smashes
 ## The arrow is the direction of the sound from where the player faces (ahead
@@ -14,12 +14,11 @@ extends Control
 ##     gives chase, loses you);
 ##   - GuardPresentation: footsteps and radio of guards within earshot;
 ##   - PlayerStamina: running out of breath.
-## The same cue (key) is merged instead of repeated within MERGE_TIME.
+## Merge active repetitions of a cue or the same sound from the same direction.
 
-const MAX_LINES := 4
+const MAX_LINES := 3
 const LINE_TIME := 3.5
-const MERGE_TIME := 2.5
-const FONT_SIZE := 17
+const FONT_SIZE := 16
 
 var lines: Array[Dictionary] = []   # {key, text, at, time_left, count}
 ## Every caption shown (text without arrow), for tests.
@@ -98,17 +97,19 @@ func add(key: String, text: String, at := Vector3.INF, audible := INF) -> void:
 	if at != Vector3.INF and player and player.global_position.distance_to(at) > audible:
 		return
 	for line in lines:
-		if line.key == key:
+		if line.key == key or (line.text == text and direction_of(line.at) == direction_of(at)):
 			line.text = text
 			line.at = at
 			line.time_left = LINE_TIME
 			line.count += 1
 			_refresh()
 			return
-	lines.append({"key": key, "text": text, "at": at, "time_left": LINE_TIME, "count": 1, "age": 0.0})
+	lines.append({"key": key, "text": text, "at": at, "time_left": LINE_TIME, "count": 1})
 	history.append(text)
 	while lines.size() > MAX_LINES:
-		lines.pop_front()
+		# Prefer a warning or alarm over a fourth source of footsteps.
+		var step := lines.find_custom(func(entry): return entry.text in ["Footsteps", "Running footsteps"])
+		lines.remove_at(step if step >= 0 else 0)
 	_refresh()
 
 
@@ -121,12 +122,12 @@ func get_shown_texts() -> Array[String]:
 
 
 func _process(delta: float) -> void:
-	visible = GameSettings.captions
+	var director := StealthDirector.find(self)
+	visible = GameSettings.captions and (not director or director.status < StealthDirector.Status.CAUGHT)
 	if lines.is_empty():
 		return
 	for line in lines:
 		line.time_left -= delta
-		line.age += delta
 	lines = lines.filter(func(l): return l.time_left > 0.0)
 	_refresh()
 
@@ -145,11 +146,13 @@ func _refresh() -> void:
 
 
 func _line_text(line: Dictionary) -> String:
-	return (direction_of(line.at) + " " if line.at != Vector3.INF else "") + line.text
+	return (direction_of(line.at) + " " if line.at != Vector3.INF else "") + tr(line.text)
 
 
 ## An arrow for where `at` is from the player's view, with "above" / "below" for another floor.
 func direction_of(at: Vector3) -> String:
+	if at == Vector3.INF:
+		return ""
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:
 		return ""
@@ -164,9 +167,9 @@ func direction_of(at: Vector3) -> String:
 		arrow = "←"
 	var dy := at.y - player.global_position.y
 	if dy > 2.5:
-		arrow += " above"
+		arrow += " tầng trên"
 	elif dy < -2.5:
-		arrow += " below"
+		arrow += " tầng dưới"
 	return arrow
 
 

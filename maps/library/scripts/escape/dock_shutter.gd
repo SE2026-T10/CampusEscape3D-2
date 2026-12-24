@@ -120,7 +120,9 @@ func _on_pressed() -> void:
 	var exit := get_exit()
 	if exit == null:
 		return
-	if exit.unlocked:
+	# The motor retains its unlock across outages. A closed shutter still needs
+	# its circuit restored, or the manual key applied at this control.
+	if exit.is_open():
 		feedback.emit("The shutter is already open.", true)
 		return
 	var by_hand := not has_power() and _carries_hand_key()
@@ -203,7 +205,7 @@ func _animate(delta: float) -> void:
 
 func _refresh() -> void:
 	var exit := get_exit()
-	is_solved = exit != null and exit.unlocked
+	is_solved = exit != null and exit.is_open()
 	if is_solved:
 		_set_display("SHUTTER · OPEN", Color(0.3, 0.9, 0.45))
 	elif not has_power() and _carries_hand_key():

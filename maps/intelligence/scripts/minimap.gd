@@ -48,6 +48,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _hud and _hud.visible:
 		update_marker()
+	else:
+		hide()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(ACTION) and not event.is_echo() and _can_show():
@@ -81,17 +83,17 @@ func update_marker() -> void:
 	marker.rotation=marker_heading
 	marker.show()
 	_stair=layout.stairs.any(func(area: Rect2): return area.has_point(Vector2(marker_local.x,marker_local.z)))
-	_header.text="K17 / "+("B1" if floor_id==1 else "TRỆT")+"         BẮC ↑"
+	_header.text="K17 / "+("B1" if floor_id==1 else tr("TRỆT"))+tr("         Hướng Bắc")
 	var exfil := _mission!=null and _mission.has_file
 	var route_marks := Vector2i(_mission.route_state(0),_mission.route_state(1)) if exfil else Vector2i(-1,-1)
 	if route_marks!=_route_marks:
 		_route_marks=route_marks
 		queue_redraw()
-	_footer.text="A Sân   ·   B Bảo trì   ·   M ẩn" if exfil else ("Cầu thang TRỆT ↔ B1" if _stair else "▲ Bạn   ·   M: ẩn bản đồ")
+	_footer.text=tr("A Sân   ·   B Bảo trì   ·   M ẩn") if exfil else (tr("Cầu thang nối trệt và B1") if _stair else tr("Vị trí của bạn   ·   M: ẩn bản đồ"))
 	if floor_id==0 and route_marks.x in [K17MissionController.RouteState.OPEN,K17MissionController.RouteState.WARNING]:
-		_footer.text="A Vòng sân  ·  B Bảo trì  ·  M ẩn"
+		_footer.text=tr("A Vòng sân  ·  B Bảo trì  ·  M ẩn")
 	if not layout.bounds_for(floor_id).has_point(Vector2(marker_local.x,marker_local.z)):
-		_footer.text="Bạn đang ngoài sơ đồ"
+		_footer.text=tr("Bạn đang ngoài sơ đồ")
 
 func map_rect() -> Rect2:
 	return Rect2(Vector2(10,32),Vector2(maxf(1,size.x-20),maxf(1,size.y-58)))

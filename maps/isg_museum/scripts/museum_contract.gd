@@ -32,7 +32,6 @@ var accepted := false
 var has_ticket := false
 var ticket_scanned := false
 var alarms := 0
-var detections := 0
 var glass_broken := 0
 var last_report: Dictionary = {}
 var _finished := false
@@ -59,26 +58,6 @@ func _connect() -> void:
 	ObjectiveManager.find(self).objective_completed.connect(_completed)
 	var flow := GameFlow.find(self)
 	flow.state_changed.connect(_on_game_state)
-	StealthDirector.find(self).player_caught.connect(_caught)
-	for guard: Guard in get_tree().get_nodes_in_group("guards"):
-		guard.ai_state_changed.connect(_on_guard_state.bind(guard))
-
-
-func _on_guard_state(_from: int, to: int, _reason: String, actor: Guard) -> void:
-	if _finished or to != GuardStateMachine.CHASE:
-		return
-	# A second guard joining an ongoing pursuit is still the same encounter.
-	for other: Guard in get_tree().get_nodes_in_group("guards"):
-		if other != actor and other.machine and other.machine.current == GuardStateMachine.CHASE:
-			return
-	detections += 1
-	changed.emit()
-
-
-func _caught(_guard: Guard) -> void:
-	# The result stays on screen until the player restarts or leaves.
-	StealthDirector.find(self).set_physics_process(false)
-	_finish(false, "Bạn đã bị bảo vệ bắt.")
 
 
 func _on_game_state(_from: int, to: int) -> void:
@@ -142,7 +121,7 @@ func report() -> Dictionary:
 			if id not in found:
 				missing.append(id)
 	return {"required": required, "collected": found, "missing": missing,
-		"alarms": alarms, "detections": detections, "time": GameFlow.find(self).play_time}
+		"alarms": alarms, "catches": StealthDirector.find(self).catches, "time": GameFlow.find(self).play_time}
 
 
 func exit_failure() -> String:

@@ -64,6 +64,9 @@ func fresh(quiet := true) -> void:
 
 func clean_start() -> bool:
 	var manager := level.get_node("ObjectiveManager") as ObjectiveManager
+	var player := level.get_node("Player")
+	if player.tool_slots != [0, 0] or player.selected_slot != 0 or player.selected_tool != player.Tool.NONE:
+		return false
 	if manager.completed_count() != 0 or manager.get_state(&"escape") != ObjectiveManager.State.ACTIVE:
 		return false
 	for i in IDS.size():
@@ -88,14 +91,14 @@ func aim_at(target: Node3D, feet: Vector3) -> void:
 	await frames(3)
 
 
-func press_e() -> void:
+func press_e(action := &"interact") -> void:
 	var event := InputEventAction.new()
-	event.action = &"interact"
+	event.action = action
 	event.pressed = true
 	Input.parse_input_event(event)
 	await process_frame
 	event = InputEventAction.new()
-	event.action = &"interact"
+	event.action = action
 	event.pressed = false
 	Input.parse_input_event(event)
 	await process_frame
@@ -190,10 +193,43 @@ func _run() -> void:
 	storage.submit_code(level.get_node("NavigationRegion3D/Doors/Storage").current_code(),service_player)
 	await aim_at(level.get_node("Interactables/Rope"),Vector3(33.9,0,20.6))
 	await press_e()
+	var carrier = level.get_node("Player")
+	check(carrier.tool_slots == [2, 0] and carrier.selected_tool == 2, "Rope first selects slot one")
+	var hud := level.get_node("ObjectiveHud")
+	var bar := level.get_node("CarryHud/ItemBar")
+	check(bar.slots[0].text == "Dây thoát hiểm" and bar.slots[1].text == "—" and hud.get_message_text().contains("Ô 1"),
+		"Rope-first HUD and pickup notice agree on the first slot")
+	await press_e(&"item_slot_2")
+	check(carrier.selected_slot == 1 and carrier.selected_tool == carrier.Tool.NONE,
+		"Selecting an empty slot moves the highlight")
 	check(manager.is_completed(&"take_rope") and not manager.is_completed(&"take_key")
 		and not level.get_node("NavigationRegion3D/Doors/GalleryB").is_open
 		and not level.get_node("NavigationRegion3D/Doors").has_node("RestorationShortcut"),
 		"Camera-ray E collects rope early while K is missing and both doors remain closed")
+	await aim_at(level.get_node("Interactables/Key"), POSITIONS[0])
+	await press_e()
+	var door := level.get_node("NavigationRegion3D/Doors/GalleryB")
+	await press_e(&"item_slot_1")
+	await aim_at(door, Vector3(25.5,4.5,10))
+	carrier.camera.look_at(door.global_position + Vector3.UP * 1.4)
+	await frames(3)
+	check(bar.slots[1].text == "Chìa khóa B" and hud.get_prompt_text() == "[2] Chọn chìa khóa",
+		"Gallery B prompts for the actual key slot after rope-first pickup")
+	await press_e(&"use_item")
+	check(not door.unlocked, "F with the rope cannot unlock Gallery B")
+	await press_e(&"item_slot_2")
+	check(carrier.tool_slots == [2, 1] and carrier.selected_tool == 1, "Second slot selects key after rope")
+	check(hud.get_prompt_text() == "[F] Mở khóa", "Selecting the key offers F")
+	await press_e(&"use_item")
+	check(door.is_open and bar.slots[1].text == "—" and carrier.selected_tool == carrier.Tool.NONE,
+		"Using the second-slot key opens B and clears only that slot")
+	await aim_at(level.get_node("Interactables/EscapeWindow"), Vector3(34.1,4.5,27))
+	check(hud.get_prompt_text() == "[1] Chọn dây", "Escape window prompts for first-slot rope")
+	await press_e(&"item_slot_1")
+	check(carrier.selected_tool == 2, "First slot reselects rope")
+	await press_e(&"use_item")
+	check(carrier.escape_window.rope_attached and bar.slots[0].text == "—" and not manager.is_finished(),
+		"F attaches the first-slot rope without escaping")
 	await fresh()
 	manager = level.get_node("ObjectiveManager") as ObjectiveManager
 	var exit := level.get_node("Interactables/EscapeWindow") as Interactable
@@ -203,6 +239,8 @@ func _run() -> void:
 		for id in IDS:
 			if id != missing:
 				manager.complete(id)
+		exit.rope_attached = false
+		exit.attach_rope(player)
 		var permitted: bool = exit._blocked_reason().is_empty()
 		check(permitted == (missing != &"take_rope") and not manager.is_finished(), "Only missing rope blocks optional-loot escape; absent item: " + str(missing))
 	var orders := permutations(Array(IDS))
@@ -276,14 +314,18 @@ func _run() -> void:
 			player.camera.look_at(gallery_door.position + Vector3(0,1.4,0))
 			await frames(3)
 			await press_e()
+			check(not gallery_door.is_open, "E cannot bypass the key slot")
+			check(player.selected_tool == 1, "First key pickup auto-selects slot one")
+			await press_e(&"item_slot_1")
+			await press_e(&"use_item")
 			check(gallery_door.is_open and gallery_door.get_node("Panel").collision_layer == 0 and gallery_door.get_node("Passage").enabled,
-				"E with K removes solid door collision and enables navigation passage")
+				"F with selected key removes solid door collision and enables navigation passage")
 	check(not level.get_node("NavigationRegion3D/Doors").has_node("RestorationShortcut"),"B-to-restoration doorway removed" )
 	check(gallery_door.interact(player) and not gallery_door.is_open
 		and gallery_door.interact(player) and gallery_door.is_open,"Gallery door can close and reopen after key unlock")
-	check(exit._blocked_reason().is_empty() and not manager.is_completed(&"take_t2")
+	check(not exit.rope_attached and not manager.is_completed(&"take_t2")
 		and not get_first_node_in_group("museum_contract").collected_ids().has("t2"),
-		"Rope permits retreat while carried T2 remains uncredited until depot delivery")
+		"Rope is loose while carried T2 remains uncredited until depot delivery")
 	var depot := level.get_node("Interactables/T2Depot") as Interactable
 	await aim_at(depot, Vector3(34.2,4.5,24))
 	player.camera.look_at(depot.global_position + Vector3(0,0.65,0))
@@ -295,6 +337,10 @@ func _run() -> void:
 	check(not manager.is_finished() and level.get_node("GameFlow").state == GameStateMachine.State.PLAYING, "All items collected still requires explicit escape")
 	var director := level.get_node("StealthDirector") as StealthDirector
 	var guard := level.get_node("Guard_G1") as Guard
+	await aim_at(exit, Vector3(34.1, 4.5, 27))
+	level.get_node("Player").select_tool(2)
+	await press_e(&"use_item")
+	check(exit.rope_attached, "Rope attached before guard checks")
 	for status in [StealthDirector.Status.SPOTTED, StealthDirector.Status.CHASE, StealthDirector.Status.CAUGHT]:
 		director.status = status
 		check(not exit.interact(player), "Exit refuses director state " + str(status))
@@ -331,7 +377,7 @@ func _run() -> void:
 	player = level.get_node("Player") as FirstPersonPlayer
 	# Also exercise full door/key restoration after an actual catch, not just WIN.
 	level.get_node("Interactables/Key").interact(player)
-	level.get_node("NavigationRegion3D/Doors/GalleryB").interact(player)
+	level.get_node("NavigationRegion3D/Doors/GalleryB").unlock_with_key(player)
 	player.position = Vector3(32,4.5,16.5)
 
 	player.set_physics_process(false)
@@ -357,11 +403,11 @@ func _run() -> void:
 			break
 	check(caught, "Real guard catch shows CAUGHT state and attempt result")
 	await frames(180)
-	contract_ui = get_first_node_in_group("museum_contract_ui")
-	check(current_scene.get_instance_id() == previous_id and contract_ui.visible and contract_ui._is_result
-		and get_first_node_in_group("museum_contract").last_report.reason == "Bạn đã bị bảo vệ bắt.", "Caught report persists beyond the old automatic reset delay")
-	await reload_from(contract_ui.restart_button)
-	check(level.get_node("Player").position.distance_to(Vector3(18, 0.1, 35)) < 0.12 and level.get_node("Guard_G1").position.distance_to(Vector3(7, 0.1, 15)) < 0.2, "Explicit restart restores exterior Player spawn and guard spawn")
+	level = current_scene
+	check(level.get_instance_id() != previous_id and StealthDirector.find(level).catches == 1,
+		"Catch automatically reloads at the entrance and preserves the count")
+	check(level.get_node("Player").position.distance_to(Vector3(18, 0.1, 35)) < 0.12,
+		"Automatic recovery returns the player to the exterior spawn")
 	paused = false
 	current_scene = null
 	root.remove_child(level)

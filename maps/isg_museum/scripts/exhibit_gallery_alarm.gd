@@ -12,6 +12,7 @@ func _ready() -> void:
 	super()
 	add_to_group("museum_gallery_alarm")
 	sound = AudioStreamPlayer3D.new()
+	sound.bus = &"SFX"
 	sound.max_distance = 25
 	sound.volume_db = -7
 	add_child(sound)

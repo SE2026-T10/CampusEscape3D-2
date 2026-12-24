@@ -5,9 +5,9 @@ extends Node3D
 
 ## Map-only progress flags; escape is the sole mandatory objective.
 const OBJECTIVES := [
-	{"id": &"take_key", "title": "Tìm chìa K cho phòng B",
+	{"id": &"take_key", "title": "Tìm chìa khóa phòng B",
 	 "hint": "E mở cửa phòng nhân viên tầng 1; chìa treo ngoài tủ D. Cúi sau bàn A và chờ bảo vệ nhìn sang hướng khác.",
-	 "done": "Đã lấy chìa K — có thể mở cửa phòng B ở tầng 2", "requires": []},
+	 "done": "Đã lấy chìa phòng B · F mở khóa", "requires": []},
 	{"id": &"take_t1", "title": "Lấy vật phẩm",
 	 "hint": "Phòng A phía tây tầng 2. Quan sát G6 kiểm tra tranh trước khi lấy T1.",
 	 "done": "Đã lấy tác phẩm T1", "requires": []},
@@ -18,14 +18,16 @@ const OBJECTIVES := [
 	 "hint": "Phòng tranh C, phía bắc tầng 2.", "done": "Đã lấy tác phẩm T3", "requires": []},
 	{"id": &"take_rope", "title": "Tìm dây thoát",
 	 "hint": "Kho phụ phía đông tầng 1. Lịch C và giấy G trong phòng nhân viên gợi ý mã cửa; E lấy dây trên giá.",
-	 "done": "Đã lấy dây thoát", "requires": []},
+	 "done": "Đã lấy dây · F buộc dây", "requires": []},
 	{"id": &"escape", "title": "Buộc dây và thoát",
 	 "hint": "Cắt đuôi bảo vệ rồi dùng cửa sổ phía đông khu tập kết T2, tầng 2.",
 	 "done": "Đã thoát khỏi bảo tàng!",
 	 "requires": []},
 ]
 
+const RECOVERY := &"isg_catch_recovery"
 var _restarting := false
+var _caught_pending := false
 var _navigation_world: World3D
 
 
@@ -70,7 +72,9 @@ func _exit_tree() -> void:
 			float(_navigation_world.get_meta(&"isg_previous_cell_size")))
 		_navigation_world.remove_meta(&"isg_navigation_users")
 		# NavigationServer3D applies changes during its next sync, after scene exit.
-		get_tree().physics_frame.connect(_finish_navigation_restore.bind(_navigation_world), CONNECT_ONE_SHOT)
+		var finish := _finish_navigation_restore.bind(_navigation_world)
+		if not get_tree().physics_frame.is_connected(finish):
+			get_tree().physics_frame.connect(finish, CONNECT_ONE_SHOT)
 	else:
 		_navigation_world.set_meta(&"isg_navigation_users", users - 1)
 	_navigation_world = null
@@ -91,34 +95,22 @@ func _remove_runtime_guards_for_editing() -> int:
 	return removed
 
 
-func _hide_debug_visuals(source: Node) -> void:
-	for visual in source.get_children():
-		if visual.is_in_group("debug_visuals"):
-			visual.remove_from_group("debug_visuals")
-			visual.hide()
-
-
 func _ready() -> void:
+	add_to_group("reloads_after_capture")
+	$ObjectiveManager.objective_changed.connect($Player.sync_tool)
 	preload("res://maps/isg_museum/scripts/museum_displays.gd").new().install(self)
 	$NavigationRegion3D/Doors/Storage.rejected.connect(_on_guard_notice)
 	$ObjectiveManager.level_completed.connect($StealthDirector.finish_level)
 	for child in get_children():
-		if child is PatrolRoute or child is NoiseSystem:
-			_hide_debug_visuals(child)
 		if child is Guard:
-			for label_name in ["GuardId", "DebugLabel", "AlertIcon", "Speech"]:
+			for label_name in ["GuardId", "AlertIcon", "Speech"]:
 				var label := child.get_node_or_null(label_name)
 				if label:
 					label.hide()
-					label.remove_from_group("debug_visuals")
-			child.alert_icon = null
-			for sensor in [child.vision, child.hearing]:
-				_hide_debug_visuals(sensor)
-			var indicator := preload("res://maps/isg_museum/scripts/museum_guard_indicator.gd").new()
-			indicator.name = "GuardIndicator"
-			child.add_child(indicator)
 	$Interactables/Painting_T2.notice.connect(_on_carry_notice)
-	# Keep the caught overlay, then reload everything, including hidden pickups.
+	_restore_recovery()
+	$StealthDirector.player_caught.connect(_hide_guard_indicators)
+	# Reload scene-owned objects after the countdown so pickups and locks reset.
 	$StealthDirector.level_reset.connect(_restart_demo)
 
 
@@ -130,8 +122,61 @@ func _on_carry_notice(message: String) -> void:
 	$ObjectiveHud.show_message(message, Color(0.7,0.9,1))
 
 
+func _hide_guard_indicators(_guard: Guard) -> void:
+	_caught_pending = true
+	for guard in get_tree().get_nodes_in_group("guards"):
+		var indicator := guard.get_node_or_null("GuardIndicator") as Node3D
+		if indicator:
+			indicator.hide()
+
+
 func _restart_demo() -> void:
-	if _restarting:
+	if _restarting or $GameFlow.is_leaving():
 		return
 	_restarting = true
-	$GameFlow.restart.call_deferred()
+	_reload_after_catch.call_deferred()
+
+
+func _reload_after_catch() -> void:
+	var flow := $GameFlow as GameFlow
+	if flow.is_leaving():
+		return
+	if not _caught_pending:
+		flow.restart()
+		return
+	var contract := $MuseumContract
+	var service := get_tree().get_first_node_in_group("museum_service_ui")
+	var tree := get_tree()
+	tree.set_meta(RECOVERY, {
+		"path": scene_file_path,
+		"contract": contract.contract_info.duplicate(true),
+		"ticket": contract.ticket_number,
+		"accepted": contract.accepted,
+		"map": service.saved_map,
+		"catches": $StealthDirector.catches,
+		"time": flow.play_time,
+	})
+	tree.scene_changed.connect(func():
+		if tree.has_meta(RECOVERY):
+			tree.remove_meta(RECOVERY), CONNECT_ONE_SHOT)
+	flow.restart(true)
+
+
+func _restore_recovery() -> void:
+	var tree := get_tree()
+	if not tree.has_meta(RECOVERY):
+		return
+	var data: Dictionary = tree.get_meta(RECOVERY)
+	if data.path != scene_file_path:
+		return
+	tree.remove_meta(RECOVERY)
+	var contract := $MuseumContract
+	contract.contract_info = data.contract
+	contract.selected_ids.assign(data.contract.targets)
+	contract.ticket_number = data.ticket
+	$StealthDirector.catches = data.catches
+	$GameFlow.play_time = data.time
+	tree.get_first_node_in_group("museum_service_ui").saved_map = data.map
+	if data.accepted:
+		contract.accept_contract()
+		$ObjectiveHud.show_message("Hợp đồng được giữ lại. Bạn cần thu thập lại vật phẩm.", Color("#ffdc99"))

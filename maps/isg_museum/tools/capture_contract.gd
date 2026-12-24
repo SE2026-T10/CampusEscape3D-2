@@ -60,7 +60,12 @@ func run() -> void:
 	var window := level.get_node("Interactables/EscapeWindow")
 	player.position = Vector3(34.1,4.5,27)
 	player.camera.look_at(window.global_position)
-	window.interact(player)
+	await physics_frame
+	player.select_slot(player.slot_number(player.Tool.ROPE))
+	if not player.use_tool() or not window.interact(player) or not level.get_node("ContractUI")._is_result:
+		push_error("Expected a failed escape after tying the rope with missing items")
+		quit(1)
+		return
 	await shot("result-failed")
 	paused = false
 	for sound in level.find_children("*","AudioStreamPlayer3D",true,false):

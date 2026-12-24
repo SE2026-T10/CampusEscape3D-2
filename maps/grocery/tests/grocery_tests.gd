@@ -104,6 +104,13 @@ func _check_draw() -> void:
 ## Every spot can be aimed at from the open side, and the markers show the way.
 func _check_targets() -> void:
 	await _load(0)
+	for visual in _host.get_tree().get_nodes_in_group("debug_visuals"):
+		if _level.is_ancestor_of(visual):
+			_expect(not visual.visible, "Debug overlay starts visible: %s." % visual.get_path())
+	var strips := _level.get_node("Roof/CeilingLights").get_children()
+	_expect(strips.size() == 9 and strips.all(func(strip):
+		return strip is MultiMeshInstance3D and strip.multimesh.instance_count == 5),
+		"Ceiling lights must retain nine independently culled rows of five panels.")
 	var loot := _heist.loots[0]
 	for other in _heist.loots:
 		if other != loot:
@@ -127,6 +134,23 @@ func _check_targets() -> void:
 
 func _check_safe() -> void:
 	await _load(1)
+	var hud := _level.get_node("ObjectiveHud") as GroceryObjectiveHud
+	var inventory := _player.inventory
+	_use_item()
+	_expect(hud._message.text == "Ô 1 đang trống.", "F on an empty slot must identify the selected slot in Vietnamese.")
+	inventory.add(ItemCatalog.STAFF_CARD)
+	_use_item()
+	_expect(inventory.has(ItemCatalog.STAFF_CARD) and hud._message.text.contains("cửa phòng quản lý") and hud._message.text.contains("nhấn E"),
+		"F must explain the office door and keep the staff card.")
+	inventory.take_from_slot(0)
+	inventory.add(ItemCatalog.HARDBACK)
+	_player.camera.look_at(_player.global_position + Vector3.FORWARD * .5)
+	_use_item()
+	_expect(inventory.has(ItemCatalog.HARDBACK) and hud._message.text.contains("nhắm xuống sàn xa hơn"),
+		"A failed F throw must show the floor hint and keep the book.")
+	_player.camera.look_at(_player.global_position + Vector3.FORWARD * 4)
+	_use_item()
+	_expect(not inventory.has(ItemCatalog.HARDBACK) and inventory.distractions_used == 1, "A valid F throw should use one book.")
 	var lock := _heist.vault_lock
 	_expect(not _heist.vault_loot.can_interact(_player), "The safe's item can be taken while the safe is shut.")
 	_expect(_heist.vault_note.text.contains(_heist.vault_code), "The memo does not say the safe's code.")
@@ -135,7 +159,6 @@ func _check_safe() -> void:
 	await _frames(3)
 	_expect(lock.is_solved and _heist.vault_loot.can_interact(_player), "The right code does not free the safe's item.")
 	# Full hands: refused, and the advice fits this map.
-	var inventory := _player.inventory
 	while not inventory.is_full():
 		inventory.add(ItemCatalog.BOTTLE)
 	var notes: Array[String] = []
@@ -143,6 +166,15 @@ func _check_safe() -> void:
 	_heist.vault_card.interact(_player)
 	_expect(not _heist.vault_card.taken, "The card was taken with full hands.")
 	_expect(notes.size() == 1 and not notes[0].contains("shelf"), "Full hands: wrong advice %s." % [notes])
+	_expect(hud._message.text.contains("Nhấn F") and hud._message.text.contains("chai hoặc sách"), "Full hands: show the F shortcut.")
+
+
+func _use_item() -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = &"use_item"
+		event.pressed = pressed
+		_host.get_viewport().push_input(event)
 
 
 ## Before the theft staff ignore the player, but a wrong safe code brings them.
@@ -254,12 +286,15 @@ func _check_live_exit(exit: String, vault: int) -> void:
 		_expect(camera.is_powered() and camera.is_physics_processing(), context + ": camera is off.")
 	await _walk_out(exit)
 	var menus := _level.get_node("GameMenus") as GameMenus
-	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Objectives 4/4 complete",
+	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Hoàn thành 4/4 mục tiêu",
 		context + ": did not reach the 4/4 win screen.")
 	var lines := menus.win_panel.find_children("*", "Label", true, false).map(func(label): return label.text)
-	_expect("You slipped out of the store with all three items." in lines, context + ": wrong result message.")
+	_expect(tr("You slipped out of the store with all three items.") in lines, context + ": wrong result message.")
+	var details := menus._result_details.text.split("\n", false)
+	_expect(details.size() == _heist.items.size(), context + ": the result needs one row per item.")
 	for item in _heist.items:
-		_expect(menus.get_win_text().contains(item.name), context + ": missing " + item.name)
+		_expect(menus.get_win_text().contains(tr(item.name)) and details.count("✓  " + tr(item.name)) == 1,
+			context + ": missing or repeated result row for " + item.name)
 	print("  [grocery] ", context, " · ", menus.get_objectives_text(), " · ", menus.win_panel.visible)
 
 

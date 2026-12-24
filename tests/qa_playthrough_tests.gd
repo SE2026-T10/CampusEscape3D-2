@@ -85,7 +85,7 @@ func _check_full_route() -> void:
 	await _frames(5)
 	_expect(objectives.is_finished() and flow.state == G.WIN, "Pressing E on the unlocked door should win the game.")
 	var menus := _level.get_node("GameMenus") as GameMenus
-	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Objectives 5/5 complete",
+	_expect(menus.win_panel.visible and menus.get_objectives_text() == "Hoàn thành 5/5 mục tiêu",
 		"The win screen should show 5/5 objectives (got '%s')." % menus.get_objectives_text())
 	for sound in ["objective_complete", "checkpoint", "card_pickup", "door_open", "victory"]:
 		_expect(audio.played.has(sound), "The playthrough should have played '%s' (played %s)." % [sound, audio.played])

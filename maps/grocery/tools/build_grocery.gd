@@ -766,7 +766,7 @@ func _add_player() -> void:
 
 func _add_systems() -> void:
 	_add_scripted("StealthDirector", Node.new(), "res://shared/scripts/stealth/stealth_director.gd")
-	_add_scripted("StealthHud", CanvasLayer.new(), "res://maps/grocery/scripts/grocery_stealth_hud.gd")
+	_add_scripted("StealthHud", CanvasLayer.new(), "res://shared/scripts/ui/stealth_hud.gd")
 	_add_scripted("NoiseSystem", Node3D.new(), "res://shared/scripts/noise/noise_system.gd")
 	_add_scripted("ObjectiveHud", CanvasLayer.new(), "res://maps/grocery/scripts/grocery_objective_hud.gd")
 	_add_scripted("GameFlow", Node.new(), "res://shared/scripts/game/game_flow.gd")
@@ -1193,19 +1193,12 @@ func _add_roof() -> void:
 	_box(roof, "ParapetEast", Vector3(X_MAX + WALL_T / 2.0, top, mid), Vector3(0.25, 0.5, span + 2 * WALL_T), C_ROOF_TRIM)
 	_deco(roof, "SignBoard", Vector3(0, WALL_H - 1.4, FRONT_Z + 1.95), Vector3(14.0, 1.4, 0.12), Color(0.15, 0.45, 0.3))
 	_label(roof, "SignText", "MORNING GROCERY", Vector3(0, WALL_H - 1.4, FRONT_Z + 2.03), 128, 0.008)
-	var glow := StandardMaterial3D.new()
-	glow.albedo_color = Color(1.0, 0.98, 0.92)
-	glow.emission_enabled = true
-	glow.emission = Color(1.0, 0.97, 0.88)
-	glow.emission_energy_multiplier = 1.6
-	for x in [-32.0, -24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0, 32.0]:
-		for z in [-24.0, -16.0, -8.0, 0.0, 8.0]:
-			var panel := MeshInstance3D.new()
-			panel.name = "LightPanel_%d_%d" % [int(x), int(z)]
-			var mesh := BoxMesh.new()
-			mesh.size = Vector3(3.0, 0.06, 0.6)
-			panel.mesh = mesh
-			panel.material_override = glow
-			panel.position = Vector3(x, WALL_H - 0.04, z)
-			panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_add(roof, panel)
+	_add_ceiling_panels(roof)
+
+
+## Build the strip buffers at runtime, as with GroceryFixture. The headless
+## renderer does not serialize MultiMesh instance transforms into the scene.
+func _add_ceiling_panels(roof: Node3D) -> void:
+	var lights := Node3D.new()
+	lights.position.y = WALL_H - 0.04
+	_add_scripted("CeilingLights", lights, "res://maps/grocery/scripts/grocery_ceiling_lights.gd", roof)

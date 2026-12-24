@@ -66,7 +66,7 @@ func _init() -> void:
 
 func _run() -> void:
 	var dry := "--dry-run" in OS.get_cmdline_user_args()
-	_text = FileAccess.get_file_as_string(SCENE)
+	_text = FileAccess.get_file_as_string(SCENE).replace("\r\n", "\n")
 	var level: Node = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(level)
 	for p in PARENTS:
@@ -83,6 +83,14 @@ func _run() -> void:
 			_hide('[node name="Fixture" parent="Dressing/Lights/%s" index="0"]' % lamp, lamp + " fixture")
 			if lamp.begins_with("E_"):
 				_set_in_block('[node name="Light" parent="Dressing/Lights/%s" index="1"]' % lamp, "light_energy = 1.1", "light_energy = 0.95", lamp + " dimmer")
+	for i in LIGHT_COUNT:
+		var header := '[node name="Light" parent="Dressing/Lights/E_UpperStacks_%d" index="1"]' % i
+		var block := _block(header)
+		if block.is_empty() or not _text.substr(block[0], block[1] - block[0]).contains("\nlight_energy = 0.95\n"):
+			push_error("fixes_x12: unexpected energy for E_UpperStacks_%d" % i)
+			level.queue_free()
+			quit(1)
+			return
 	for shelf in level.get_node("NavigationRegion3D/Ground/B_MainStacks").get_children():
 		if shelf.has_node("Books"):
 			_set_books("NavigationRegion3D/Ground/B_MainStacks/%s" % shelf.name, BOOKS_GROUND)

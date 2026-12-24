@@ -149,6 +149,7 @@ func _run() -> void:
 	check(not door.interact(player) and door.is_open,"Storage cannot close through player in doorway")
 	flow.pause()
 	level.get_node("GameMenus").restart_button.pressed.emit()
+	level.get_node("GameMenus").confirm_button.pressed.emit()
 	for i in 40:
 		await process_frame
 		if current_scene != null and current_scene != level:
@@ -165,5 +166,5 @@ func _run() -> void:
 		sound.stream = null
 	current_scene = null
 	level.free()
-	await process_frame
+	await preload("res://tests/test_utils.gd").settle_async_audio(self)
 	quit(0 if failures == 0 else 1)

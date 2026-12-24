@@ -15,23 +15,23 @@ const GROCERY := &"grocery_morning"
 
 const LEVELS := [
 	{"id": TUTORIAL, "title": "Library Tutorial", "scene": "res://maps/tutorial/scenes/library_graybox.tscn",
-		"description": "The original library: one floor, one access card. Learn the ropes."},
-	{"id": EXPANDED, "title": "Expanded Library", "scene": "res://maps/library/scenes/expanded_library.tscn",
-		"description": "Two floors and a basement, seven guards, puzzles and three ways out. Retrieve the rare manuscript."},
-	{"id": INTELLIGENCE, "title": "K17 — 120 giây cuối", "scene": "res://maps/intelligence/scenes/intelligence_k17.tscn",
-		"description": "Tổ hợp tình báo mở rộng, kho mật B1 và cảnh vệ tiếp viện trong 120 giây rút lui.",
+		"description": "Làm quen với di chuyển, lấy thẻ và tìm lối thoát trong thư viện."},
+	{"id": EXPANDED, "difficulty": 3, "subtitle": "Thư viện bí mật", "title": "Expanded Library", "scene": "res://maps/library/scenes/expanded_library.tscn",
+		"description": "Đột nhập thư viện, giải mã các câu đố, tìm bản thảo quý và lựa chọn một trong ba đường thoát."},
+	{"id": INTELLIGENCE, "short_title": "K17", "difficulty": 5, "subtitle": "120 giây cuối", "title": "K17 — 120 giây cuối", "scene": "res://maps/intelligence/scenes/intelligence_k17.tscn",
+		"description": "Cải trang, thâm nhập kho mật và lấy tài liệu tình báo. Bạn có 120 giây để rút lui.",
 		"test_scene": "res://maps/intelligence/scenes/intelligence_k17_test.tscn",
-		"test_title": "K17 — Test map không lính gác",
-		"test_description": "Tự do kiểm tra đường đi và tương tác. Cảm biến, checkpoint và đồng hồ vẫn hoạt động."},
-	{"id": MUSEUM, "title": "ISG Museum — Phi vụ bảo tàng", "scene": "res://maps/isg_museum/scenes/museum.tscn",
-		"description": "Nhận hợp đồng, lấy hiện vật và tìm dây thoát khỏi bảo tàng.",
+		"test_title": "K17 — Thử nghiệm không lính gác",
+		"test_description": "Tự do kiểm tra đường đi và tương tác. Cảm biến, điểm lưu và đồng hồ vẫn hoạt động."},
+	{"id": MUSEUM, "short_title": "ISG Museum", "difficulty": 5, "subtitle": "Phi vụ bảo tàng Gardner", "title": "ISG Museum — Phi vụ bảo tàng", "scene": "res://maps/isg_museum/scenes/museum.tscn",
+		"description": "Nhận hợp đồng từ đồng đội, thu thập những hiện vật được chỉ định và tìm cách thoát khỏi bảo tàng.",
 		"test_scene": "res://maps/isg_museum/scenes/museum_editing.tscn",
-		"test_title": "ISG Museum — Chỉnh map không bảo vệ",
+		"test_title": "ISG Museum — Chỉnh sửa không bảo vệ",
 		"test_description": "Kiểm tra bố cục và tương tác; đồng đội và nhân viên tiếp đón vẫn hoạt động."},
-	{"id": MUSEUM_HEIST, "title": "Museum Heist", "scene": "res://maps/museum/scenes/museum_heist.tscn",
-		"description": "Sneak through the museum, retrieve the staff card, and escape."},
-	{"id": GROCERY, "title": "Morning Grocery", "scene": "res://maps/grocery/scenes/grocery_morning.tscn",
-		"description": "Steal three items from a busy grocery store and slip out before staff catch you."},
+	{"id": MUSEUM_HEIST, "difficulty": 4, "subtitle": "Đột nhập bảo tàng", "title": "Museum Heist", "scene": "res://maps/museum/scenes/museum_heist.tscn",
+		"description": "Lẻn vào khu vực hạn chế, lấy thẻ nhân viên và tìm đường thoát qua cửa chính."},
+	{"id": GROCERY, "difficulty": 4, "subtitle": "Phi vụ siêu thị", "title": "Morning Grocery", "scene": "res://maps/grocery/scenes/grocery_morning.tscn",
+		"description": "Thu thập ba món hàng trong danh sách, tránh sự chú ý của nhân viên và camera giám sát."},
 ]
 
 
@@ -56,7 +56,7 @@ static func test_scene_of(id: StringName) -> String:
 ## The id of the map whose scene is `path`, or &"" if it is not in the catalog.
 static func id_of_scene(path: String) -> StringName:
 	for level in LEVELS:
-		if level.scene == path:
+		if level.scene == path or (not path.is_empty() and level.get("test_scene", "") == path):
 			return level.id
 	return &""
 

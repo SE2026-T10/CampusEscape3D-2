@@ -111,7 +111,7 @@ var _passed_corners := PackedVector3Array()
 @onready var vision: GuardVision = get_node_or_null("Vision")
 ## Hearing; reports estimated noise positions through hear_noise() (may be absent).
 @onready var hearing: GuardHearing = get_node_or_null("Hearing")
-## "?" / "!" above the head for the player (not a debug visual; hidden by walls like the guard).
+## Reserved for civilian witnesses. Guards use a ground fan and the shared HUD.
 @onready var alert_icon: Label3D = get_node_or_null("AlertIcon")
 
 
@@ -123,10 +123,12 @@ var current_point: int:
 
 func _ready() -> void:
 	add_to_group("guards")
+	_install_fan.call_deferred()
 	if checkpoint_snapshot:
 		add_to_group("checkpoint_guards")
 	add_to_group("navigation_debug_agents")  # NavigationDebug draws this guard's path.
 	if OS.is_debug_build():
+		debug_label.hide()
 		debug_label.add_to_group("debug_visuals")
 	else:
 		debug_label.queue_free()
@@ -160,7 +162,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		_move(desired, delta)
 	_update_debug_label()
-	_update_alert_icon()
 
 
 func _create_machine() -> void:
@@ -466,24 +467,17 @@ func get_debug_text() -> String:
 	return text
 
 
-func _update_alert_icon() -> void:
-	if alert_icon == null or machine == null:
+func _install_fan() -> void:
+	# A civilian subclass can leave the guards group during _ready().
+	if not is_inside_tree() or not is_in_group("guards") or not vision or has_node("GuardIndicator"):
 		return
-	var state := machine.current
-	if state == GuardStateMachine.CHASE:
-		alert_icon.text = "!"
-		alert_icon.modulate = Color(1.0, 0.25, 0.2)
-		alert_icon.visible = true
-	elif state == GuardStateMachine.INVESTIGATE:
-		alert_icon.text = "?"
-		alert_icon.modulate = Color(1.0, 0.85, 0.2)
-		alert_icon.visible = true
-	elif vision and vision.detection > 1.0:
-		alert_icon.text = "?"
-		alert_icon.modulate = Color(1, 1, 1, clampf(vision.detection / 30.0, 0.3, 1.0))
-		alert_icon.visible = true
-	else:
-		alert_icon.visible = false
+	var indicator := preload("res://shared/scripts/ui/guard_vision_fan.gd").new()
+	indicator.name = "GuardIndicator"
+	add_child(indicator)
+
+
+func is_visually_suspicious() -> bool:
+	return machine.current == GuardStateMachine.INVESTIGATE or vision.awareness == GuardVision.Awareness.SUSPICIOUS
 
 
 func _update_debug_label() -> void:
